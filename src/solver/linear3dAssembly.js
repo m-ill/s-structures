@@ -479,7 +479,7 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
           dofLabels,
           assemblyTelemetry,
         );
-        return { ok: false, reason: 'SINGULAR', solver: failed };
+        return { ok: false, reason: solve.reason || 'SINGULAR', solver: failed };
       }
     }
   } else {
@@ -858,6 +858,7 @@ function solveElasticSystem(Kff, Ff, ctx) {
     groupKey: ctx.factorGroupKey,
     componentKey: ctx.componentKey,
     matrixClass: 'spd',
+    auditDirectRoundoff: true,
     signal: ctx.signal,
   });
   const x = result.x ? Array.from(result.x) : null;
@@ -1620,6 +1621,7 @@ export function buildSolverDiagnostics(
       solveMs: solveDiagnostics?.solveMs ?? 0,
       totalMs: solveDiagnostics?.totalMs ?? 0,
       ordering: solveDiagnostics?.symbolic?.ordering || null,
+      trueResidual: solveDiagnostics?.trueResidual ?? null,
       qualification: solveDiagnostics?.qualification || null,
       assembly: assemblyTelemetry,
     } : null,
@@ -1673,6 +1675,7 @@ export function summarizeSolverDiagnostics(components) {
     sparse: {
       componentCount: finite.filter((item) => item.sparse).length,
       sparseAttemptedCount: finite.filter((item) => item.sparse?.sparseAttempted).length,
+      residualAudits: finite.map((item) => item.sparse?.trueResidual).filter(Boolean),
       fallbackCount: finite.filter((item) => item.sparse?.fallback).length,
       maxFillInRatio: Math.max(0, ...finite.map((item) => Number(item.sparse?.fillInRatio) || 0)),
       totalFactorizationMs: finite.reduce((sum, item) => sum + (Number(item.sparse?.factorizationMs) || 0), 0),

@@ -109,6 +109,7 @@ export function createElasticFactorSession(options = {}) {
           signal: solveOptions.signal,
           tolerance: solveOptions.tolerance ?? options.iccgTolerance ?? 1e-9,
           trueResidualTolerance: solveOptions.trueResidualTolerance ?? options.trueResidualTolerance,
+          auditDirectRoundoff: solveOptions.auditDirectRoundoff,
           maxIterations: solveOptions.maxIterations ?? options.iccgMaxIterations,
           curvatureTolerance: solveOptions.curvatureTolerance ?? options.curvatureTolerance,
           symmetryTolerance: solveOptions.symmetryTolerance ?? options.symmetryTolerance,

@@ -170,6 +170,22 @@ assert.ok(computeSpdTrueResidual(illScaled, scaled.x, [1, 1]).trueRelativeResidu
 scalingPolicy.release(preparedScaled.prepared);
 scalingPolicy.dispose();
 
+// Two soft supports coupled by a very stiff spring (SB9 cancellation).
+const k = 1e8;
+const coupled = createCscFromTriplets(2, 2, [[0, 0, k + 1], [0, 1, -k], [1, 0, -k], [1, 1, k + 1]]);
+const auditPolicy = createSpdSolvePolicy();
+const coupledFactor = auditPolicy.prepare(coupled).prepared;
+const strict = auditPolicy.solvePrepared(coupledFactor, [2, 3]);
+assert.equal(strict.reason, 'SPD_TRUE_RESIDUAL_EXCEEDED');
+const audited = auditPolicy.solvePrepared(coupledFactor, [2, 3], { auditDirectRoundoff: true });
+assert.equal(audited.ok, true);
+assert.equal(audited.diagnostics.trueResidual.acceptedBy, 'componentwise-roundoff');
+assert.ok(audited.diagnostics.trueResidual.componentwiseBackwardError <= Number.EPSILON);
+closeVector(audited.x, [2.5 - 0.5 / (2*k+1), 2.5 + 0.5 / (2*k+1)], 1e-7, 'stiff spring displacements');
+const singular = createCscFromTriplets(2, 2, [[0, 0, k], [0, 1, -k], [1, 0, -k], [1, 1, k]]);
+assert.equal(auditPolicy.prepare(singular).ok, false);
+auditPolicy.dispose();
+
 const asymmetric = createCscFromTriplets(2, 2, [[0, 0, 2], [0, 1, 1], [1, 1, 2]]);
 const rejectedPolicy = createSpdSolvePolicy();
 const rejected = rejectedPolicy.prepare(asymmetric);

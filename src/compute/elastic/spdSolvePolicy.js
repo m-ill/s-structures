@@ -118,13 +118,26 @@ export function createSpdSolvePolicy(options = {}) {
       Math.max(tolerance, 1e-10),
     );
     const priorMode = row.mode;
+    function auditSolution(x) {
+      const audit = computeSpdTrueResidual(row.matrix, x, rhs.values);
+      if (audit.trueRelativeResidual <= trueResidualTolerance) {
+        return { ...audit, acceptedBy: 'load-relative' };
+      }
+      if (solveOptions.auditDirectRoundoff !== true || row.mode === 'iccg') return audit;
+      // In a stiff component, cancelling internal forces can dwarf the applied
+      // load. Require roundoff-sized backward error in *every* original row.
+      const componentwise = componentwiseBackwardError(row.matrix, x, rhs.values);
+      const limit = Math.min(Number.EPSILON, trueResidualTolerance);
+      return { ...audit, componentwiseBackwardError: componentwise,
+        acceptedBy: componentwise <= limit ? 'componentwise-roundoff' : null };
+    }
     let raw = solveCurrent(row, scaledRhs, { ...solveOptions, tolerance });
     let fallbackReason = null;
     let fallbackAttempted = row.initialFailureReason != null;
     let fallbackSucceeded = row.initialFailureReason != null && row.mode === 'direct-fallback';
     let solution = raw.ok ? unscaleSolution(raw.x, row.scale) : null;
-    let trueResidual = solution ? computeSpdTrueResidual(row.matrix, solution, rhs.values) : null;
-    if (raw.ok && trueResidual.trueRelativeResidual > trueResidualTolerance) {
+    let trueResidual = solution ? auditSolution(solution) : null;
+    if (raw.ok && !trueResidual.acceptedBy) {
       raw = { ...raw, ok: false, reason: 'SPD_TRUE_RESIDUAL_EXCEEDED' };
     }
     if (!raw.ok && priorMode === 'iccg' && canFallback(raw.reason, row.fallbackPolicy)) {
@@ -135,8 +148,8 @@ export function createSpdSolvePolicy(options = {}) {
         row.initialFailureReason = row.initialFailureReason || fallbackReason;
         raw = solveCurrent(row, scaledRhs, solveOptions);
         solution = raw.ok ? unscaleSolution(raw.x, row.scale) : null;
-        trueResidual = solution ? computeSpdTrueResidual(row.matrix, solution, rhs.values) : null;
-        fallbackSucceeded = raw.ok && trueResidual.trueRelativeResidual <= trueResidualTolerance;
+        trueResidual = solution ? auditSolution(solution) : null;
+        fallbackSucceeded = raw.ok && Boolean(trueResidual.acceptedBy);
         if (raw.ok && !fallbackSucceeded) raw = { ...raw, ok: false, reason: 'SPD_TRUE_RESIDUAL_EXCEEDED' };
       } else {
         raw = prepared;
@@ -146,7 +159,7 @@ export function createSpdSolvePolicy(options = {}) {
     solveCount += 1;
     if (fallbackAttempted) fallbackCount += 1;
     if (fallbackSucceeded) fallbackSuccessCount += 1;
-    const ok = raw.ok === true && solution != null && trueResidual?.trueRelativeResidual <= trueResidualTolerance;
+    const ok = raw.ok === true && solution != null && Boolean(trueResidual?.acceptedBy);
     const reason = ok ? null : raw.reason || 'SPD_TRUE_RESIDUAL_EXCEEDED';
     return {
       ok,
@@ -287,6 +300,23 @@ export function equilibrateSpdSystem(matrix) {
       scaledValueHash: sparseValueHash(scaled),
     }),
   };
+}
+
+function componentwiseBackwardError(matrix, x, rhs) {
+  const product = cscMatVec(matrix, x);
+  const magnitude = Float64Array.from(rhs, Math.abs);
+  for (let col = 0; col < matrix.colCount; col += 1) {
+    for (let p = matrix.colPtr[col]; p < matrix.colPtr[col + 1]; p += 1) {
+      magnitude[matrix.rowIdx[p]] += Math.abs(matrix.values[p] * x[col]);
+    }
+  }
+  let maximum = 0;
+  for (let i = 0; i < rhs.length; i += 1) {
+    const residual = Math.abs(product[i] - rhs[i]);
+    if (!Number.isFinite(residual) || !Number.isFinite(magnitude[i])) return Infinity;
+    if (magnitude[i] > 0) maximum = Math.max(maximum, residual / magnitude[i]);
+  }
+  return maximum;
 }
 
 export function computeSpdTrueResidual(matrix, xInput, rhsInput) {
