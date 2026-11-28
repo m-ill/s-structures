@@ -7,11 +7,29 @@ import {
   createElasticAnalysisService,
 } from '../src/compute/index.js';
 import { p9M1CantileverModel } from './helpers/p9M1Fixture.mjs';
+import { estimateElasticWorkingBytes } from '../src/compute/product/elasticAnalysisService.js';
 
 const service = createElasticAnalysisService({
   worker: { workerFactory: (url, options) => new NodeWorker(url, options) },
 });
 const model = manyCombinationModel(4);
+// SB5 full grid: 16 x 80 four-node plates, one linear combination.
+const plateGrid = {
+  nodes: Array.from({ length: 17 * 81 }, (_, i) => ({ id: String(i) })),
+  shells: Array.from({ length: 16 * 80 }, (_, e) => {
+    const i = e + Math.floor(e / 16);
+    return { formulation: 'plate', nodeIds: [i, i + 1, i + 18, i + 17].map(String) };
+  }),
+  loadCombinations: [{ id: 'D' }],
+  analysisSettings: { pDeltaMethod: 'off' },
+};
+const denseEstimate = 240 * (plateGrid.nodes.length * 6) ** 2;
+const sparseEstimate = estimateElasticWorkingBytes(plateGrid);
+assert.ok(sparseEstimate < 1024 ** 3 && denseEstimate > 1024 ** 3);
+assert.equal(estimateElasticWorkingBytes(plateGrid, { settings: { solver: 'dense' } }), denseEstimate);
+assert.equal(estimateElasticWorkingBytes(plateGrid, { settings: { pDeltaMethod: 'direct' } }), denseEstimate);
+await assert.rejects(service.run(plateGrid, { maxWorkingBytes: sparseEstimate - 1 }),
+  { code: 'ELASTIC_WORKING_SET_BUDGET_EXCEEDED' });
 const progress = [];
 const completed = await service.run(model, {
   runId: 'p9-m3-product-success',

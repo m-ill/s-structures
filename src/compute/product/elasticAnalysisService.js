@@ -38,7 +38,7 @@ export function createElasticAnalysisService(options = {}) {
       model = { ...model, loadCombinations: [combo] };
       runOptions = { ...runOptions, retainDetailedCombinations: true };
     }
-    const fullDof=(model.nodes?.length||0)*6,estimatedWorkingBytes=240*fullDof*fullDof;
+    const estimatedWorkingBytes = estimateElasticWorkingBytes(model, runOptions);
     const maxWorkingBytes=runOptions.maxWorkingBytes??DEFAULT_RESOURCE_BUDGETS.workerAdmissionBytes;
     if(!Number.isFinite(maxWorkingBytes)||maxWorkingBytes<=0||estimatedWorkingBytes>maxWorkingBytes) return Promise.reject(serviceError('ELASTIC_WORKING_SET_BUDGET_EXCEEDED',`Estimated working set ${estimatedWorkingBytes} exceeds ${maxWorkingBytes} bytes.`));
     const contracts = prepareAnalysisContracts(model, runOptions.contractOptions);
@@ -110,6 +110,27 @@ function selectPlanBackends(backends, computeTarget, model, profile) {
       ? candidate.executionTarget === 'gpu'
       : candidate.executionTarget !== 'gpu'
   ));
+}
+
+export function estimateElasticWorkingBytes(model, options = {}) {
+  const dofs = (model.nodes?.length || 0) * 6;
+  const denseBytes = 240 * dofs * dofs;
+  const settings = { ...model.analysisSettings, ...options.settings };
+  const solver = settings.solver || settings.linearSolver;
+  const shells = model.shells || [];
+  // Pure linear quad plates have element-local 24x24 blocks and CSC assembly.
+  // Keep the dense admission bound for paths with other allocations.
+  if (dofs < (settings.sparseThreshold ?? 256) || solver === 'dense' || settings.useSparseSolver === false
+      || settings.pDeltaMethod !== 'off' || model.loadCombinations?.length !== 1
+      || model.members?.length || model.constraints?.length || model.diaphragms?.length
+      || model.slabs?.length || model.links?.length || !shells.length
+      || !shells.every(shell => shell.formulation === 'plate' && shell.nodeIds?.length === 4)) return denseBytes;
+  const factorBudget = options.maxFactorBytes ?? 512 * 1024 ** 2;
+  if (!Number.isFinite(factorBudget) || factorBudget <= 0) return denseBytes;
+  // Budget the original per-entry storage allowance for all local contributions
+  // (before duplicates are merged), nodal workspace, and the sparse factor arena.
+  const sparseBytes = 240 * (shells.length * 24 ** 2 + dofs) + factorBudget;
+  return Math.min(denseBytes, sparseBytes);
 }
 
 function inferWorkloadClass(model = {}) {
