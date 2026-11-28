@@ -1,0 +1,83 @@
+{
+  "baseCommit": "bda72b932f23b3afa06b2a59fd17e1fc26cd6534",
+  "source": "KSEA 표 2-10, D_ONLY, T4.uz",
+  "tolerancePct": 0.05,
+  "rows": [
+    {
+      "caseId": "UI-SB9-1",
+      "name": "SB9 합성 · PDF26 표 2-10",
+      "inputSha256": "d656fe7962ba5920d0442accc46b9c77a06a5b2c4a03c3ff0b1f1b44b72da842",
+      "referenceMm": -69.3728,
+      "directMm": -69.37283313117533,
+      "appWorkerMm": -69.37283313117844,
+      "absoluteRelativeErrorPct": 0.000047758168101512716,
+      "passed": true,
+      "resultId": "UI-SB9-1:2026-11-28T06:06:00.656Z:1",
+      "residualAudit": [
+        {
+          "residualMax": 4.82458517581108e-12,
+          "rhsNorm": 16.013597814937796,
+          "matrixNorm": 5306109.60552096,
+          "solutionNorm": 0.06937283313117844,
+          "trueRelativeResidual": 3.012805261857278e-13,
+          "backwardError": 1.3106159150222508e-17,
+          "acceptedBy": "load-relative"
+        }
+      ],
+      "methods": [
+        "scaled-sparse-ldlt"
+      ]
+    },
+    {
+      "caseId": "UI-SB9-2",
+      "name": "SB9 휨 · PDF26 표 2-10",
+      "inputSha256": "0d87552541f7360a645768248eac0637ef7d12b55b3dcf52c8a177a849cb9acd",
+      "referenceMm": -69.1797,
+      "directMm": -69.17968596919789,
+      "appWorkerMm": -69.17968596919769,
+      "absoluteRelativeErrorPct": 0.000020281675556395015,
+      "passed": true,
+      "resultId": "UI-SB9-2:2026-11-28T06:06:01.232Z:2",
+      "residualAudit": [
+        {
+          "residualMax": 3.68771679859492e-12,
+          "rhsNorm": 16.013597814937796,
+          "matrixNorm": 530610960552.09607,
+          "solutionNorm": 0.0691796859691977,
+          "trueRelativeResidual": 2.3028658776199226e-13,
+          "backwardError": 1.0046221711856343e-22,
+          "acceptedBy": "load-relative"
+        }
+      ],
+      "methods": [
+        "scaled-sparse-ldlt"
+      ]
+    },
+    {
+      "caseId": "UI-SB9-3",
+      "name": "SB9 축 · PDF26 표 2-10",
+      "inputSha256": "a90f485b18def39da340727ed7fca5fcd03fce3bd03fe88ee58cf4b00fa4835c",
+      "referenceMm": -0.193149,
+      "directMm": -0.1931560115801235,
+      "appWorkerMm": -0.1931560108447339,
+      "absoluteRelativeErrorPct": 0.003629759788517382,
+      "passed": true,
+      "resultId": "UI-SB9-3:2026-11-28T06:06:01.730Z:3",
+      "residualAudit": [
+        {
+          "residualMax": 1.5803284370008441e-7,
+          "rhsNorm": 16.013597814937796,
+          "matrixNorm": 7280493509865.741,
+          "solutionNorm": 0.0001931560108447339,
+          "trueRelativeResidual": 9.868665713127146e-9,
+          "backwardError": 1.1237722496891168e-16,
+          "componentwiseBackwardError": 1.3806790031518896e-16,
+          "acceptedBy": "componentwise-roundoff"
+        }
+      ],
+      "methods": [
+        "scaled-sparse-ldlt"
+      ]
+    }
+  ]
+}

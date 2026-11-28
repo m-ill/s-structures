@@ -1,0 +1,1289 @@
+{
+  "url": "https://m-ill.github.io/s-structures/index.html",
+  "identity": {
+    "commit": "38072840ff0e50c4fbb4978730973aaf232ba9da",
+    "tree": "b085b7928849019c1a35cfa1ce70a4779a01b43c",
+    "trackedChanges": ""
+  },
+  "startedAt": "2026-11-28T06:11:42.134Z",
+  "cases": {
+    "SP1": {
+      "전체": {
+        "file": "SP1_앱_변위제어_전체.json",
+        "sha256": "c4d66287933876395c4b5d98c0c1819dab56550b36450d1151f74ffdd412ce7e",
+        "status": "designBlocked",
+        "message": null,
+        "caseId": "SP1-DISP",
+        "summary": {
+          "stepCount": 77,
+          "rejectedStepCount": 6,
+          "maxBaseShear": 355.94499828455565,
+          "maxControlDisplacement": 0.024730000000000002,
+          "maxRoofDisplacement": 0.024730000000000002,
+          "peakStep": 76,
+          "firstYieldStep": 8,
+          "mechanismStep": null,
+          "plasticMemberCount": 1,
+          "yieldedMemberCount": 1,
+          "ultimateMemberCount": 0,
+          "terminationReason": "TARGET_REACHED",
+          "fiberPmmMemberCount": 0,
+          "fiberPmmCoupledAssignmentCount": 0,
+          "distributedFiberMemberCount": 0,
+          "fiberPmmSkippedMemberCount": 1
+        },
+        "designBlock": "P19_INDEPENDENT_QUALIFICATION_PENDING",
+        "production": true,
+        "termination": "TARGET_REACHED",
+        "rows": [
+          {
+            "step": 0,
+            "kip": 0,
+            "mm": 0,
+            "rad": 0
+          },
+          {
+            "step": 1,
+            "kip": 12.682381643414177,
+            "mm": 0.38640625,
+            "rad": 0.0005284324730806219
+          },
+          {
+            "step": 2,
+            "kip": 25.364782239114803,
+            "mm": 0.7728125,
+            "rad": 0.00105686512868156
+          },
+          {
+            "step": 3,
+            "kip": 38.047220739493184,
+            "mm": 1.1592187500000002,
+            "rad": 0.0015852981493236426
+          },
+          {
+            "step": 4,
+            "kip": 50.729716097161756,
+            "mm": 1.545625,
+            "rad": 0.0021137317175287146
+          },
+          {
+            "step": 5,
+            "kip": 57.07099102018278,
+            "mm": 1.7388281250000002,
+            "rad": 0.0023779487640058113
+          },
+          {
+            "step": 6,
+            "kip": 59.21117600100908,
+            "mm": 1.8040341796875001,
+            "rad": 0.002467122062399884
+          },
+          {
+            "step": 7,
+            "kip": 59.933488996216575,
+            "mm": 1.8260412231445313,
+            "rad": 0.002497218056041146
+          },
+          {
+            "step": 8,
+            "kip": 60.01142734184179,
+            "mm": 1.8408959774780276,
+            "rad": 0.002520938281451412
+          },
+          {
+            "step": 9,
+            "kip": 60.02437069151784,
+            "mm": 1.8557507318115236,
+            "rad": 0.002545198849017675
+          },
+          {
+            "step": 10,
+            "kip": 60.0418442744772,
+            "mm": 1.8758046501617434,
+            "rad": 0.002577950617950853
+          },
+          {
+            "step": 11,
+            "kip": 60.06543372258079,
+            "mm": 1.90287743993454,
+            "rad": 0.002622165511023229
+          },
+          {
+            "step": 12,
+            "kip": 60.09727968031893,
+            "mm": 1.9394257061278155,
+            "rad": 0.0026818556259483586
+          },
+          {
+            "step": 13,
+            "kip": 60.14027209361333,
+            "mm": 1.9887658654887375,
+            "rad": 0.0027624372983547267
+          },
+          {
+            "step": 14,
+            "kip": 60.19831252835766,
+            "mm": 2.055375080625982,
+            "rad": 0.002871222588414537
+          },
+          {
+            "step": 15,
+            "kip": 60.276668353248866,
+            "mm": 2.1452975210612624,
+            "rad": 0.0030180827909972105
+          },
+          {
+            "step": 16,
+            "kip": 60.38245098421258,
+            "mm": 2.26669281564889,
+            "rad": 0.0032163441808629348
+          },
+          {
+            "step": 17,
+            "kip": 60.52526169566608,
+            "mm": 2.430576463342188,
+            "rad": 0.0034839972820842136
+          },
+          {
+            "step": 18,
+            "kip": 60.71806380448463,
+            "mm": 2.6518193877281404,
+            "rad": 0.003845329410114889
+          },
+          {
+            "step": 19,
+            "kip": 60.97836075634469,
+            "mm": 2.9504973356491764,
+            "rad": 0.0043331286648703275
+          },
+          {
+            "step": 20,
+            "kip": 61.31513708448542,
+            "mm": 3.336903585649176,
+            "rad": 0.004964206999996463
+          },
+          {
+            "step": 21,
+            "kip": 61.65194145867459,
+            "mm": 3.7233098356491765,
+            "rad": 0.005595287462080885
+          },
+          {
+            "step": 22,
+            "kip": 61.98877441983222,
+            "mm": 4.109716085649176,
+            "rad": 0.006226370303772227
+          },
+          {
+            "step": 23,
+            "kip": 62.32563650889031,
+            "mm": 4.496122335649177,
+            "rad": 0.006857455777727554
+          },
+          {
+            "step": 24,
+            "kip": 62.66252826690371,
+            "mm": 4.882528585649177,
+            "rad": 0.007488544136613322
+          },
+          {
+            "step": 25,
+            "kip": 62.99945023504983,
+            "mm": 5.268934835649178,
+            "rad": 0.008119635633106305
+          },
+          {
+            "step": 26,
+            "kip": 63.336402954635,
+            "mm": 5.655341085649178,
+            "rad": 0.00875073051989447
+          },
+          {
+            "step": 27,
+            "kip": 63.673386967096185,
+            "mm": 6.041747335649179,
+            "rad": 0.009381829049677944
+          },
+          {
+            "step": 28,
+            "kip": 64.01040281400627,
+            "mm": 6.428153585649179,
+            "rad": 0.010012931475169838
+          },
+          {
+            "step": 29,
+            "kip": 64.34745103707466,
+            "mm": 6.814559835649179,
+            "rad": 0.01064403804909724
+          },
+          {
+            "step": 30,
+            "kip": 64.68453217815531,
+            "mm": 7.20096608564918,
+            "rad": 0.011275149024202076
+          },
+          {
+            "step": 31,
+            "kip": 65.02164677924357,
+            "mm": 7.587372335649181,
+            "rad": 0.011906264653242038
+          },
+          {
+            "step": 32,
+            "kip": 65.35879538248795,
+            "mm": 7.973778585649181,
+            "rad": 0.012537385188991473
+          },
+          {
+            "step": 33,
+            "kip": 65.69597853018495,
+            "mm": 8.360184835649182,
+            "rad": 0.01316851088424233
+          },
+          {
+            "step": 34,
+            "kip": 66.03319676479042,
+            "mm": 8.746591085649182,
+            "rad": 0.013799641991805025
+          },
+          {
+            "step": 35,
+            "kip": 66.37045062891697,
+            "mm": 9.132997335649183,
+            "rad": 0.014430778764509383
+          },
+          {
+            "step": 36,
+            "kip": 66.70774066534044,
+            "mm": 9.519403585649183,
+            "rad": 0.015061921455205534
+          },
+          {
+            "step": 37,
+            "kip": 67.04506741700361,
+            "mm": 9.905809835649183,
+            "rad": 0.015693070316764833
+          },
+          {
+            "step": 38,
+            "kip": 67.38243142701981,
+            "mm": 10.292216085649184,
+            "rad": 0.016324225602080758
+          },
+          {
+            "step": 39,
+            "kip": 67.7198332386706,
+            "mm": 10.678622335649184,
+            "rad": 0.016955387564069842
+          },
+          {
+            "step": 40,
+            "kip": 68.05727339542058,
+            "mm": 11.065028585649184,
+            "rad": 0.017586556455672538
+          },
+          {
+            "step": 41,
+            "kip": 68.39475244091292,
+            "mm": 11.451434835649184,
+            "rad": 0.018217732529854196
+          },
+          {
+            "step": 42,
+            "kip": 68.7322709189694,
+            "mm": 11.837841085649186,
+            "rad": 0.01884891603960594
+          },
+          {
+            "step": 43,
+            "kip": 69.06982937360685,
+            "mm": 12.224247335649187,
+            "rad": 0.019480107237945552
+          },
+          {
+            "step": 44,
+            "kip": 69.4074283490272,
+            "mm": 12.610653585649187,
+            "rad": 0.02011130637791844
+          },
+          {
+            "step": 45,
+            "kip": 69.7450683896286,
+            "mm": 12.997059835649187,
+            "rad": 0.020742513712598498
+          },
+          {
+            "step": 46,
+            "kip": 70.08275004000616,
+            "mm": 13.383466085649188,
+            "rad": 0.02137372949508907
+          },
+          {
+            "step": 47,
+            "kip": 70.42047384495787,
+            "mm": 13.769872335649188,
+            "rad": 0.02200495397852384
+          },
+          {
+            "step": 48,
+            "kip": 70.75824034948589,
+            "mm": 14.156278585649188,
+            "rad": 0.022636187416067682
+          },
+          {
+            "step": 49,
+            "kip": 71.09605009879533,
+            "mm": 14.542684835649188,
+            "rad": 0.023267430060917728
+          },
+          {
+            "step": 50,
+            "kip": 71.4339036383149,
+            "mm": 14.929091085649189,
+            "rad": 0.02389868216630411
+          },
+          {
+            "step": 51,
+            "kip": 71.77180151367632,
+            "mm": 15.315497335649189,
+            "rad": 0.02452994398549099
+          },
+          {
+            "step": 52,
+            "kip": 72.1097442707398,
+            "mm": 15.70190358564919,
+            "rad": 0.025161215771777386
+          },
+          {
+            "step": 53,
+            "kip": 72.44773245557985,
+            "mm": 16.088309835649188,
+            "rad": 0.025792497778498246
+          },
+          {
+            "step": 54,
+            "kip": 72.78576661450214,
+            "mm": 16.474716085649185,
+            "rad": 0.026423790259025134
+          },
+          {
+            "step": 55,
+            "kip": 73.12384729404187,
+            "mm": 16.861122335649185,
+            "rad": 0.027055093466767318
+          },
+          {
+            "step": 56,
+            "kip": 73.46197504096506,
+            "mm": 17.247528585649185,
+            "rad": 0.02768640765517265
+          },
+          {
+            "step": 57,
+            "kip": 73.80015040227335,
+            "mm": 17.633934835649182,
+            "rad": 0.028317733077728422
+          },
+          {
+            "step": 58,
+            "kip": 74.13837392521494,
+            "mm": 18.020341085649182,
+            "rad": 0.028949069987962383
+          },
+          {
+            "step": 59,
+            "kip": 74.47664615727146,
+            "mm": 18.40674733564918,
+            "rad": 0.02958041863944354
+          },
+          {
+            "step": 60,
+            "kip": 74.81496764617822,
+            "mm": 18.79315358564918,
+            "rad": 0.030211779285783186
+          },
+          {
+            "step": 61,
+            "kip": 75.1533389399229,
+            "mm": 19.179559835649176,
+            "rad": 0.03084315218063573
+          },
+          {
+            "step": 62,
+            "kip": 75.49176058674571,
+            "mm": 19.565966085649176,
+            "rad": 0.031474537577699684
+          },
+          {
+            "step": 63,
+            "kip": 75.83023313513819,
+            "mm": 19.952372335649173,
+            "rad": 0.03210593573071852
+          },
+          {
+            "step": 64,
+            "kip": 76.16875713386446,
+            "mm": 20.338778585649173,
+            "rad": 0.032737346893481664
+          },
+          {
+            "step": 65,
+            "kip": 76.50733313194925,
+            "mm": 20.725184835649173,
+            "rad": 0.033368771319825304
+          },
+          {
+            "step": 66,
+            "kip": 76.84596167868045,
+            "mm": 21.11159108564917,
+            "rad": 0.03400020926363344
+          },
+          {
+            "step": 67,
+            "kip": 77.18464332362402,
+            "mm": 21.49799733564917,
+            "rad": 0.03463166097883872
+          },
+          {
+            "step": 68,
+            "kip": 77.52337861662151,
+            "mm": 21.884403585649167,
+            "rad": 0.03526312671942337
+          },
+          {
+            "step": 69,
+            "kip": 77.86216810779584,
+            "mm": 22.270809835649167,
+            "rad": 0.035894606739420166
+          },
+          {
+            "step": 70,
+            "kip": 78.20101234754281,
+            "mm": 22.657216085649164,
+            "rad": 0.03652610129291331
+          },
+          {
+            "step": 71,
+            "kip": 78.53991188655397,
+            "mm": 23.043622335649165,
+            "rad": 0.03715761063403932
+          },
+          {
+            "step": 72,
+            "kip": 78.87886727580886,
+            "mm": 23.430028585649165,
+            "rad": 0.037789135016988024
+          },
+          {
+            "step": 73,
+            "kip": 79.21787906658558,
+            "mm": 23.81643483564916,
+            "rad": 0.03842067469600349
+          },
+          {
+            "step": 74,
+            "kip": 79.55694781044775,
+            "mm": 24.202841085649162,
+            "rad": 0.039052229925384874
+          },
+          {
+            "step": 75,
+            "kip": 79.8960740592695,
+            "mm": 24.58924733564916,
+            "rad": 0.03968380095948738
+          },
+          {
+            "step": 76,
+            "kip": 80.01961886597923,
+            "mm": 24.73,
+            "rad": 0.039913861530359925
+          }
+        ]
+      },
+      "항복정밀": {
+        "file": "SP1_앱_변위제어_항복정밀.json",
+        "sha256": "e1cfa78bdc9d31a00efb8c89425e3c5275c47b7195706b8b0478bb417939891c",
+        "status": "designBlocked",
+        "message": null,
+        "caseId": "SP1-DISP",
+        "summary": {
+          "stepCount": 28,
+          "rejectedStepCount": 4,
+          "maxBaseShear": 266.89445551930055,
+          "maxControlDisplacement": 0.00182808,
+          "maxRoofDisplacement": 0.00182808,
+          "peakStep": 27,
+          "firstYieldStep": 27,
+          "mechanismStep": null,
+          "plasticMemberCount": 1,
+          "yieldedMemberCount": 1,
+          "ultimateMemberCount": 0,
+          "terminationReason": "TARGET_REACHED",
+          "fiberPmmMemberCount": 0,
+          "fiberPmmCoupledAssignmentCount": 0,
+          "distributedFiberMemberCount": 0,
+          "fiberPmmSkippedMemberCount": 1
+        },
+        "designBlock": "P19_INDEPENDENT_QUALIFICATION_PENDING",
+        "production": true,
+        "termination": "TARGET_REACHED",
+        "rows": [
+          {
+            "step": 0,
+            "kip": 0,
+            "mm": 0,
+            "rad": 0
+          },
+          {
+            "step": 1,
+            "kip": 2.500002985272217,
+            "mm": 0.07617,
+            "rad": 0.00010416679142092934
+          },
+          {
+            "step": 2,
+            "kip": 5.000006115715612,
+            "mm": 0.15234,
+            "rad": 0.00020833358423993334
+          },
+          {
+            "step": 3,
+            "kip": 7.500009536501365,
+            "mm": 0.22851,
+            "rad": 0.0003125003798550868
+          },
+          {
+            "step": 4,
+            "kip": 10.00001339280082,
+            "mm": 0.30468,
+            "rad": 0.0004166671796644649
+          },
+          {
+            "step": 5,
+            "kip": 12.500017829785316,
+            "mm": 0.38084999999999997,
+            "rad": 0.0005208339850661429
+          },
+          {
+            "step": 6,
+            "kip": 15.000022992626356,
+            "mm": 0.4570199999999999,
+            "rad": 0.0006250007974581968
+          },
+          {
+            "step": 7,
+            "kip": 17.500029026495508,
+            "mm": 0.5331899999999999,
+            "rad": 0.0007291676182387049
+          },
+          {
+            "step": 8,
+            "kip": 20.000036076564818,
+            "mm": 0.6093599999999999,
+            "rad": 0.0008333344488057432
+          },
+          {
+            "step": 9,
+            "kip": 22.500044288006315,
+            "mm": 0.6855299999999999,
+            "rad": 0.0009375012905573919
+          },
+          {
+            "step": 10,
+            "kip": 25.000053805992216,
+            "mm": 0.7616999999999998,
+            "rad": 0.0010416681448917305
+          },
+          {
+            "step": 11,
+            "kip": 27.500064775695297,
+            "mm": 0.8378699999999998,
+            "rad": 0.0011458350132068408
+          },
+          {
+            "step": 12,
+            "kip": 30.000077342288577,
+            "mm": 0.9140399999999997,
+            "rad": 0.0012500018969008053
+          },
+          {
+            "step": 13,
+            "kip": 32.50009165094515,
+            "mm": 0.9902099999999998,
+            "rad": 0.0013541687973717092
+          },
+          {
+            "step": 14,
+            "kip": 35.00010784683891,
+            "mm": 1.0663799999999999,
+            "rad": 0.0014583357160176396
+          },
+          {
+            "step": 15,
+            "kip": 37.500126075143974,
+            "mm": 1.1425499999999997,
+            "rad": 0.0015625026542366836
+          },
+          {
+            "step": 16,
+            "kip": 40.000146481035,
+            "mm": 1.2187199999999998,
+            "rad": 0.001666669613426932
+          },
+          {
+            "step": 17,
+            "kip": 42.50016920968685,
+            "mm": 1.2948899999999997,
+            "rad": 0.001770836594986478
+          },
+          {
+            "step": 18,
+            "kip": 45.000194406275355,
+            "mm": 1.3710599999999997,
+            "rad": 0.001875003600313418
+          },
+          {
+            "step": 19,
+            "kip": 47.50022221597647,
+            "mm": 1.4472299999999996,
+            "rad": 0.0019791706308058487
+          },
+          {
+            "step": 20,
+            "kip": 50.00025278396723,
+            "mm": 1.5233999999999996,
+            "rad": 0.0020833376878618705
+          },
+          {
+            "step": 21,
+            "kip": 52.50028625542468,
+            "mm": 1.5995699999999995,
+            "rad": 0.0021875047728795874
+          },
+          {
+            "step": 22,
+            "kip": 55.0003227755269,
+            "mm": 1.6757399999999996,
+            "rad": 0.0022916718872571075
+          },
+          {
+            "step": 23,
+            "kip": 57.50036248945258,
+            "mm": 1.7519099999999996,
+            "rad": 0.002395839032392538
+          },
+          {
+            "step": 24,
+            "kip": 58.75038358946785,
+            "mm": 1.7899949999999996,
+            "rad": 0.00244792261693138
+          },
+          {
+            "step": 25,
+            "kip": 59.594148313020746,
+            "mm": 1.8157023749999996,
+            "rad": 0.0024830790411277436
+          },
+          {
+            "step": 26,
+            "kip": 59.87891899590991,
+            "mm": 1.8243786140624996,
+            "rad": 0.0024949443351481395
+          },
+          {
+            "step": 27,
+            "kip": 60.000260464466656,
+            "mm": 1.82808,
+            "rad": 0.002500007415798694
+          }
+        ]
+      }
+    },
+    "SR2b": {
+      "base": {
+        "file": "앱재실행/base.json",
+        "sha256": "b1625d2b889f41ec7cbe3458d544d786cf92e261c69e862e05bba07913747b86",
+        "status": "ok",
+        "message": null,
+        "caseId": "UI-SR2b-base",
+        "summary": {
+          "ok": true,
+          "designBlocked": false,
+          "designBlockReason": null,
+          "shellFemQualification": null,
+          "modeCount": 2,
+          "firstPeriod": 0.32688717679931517,
+          "modalDofCount": 9
+        },
+        "freq": [
+          3.059159462268925,
+          3.1187596802982025
+        ],
+        "mass": true
+      },
+      "CQC": {
+        "file": "앱재실행/CQC.json",
+        "sha256": "1d9420f02460ab3bae5fae6b951f4043047f00211ef41c14d41a584523d1042f",
+        "status": "ok",
+        "message": null,
+        "caseId": "UI-SR2b-CQC",
+        "summary": {
+          "ok": true,
+          "method": "CQC",
+          "status": "candidate",
+          "designBlocked": false,
+          "directions": [
+            "x"
+          ],
+          "maxParticipatingMassRatio": 0.8440938707440431
+        },
+        "method": "CQC",
+        "memberStatus": "available",
+        "values": [
+          26.213916581799715,
+          3.589636437308026,
+          0.00025164326042604023,
+          1242.1636277762248,
+          864.475581154592,
+          535.6675620373559
+        ]
+      },
+      "SRSS": {
+        "file": "앱재실행/SRSS.json",
+        "sha256": "fde302bdafe4081edbec5e2806bd8997e0d6079529a4639a054f69ebf2f9d5a7",
+        "status": "ok",
+        "message": null,
+        "caseId": "UI-SR2b-SRSS",
+        "summary": {
+          "ok": true,
+          "method": "SRSS",
+          "status": "candidate",
+          "designBlocked": false,
+          "directions": [
+            "x"
+          ],
+          "maxParticipatingMassRatio": 0.8440938707440431
+        },
+        "method": "SRSS",
+        "memberStatus": "available",
+        "values": [
+          18.709020716029492,
+          18.709020715851587,
+          0.000251643260407058,
+          891.3582614089989,
+          620.3349009865765,
+          384.38712590772377
+        ]
+      },
+      "ABS": {
+        "file": "앱재실행/ABS.json",
+        "sha256": "12c4a80a37ef65f0c3e7b541e99e7fedfd4fdac7b55f4b6fe9cc39fb678fac53",
+        "status": "ok",
+        "message": null,
+        "caseId": "UI-SR2b-ABS",
+        "summary": {
+          "ok": true,
+          "method": "ABS",
+          "status": "candidate",
+          "designBlocked": false,
+          "directions": [
+            "x"
+          ],
+          "maxParticipatingMassRatio": 0.8440938707440431
+        },
+        "method": "ABS",
+        "memberStatus": "available",
+        "values": [
+          26.452561893902494,
+          26.45256189356847,
+          0.00025164326042674795,
+          1253.3445776753579,
+          872.2568894668402,
+          540.4892071410102
+        ]
+      },
+      "NRC10": {
+        "file": "앱재실행/NRC10.json",
+        "sha256": "2218322dc8aac65be99654db4644779246b7701eef71725ba66d26433fff76eb",
+        "status": "ok",
+        "message": null,
+        "caseId": "UI-SR2b-NRC10",
+        "summary": {
+          "ok": true,
+          "method": "NRC10",
+          "status": "candidate",
+          "designBlocked": false,
+          "directions": [
+            "x"
+          ],
+          "maxParticipatingMassRatio": 0.8440938707440431
+        },
+        "method": "NRC10",
+        "memberStatus": "available",
+        "values": [
+          26.452561893902494,
+          26.45256189356847,
+          0.00025164326042674795,
+          1253.3445776753579,
+          872.2568894668402,
+          540.4892071410102
+        ]
+      }
+    },
+    "SB9": {
+      "1": {
+        "file": "앱재실행/1.json",
+        "sha256": "d656fe7962ba5920d0442accc46b9c77a06a5b2c4a03c3ff0b1f1b44b72da842",
+        "status": "ok",
+        "message": null,
+        "caseId": "UI-SB9-1",
+        "summary": {
+          "ok": true,
+          "designBlocked": false,
+          "designBlockReason": null,
+          "designEligibility": {
+            "eligible": true,
+            "status": "qualified",
+            "reason": null,
+            "limitationCodes": [],
+            "source": "linear-static-envelope"
+          },
+          "shellFemQualification": {
+            "status": "qualified",
+            "designTransferAllowed": true,
+            "blockers": [],
+            "byCombo": [
+              {
+                "comboId": "D_ONLY",
+                "elementCount": 0,
+                "expectedElementCount": 0,
+                "qualificationStatus": "qualified",
+                "designTransferAllowed": true,
+                "blockers": []
+              }
+            ],
+            "equivalentShellCount": 0
+          },
+          "comboCount": 1,
+          "comboIds": [
+            "D_ONLY"
+          ],
+          "hasEnvelope": true,
+          "pDelta": false,
+          "pDeltaMethod": "off"
+        },
+        "mm": -69.37283313117844,
+        "comboOK": true,
+        "selection": {
+          "activeCaseId": "UI-SB9-1",
+          "activeResultId": "UI-SB9-1:2026-11-28T06:14:27.642Z:8",
+          "selectedComboId": null,
+          "inputHash": "ea4a75cc1296ff024eb25920385153da60662f7738836301673857e8a7de49bf",
+          "response": null,
+          "component": null,
+          "modeOrStep": null,
+          "selectedEntity": null
+        },
+        "audit": [
+          {
+            "residualMax": 4.82458517581108e-12,
+            "rhsNorm": 16.013597814937796,
+            "matrixNorm": 5306109.60552096,
+            "solutionNorm": 0.06937283313117844,
+            "trueRelativeResidual": 3.012805261857278e-13,
+            "backwardError": 1.3106159150222508e-17,
+            "acceptedBy": "load-relative"
+          }
+        ]
+      },
+      "2": {
+        "file": "앱재실행/2.json",
+        "sha256": "0d87552541f7360a645768248eac0637ef7d12b55b3dcf52c8a177a849cb9acd",
+        "status": "ok",
+        "message": null,
+        "caseId": "UI-SB9-2",
+        "summary": {
+          "ok": true,
+          "designBlocked": false,
+          "designBlockReason": null,
+          "designEligibility": {
+            "eligible": true,
+            "status": "qualified",
+            "reason": null,
+            "limitationCodes": [],
+            "source": "linear-static-envelope"
+          },
+          "shellFemQualification": {
+            "status": "qualified",
+            "designTransferAllowed": true,
+            "blockers": [],
+            "byCombo": [
+              {
+                "comboId": "D_ONLY",
+                "elementCount": 0,
+                "expectedElementCount": 0,
+                "qualificationStatus": "qualified",
+                "designTransferAllowed": true,
+                "blockers": []
+              }
+            ],
+            "equivalentShellCount": 0
+          },
+          "comboCount": 1,
+          "comboIds": [
+            "D_ONLY"
+          ],
+          "hasEnvelope": true,
+          "pDelta": false,
+          "pDeltaMethod": "off"
+        },
+        "mm": -69.17968596919769,
+        "comboOK": true,
+        "selection": {
+          "activeCaseId": "UI-SB9-2",
+          "activeResultId": "UI-SB9-2:2026-11-28T06:14:28.175Z:9",
+          "selectedComboId": null,
+          "inputHash": "fd255db02ec6450236a95b0545cee6bac6ebad81b635e7c6f5cc3043c44b964e",
+          "response": null,
+          "component": null,
+          "modeOrStep": null,
+          "selectedEntity": null
+        },
+        "audit": [
+          {
+            "residualMax": 3.68771679859492e-12,
+            "rhsNorm": 16.013597814937796,
+            "matrixNorm": 530610960552.09607,
+            "solutionNorm": 0.0691796859691977,
+            "trueRelativeResidual": 2.3028658776199226e-13,
+            "backwardError": 1.0046221711856343e-22,
+            "acceptedBy": "load-relative"
+          }
+        ]
+      },
+      "3": {
+        "file": "앱재실행/3.json",
+        "sha256": "a90f485b18def39da340727ed7fca5fcd03fce3bd03fe88ee58cf4b00fa4835c",
+        "status": "ok",
+        "message": null,
+        "caseId": "UI-SB9-3",
+        "summary": {
+          "ok": true,
+          "designBlocked": false,
+          "designBlockReason": null,
+          "designEligibility": {
+            "eligible": true,
+            "status": "qualified",
+            "reason": null,
+            "limitationCodes": [],
+            "source": "linear-static-envelope"
+          },
+          "shellFemQualification": {
+            "status": "qualified",
+            "designTransferAllowed": true,
+            "blockers": [],
+            "byCombo": [
+              {
+                "comboId": "D_ONLY",
+                "elementCount": 0,
+                "expectedElementCount": 0,
+                "qualificationStatus": "qualified",
+                "designTransferAllowed": true,
+                "blockers": []
+              }
+            ],
+            "equivalentShellCount": 0
+          },
+          "comboCount": 1,
+          "comboIds": [
+            "D_ONLY"
+          ],
+          "hasEnvelope": true,
+          "pDelta": false,
+          "pDeltaMethod": "off"
+        },
+        "mm": -0.1931560108447339,
+        "comboOK": true,
+        "selection": {
+          "activeCaseId": "UI-SB9-3",
+          "activeResultId": "UI-SB9-3:2026-11-28T06:14:28.662Z:10",
+          "selectedComboId": null,
+          "inputHash": "52f26c60c866947c5860e2a67b8627f0bbc4f191e25ebcd104ac1ea1e9c51bc1",
+          "response": null,
+          "component": null,
+          "modeOrStep": null,
+          "selectedEntity": null
+        },
+        "audit": [
+          {
+            "residualMax": 1.5803284370008441e-07,
+            "rhsNorm": 16.013597814937796,
+            "matrixNorm": 7280493509865.741,
+            "solutionNorm": 0.0001931560108447339,
+            "trueRelativeResidual": 9.868665713127146e-09,
+            "backwardError": 1.1237722496891168e-16,
+            "componentwiseBackwardError": 1.3806790031518896e-16,
+            "acceptedBy": "componentwise-roundoff"
+          }
+        ]
+      }
+    }
+  },
+  "sp1RefinedYieldMmRad": [
+    1.8280720548224314,
+    0.0024999965476872645
+  ],
+  "sp1PrepeakCount": 75,
+  "nrc10MatchesAbs": true,
+  "checks": {
+    "SP1": [
+      {
+        "id": "SP1-01",
+        "actual": 1.8387179692795865,
+        "reference": 1.8281,
+        "errorPct": 0.5808199376175605,
+        "tolerancePct": 1,
+        "passed": true
+      },
+      {
+        "id": "SP1-02",
+        "actual": 0.002517460415425992,
+        "reference": 0.00250003,
+        "errorPct": 0.6972082505406707,
+        "tolerancePct": 1,
+        "passed": true
+      },
+      {
+        "id": "SP1-03",
+        "actual": 24.707648533097746,
+        "reference": 24.7894,
+        "errorPct": -0.32978396775337204,
+        "tolerancePct": 1,
+        "passed": true
+      },
+      {
+        "id": "SP1-04",
+        "actual": 0.03987732800355894,
+        "reference": 0.04,
+        "errorPct": -0.306679991102643,
+        "tolerancePct": 1,
+        "passed": true
+      },
+      {
+        "id": "SP1-05",
+        "actual": -0.3278285559727645,
+        "reference": 0,
+        "errorPct": -0.3278285559727645,
+        "tolerancePct": 1,
+        "passed": true
+      }
+    ],
+    "SR2b": [
+      {
+        "id": "SR2b-01",
+        "actual": 3.059159462268925,
+        "reference": 3.0592,
+        "errorPct": -0.0013251088871291117,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-02",
+        "actual": 3.1187596802982025,
+        "reference": 3.1188,
+        "errorPct": -0.0012927953635166745,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-03",
+        "actual": 26.213916581799715,
+        "reference": 26.2357,
+        "errorPct": -0.08302968169435765,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-04",
+        "actual": 18.709020716029492,
+        "reference": 18.7249,
+        "errorPct": -0.08480303750892926,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-05",
+        "actual": 26.452561893902494,
+        "reference": 26.4744,
+        "errorPct": -0.08248763370465317,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-06",
+        "actual": 3.589636437308026,
+        "reference": 3.59156,
+        "errorPct": -0.053557860427611015,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-07",
+        "actual": 18.709020715851587,
+        "reference": 18.7249,
+        "errorPct": -0.08480303845903592,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-08",
+        "actual": 26.45256189356847,
+        "reference": 26.4744,
+        "errorPct": -0.08248763496634393,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-09",
+        "actual": 0.00025164326042604023,
+        "reference": 0.000252,
+        "errorPct": -0.1415633229999047,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-10",
+        "actual": 0.000251643260407058,
+        "reference": 0.000252,
+        "errorPct": -0.14156333053253478,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-11",
+        "actual": 0.00025164326042674795,
+        "reference": 0.000252,
+        "errorPct": -0.1415633227190738,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-12",
+        "actual": 1242.1636277762248,
+        "reference": 1243.19,
+        "errorPct": -0.0825595623979658,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-13",
+        "actual": 891.3582614089989,
+        "reference": 892.091,
+        "errorPct": -0.08213720248282375,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-14",
+        "actual": 1253.3445776753579,
+        "reference": 1254.35,
+        "errorPct": -0.0801548471034419,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-15",
+        "actual": 864.475581154592,
+        "reference": 865.179,
+        "errorPct": -0.08130327312706465,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-16",
+        "actual": 620.3349009865765,
+        "reference": 620.838,
+        "errorPct": -0.08103547357337648,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-17",
+        "actual": 872.2568894668402,
+        "reference": 872.963,
+        "errorPct": -0.08088665076981805,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-18",
+        "actual": 535.6675620373559,
+        "reference": 536.1,
+        "errorPct": -0.08066367518078099,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-19",
+        "actual": 384.38712590772377,
+        "reference": 384.682,
+        "errorPct": -0.07665398752118024,
+        "tolerancePct": 1.5,
+        "passed": true
+      },
+      {
+        "id": "SR2b-20",
+        "actual": 540.4892071410102,
+        "reference": 540.948,
+        "errorPct": -0.0848127470643778,
+        "tolerancePct": 1.5,
+        "passed": true
+      }
+    ],
+    "SB9": [
+      {
+        "id": "SB9-01",
+        "actual": -69.37283313117844,
+        "reference": -69.3728,
+        "errorPct": 4.775816810909106e-05,
+        "tolerancePct": 0.05,
+        "passed": true
+      },
+      {
+        "id": "SB9-02",
+        "actual": -69.17968596919769,
+        "reference": -69.1797,
+        "errorPct": -2.028167556122895e-05,
+        "tolerancePct": 0.05,
+        "passed": true
+      },
+      {
+        "id": "SB9-03",
+        "actual": -0.1931560108447339,
+        "reference": -0.193149,
+        "errorPct": 0.0036297597885148747,
+        "tolerancePct": 0.05,
+        "passed": true
+      }
+    ]
+  },
+  "gradedAt": "2026-11-28T06:14:37.471969+00:00",
+  "summary": {
+    "SP1": {
+      "passed": 5,
+      "count": 5,
+      "maxAbsoluteErrorPct": 0.6972082505406707
+    },
+    "SR2b": {
+      "passed": 20,
+      "count": 20,
+      "maxAbsoluteErrorPct": 0.14156333053253478
+    },
+    "SB9": {
+      "passed": 3,
+      "count": 3,
+      "maxAbsoluteErrorPct": 0.0036297597885148747
+    }
+  },
+  "deploymentRun": "https://github.com/m-ill/s-structures/actions/runs/46115234333"
+}

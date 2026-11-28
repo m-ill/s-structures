@@ -1,0 +1,256 @@
+{
+  "baseCommit": "bda72b932f23b3afa06b2a59fd17e1fc26cd6534",
+  "inputSha256": {
+    "base": "b1625d2b889f41ec7cbe3458d544d786cf92e261c69e862e05bba07913747b86",
+    "CQC": "1d9420f02460ab3bae5fae6b951f4043047f00211ef41c14d41a584523d1042f",
+    "SRSS": "fde302bdafe4081edbec5e2806bd8997e0d6079529a4639a054f69ebf2f9d5a7",
+    "ABS": "12c4a80a37ef65f0c3e7b541e99e7fedfd4fdac7b55f4b6fe9cc39fb678fac53",
+    "NRC10": "2218322dc8aac65be99654db4644779246b7701eef71725ba66d26433fff76eb"
+  },
+  "run": "local Chromium S-Structures index.html / product analysis Worker",
+  "diaphragm": {
+    "version": "p7-modal-rigid-diaphragm-v1",
+    "status": "available",
+    "applied": true,
+    "method": "exact-constraint-transformation",
+    "diaphragmCount": 3,
+    "diaphragmIds": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "fullDofCount": 360,
+    "reducedDofCount": 225,
+    "freeDofCount": 45,
+    "massReduction": "transpose(T)-M-T",
+    "massAuditHash": "cbb24c9470380472ca909ab66812d3a194bcacf88466304389171ba02e091918",
+    "massConservationPassed": true,
+    "stiffnessReduction": "transpose(T)-K-T"
+  },
+  "tolerancePct": 1.5,
+  "checks": [
+    {
+      "id": "SR2b-01",
+      "item": "1 차 모드 진동수",
+      "unit": "Hz",
+      "reference": 3.0592,
+      "actual": 3.059159462268925,
+      "errorPct": -0.0013251088871291117,
+      "passed": true
+    },
+    {
+      "id": "SR2b-02",
+      "item": "2 차 모드 진동수",
+      "unit": "Hz",
+      "reference": 3.1188,
+      "actual": 3.1187596802982025,
+      "errorPct": -0.0012927953635166745,
+      "passed": true
+    },
+    {
+      "id": "SR2b-03",
+      "item": "최상층 질량중심 U — CQC x",
+      "unit": "mm",
+      "reference": 26.2357,
+      "actual": 26.213916581799715,
+      "errorPct": -0.08302968169435765,
+      "passed": true
+    },
+    {
+      "id": "SR2b-04",
+      "item": "최상층 질량중심 U — SRSS x",
+      "unit": "mm",
+      "reference": 18.7249,
+      "actual": 18.709020716029492,
+      "errorPct": -0.08480303750892926,
+      "passed": true
+    },
+    {
+      "id": "SR2b-05",
+      "item": "최상층 질량중심 U — ABS x",
+      "unit": "mm",
+      "reference": 26.4744,
+      "actual": 26.452561893902494,
+      "errorPct": -0.08248763370465317,
+      "passed": true
+    },
+    {
+      "id": "SR2b-06",
+      "item": "최상층 질량중심 U — CQC y",
+      "unit": "mm",
+      "reference": 3.59156,
+      "actual": 3.589636437308026,
+      "errorPct": -0.053557860427611015,
+      "passed": true
+    },
+    {
+      "id": "SR2b-07",
+      "item": "최상층 질량중심 U — SRSS y",
+      "unit": "mm",
+      "reference": 18.7249,
+      "actual": 18.709020715851587,
+      "errorPct": -0.08480303845903592,
+      "passed": true
+    },
+    {
+      "id": "SR2b-08",
+      "item": "최상층 질량중심 U — ABS y",
+      "unit": "mm",
+      "reference": 26.4744,
+      "actual": 26.45256189356847,
+      "errorPct": -0.08248763496634393,
+      "passed": true
+    },
+    {
+      "id": "SR2b-09",
+      "item": "최상층 질량중심 R — CQC z",
+      "unit": "rad",
+      "reference": 0.000252,
+      "actual": 0.00025164326042604023,
+      "errorPct": -0.1415633229999047,
+      "passed": true
+    },
+    {
+      "id": "SR2b-10",
+      "item": "최상층 질량중심 R — SRSS z",
+      "unit": "rad",
+      "reference": 0.000252,
+      "actual": 0.000251643260407058,
+      "errorPct": -0.14156333053253478,
+      "passed": true
+    },
+    {
+      "id": "SR2b-11",
+      "item": "최상층 질량중심 R — ABS z",
+      "unit": "rad",
+      "reference": 0.000252,
+      "actual": 0.00025164326042674795,
+      "errorPct": -0.1415633227190738,
+      "passed": true
+    },
+    {
+      "id": "SR2b-12",
+      "item": "부재 1 축력 — CQC",
+      "unit": "kN",
+      "reference": 1243.19,
+      "actual": 1242.1636277762248,
+      "errorPct": -0.0825595623979658,
+      "passed": true
+    },
+    {
+      "id": "SR2b-13",
+      "item": "부재 1 축력 — SRSS",
+      "unit": "kN",
+      "reference": 892.091,
+      "actual": 891.3582614089989,
+      "errorPct": -0.08213720248282375,
+      "passed": true
+    },
+    {
+      "id": "SR2b-14",
+      "item": "부재 1 축력 — ABS",
+      "unit": "kN",
+      "reference": 1254.35,
+      "actual": 1253.3445776753579,
+      "errorPct": -0.0801548471034419,
+      "passed": true
+    },
+    {
+      "id": "SR2b-15",
+      "item": "부재 4 축력 — CQC",
+      "unit": "kN",
+      "reference": 865.179,
+      "actual": 864.475581154592,
+      "errorPct": -0.08130327312706465,
+      "passed": true
+    },
+    {
+      "id": "SR2b-16",
+      "item": "부재 4 축력 — SRSS",
+      "unit": "kN",
+      "reference": 620.838,
+      "actual": 620.3349009865765,
+      "errorPct": -0.08103547357337648,
+      "passed": true
+    },
+    {
+      "id": "SR2b-17",
+      "item": "부재 4 축력 — ABS",
+      "unit": "kN",
+      "reference": 872.963,
+      "actual": 872.2568894668402,
+      "errorPct": -0.08088665076981805,
+      "passed": true
+    },
+    {
+      "id": "SR2b-18",
+      "item": "부재 6 축력 — CQC",
+      "unit": "kN",
+      "reference": 536.1,
+      "actual": 535.6675620373559,
+      "errorPct": -0.08066367518078099,
+      "passed": true
+    },
+    {
+      "id": "SR2b-19",
+      "item": "부재 6 축력 — SRSS",
+      "unit": "kN",
+      "reference": 384.682,
+      "actual": 384.38712590772377,
+      "errorPct": -0.07665398752118024,
+      "passed": true
+    },
+    {
+      "id": "SR2b-20",
+      "item": "부재 6 축력 — ABS",
+      "unit": "kN",
+      "reference": 540.948,
+      "actual": 540.4892071410102,
+      "errorPct": -0.0848127470643778,
+      "passed": true
+    }
+  ],
+  "methods": {
+    "CQC": [
+      26.213916581799715,
+      3.589636437308026,
+      0.00025164326042604023,
+      1242.1636277762248,
+      864.475581154592,
+      535.6675620373559
+    ],
+    "SRSS": [
+      18.709020716029492,
+      18.709020715851587,
+      0.000251643260407058,
+      891.3582614089989,
+      620.3349009865765,
+      384.38712590772377
+    ],
+    "ABS": [
+      26.452561893902494,
+      26.45256189356847,
+      0.00025164326042674795,
+      1253.3445776753579,
+      872.2568894668402,
+      540.4892071410102
+    ],
+    "NRC10": [
+      26.452561893902494,
+      26.45256189356847,
+      0.00025164326042674795,
+      1253.3445776753579,
+      872.2568894668402,
+      540.4892071410102
+    ]
+  },
+  "methodColumns": [
+    "CM Ux (mm)",
+    "CM Uy (mm)",
+    "CM Rz (rad)",
+    "E1-0-0-0 N (kN)",
+    "E1-0-1-0 N (kN)",
+    "E1-0-0-1 N (kN)"
+  ],
+  "nrc10MatchesAbs": true
+}

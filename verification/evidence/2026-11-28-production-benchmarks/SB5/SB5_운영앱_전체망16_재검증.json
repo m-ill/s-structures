@@ -1,0 +1,229 @@
+{
+  "url": "https://m-ill.github.io/s-structures/index.html",
+  "commit": "14dc7dacaaba536616b3301f474db2e140b2a767",
+  "sourceHash": "9414691620531d06fbcb8d710fd813f8a4afbc412acc06df79cac0de44e60eb1",
+  "startedAt": "2026-11-28T06:27:08.245Z",
+  "tolerancePct": 2,
+  "cases": [
+    {
+      "file": "SB5_전체망16_2.json",
+      "sha256": "8d645b150d21aed6a0e22f8ad9805d297dcfbc7483569543da0e5e90b6b1cbe2",
+      "id": "SB5-full-2",
+      "nodes": 1377,
+      "elements": 1280,
+      "status": "review-required",
+      "summary": {
+        "ok": false,
+        "designBlocked": true,
+        "designBlockReason": "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED",
+        "designEligibility": {
+          "eligible": false,
+          "status": "blocked",
+          "source": "blocked-first-order-pdelta-screening",
+          "reason": "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+        },
+        "shellFemQualification": {
+          "status": "blocked",
+          "designTransferAllowed": false,
+          "blockers": [
+            "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+          ],
+          "byCombo": [
+            {
+              "comboId": "D_ONLY",
+              "elementCount": 1280,
+              "expectedElementCount": 1280,
+              "qualificationStatus": "blocked",
+              "designTransferAllowed": false,
+              "blockers": [
+                "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+              ]
+            }
+          ],
+          "equivalentShellCount": 0
+        },
+        "comboCount": 1,
+        "comboIds": [
+          "D_ONLY"
+        ],
+        "hasEnvelope": true,
+        "pDelta": false,
+        "pDeltaMethod": "off"
+      },
+      "comboOK": true,
+      "uz": -0.007508528401340797,
+      "method": [
+        "scaled-sparse-ldlt"
+      ],
+      "alpha": 0.012892390799005492,
+      "ref": 0.01297,
+      "errorPct": -0.5983747185389965,
+      "pass": true
+    },
+    {
+      "file": "SB5_전체망16_4.json",
+      "sha256": "55a53dff41a18b696506ae5fda82a4f478d2ec3adc453059f444e04cf8f4e1fb",
+      "id": "SB5-full-4",
+      "nodes": 1377,
+      "elements": 1280,
+      "status": "review-required",
+      "summary": {
+        "ok": false,
+        "designBlocked": true,
+        "designBlockReason": "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED",
+        "designEligibility": {
+          "eligible": false,
+          "status": "blocked",
+          "source": "blocked-first-order-pdelta-screening",
+          "reason": "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+        },
+        "shellFemQualification": {
+          "status": "blocked",
+          "designTransferAllowed": false,
+          "blockers": [
+            "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+          ],
+          "byCombo": [
+            {
+              "comboId": "D_ONLY",
+              "elementCount": 1280,
+              "expectedElementCount": 1280,
+              "qualificationStatus": "blocked",
+              "designTransferAllowed": false,
+              "blockers": [
+                "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+              ]
+            }
+          ],
+          "equivalentShellCount": 0
+        },
+        "comboCount": 1,
+        "comboIds": [
+          "D_ONLY"
+        ],
+        "hasEnvelope": true,
+        "pDelta": false,
+        "pDeltaMethod": "off"
+      },
+      "comboOK": true,
+      "uz": -0.0014934993269215006,
+      "method": [
+        "scaled-sparse-ldlt"
+      ],
+      "alpha": 0.002564387580565764,
+      "ref": 0.0026,
+      "errorPct": -1.3697084397783055,
+      "pass": true
+    },
+    {
+      "file": "SB5_전체망16_6.json",
+      "sha256": "ebed91165397c3bc9c879c2357397f4d24ea1bca09da3529e2edd8ffab58a02e",
+      "id": "SB5-full-6",
+      "nodes": 1377,
+      "elements": 1280,
+      "status": "review-required",
+      "summary": {
+        "ok": false,
+        "designBlocked": true,
+        "designBlockReason": "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED",
+        "designEligibility": {
+          "eligible": false,
+          "status": "blocked",
+          "source": "blocked-first-order-pdelta-screening",
+          "reason": "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+        },
+        "shellFemQualification": {
+          "status": "blocked",
+          "designTransferAllowed": false,
+          "blockers": [
+            "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+          ],
+          "byCombo": [
+            {
+              "comboId": "D_ONLY",
+              "elementCount": 1280,
+              "expectedElementCount": 1280,
+              "qualificationStatus": "blocked",
+              "designTransferAllowed": false,
+              "blockers": [
+                "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+              ]
+            }
+          ],
+          "equivalentShellCount": 0
+        },
+        "comboCount": 1,
+        "comboIds": [
+          "D_ONLY"
+        ],
+        "hasEnvelope": true,
+        "pDelta": false,
+        "pDeltaMethod": "off"
+      },
+      "comboOK": true,
+      "uz": -0.0024610572734855805,
+      "method": [
+        "scaled-sparse-ldlt"
+      ],
+      "alpha": 0.016902865889324045,
+      "ref": 0.01695,
+      "errorPct": -0.2780773491206756,
+      "pass": true
+    },
+    {
+      "file": "SB5_전체망16_8.json",
+      "sha256": "85a05a26965534b888ab55af85b8c68ea5ea54adbf83ab084e669b8672c963d6",
+      "id": "SB5-full-8",
+      "nodes": 1377,
+      "elements": 1280,
+      "status": "review-required",
+      "summary": {
+        "ok": false,
+        "designBlocked": true,
+        "designBlockReason": "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED",
+        "designEligibility": {
+          "eligible": false,
+          "status": "blocked",
+          "source": "blocked-first-order-pdelta-screening",
+          "reason": "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+        },
+        "shellFemQualification": {
+          "status": "blocked",
+          "designTransferAllowed": false,
+          "blockers": [
+            "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+          ],
+          "byCombo": [
+            {
+              "comboId": "D_ONLY",
+              "elementCount": 1280,
+              "expectedElementCount": 1280,
+              "qualificationStatus": "blocked",
+              "designTransferAllowed": false,
+              "blockers": [
+                "SHELL_MODEL_MESH_CONVERGENCE_REQUIRED"
+              ]
+            }
+          ],
+          "equivalentShellCount": 0
+        },
+        "comboCount": 1,
+        "comboIds": [
+          "D_ONLY"
+        ],
+        "hasEnvelope": true,
+        "pDelta": false,
+        "pDeltaMethod": "off"
+      },
+      "comboOK": true,
+      "uz": -0.0010415711664461418,
+      "method": [
+        "scaled-sparse-ldlt"
+      ],
+      "alpha": 0.00715364812119603,
+      "ref": 0.00725,
+      "errorPct": -1.328991431778903,
+      "pass": true
+    }
+  ]
+}

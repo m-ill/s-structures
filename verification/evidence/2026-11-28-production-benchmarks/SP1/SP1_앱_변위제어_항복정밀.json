@@ -1,0 +1,554 @@
+{
+  "format": "s-structures-product-book",
+  "version": 1,
+  "savedAt": "2026-11-28T05:55:24.240Z",
+  "activePageId": "page-1",
+  "fixtureVersion": null,
+  "pages": [
+    {
+      "id": "page-1",
+      "title": "Page 1",
+      "model": {
+        "schemaVersion": 6,
+        "units": {
+          "length": "m",
+          "force": "kN",
+          "moment": "kN.m",
+          "stress": "N/mm2",
+          "displacement": "mm"
+        },
+        "unitSystem": {
+          "version": "p2-t01-unit-system",
+          "internal": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "display": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "conversionAudit": []
+        },
+        "storyModel": {
+          "version": "p2-s4-story-model",
+          "source": "node-z",
+          "count": 1
+        },
+        "stories": [
+          {
+            "id": "ST1",
+            "name": "Story 1",
+            "index": 1,
+            "baseZ": 0,
+            "topZ": 0.6096,
+            "height": 0.6096,
+            "nodeIds": [
+              "T"
+            ],
+            "diaphragm": null
+          }
+        ],
+        "diaphragms": [],
+        "materials": [
+          {
+            "id": "MAT",
+            "E": 27303.238880946712,
+            "G": 9546.587021310037,
+            "density": 0,
+            "version": 1,
+            "kind": "custom"
+          }
+        ],
+        "sections": [
+          {
+            "id": "SEC",
+            "type": "direct",
+            "A": 0.13935456,
+            "Iy": 0.0024274616740991993,
+            "Iz": 0.0024274616740991993,
+            "J": 0.004854923348198399,
+            "version": 1
+          }
+        ],
+        "nodes": [
+          {
+            "id": "B",
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "support": "fixed"
+          },
+          {
+            "id": "T",
+            "x": 0,
+            "y": 0,
+            "z": 0.6095999999999999
+          }
+        ],
+        "members": [
+          {
+            "type": "frame",
+            "id": "C",
+            "behavior": "frame",
+            "n1": "B",
+            "n2": "T",
+            "matId": "MAT",
+            "secId": "SEC",
+            "localAxis": {
+              "refVector": [
+                1,
+                0,
+                0
+              ],
+              "roll": 0,
+              "strongAxis": "z"
+            },
+            "nonlinear": {
+              "formulation": "concentrated-plasticity",
+              "hinges": [
+                {
+                  "id": "C:i:z",
+                  "memberId": "C",
+                  "propertyId": "SP1-HINGE",
+                  "end": "i",
+                  "axis": "z",
+                  "source": {
+                    "mode": "benchmark-neutral-mapping"
+                  }
+                }
+              ]
+            },
+            "releases": {
+              "i": "rigid",
+              "j": "rigid"
+            }
+          }
+        ],
+        "foundationProperties": [],
+        "loads": [
+          {
+            "id": "G0",
+            "type": "nodal",
+            "node": "T",
+            "P": 0.0010000000034264182,
+            "direction": [
+              0,
+              0,
+              -1
+            ],
+            "case": "D"
+          }
+        ],
+        "loadCases": [
+          {
+            "id": "D",
+            "type": "dead",
+            "name": "Dead"
+          }
+        ],
+        "loadCombinations": [
+          {
+            "id": "GRAV",
+            "type": "service",
+            "purpose": "gravity-preload",
+            "factors": {
+              "D": 1
+            }
+          }
+        ],
+        "massSources": [],
+        "sourceRegistry": [],
+        "designBasis": {
+          "status": "unconfigured",
+          "codeSourceId": null,
+          "designMethod": null,
+          "unitSystem": null,
+          "fields": {},
+          "floorUsages": [],
+          "confirmedFields": []
+        },
+        "projectSetup": {
+          "version": "p7-m0-project-setup-v1",
+          "status": "load-setup-required",
+          "templateId": null,
+          "configuredAt": null,
+          "reviewedAt": null,
+          "warnings": []
+        },
+        "analysisCases": [
+          {
+            "id": "SP1-DISP",
+            "kind": "pushover",
+            "controlNodeId": "T",
+            "direction": "+x",
+            "gravityCombinationId": "GRAV",
+            "settings": {
+              "gravityCombinationId": "GRAV",
+              "direction": "+x",
+              "pattern": "uniform",
+              "control": "displacement",
+              "controlNodeId": "T",
+              "targetDisplacement": 0.00182808,
+              "steps": 24,
+              "referenceBaseShear": 355.85772922084,
+              "stopAtPostPeak": true,
+              "postPeakRatio": 0.8,
+              "eventAware": true,
+              "newton": {
+                "maxIterations": 30,
+                "lineSearch": true,
+                "convergence": {
+                  "forceAbsolute": 1e-7,
+                  "forceRelative": 1e-7,
+                  "momentAbsolute": 1e-7,
+                  "momentRelative": 1e-7,
+                  "displacementAbsolute": 1e-9,
+                  "displacementRelative": 1e-7,
+                  "rotationAbsolute": 1e-9,
+                  "rotationRelative": 1e-7,
+                  "energyAbsolute": 1e-10,
+                  "energyRelative": 1e-7
+                }
+              },
+              "gravity": {
+                "initialStep": 0.2,
+                "maxStep": 0.25,
+                "minStep": 0.00001,
+                "newton": {
+                  "maxIterations": 30,
+                  "lineSearch": true,
+                  "convergence": {
+                    "forceAbsolute": 1e-7,
+                    "forceRelative": 1e-7,
+                    "momentAbsolute": 1e-7,
+                    "momentRelative": 1e-7,
+                    "displacementAbsolute": 1e-9,
+                    "displacementRelative": 1e-7,
+                    "rotationAbsolute": 1e-9,
+                    "rotationRelative": 1e-7,
+                    "energyAbsolute": 1e-10,
+                    "energyRelative": 1e-7
+                  }
+                }
+              },
+              "fiberPmm": {
+                "useWorker": true,
+                "cacheEnabled": true
+              },
+              "maxIncrement": 0.00007617,
+              "initialIncrement": 0.00007617,
+              "arcLength": {
+                "enabled": false
+              }
+            },
+            "name": "Production Pushover",
+            "caseVersion": "p8-m10-product-case-v1",
+            "engineId": "p8-production-mdof-pushover",
+            "input": {},
+            "inputRefs": {
+              "gravityCombinationId": "GRAV",
+              "lateralPattern": {
+                "type": "uniform",
+                "direction": "+x"
+              }
+            },
+            "initialState": {
+              "policy": "zero",
+              "caseId": null,
+              "runRecordId": null,
+              "domainHash": null
+            },
+            "control": {
+              "type": "displacement",
+              "nodeId": "T",
+              "direction": "+x",
+              "targetDisplacement": 0.00182808
+            },
+            "solver": {
+              "execution": "worker-wasm-sparse"
+            },
+            "outputPolicy": {},
+            "qualificationRequest": "candidate",
+            "status": "not-run",
+            "lastRun": null,
+            "modelHash": null,
+            "domainHashes": {},
+            "formulation": {
+              "geometry": "objective-corotational-3d",
+              "material": "state-dependent-concentrated-hinge-or-distributed-fiber-plasticity-with-section-pmm",
+              "equilibrium": "current-step-mdof-consistent-tangent",
+              "control": "augmented-displacement-with-optional-crisfield-arc-length"
+            },
+            "productVersion": "p8-m10-product-case-v1",
+            "settingsHash": "18a6e0ca4dc31d6334041641"
+          }
+        ],
+        "analysisSettings": {
+          "analysisType": "linear_static",
+          "elementType": "3d_frame",
+          "shearDeformation": false,
+          "includeGeometricStiffness": false,
+          "includeSelfWeight": false,
+          "solverTolerance": 1e-10,
+          "memberStations": 21,
+          "includeFixedEndDeformation": true,
+          "validateBeforeSolve": true,
+          "pDeltaMaxIterations": 12,
+          "pDeltaTolerance": 0.0001,
+          "pDeltaMaxAmplification": 2.5,
+          "modalModeCount": 6,
+          "responseSpectrum": {
+            "enabled": true,
+            "dampingRatio": 0.05,
+            "scale": 9.80665,
+            "directions": [
+              "x",
+              "y"
+            ],
+            "points": [
+              {
+                "period": 0,
+                "sa": 0.4
+              },
+              {
+                "period": 5,
+                "sa": 0.4
+              }
+            ]
+          }
+        },
+        "analysisCriteria": {
+          "version": "p6-m0-analysis-criteria-v1",
+          "preset": "kds",
+          "criteria": {}
+        },
+        "nonlinearMaterials": [],
+        "nonlinearSections": [],
+        "hingeProperties": [
+          {
+            "id": "SP1-HINGE",
+            "modelId": "concentrated-rotational-hinge-v1",
+            "parameters": {
+              "backbone": {
+                "version": "p8-m4-hinge-backbone-v1",
+                "positive": [
+                  {
+                    "id": "A",
+                    "rotation": 0,
+                    "moment": 0,
+                    "state": "elastic",
+                    "acceptance": null
+                  },
+                  {
+                    "id": "B",
+                    "rotation": 0.0025,
+                    "moment": 162.69815379976802,
+                    "state": "yielded",
+                    "acceptance": null
+                  },
+                  {
+                    "id": "C",
+                    "rotation": 0.04,
+                    "moment": 216.93087173302402,
+                    "state": "capping",
+                    "acceptance": null
+                  },
+                  {
+                    "id": "D",
+                    "rotation": 0.055,
+                    "moment": 54.232717933256005,
+                    "state": "residual",
+                    "acceptance": null
+                  },
+                  {
+                    "id": "E",
+                    "rotation": 0.08,
+                    "moment": 54.232717933256005,
+                    "state": "failure",
+                    "acceptance": null
+                  }
+                ],
+                "negative": [
+                  {
+                    "id": "A",
+                    "rotation": 0,
+                    "moment": 0,
+                    "state": "elastic",
+                    "acceptance": null
+                  },
+                  {
+                    "id": "B",
+                    "rotation": 0.0025,
+                    "moment": 162.69815379976802,
+                    "state": "yielded",
+                    "acceptance": null
+                  },
+                  {
+                    "id": "C",
+                    "rotation": 0.04,
+                    "moment": 216.93087173302402,
+                    "state": "capping",
+                    "acceptance": null
+                  },
+                  {
+                    "id": "D",
+                    "rotation": 0.055,
+                    "moment": 54.232717933256005,
+                    "state": "residual",
+                    "acceptance": null
+                  },
+                  {
+                    "id": "E",
+                    "rotation": 0.08,
+                    "moment": 54.232717933256005,
+                    "state": "failure",
+                    "acceptance": null
+                  }
+                ],
+                "rotationDefinition": "joint-relative-to-member-face-local-axis",
+                "units": {
+                  "rotation": "rad",
+                  "moment": "kN-m"
+                },
+                "contentHash": "12e12bfea281e2daa32ad0db"
+              },
+              "hysteresis": {
+                "rule": "kinematic-masing"
+              },
+              "degradation": {
+                "strength": {
+                  "perCycle": 0,
+                  "perEnergy": 0,
+                  "minimumFactor": 0.05
+                },
+                "stiffness": {
+                  "perCycle": 0,
+                  "perEnergy": 0,
+                  "minimumFactor": 0.05
+                },
+                "referenceEnergy": 1
+              },
+              "regularization": {
+                "strategy": "diagnostic-only",
+                "minimumRatio": 1e-8,
+                "minimumAbsolute": 0
+              },
+              "integration": {
+                "maxSubsteps": 4096,
+                "rotationTolerance": 1e-12
+              },
+              "hingeLength": 0.0254,
+              "rotationDefinition": "joint-relative-to-member-face-local-axis",
+              "acceptance": [],
+              "pmm": null
+            },
+            "units": {
+              "rotation": "rad",
+              "moment": "kN-m",
+              "length": "m",
+              "energy": "kN-m-rad"
+            },
+            "qualification": "candidate",
+            "source": {
+              "type": "CSI-1-026-neutral-moment-scope",
+              "reference": "STRIX SP1 public benchmark",
+              "edition": null,
+              "clause": null,
+              "assumption": null,
+              "materialSnapshot": null,
+              "sectionSnapshot": null,
+              "reinforcementSnapshot": null,
+              "generatedAt": null,
+              "generatedBy": null,
+              "derivedFromPropertyId": null,
+              "pmmSourceId": null,
+              "axialRatio": null
+            },
+            "calibration": {
+              "status": "not-calibrated",
+              "referenceId": null,
+              "reviewedBy": null,
+              "reviewedAt": null,
+              "notes": null
+            },
+            "contentHash": "716800a59e0541efebf3ac1b"
+          }
+        ],
+        "linkProperties": [],
+        "timeHistoryFunctions": [],
+        "analysisStates": [],
+        "designParams": {
+          "global": {
+            "mode": "off",
+            "codeCompliance": false,
+            "defaultKy": 1,
+            "defaultKz": 1,
+            "defaultLbY": null,
+            "defaultLbZ": null,
+            "defaultDeflectionLimitTotal": 250,
+            "defaultDeflectionLimitLive": 360,
+            "defaultCompressionSlendernessLimit": 200,
+            "defaultTensionSlendernessLimit": 300,
+            "warnAtRatio": 0.7
+          },
+          "rc": {
+            "defaultCover": 0.05,
+            "defaultRebarFy": 400,
+            "defaultBeamRebarRatio": 0.01,
+            "defaultColumnRebarRatio": 0.015,
+            "minBeamRebarRatio": 0.002,
+            "minColumnRebarRatio": 0.01,
+            "maxColumnRebarRatio": 0.04,
+            "phiFlexure": 0.85,
+            "phiShear": 0.75,
+            "phiCompression": 0.65,
+            "warnAtRatio": 0.7
+          },
+          "members": {}
+        },
+        "designSettings": {
+          "method": "allowable_stress",
+          "defaultCheck": "elastic_stress_interaction"
+        },
+        "links": []
+      },
+      "strokes": [],
+      "images": []
+    }
+  ],
+  "signature": {
+    "version": 2,
+    "algorithm": "SHA-256",
+    "digest": "f7652dcc18fe60a9e4addbc3bcaf923af0fb254554a1ffdb6c70f6e5c3b1a4ad",
+    "schemaVersion": 6,
+    "nodeCount": 2,
+    "memberCount": 1,
+    "loadCount": 1,
+    "loadCaseCount": 1,
+    "combinationCount": 1,
+    "nodeIds": [
+      "B",
+      "T"
+    ],
+    "memberIds": [
+      "C"
+    ],
+    "loadIds": [
+      "G0"
+    ],
+    "bounds": {
+      "minX": 0,
+      "maxX": 0,
+      "minY": 0,
+      "maxY": 0,
+      "minZ": 0,
+      "maxZ": 0.6095999999999999
+    }
+  }
+}
