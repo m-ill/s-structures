@@ -10,6 +10,12 @@ assert.ok(th1First.convergence.every((row) => row.representativeOrder >= 1.95));
 
 const sp1 = await runSp1();
 assert.equal(sp1.status, 'PASS', JSON.stringify({ reason: sp1.reason, probes: sp1.probes }, null, 2));
+for (const id of ['SP1-YIELD-DISPLACEMENT', 'SP1-YIELD-ROTATION', 'SP1-PEAK-DISPLACEMENT',
+  'SP1-PEAK-ROTATION', 'SP1-PREPEAK-SELF-CONSISTENCY']) {
+  assert.equal(sp1.probes.find(probe => probe.id === id)?.passed, true, id);
+}
+assert.ok(sp1.selfConsistency.length > 0);
+assert.ok(sp1.selfConsistency.every(row => row.baseShear > 0 && row.baseShear < 80 && row.elasticDisplacement > 0));
 
 console.log(JSON.stringify({
   ok: true,

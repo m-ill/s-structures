@@ -391,9 +391,43 @@ export function runTh1() {
   });
 }
 
-export async function runSp1() {
-  const unit = sp1Units();
-  const targetLambda = 0.95;
+const SP1_IN_TO_M = 0.0254;
+const SP1_KIP_TO_KN = 4.4482216152605;
+const SP1_KIP_IN_TO_KNM = SP1_KIP_TO_KN * SP1_IN_TO_M;
+
+// The published input is coherent kip/in. The model API expects m, kN and MPa.
+function sp1MetricModel(source) {
+  const model = structuredClone(source);
+  for (const node of model.nodes) {
+    for (const key of ['x', 'y', 'z']) node[key] *= SP1_IN_TO_M;
+  }
+  for (const mat of model.materials) {
+    const ksiToMPa = SP1_KIP_TO_KN / (1000 * SP1_IN_TO_M ** 2);
+    mat.E *= ksiToMPa;
+    mat.G *= ksiToMPa;
+  }
+  for (const section of model.sections) {
+    section.A *= SP1_IN_TO_M ** 2;
+    for (const key of ['Iy', 'Iz', 'J']) section[key] *= SP1_IN_TO_M ** 4;
+  }
+  for (const load of model.loads) load.P *= SP1_KIP_TO_KN;
+  model.hingeProperties = model.hingeProperties.map(property => {
+    const parameters = property.parameters;
+    const backbone = parameters.backbone;
+    const convertSide = side => side.map(point => ({ ...point, moment: point.moment * SP1_KIP_IN_TO_KNM }));
+    return createHingeProperty({
+      ...property,
+      units: { rotation: 'rad', moment: 'kN-m', length: 'm' },
+      parameters: {
+        ...parameters, hingeLength: parameters.hingeLength * SP1_IN_TO_M,
+        backbone: { positive: convertSide(backbone.positive), negative: convertSide(backbone.negative) },
+      },
+    });
+  });
+  return model;
+}
+
+function sp1DefaultInput(unit, targetLambda) {
   const property = createHingeProperty({
     id: 'SP1-HINGE',
     qualification: 'candidate',
@@ -417,74 +451,76 @@ export async function runSp1() {
     initialState: { policy: 'zero' },
     control: { type: 'load', nodeId: 'T', direction: '+x' },
   };
-  const result = await runProductionPushover(model, analysisCase, {
+  return { model, analysisCase, targetLambda, unitSystem: 'kip,in,rad', referenceBaseShear: 80, initialLoadIncrement: 0.05 };
+}
+
+async function solveSp1Input(input) {
+  if (input.unitSystem !== 'kip,in,rad') throw new Error('SP1 verification requires kip,in,rad input.');
+  return runProductionPushover(sp1MetricModel(input.model), input.analysisCase, {
     backend: createDenseReferenceBackend({ limit: 300 }),
-    production: false,
-    includeInternal: true,
-    fiberPmm: false,
-    gravityCombinationId: 'GRAV',
-    controlNodeId: 'T',
-    direction: '+x',
-    pattern: 'uniform',
-    referenceBaseShear: unit.mc / unit.length,
-    controlStrategy: 'load',
-    targetLambda,
-    initialLoadIncrement: 0.19,
-    minIncrement: 1e-8,
-    eventAware: false,
-    gravity: { initialStep: 0.5, maxStep: 0.5, newton: strictNewton() },
-    newton: strictNewton(),
+    production: false, includeInternal: true, fiberPmm: false,
+    gravityCombinationId: 'GRAV', controlNodeId: 'T', direction: '+x', pattern: 'uniform',
+    referenceBaseShear: input.referenceBaseShear * SP1_KIP_TO_KN, controlStrategy: 'load',
+    targetLambda: input.targetLambda, initialLoadIncrement: input.initialLoadIncrement,
+    minIncrement: 1e-8, eventAware: false,
+    gravity: { initialStep: 0.5, maxStep: 0.5, newton: strictNewton() }, newton: strictNewton(),
   });
-  if (!result.ok) return blockedCase('SP1', result.reason || 'PRODUCTION_PUSHOVER_FAILED', { result });
-  const ascending = (result.steps || []).filter((row) => row.baseShear >= -1e-10 && row.baseShear <= unit.mc / unit.length * 1.001);
-  const selfConsistency = ascending.map((row) => {
-    const moment = row.baseShear * unit.length;
-    const recoveredHinge = row.hinges?.[0] || null;
-    const hingeRotation = interpolateBackboneRotation(Math.abs(recoveredHinge?.moment ?? moment), unit);
-    const expected = unit.length * hingeRotation;
-    return {
-      step: row.step,
-      baseShear: row.baseShear,
-      baseMoment: moment,
-      controlDisplacement: row.controlDisplacement,
-      expectedDisplacement: expected,
-      errorPct: signedRelativeErrorPct(row.controlDisplacement, expected),
-      recoveredHingeMoment: recoveredHinge?.moment ?? null,
-      momentEquilibriumErrorPct: recoveredHinge ? signedRelativeErrorPct(Math.abs(recoveredHinge.moment), Math.abs(moment)) : null,
-      recoveredHingeRotation: recoveredHinge?.rotation ?? null,
-    };
+}
+
+export async function runSp1(inputs = {}) {
+  const unit = sp1Units();
+  const yieldRun = await solveSp1Input(inputs.yieldInput ?? sp1DefaultInput(unit, 0.75));
+  const peakRun = await solveSp1Input(inputs.peakInput ?? sp1DefaultInput(unit, 1));
+  for (const run of [yieldRun, peakRun]) {
+    if (!run.ok) return blockedCase('SP1', run.reason || 'PRODUCTION_PUSHOVER_FAILED', { result: run });
+  }
+  const selfConsistency = [];
+  for (const row of peakRun.steps) {
+    const loadKip = row.baseShear / SP1_KIP_TO_KN;
+    if (loadKip <= 0 || loadKip >= unit.mc / unit.length - 1e-10) continue;
+    const moment = loadKip * unit.length;
+    const elastic = loadKip * unit.length ** 3 / (3 * unit.elasticEI);
+    const expected = elastic + unit.length * interpolateBackboneRotation(moment, unit);
+    const actual = row.controlDisplacement / SP1_IN_TO_M;
+    selfConsistency.push({
+      step: row.step, baseShear: loadKip, baseMoment: moment, elasticDisplacement: elastic,
+      controlDisplacement: actual, expectedDisplacement: expected, errorPct: signedRelativeErrorPct(actual, expected),
+    });
+  }
+  const worst = selfConsistency.length
+    ? selfConsistency.reduce((a, b) => Math.abs(a.errorPct) >= Math.abs(b.errorPct) ? a : b).errorPct
+    : NaN;
+  const yieldStep = yieldRun.steps.at(-1);
+  const peakStep = peakRun.steps.at(-1);
+  const momentErrors = peakRun.steps.filter(row => row.baseShear > 0).map(row => {
+    const expected = row.baseShear * unit.length * SP1_IN_TO_M;
+    return Math.abs(signedRelativeErrorPct(Math.abs(row.hinges[0]?.moment), expected));
   });
-  const worst = selfConsistency.reduce((current, row) => Math.abs(row.errorPct) > Math.abs(current.errorPct) ? row : current, { errorPct: 0 });
-  const worstEquilibrium = selfConsistency.reduce((current, row) => Math.abs(row.momentEquilibriumErrorPct) > Math.abs(current.momentEquilibriumErrorPct) ? row : current, { momentEquilibriumErrorPct: 0 });
+  const maximumMomentError = Math.max(...momentErrors);
+  const relativeProbe = (id, actual, reference, units) => ({
+    id, actual, reference, unit: units, tolerance: { type: 'relative-pct', value: 1 },
+    passed: Math.abs(signedRelativeErrorPct(actual, reference)) <= 1,
+  });
   const probes = [
-    {
-      id: 'SP1-PREPEAK-SELF-CONSISTENCY', actual: worst.errorPct, reference: 0, unit: '%',
-      tolerance: { type: 'absolute', value: 1 }, passed: Math.abs(worst.errorPct) <= 1,
-    },
-    {
-      id: 'SP1-LOAD-TARGET', actual: result.steps.at(-1)?.baseShear, reference: targetLambda * unit.mc / unit.length, unit: 'kip',
-      tolerance: { type: 'relative-pct', value: 1 }, passed: Math.abs(signedRelativeErrorPct(result.steps.at(-1)?.baseShear, targetLambda * unit.mc / unit.length)) <= 1,
-    },
-    {
-      id: 'SP1-HARDENING-REACHED', actual: Math.abs(result.steps.at(-1)?.hinges?.[0]?.moment || 0), reference: unit.my, unit: 'kip-in',
-      tolerance: { type: 'minimum', value: unit.my }, passed: Math.abs(result.steps.at(-1)?.hinges?.[0]?.moment || 0) > unit.my,
-    },
-    {
-      id: 'SP1-MOMENT-EQUILIBRIUM', actual: worstEquilibrium.momentEquilibriumErrorPct, reference: 0, unit: '%',
-      tolerance: { type: 'absolute', value: 1 }, passed: Math.abs(worstEquilibrium.momentEquilibriumErrorPct) <= 1,
-    },
+    relativeProbe('SP1-YIELD-DISPLACEMENT', yieldStep.controlDisplacement * 1000, 1.8281, 'mm'),
+    relativeProbe('SP1-YIELD-ROTATION', Math.abs(yieldStep.hinges[0]?.rotation), 0.00250003, 'rad'),
+    relativeProbe('SP1-PEAK-DISPLACEMENT', peakStep.controlDisplacement * 1000, 24.7894, 'mm'),
+    relativeProbe('SP1-PEAK-ROTATION', Math.abs(peakStep.hinges[0]?.rotation), 0.04, 'rad'),
+    { id: 'SP1-PREPEAK-SELF-CONSISTENCY', actual: worst, reference: 0, unit: '%',
+      tolerance: { type: 'absolute', value: 1 }, passed: Math.abs(worst) <= 1 },
+    relativeProbe('SP1-YIELD-LOAD-TARGET', yieldStep.baseShear / SP1_KIP_TO_KN, 60, 'kip'),
+    relativeProbe('SP1-LOAD-TARGET', peakStep.baseShear / SP1_KIP_TO_KN, 80, 'kip'),
+    { id: 'SP1-HARDENING-REACHED', actual: Math.abs(peakStep.hinges[0]?.moment) / SP1_KIP_IN_TO_KNM,
+      reference: unit.my, unit: 'kip-in', tolerance: { type: 'minimum', value: unit.my },
+      passed: Math.abs(peakStep.hinges[0]?.moment) > unit.my * SP1_KIP_IN_TO_KNM },
+    { id: 'SP1-MOMENT-EQUILIBRIUM', actual: maximumMomentError,
+      reference: 0, unit: '%', tolerance: { type: 'absolute', value: 1 }, passed: maximumMomentError <= 1 },
   ];
   return completedCase('SP1', {
     formulation: 'production corotational 3D frame with concentrated base moment hinge',
     model: { lengthIn: unit.length, elasticEIKipIn2: unit.elasticEI, myKipIn: unit.my, mcKipIn: unit.mc, mrKipIn: unit.mr },
-    result: {
-      termination: result.termination,
-      summary: result.summary,
-      control: result.control,
-      steps: result.steps,
-    },
-    selfConsistency,
-    probes,
+    result: { units: 'kN,m,rad', termination: peakRun.termination, summary: peakRun.summary, control: peakRun.control, steps: peakRun.steps },
+    selfConsistency, probes,
   });
 }
 
@@ -497,8 +533,8 @@ function sp1Units() {
     my: 1440,
     mc: 1920,
     mr: 480,
-    thetaB: 0.00768,
-    thetaC: 0.040353,
+    thetaB: 0.0025,
+    thetaC: 0.04,
     thetaD: 0.055,
     thetaE: 0.08,
   };
@@ -530,7 +566,7 @@ function sp1Model(unit, property) {
     materials: [{ id: 'MAT', E: unit.e * 1.1, G: unit.e / 2.6, density: 0 }],
     sections: [{ id: 'SEC', type: 'direct', A: area, Iy: unit.inertia, Iz: unit.inertia, J: 2 * unit.inertia }],
     hingeProperties: [property],
-    loads: [{ id: 'G0', type: 'nodal', node: 'T', P: 10, direction: [0, 0, -1], case: 'D' }],
+    loads: [{ id: 'G0', type: 'nodal', node: 'T', P: 0.00022480894387, direction: [0, 0, -1], case: 'D' }],
     loadCases: [{ id: 'D', type: 'dead', name: 'Dead' }],
     loadCombinations: [{ id: 'GRAV', type: 'service', purpose: 'gravity-preload', factors: { D: 1 } }],
     nonlinearMaterials: [], nonlinearSections: [], linkProperties: [], timeHistoryFunctions: [], analysisStates: [],
@@ -539,9 +575,6 @@ function sp1Model(unit, property) {
 }
 
 function interpolateBackboneRotation(moment, unit) {
-  const points = [
-    [0, 0], [unit.my, unit.thetaB], [unit.mc, unit.thetaC], [unit.mr, unit.thetaD],
-  ];
   if (moment <= unit.my) return moment / unit.my * unit.thetaB;
   if (moment <= unit.mc) return unit.thetaB + (moment - unit.my) / (unit.mc - unit.my) * (unit.thetaC - unit.thetaB);
   return unit.thetaC;

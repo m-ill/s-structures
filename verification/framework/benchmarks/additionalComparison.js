@@ -59,7 +59,7 @@ export async function runSp1EquivalentCriterion() {
     comparisonKind: 'EQUIVALENT_PUBLIC_GATE',
     quantity: 'maximum absolute pre-peak self-consistency error',
     unit: '%',
-    strix: 0.00076916,
+    strix: 0.00102643, // Magnitude of the signed error in KSEA table 2-21.
     referenceLimit: limitPct,
     sStructures: actualAbsPct,
     limitUtilizationPct: 100 * actualAbsPct / limitPct,
