@@ -54,6 +54,7 @@ export function buildDetailedReportData(model, analysis, options = {}) {
       limitations: defaultKdsCombinationLimitations(),
     },
     model: summarizeModel(model),
+    geometry: modelGeometry(model),
     loadDerivation: summarizeLoadDerivation(model),
     loadCases,
     combinations,
@@ -262,6 +263,21 @@ export function summarizeModel(model) {
   };
 }
 
+
+export function modelGeometry(model) {
+  const points = (model?.nodes || []).filter(n => [n.x, n.y, n.z].every(Number.isFinite));
+  const supports = points.filter(n => (n.support && n.support !== 'free') || n.fix?.some(Boolean));
+  return {
+    points: points.map(({id, x, y, z}) => ({id, x, y, z})),
+    lines: (model?.members || []).map(m => [m.n1, m.n2]),
+    faces: [...(model?.shells || []), ...(model?.slabs || []).filter(s => s.type === 'shell')]
+      .map(s => s.nodeIds || (s.nodes || []).map(n => n.id ?? n)),
+    supports: supports.map(n => [n.id, n.support || 'custom', n.fix?.map(v => v ? 1 : 0).join(' ') || '—']),
+    materials: (model?.materials || []).map(m => [m.id, m.name, m.E ?? m.elastic?.E, m.G ?? m.elastic?.G]),
+    sections: (model?.sections || []).map(s => [s.id, s.name, s.A ?? s.properties?.A,
+      s.Iy ?? s.properties?.Iy, s.Iz ?? s.properties?.Iz]),
+  };
+}
 
 export function modelBounds(model) {
   const nodes = model?.nodes || [];

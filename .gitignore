@@ -44,3 +44,7 @@ output/review-20260907/
 output/legacy/
 output/docx/
 output/reports/
+reports/opensees/report.aux
+reports/opensees/report.log
+reports/opensees/report.out
+verification/opensees/__pycache__/

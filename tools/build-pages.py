@@ -32,6 +32,13 @@ identity = {
 roots = {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'LICENSE.txt', 'docs/releases/DEVELOPMENT_PREVIEW.md'}
 extensions = {'.js', '.mjs', '.json', '.html', '.css', '.wasm', '.svg', '.md', '.txt', '.csv'}
 font_assets = {'assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json'}
+review_assets = {
+    'reports/opensees/' + name for name in
+    ('index.html', 'report.js', 'report.css', 'report.pdf', 'report.tex', 'cases.json')
+} | {
+    'verification/opensees/' + name for name in
+    ('run.py', 'frame_cases.py', 'membrane_cases.py', 'plate-inputs.json', 'results.json')
+}
 files = {}
 with tarfile.open(fileobj=io.BytesIO(git(
         '-c', 'core.autocrlf=false', '-c', 'core.eol=lf',
@@ -40,7 +47,10 @@ with tarfile.open(fileobj=io.BytesIO(git(
         path = PurePosixPath(item.name)
         allowed = item.name in roots or item.name in font_assets or item.name.startswith(('src/', 'docs/user-manual/'))
         private = any(p in {'data', 'secrets', 'tmp', 'node_modules', '__pycache__'} for p in path.parts)
-        if item.isfile() and allowed and not private and (path.suffix.lower() in extensions or item.name in font_assets):
+        review_file = (item.name in review_assets
+                       or (str(path.parent) == 'reports/opensees/figures' and path.suffix == '.jpg')
+                       or (str(path.parent) == 'verification/opensees/models' and path.suffix == '.json'))
+        if item.isfile() and not private and (review_file or (allowed and (path.suffix.lower() in extensions or item.name in font_assets))):
             files[item.name] = archive.extractfile(item).read()
 required = {
     'index.html', 'src/ui/indexBridge.js', 'src/ui/webmcp/register.js',
@@ -49,6 +59,7 @@ required = {
     'src/nonlinear/equilibrium/backends/phase8_solver.wasm',
 }
 required |= font_assets
+required |= review_assets
 if not required <= files.keys():
     raise SystemExit(f'Missing required browser assets: {sorted(required - files.keys())}')
 validate_pages_assets(files)

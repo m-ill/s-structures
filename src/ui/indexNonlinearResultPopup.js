@@ -1,4 +1,5 @@
 import { installFloatingPanel } from './floatingPanel.js';
+import { resultEvidence } from './resultEvidence.js';
 
 export const NONLINEAR_RESULT_POPUP_VERSION = 'p8-m10-nonlinear-result-popup-v1';
 
@@ -344,6 +345,11 @@ function renderResponse(doc, bridge, state, job, api) {
   }));
   if (points.length) section.appendChild(stepScrubber(doc, points, state.step, api));
   const selected = points[state.step] || curve.data?.selected;
+  if (Number.isFinite(selected?.controlDisplacement)) {
+    const value = selected.controlDisplacement;
+    section.appendChild(resultEvidence(doc, '제어변위 추출 및 단위 환산',
+      `단계 ${selected.step} · 제어변위 = ${value} m × 1000 = ${value*1000} mm · 원출력 capacity.points[${state.step}].controlDisplacement`));
+  }
   section.appendChild(metricGrid(doc, [
     ['Step', selected?.step ?? '-'],
     ['제어변위', formatNumber(selected?.controlDisplacement)],

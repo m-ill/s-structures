@@ -1,0 +1,434 @@
+[
+  {
+    "nodes": [
+      {
+        "id": "B00",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "support": "fixed"
+      },
+      {
+        "id": "M00",
+        "x": 0,
+        "y": 0,
+        "z": 10,
+        "mass": [
+          0.008942,
+          0.008942,
+          0.008942,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "T00",
+        "x": 0,
+        "y": 0,
+        "z": 18.625,
+        "mass": [
+          0.02536,
+          0.02536,
+          0.02536,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "B10",
+        "x": 27.25,
+        "y": 0,
+        "z": 0,
+        "support": "fixed"
+      },
+      {
+        "id": "M10",
+        "x": 27.25,
+        "y": 0,
+        "z": 10,
+        "mass": [
+          0.008942,
+          0.008942,
+          0.008942,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "T10",
+        "x": 27.25,
+        "y": 0,
+        "z": 18.625,
+        "mass": [
+          0.02536,
+          0.02536,
+          0.02536,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "B11",
+        "x": 27.25,
+        "y": 17.25,
+        "z": 0,
+        "support": "fixed"
+      },
+      {
+        "id": "M11",
+        "x": 27.25,
+        "y": 17.25,
+        "z": 10,
+        "mass": [
+          0.008942,
+          0.008942,
+          0.008942,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "T11",
+        "x": 27.25,
+        "y": 17.25,
+        "z": 18.625,
+        "mass": [
+          0.02536,
+          0.02536,
+          0.02536,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "B01",
+        "x": 0,
+        "y": 17.25,
+        "z": 0,
+        "support": "fixed"
+      },
+      {
+        "id": "M01",
+        "x": 0,
+        "y": 17.25,
+        "z": 10,
+        "mass": [
+          0.008942,
+          0.008942,
+          0.008942,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "T01",
+        "x": 0,
+        "y": 17.25,
+        "z": 18.625,
+        "mass": [
+          0.02536,
+          0.02536,
+          0.02536,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "TX1F",
+        "x": 8.625,
+        "y": 0,
+        "z": 18.625,
+        "mass": [
+          0.008942,
+          0.008942,
+          0.008942,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "TX2F",
+        "x": 18.625,
+        "y": 0,
+        "z": 18.625,
+        "mass": [
+          0.008942,
+          0.008942,
+          0.008942,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "TX1B",
+        "x": 8.625,
+        "y": 17.25,
+        "z": 18.625,
+        "mass": [
+          0.008942,
+          0.008942,
+          0.008942,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "TX2B",
+        "x": 18.625,
+        "y": 17.25,
+        "z": 18.625,
+        "mass": [
+          0.008942,
+          0.008942,
+          0.008942,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "TY1R",
+        "x": 27.25,
+        "y": 8.625,
+        "z": 18.625,
+        "mass": [
+          0.008942,
+          0.008942,
+          0.008942,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "TY1L",
+        "x": 0,
+        "y": 8.625,
+        "z": 18.625,
+        "mass": [
+          0.008942,
+          0.008942,
+          0.008942,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "members": [
+      {
+        "id": "P1",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "B00",
+        "n2": "M00",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P2",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "M00",
+        "n2": "T00",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P3",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "B10",
+        "n2": "M10",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P4",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "M10",
+        "n2": "T10",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P5",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "B11",
+        "n2": "M11",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P6",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "M11",
+        "n2": "T11",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P7",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "B01",
+        "n2": "M01",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P8",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "M01",
+        "n2": "T01",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P9",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "T00",
+        "n2": "TX1F",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P10",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "TX1F",
+        "n2": "TX2F",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P11",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "TX2F",
+        "n2": "T10",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P12",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "T01",
+        "n2": "TX1B",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P13",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "TX1B",
+        "n2": "TX2B",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P14",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "TX2B",
+        "n2": "T11",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P15",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "T10",
+        "n2": "TY1R",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P16",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "TY1R",
+        "n2": "T11",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P17",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "T00",
+        "n2": "TY1L",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      },
+      {
+        "id": "P18",
+        "type": "frame",
+        "behavior": "frame",
+        "n1": "TY1L",
+        "n2": "T01",
+        "matId": "STEEL",
+        "secId": "PIPE",
+        "shearDeformation": true
+      }
+    ],
+    "materials": [
+      {
+        "id": "STEEL",
+        "E": 27900,
+        "G": 10730.76923076923,
+        "density": 0
+      }
+    ],
+    "sections": [
+      {
+        "id": "PIPE",
+        "type": "direct",
+        "A": 1.0745315016779304,
+        "Ay": 0.5372657508389652,
+        "Az": 0.5372657508389652,
+        "Iy": 0.6657470795452824,
+        "Iz": 0.6657470795452824,
+        "J": 1.331494159090565
+      }
+    ],
+    "diaphragms": [],
+    "loads": []
+  }
+]

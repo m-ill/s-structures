@@ -1,0 +1,356 @@
+[
+  {
+    "nodes": [
+      {
+        "id": "0-0",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "support": "fixed",
+        "mass": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "0-2",
+        "x": 6.096,
+        "y": 0,
+        "z": 0,
+        "support": "fixed",
+        "mass": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "1-0",
+        "x": 0,
+        "y": 0,
+        "z": 3.048,
+        "support": "custom",
+        "fix": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "mass": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "1-1",
+        "x": 3.048,
+        "y": 0,
+        "z": 3.048,
+        "support": "custom",
+        "fix": [
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "mass": [
+          181.50145204944812,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "1-2",
+        "x": 6.096,
+        "y": 0,
+        "z": 3.048,
+        "support": "custom",
+        "fix": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "mass": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "2-0",
+        "x": 0,
+        "y": 0,
+        "z": 6.096,
+        "support": "custom",
+        "fix": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "mass": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "2-1",
+        "x": 3.048,
+        "y": 0,
+        "z": 6.096,
+        "support": "custom",
+        "fix": [
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "mass": [
+          90.75072602472406,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "2-2",
+        "x": 6.096,
+        "y": 0,
+        "z": 6.096,
+        "support": "custom",
+        "fix": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "mass": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "members": [
+      {
+        "id": "C10",
+        "type": "frame",
+        "n1": "0-0",
+        "n2": "1-0",
+        "matId": "MAT",
+        "secId": "LOW",
+        "localAxis": {
+          "roll": 0,
+          "strongAxis": "z"
+        },
+        "releases": {
+          "i": "rigid",
+          "j": "rigid"
+        },
+        "shearDeformation": false
+      },
+      {
+        "id": "B11",
+        "type": "frame",
+        "n1": "1-0",
+        "n2": "1-1",
+        "matId": "MAT",
+        "secId": "LOW",
+        "localAxis": {
+          "roll": 0,
+          "strongAxis": "z"
+        },
+        "releases": {
+          "i": "rigid",
+          "j": "rigid"
+        },
+        "shearDeformation": false
+      },
+      {
+        "id": "C12",
+        "type": "frame",
+        "n1": "0-2",
+        "n2": "1-2",
+        "matId": "MAT",
+        "secId": "LOW",
+        "localAxis": {
+          "roll": 0,
+          "strongAxis": "z"
+        },
+        "releases": {
+          "i": "rigid",
+          "j": "rigid"
+        },
+        "shearDeformation": false
+      },
+      {
+        "id": "B12",
+        "type": "frame",
+        "n1": "1-1",
+        "n2": "1-2",
+        "matId": "MAT",
+        "secId": "LOW",
+        "localAxis": {
+          "roll": 0,
+          "strongAxis": "z"
+        },
+        "releases": {
+          "i": "rigid",
+          "j": "rigid"
+        },
+        "shearDeformation": false
+      },
+      {
+        "id": "C20",
+        "type": "frame",
+        "n1": "1-0",
+        "n2": "2-0",
+        "matId": "MAT",
+        "secId": "SEC",
+        "localAxis": {
+          "roll": 0,
+          "strongAxis": "z"
+        },
+        "releases": {
+          "i": "rigid",
+          "j": "rigid"
+        },
+        "shearDeformation": false
+      },
+      {
+        "id": "B21",
+        "type": "frame",
+        "n1": "2-0",
+        "n2": "2-1",
+        "matId": "MAT",
+        "secId": "SEC",
+        "localAxis": {
+          "roll": 0,
+          "strongAxis": "z"
+        },
+        "releases": {
+          "i": "rigid",
+          "j": "rigid"
+        },
+        "shearDeformation": false
+      },
+      {
+        "id": "C22",
+        "type": "frame",
+        "n1": "1-2",
+        "n2": "2-2",
+        "matId": "MAT",
+        "secId": "SEC",
+        "localAxis": {
+          "roll": 0,
+          "strongAxis": "z"
+        },
+        "releases": {
+          "i": "rigid",
+          "j": "rigid"
+        },
+        "shearDeformation": false
+      },
+      {
+        "id": "B22",
+        "type": "frame",
+        "n1": "2-1",
+        "n2": "2-2",
+        "matId": "MAT",
+        "secId": "SEC",
+        "localAxis": {
+          "roll": 0,
+          "strongAxis": "z"
+        },
+        "releases": {
+          "i": "rigid",
+          "j": "rigid"
+        },
+        "shearDeformation": false
+      }
+    ],
+    "materials": [
+      {
+        "id": "MAT",
+        "version": 1,
+        "name": "Benchmark elastic",
+        "E": 20684.271879504002,
+        "G": 8618.446616460002,
+        "density": 0,
+        "Fy": 1000000000,
+        "Fu": 1000000000
+      }
+    ],
+    "sections": [
+      {
+        "id": "SEC",
+        "version": 1,
+        "name": "Benchmark section",
+        "type": "direct",
+        "A": 6.4516,
+        "Iy": 0.00041623142559999994,
+        "Iz": 0.00041623142559999994,
+        "J": 0.00041623142559999994,
+        "Ay": 5.376333333333334,
+        "Az": 5.376333333333334,
+        "Zy": 1,
+        "Zz": 1
+      },
+      {
+        "id": "LOW",
+        "version": 1,
+        "name": "Benchmark section",
+        "type": "direct",
+        "A": 6.4516,
+        "Iy": 0.0008324628511999999,
+        "Iz": 0.0008324628511999999,
+        "J": 0.00041623142559999994,
+        "Ay": 5.376333333333334,
+        "Az": 5.376333333333334,
+        "Zy": 1,
+        "Zz": 1
+      }
+    ],
+    "diaphragms": [],
+    "loads": []
+  }
+]

@@ -1,4 +1,6 @@
 import {REPORT_FONT_CSS} from './reportContract.js';
+import {renderModelGeometry} from './modelGeometry.js';
+import {renderMemberFormulaEvidence} from './memberFormulaEvidence.js';
 import { buildCalculationPackageData, CALCULATION_PACKAGE_VERSION } from '../compute/product/calculationPackageData.js';
 import { escapeHtml, formatDriftRatio as driftRatio, formatForce as force, formatLength as length, formatNumber as fmt, formatRatio as ratio, formatTraceInputs as traceInputs, formatTraceValue as traceValue, renderMetricGrid as metricGrid, renderTable as table, stripTrailingLineWhitespace } from './reportFormat.js';
 
@@ -20,6 +22,8 @@ export function renderCalculationPackageHtml(pkg) {
   <title>${escapeHtml(pkg.title)}</title>
   <style>${REPORT_FONT_CSS}
     @page{size:A4;margin:16mm 14mm}
+    .member-formula summary{color:#005596;cursor:pointer}
+    @media print{.member-formula::details-content{display:block;content-visibility:visible}}
     body{font:12px/1.45 SStructuresSans,sans-serif;color:#182736;margin:0;background:#edf2f6}
     main{max-width:980px;margin:0 auto;background:white;min-height:100vh}
     section{padding:24px 28px;border-bottom:1px solid #e1e8ef}
@@ -66,6 +70,7 @@ export function renderCalculationPackageHtml(pkg) {
 
   <section id="basis" class="page-break">
     <h2>Design Basis And Loads</h2>
+    ${renderModelGeometry(d.geometry)}
     ${metricGrid([
       ['Nodes', d.model.nodeCount],
       ['Members', d.model.memberCount],
@@ -263,6 +268,7 @@ export function renderCalculationPackageHtml(pkg) {
       row.formulaTrace.length,
       row.actionItems.join('; '),
     ]))}
+    ${renderMemberFormulaEvidence(d.memberDesignTrace.rows)}
   </section>
 
   <section id="detailing" class="page-break">

@@ -80,6 +80,7 @@ export const ELASTIC_RIBBON_GROUPS = [
     actions: [
       { id: 'mLoadCombos', icon: '☷', label: '하중조합' },
       { id: 'mDesignReport', icon: '▤', label: '설계요약' },
+      { id: 'mOpenSeesReport', icon: 'ⓘ', label: 'OpenSees 검증' },
       { id: 'mValidate', icon: '✓', label: '검증' },
     ],
   },

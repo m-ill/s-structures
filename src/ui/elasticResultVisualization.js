@@ -307,6 +307,9 @@ function modalView(model, analysisCase, result, state, base) {
   const view = {
     ...base,
     method: payload.type || 'modal-lumped-mass',
+    calculation: Number.isFinite(selected?.omega) && selected.omega > 0
+      ? `모드 ${selected.index} · ω = ${selected.omega} rad/s · f = ω/(2π) = ${selected.frequencyHz} Hz · T = 2π/ω = ${selected.period} s · 근거: 원진동수 정의 (modal.js)`
+      : null,
     tabs,
     activeTab,
     modeOrStep: selectedIndex,

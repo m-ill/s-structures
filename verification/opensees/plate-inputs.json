@@ -1,0 +1,380 @@
+[
+  {
+    "id": "SB5-01/16",
+    "nx": 16,
+    "ny": 16,
+    "load": "pressure",
+    "support": "simply-supported-soft",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-01/32",
+    "nx": 32,
+    "ny": 32,
+    "load": "pressure",
+    "support": "simply-supported-soft",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-01/48",
+    "nx": 48,
+    "ny": 48,
+    "load": "pressure",
+    "support": "simply-supported-soft",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-02/16",
+    "nx": 16,
+    "ny": 80,
+    "load": "pressure",
+    "support": "simply-supported-soft",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-02/32",
+    "nx": 32,
+    "ny": 160,
+    "load": "pressure",
+    "support": "simply-supported-soft",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-02/48",
+    "nx": 48,
+    "ny": 240,
+    "load": "pressure",
+    "support": "simply-supported-soft",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-03/16",
+    "nx": 16,
+    "ny": 16,
+    "load": "pressure",
+    "support": "clamped",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-03/32",
+    "nx": 32,
+    "ny": 32,
+    "load": "pressure",
+    "support": "clamped",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-03/48",
+    "nx": 48,
+    "ny": 48,
+    "load": "pressure",
+    "support": "clamped",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-04/16",
+    "nx": 16,
+    "ny": 80,
+    "load": "pressure",
+    "support": "clamped",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-04/32",
+    "nx": 32,
+    "ny": 160,
+    "load": "pressure",
+    "support": "clamped",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-04/48",
+    "nx": 48,
+    "ny": 240,
+    "load": "pressure",
+    "support": "clamped",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-05/16",
+    "nx": 16,
+    "ny": 16,
+    "load": "point",
+    "support": "simply-supported-soft",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-05/32",
+    "nx": 32,
+    "ny": 32,
+    "load": "point",
+    "support": "simply-supported-soft",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-05/48",
+    "nx": 48,
+    "ny": 48,
+    "load": "point",
+    "support": "simply-supported-soft",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-06/16",
+    "nx": 16,
+    "ny": 80,
+    "load": "point",
+    "support": "simply-supported-soft",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-06/32",
+    "nx": 32,
+    "ny": 160,
+    "load": "point",
+    "support": "simply-supported-soft",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-06/48",
+    "nx": 48,
+    "ny": 240,
+    "load": "point",
+    "support": "simply-supported-soft",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-07/16",
+    "nx": 16,
+    "ny": 16,
+    "load": "point",
+    "support": "clamped",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-07/32",
+    "nx": 32,
+    "ny": 32,
+    "load": "point",
+    "support": "clamped",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-07/48",
+    "nx": 48,
+    "ny": 48,
+    "load": "point",
+    "support": "clamped",
+    "aspect": 1,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-08/16",
+    "nx": 16,
+    "ny": 80,
+    "load": "point",
+    "support": "clamped",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-08/32",
+    "nx": 32,
+    "ny": 160,
+    "load": "point",
+    "support": "clamped",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB5-08/48",
+    "nx": 48,
+    "ny": 240,
+    "load": "point",
+    "support": "clamped",
+    "aspect": 5,
+    "t": 0.01
+  },
+  {
+    "id": "SB6-01/16",
+    "nx": 16,
+    "ny": 16,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.04
+  },
+  {
+    "id": "SB6-01/32",
+    "nx": 32,
+    "ny": 32,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.04
+  },
+  {
+    "id": "SB6-01/48",
+    "nx": 48,
+    "ny": 48,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.04
+  },
+  {
+    "id": "SB6-02/16",
+    "nx": 16,
+    "ny": 16,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.1
+  },
+  {
+    "id": "SB6-02/32",
+    "nx": 32,
+    "ny": 32,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.1
+  },
+  {
+    "id": "SB6-02/48",
+    "nx": 48,
+    "ny": 48,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.1
+  },
+  {
+    "id": "SB6-03/16",
+    "nx": 16,
+    "ny": 16,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.2
+  },
+  {
+    "id": "SB6-03/32",
+    "nx": 32,
+    "ny": 32,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.2
+  },
+  {
+    "id": "SB6-03/48",
+    "nx": 48,
+    "ny": 48,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.2
+  },
+  {
+    "id": "SB6-04/16",
+    "nx": 16,
+    "ny": 16,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.4
+  },
+  {
+    "id": "SB6-04/32",
+    "nx": 32,
+    "ny": 32,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.4
+  },
+  {
+    "id": "SB6-04/48",
+    "nx": 48,
+    "ny": 48,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 1,
+    "t": 0.4
+  },
+  {
+    "id": "SB6-05/16",
+    "nx": 16,
+    "ny": 32,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 2,
+    "t": 0.2
+  },
+  {
+    "id": "SB6-05/32",
+    "nx": 32,
+    "ny": 64,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 2,
+    "t": 0.2
+  },
+  {
+    "id": "SB6-05/48",
+    "nx": 48,
+    "ny": 96,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 2,
+    "t": 0.2
+  },
+  {
+    "id": "SB6-06/16",
+    "nx": 16,
+    "ny": 32,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 2,
+    "t": 0.4
+  },
+  {
+    "id": "SB6-06/32",
+    "nx": 32,
+    "ny": 64,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 2,
+    "t": 0.4
+  },
+  {
+    "id": "SB6-06/48",
+    "nx": 48,
+    "ny": 96,
+    "load": "pressure",
+    "support": "simply-supported-hard",
+    "aspect": 2,
+    "t": 0.4
+  }
+]

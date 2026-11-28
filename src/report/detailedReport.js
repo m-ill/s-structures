@@ -1,4 +1,6 @@
 import {REPORT_FONT_CSS} from './reportContract.js';
+import {renderModelGeometry} from './modelGeometry.js';
+import {renderMemberFormulaEvidence} from './memberFormulaEvidence.js';
 import { buildDetailedReportData, DETAILED_REPORT_VERSION } from '../compute/product/detailedReportData.js';
 import { escapeHtml, formatDriftRatio, formatForce, formatLength, formatMoment, formatNumber as format, formatRatio, formatTraceInputs, formatTraceValue, formatVector, renderList, renderMetricGrid, renderMessageTable, renderTable, statusLabel } from './reportFormat.js';
 
@@ -55,6 +57,10 @@ export function renderDetailedReportHtml(report) {
     th{background:#f6f9fc;color:#526579}
     .status-ok{color:#167647;font-weight:700}.status-warn{color:#9a6500;font-weight:700}.status-ng{color:#b42323;font-weight:700}
     ul{margin:8px 0 0 18px;padding:0}
+    .member-formula summary{cursor:pointer;color:#005596;padding:4px}
+    .member-formula dl{display:grid;grid-template-columns:6em 1fr;gap:.2em .6em}
+    .member-formula dd{margin:0;overflow-wrap:anywhere}
+    @media print{.member-formula::details-content{content-visibility:visible;display:block}}
     @media print{body{background:white}main{padding:0;max-width:none}.metric,.note{break-inside:avoid}}
   </style>
 </head>
@@ -86,6 +92,8 @@ export function renderDetailedReportHtml(report) {
     ['Load cases', report.model.loadCaseCount],
     ['Load combinations', report.model.combinationCount],
   ])}
+
+  ${renderModelGeometry(report.geometry)}
 
   <h2>2. Load Case Trace</h2>
   ${renderTable(['Case', 'Type', 'Loads', 'Fx', 'Fy', 'Fz', 'Mx', 'My', 'Mz'], report.loadCases.map((row) => [
@@ -222,6 +230,8 @@ export function renderDetailedReportHtml(report) {
     row.formulaTrace.length,
     row.actionItems.join('; '),
   ]))}
+
+  ${renderMemberFormulaEvidence(report.memberDesignTrace.rows)}
 
   <h2>6B. Phase 3 Integrated Design And Nonlinear Trace</h2>
   ${renderPhase3Integrated(report.phase3IntegratedResults)}

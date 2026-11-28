@@ -1,5 +1,6 @@
 import { latestDisplayResult } from './resultSelectionProjection.js';
 import { installFloatingPanel } from './floatingPanel.js';
+import { resultEvidence } from './resultEvidence.js';
 import {
   buildElasticResultViewModel,
   ELASTIC_RESULT_KINDS,
@@ -196,6 +197,7 @@ function renderPopup(target, bridge, selectionStore, state, root, api) {
   body.className = 'ss-elastic-result-body';
   body.setAttribute('data-agent-id', 'elastic-result-popup-body');
   if (view.metrics.length) body.appendChild(renderMetrics(doc, view.metrics));
+  if (view.calculation) body.appendChild(resultEvidence(doc, '선택 모드 계산 근거', view.calculation));
   if (view.controls.length) body.appendChild(renderControls(doc, target, state, view.controls, api));
   if (context.latestAttempt?.status === 'failed' && context.latestAttempt !== context.result) {
     body.appendChild(renderNote(doc, '최근 실행은 실패했습니다. 마지막 성공 결과를 표시하고 있습니다.', 'ng'));

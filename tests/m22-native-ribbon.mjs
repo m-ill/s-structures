@@ -315,7 +315,9 @@ assert.equal(document.querySelector('[data-ss-palette-toggle]').classList.contai
 assert.equal(document.querySelector('[data-ss-palette-toggle]').getAttribute('aria-pressed'), 'true');
 assert.equal(document.querySelector('[data-ss-ribbon-items="elastic-combo"]').querySelector('#comboSel') != null, true);
 assert.equal(document.querySelector('[data-ss-ribbon-items="elastic-results"]').querySelectorAll('[data-res]').length, 4);
-assert.equal(document.querySelectorAll('[data-ss-action-proxy]').length, 3);
+assert.equal(document.querySelectorAll('[data-ss-action-proxy]').length, 4);
+document.querySelector('[data-ss-action-proxy="mOpenSeesReport"]').click();
+assert.equal(actionClicks.mOpenSeesReport, 1);
 assert.equal(document.querySelector('#ssRunPushover') != null, true);
 assert.equal(document.querySelector('#ssPushoverCurve') != null, true);
 assert.equal(document.querySelectorAll('[data-ss-mode-proxy]').length, MEMO_RIBBON_MODES.length);

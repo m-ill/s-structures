@@ -1,0 +1,4015 @@
+[
+  {
+    "id": "SB1",
+    "title": "캔틸레버 끝 집중하중",
+    "conditions": [
+      "공간 골조의 자유도 강성식 Kff uf = Ff, 고정단 반력 R = Ku − F. 축·부호는 전역 좌표계.",
+      "L=3 m, E=26,700 MPa, Iz=0.003125 m⁴, 끝단 Fz=−1 kN. 전단변형·자중 제외."
+    ],
+    "rows": [
+      {
+        "id": "SB1-01",
+        "name": "자유단 처짐 u z",
+        "unit": "mm",
+        "page": "19 / 17쪽 · 표 2-3 · 1행",
+        "actual": -0.10786516854,
+        "substitution": "disp.N2[2] × 1000 → -0.0001078651685 × 1000 = -0.1078651685\n손계산 −1000×3000³/(3×26700×3.125×10⁹) = -0.1078651685",
+        "math": "\\begin{aligned}&u_z=-0.0001078651685\\times10^3\\quad\\text{(해석)}\\\\[-1pt]&-\\frac{1000\\cdot3000^3}{3\\cdot26700\\cdot3.125\\times10^9}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SB1-02",
+        "name": "자유단 회전 r y",
+        "unit": "rad",
+        "page": "19 / 17쪽 · 표 2-3 · 2행",
+        "actual": 5.393258427e-05,
+        "substitution": "disp.N2[4] → 5.393258427e-05 = 5.393258427e-05\n손계산 1000×3000²/(2×26700×3.125×10⁹) = 5.393258427e-05",
+        "math": "\\begin{aligned}&\\theta_y=5.393258427\\times10^{-5}\\quad\\text{(해석)}\\\\[-1pt]&\\frac{1000\\cdot3000^2}{2\\cdot26700\\cdot3.125\\times10^9}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SB1-03",
+        "name": "지점 반력 R z",
+        "unit": "kN",
+        "page": "19 / 17쪽 · 표 2-3 · 3행",
+        "actual": 1.0,
+        "substitution": "reactions.N1.rz → 1 = 1\n손계산 −(−1) = 1",
+        "math": "\\begin{aligned}&R_z=1\\quad\\text{(해석)}\\\\[-1pt]&R_z=-(-1)\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SB1-04",
+        "name": "지점 모멘트 M y",
+        "unit": "kN·m",
+        "page": "19 / 17쪽 · 표 2-3 · 4행",
+        "actual": -3.0,
+        "substitution": "reactions.N1.rmy → -3 = -3\n손계산 −1×3 = -3",
+        "math": "\\begin{aligned}&M_y=-3\\quad\\text{(해석)}\\\\[-1pt]&M_y=-1\\cdot3\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      }
+    ],
+    "sources": [
+      [
+        "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/f9a4d5764b9b0f51ffaacbdf69f7aed8_emech10_04.pdf",
+        "공식 대조 · MIT Engineering Mechanics for Structures, 268쪽 ‘End-loaded Cantilever’ 도해(무번호)"
+      ],
+      [
+        "",
+        "원문 인용 · Timoshenko & Gere, Mechanics of Materials(판·쪽 미상)"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SB1.pdf#page=1",
+        "원문 SB1 개별 검증서 1쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/src/solver/linear3dElement.js#L72",
+        "S-Structures · localK12 (72행)"
+      ]
+    ],
+    "figure": "figures/SB1.jpg",
+    "caption": "SB1 개별 예제 · 모델 및 관측 위치",
+    "law": "\\mathbf K_{ff}\\mathbf u_f=\\mathbf F_f,\\quad\\mathbf R=\\mathbf K\\mathbf u-\\mathbf F,\\qquad u_z=-\\frac{PL^3}{3EI},\\quad\\theta_y=\\frac{PL^2}{2EI}",
+    "derivation": "고정단 \\(v(0)=v^\\prime(0)=0\\). \\(EI v^{\\prime\\prime}=P(L-x)\\)를 두 번 적분하고 \\(x=L\\)을 대입하면 처짐 크기 \\(PL^3/(3EI)\\), 접선 기울기 \\(PL^2/(2EI)\\). 부호는 모델 축 기준.",
+    "screen": "figures/SB1-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SB1 · base · 상세부재력 · 이전 앱 실행"
+  },
+  {
+    "id": "SB2",
+    "title": "타원 막 경계응력",
+    "conditions": [
+      "요소 응력의 모서리 외삽 후 접선 투영 σtt=l²σx+m²σy+2lmτxy. l,m은 요소 기저의 전역 Z 성분.",
+      "타원 사분환 내·외 반축 (2,1), (3.25,2.75) · QM6, E=210 GPa, ν=0.3, t=0.1 m · 외측 법선응력 10 MPa · 경계분절의 양 끝에 10⁷×0.1×분절길이×법선/2 분배 · 96×48망 · D점 · 단위 Pa → MPa."
+    ],
+    "rows": [
+      {
+        "id": "SB2-01",
+        "name": "D 점 접선응력 σ yy",
+        "unit": "MPa",
+        "page": "20 / 18쪽 · 표 2-4 · 1행",
+        "actual": 93.106064582,
+        "substitution": "D점 접선 응력 (MPa)\n0.999866156²×93.1278375 + 0.0163606367²×2.13569297 + 2×0.999866156×0.0163606367×0.0789493418",
+        "math": "\\begin{aligned}&\\sigma_{tt}=0.999866156^2(93.1278375)+0.0163606367^2(2.13569297)\\\\[-1pt]&\\qquad+2(0.999866156)(0.0163606367)(0.0789493418)\\end{aligned}",
+        "reason": "",
+        "limit": "3%"
+      }
+    ],
+    "sources": [
+      [
+        "https://web.mit.edu/course/3/3.11/www/modules/trans.pdf",
+        "응력 변환 · Roylance, Transformation of Stresses and Strains, 2쪽 식 (3) 첫째 줄"
+      ],
+      [
+        "https://www.nafems.org/downloads/magazin/35-nafems-online-magazin.pdf",
+        "기준값 · NAFEMS Magazin 35(2015), 79쪽 표 1, LE1의 D점 92.7 MPa"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SB2.pdf#page=2",
+        "원문 SB2 개별 검증서 2쪽 §5"
+      ],
+      [
+        "",
+        "검산 스크립트 막과_골조_재현.mjs 33행"
+      ]
+    ],
+    "figure": "figures/SB2.jpg",
+    "caption": "SB2 개별 예제 · 모델 및 관측 위치",
+    "law": "\\sigma_{tt}=\\begin{bmatrix}l&m\\end{bmatrix}\\begin{bmatrix}\\sigma_x&\\tau_{xy}\\\\ \\tau_{xy}&\\sigma_y\\end{bmatrix}\\begin{bmatrix}l\\\\m\\end{bmatrix}=l^2\\sigma_x+2lm\\tau_{xy}+m^2\\sigma_y",
+    "derivation": "접선 단위벡터 \\(\\mathbf t=(l,m)\\)에 작용하는 응력벡터는 \\(\\boldsymbol\\sigma\\mathbf t\\). 이를 같은 방향으로 투영하면 \\(\\mathbf t^{\\mathsf T}\\boldsymbol\\sigma\\mathbf t\\). 대칭 전단성분 두 개를 합쳐 \\(2lm\\tau_{xy}\\).",
+    "screen": "figures/SB2-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SB2 · meshR · 상세변형 · 이전 앱 실행"
+  },
+  {
+    "id": "SB3",
+    "title": "Cook 막 자유단 변위",
+    "conditions": [
+      "QM6 막 요소 조립 및 경계조건 적용 → Kff uf=Ff → Q의 연직변위로 uQEt/P 정규화.",
+      "64×64망, 폭 4.8 m, 우측 하중변 1.6 m, E=30 GPa, ν=1/3, t=0.2 m, 총 전단력 1 MN."
+    ],
+    "rows": [
+      {
+        "id": "SB3-01",
+        "name": "하중 변 가운데 자유단 변위(정규화) u ·E·t/P Q",
+        "unit": "무차원",
+        "page": "20 / 18쪽 · 표 2-5 · 1행",
+        "actual": 23.957977895,
+        "substitution": "Q점 uEt/P = 0.00399299632 × 30×10⁹ × 0.2 / 10⁶\nu(m)는 저장된 정규화값으로 역산",
+        "math": "\\begin{aligned}&\\bar u_Q=\\frac{0.003992996316\\cdot30\\times10^9\\cdot0.2}{10^6}\\quad(u_Q:\\text{역산})\\end{aligned}",
+        "reason": "",
+        "limit": "3%"
+      }
+    ],
+    "sources": [
+      [
+        "https://doi.org/10.1061/JSDEAG.0003877",
+        "시험 형상 · Cook(1974), Improved Two-Dimensional Finite Element, 1851–1863쪽(논문 전체)"
+      ],
+      [
+        "",
+        "평면응력 기준값 23.91과 무차원화 정의는 원문 SB3 §5의 수렴해. Cook 논문에서 이 수치의 표·식 번호 미확인"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SB3.pdf#page=2",
+        "원문 SB3 개별 검증서 2쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/verification/framework/benchmarks/strix21FirstBatch.js#L721",
+        "S-Structures · solveCookMesh (721행)"
+      ]
+    ],
+    "figure": "figures/SB3.jpg",
+    "caption": "SB3 개별 예제 · 모델 및 관측 위치",
+    "law": "\\mathbf K_{ff}\\mathbf u_f=\\mathbf F_f,\\qquad \\bar u_Q=\\frac{u_Q E t}{P}",
+    "derivation": "선형 막의 면내 강성은 \\(Et\\)에 비례. 절점해의 \\(u_Q\\)를 기준 변위 \\(P/(Et)\\)로 나누면 \\(\\bar u_Q=u_QEt/P\\). 표의 역산 행은 저장된 무차원량에서 \\(u_Q\\)를 복원.",
+    "screen": "figures/SB3-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SB3 · probe · 상세변형 · 이전 앱 실행"
+  },
+  {
+    "id": "SB5",
+    "title": "얇은 판",
+    "conditions": [
+      "짧은 변 a=2 m · E=30 GPa · ν=0.3 · κ=5/6 · 전체 등분포 q=100 N/m² 또는 집중 P=100 N · ¼ 모델 집중하중 25 N."
+    ],
+    "rows": [
+      {
+        "id": "SB5-01",
+        "name": "처짐 계수 α — 단순지지 · 1:1 · 등분포",
+        "unit": "무차원",
+        "page": "21 / 19쪽 · 표 2-6 · 1행",
+        "actual": 0.004066726685,
+        "substitution": "0.00236846162 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{0.00236846162\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}\\end{aligned}",
+        "reason": "",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-02",
+        "name": "처짐 계수 α — 단순지지 · 5:1 · 등분포",
+        "unit": "무차원",
+        "page": "21 / 19쪽 · 표 2-6 · 2행",
+        "actual": 0.012963260033,
+        "substitution": "0.00754980264 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{0.00754980264\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}\\end{aligned}",
+        "reason": "",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-03",
+        "name": "처짐 계수 α — 고정 · 1:1 · 등분포",
+        "unit": "무차원",
+        "page": "21 / 19쪽 · 표 2-6 · 3행",
+        "actual": 0.0012655425723,
+        "substitution": "0.000737051994 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{0.000737051994\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}\\end{aligned}",
+        "reason": "",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-04",
+        "name": "처짐 계수 α — 고정 · 5:1 · 등분포",
+        "unit": "무차원",
+        "page": "21 / 19쪽 · 표 2-6 · 4행",
+        "actual": 0.0026005940614,
+        "substitution": "0.00151458598 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{0.00151458598\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}\\end{aligned}",
+        "reason": "",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-05",
+        "name": "처짐 계수 α — 단순지지 · 1:1 · 중앙 집중",
+        "unit": "무차원",
+        "page": "21 / 19쪽 · 표 2-6 · 5행",
+        "actual": 0.011612986716,
+        "substitution": "0.00169085087 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{0.00169085087\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}\\end{aligned}",
+        "reason": "",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-06",
+        "name": "처짐 계수 α — 단순지지 · 5:1 · 중앙 집중",
+        "unit": "무차원",
+        "page": "22 / 20쪽 · 표 2-6 · 6행",
+        "actual": 0.016962943469,
+        "substitution": "0.00246980457 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{0.00246980457\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}\\end{aligned}",
+        "reason": "",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-07",
+        "name": "처짐 계수 α — 고정 · 1:1 · 중앙 집중",
+        "unit": "무차원",
+        "page": "22 / 20쪽 · 표 2-6 · 7행",
+        "actual": 0.005611158097,
+        "substitution": "0.000816984619 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{0.000816984619\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}\\end{aligned}",
+        "reason": "",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-08",
+        "name": "처짐 계수 α — 고정 · 5:1 · 중앙 집중",
+        "unit": "무차원",
+        "page": "22 / 20쪽 · 표 2-6 · 8행",
+        "actual": 0.0072377489902,
+        "substitution": "0.00105381625 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{0.00105381625\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}\\end{aligned}",
+        "reason": "",
+        "limit": "2%"
+      }
+    ],
+    "sources": [
+      [
+        "https://ru.djvu.online/file/lM8cQRlBat6pU",
+        "Timoshenko & Woinowsky-Krieger, Theory of Plates and Shells, 제2판(1959). 휨강성 5쪽 식 (3). 단순지지 등분포 120쪽 표 8·집중 143쪽 식 (147), 표 23. 고정 등분포 202쪽 표 35·집중 206쪽 표 37"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SB5.pdf#page=2",
+        "원문 SB5 개별 검증서 2쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/src/solver/shell/slabPlateMitc4.js#L22",
+        "S-Structures · buildSlabPlateMitc4 (22행)"
+      ]
+    ],
+    "figure": "figures/SB5.jpg",
+    "caption": "SB5 개별 예제 · 모델 및 관측 위치",
+    "law": "D=\\frac{Et^3}{12(1-\\nu^2)},\\qquad \\alpha_q=\\frac{|w_c|D}{qa^4},\\qquad \\alpha_P=\\frac{|w_c|D}{Pa^2}",
+    "derivation": "두께 방향으로 평면응력의 모멘트를 적분하면 \\(D=\\frac{E}{1-\\nu^2}\\int_{-t/2}^{t/2}z^2\\,dz\\). 원전의 \\(w_c=\\alpha qa^4/D\\) 또는 \\(\\alpha Pa^2/D\\)를 \\(\\alpha\\)에 대해 정리.",
+    "screen": "figures/SB5-run.jpg",
+    "screenCaption": "S-Structures af1eadc · 실제 해석 화면"
+  },
+  {
+    "id": "SB6",
+    "title": "두꺼운 판",
+    "conditions": [
+      "짧은 변 a=2 m · E=30 GPa · ν=0.3 · κ=5/6 · 전체 등분포 q=100 N/m² 또는 집중 P=100 N · ¼ 모델 집중하중 25 N."
+    ],
+    "rows": [
+      {
+        "id": "SB6-01",
+        "name": "처짐 계수 α — 1:1 · a/t 50",
+        "unit": "무차원",
+        "page": "23 / 21쪽 · 표 2-7 · 1행",
+        "actual": 0.0040702071056,
+        "substitution": "3.70388847e-05 × 30×10⁹ × 0.04³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{3.70388847\\times10^{-5}\\,(30\\!\\times\\!10^9)\\,(0.04)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-02",
+        "name": "처짐 계수 α — 1:1 · a/t 20",
+        "unit": "무차원",
+        "page": "23 / 21쪽 · 표 2-7 · 2행",
+        "actual": 0.0041144250402,
+        "substitution": "2.39624114e-06 × 30×10⁹ × 0.1³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{2.39624114\\times10^{-6}\\,(30\\!\\times\\!10^9)\\,(0.1)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-03",
+        "name": "처짐 계수 α — 1:1 · a/t 10",
+        "unit": "무차원",
+        "page": "23 / 21쪽 · 표 2-7 · 3행",
+        "actual": 0.0042723462364,
+        "substitution": "3.11026806e-07 × 30×10⁹ × 0.2³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{3.11026806\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.2)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-04",
+        "name": "처짐 계수 α — 1:1 · a/t 5",
+        "unit": "무차원",
+        "page": "23 / 21쪽 · 표 2-7 · 4행",
+        "actual": 0.0049040310301,
+        "substitution": "4.46266824e-08 × 30×10⁹ × 0.4³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{4.46266824\\times10^{-8}\\,(30\\!\\times\\!10^9)\\,(0.4)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-05",
+        "name": "처짐 계수 α — 2:1 · a/t 10",
+        "unit": "무차원",
+        "page": "23 / 21쪽 · 표 2-7 · 5행",
+        "actual": 0.010450106102,
+        "substitution": "7.60767724e-07 × 30×10⁹ × 0.2³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{7.60767724\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.2)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-06",
+        "name": "처짐 계수 α — 2:1 · a/t 5",
+        "unit": "무차원",
+        "page": "23 / 21쪽 · 표 2-7 · 6행",
+        "actual": 0.011426256775,
+        "substitution": "1.03978937e-07 × 30×10⁹ × 0.4³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\begin{aligned}&\\alpha=\\frac{1.03978937\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.4)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      }
+    ],
+    "sources": [
+      [
+        "https://ndl.ethernet.edu.et/bitstream/123456789/41049/1/30.pdf",
+        "Wang, Reddy & Lee, Shear Deformable Beams and Plates, 117쪽 식 (7.3.4)–(7.3.5) · 118쪽 식 (7.3.7)–(7.3.8). 단순지지 직사각판의 Navier 처짐과 전단 보정 하중계수"
+      ],
+      [
+        "https://ru.djvu.online/file/lM8cQRlBat6pU",
+        "휨강성 D · Timoshenko & Woinowsky-Krieger, 5쪽 식 (3)"
+      ],
+      [
+        "",
+        "전단보정계수 5/6 · SB6 §5"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SB6.pdf#page=2",
+        "원문 SB6 개별 검증서 2쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/src/solver/shell/slabPlateMitc4.js#L22",
+        "S-Structures · buildSlabPlateMitc4 (22행)"
+      ]
+    ],
+    "figure": "figures/SB6.jpg",
+    "caption": "SB6 개별 예제 · 모델 및 관측 위치",
+    "law": "D=\\frac{Et^3}{12(1-\\nu^2)},\\qquad \\alpha_q=\\frac{|w_c|D}{qa^4}",
+    "derivation": "단순지지 Fourier 항의 처짐은 휨항 \\(Q_{mn}/(Dk^4)\\)과 전단항 \\(Q_{mn}/(\\kappa Gt k^2)\\)의 합. S-Structures 중앙 처짐은 \\(qa^4/D\\)로 나누어 같은 계수로 환산.",
+    "screen": "figures/SB6-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SB6 · 1R · 상세변형 · 이전 앱 실행"
+  },
+  {
+    "id": "SB7",
+    "title": "탄성지반 보",
+    "conditions": [
+      "Winkler 지반을 포함한 보 강성으로 중앙절점 처짐·인접 단부 모멘트 회수.",
+      "64요소 · 경간 180 in · E=3,600 ksi · I=139,968 in⁴ · 선지반강성 16.6667 kip/in² · 중앙하중 500 kip."
+    ],
+    "rows": [
+      {
+        "id": "SB7-01",
+        "name": "중앙 처짐 U z",
+        "unit": "mm",
+        "page": "24 / 22쪽 · 표 2-8 · 1행",
+        "actual": -2.2690501266,
+        "substitution": "Center deflection Uz\n-0.0893326821 in × 25.4",
+        "math": "\\begin{aligned}&-0.08933268215\\times25.4\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SB7-02",
+        "name": "중앙 모멘트 M y",
+        "unit": "kN·m",
+        "page": "24 / 22쪽 · 표 2-8 · 2행",
+        "actual": 1999.6041414,
+        "substitution": "Center moment My\n17697.9879 kip-in × 0.11298482903",
+        "math": "\\begin{aligned}&17697.98794\\times0.112984829\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      }
+    ],
+    "sources": [
+      [
+        "https://pdfcoffee.com/timoshenko-strength-of-materials-vol2-pdf-free.html",
+        "Timoshenko, Strength of Materials, Part II, 제3판(1956), 23쪽 문제 3·그림 19. 탄성지반 위 양단 힌지 보의 중앙 처짐·모멘트"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SB7.pdf#page=2",
+        "원문 SB7 개별 검증서 2쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/verification/framework/benchmarks/strix21FirstBatch.js#L775",
+        "S-Structures · solveSb7Mesh (775행)"
+      ]
+    ],
+    "figure": "figures/SB7.jpg",
+    "caption": "SB7 개별 예제 · 모델 및 관측 위치",
+    "law": "q_s(x)=k_s w(x),\\qquad(\\mathbf K_{\\rm beam}+\\mathbf K_{\\rm soil})\\mathbf u=\\mathbf F",
+    "derivation": "지반 반력의 가상일 \\(\\int k_s w\\,\\delta w\\,dx\\)에 \\(w=\\mathbf N\\mathbf u\\)를 대입하면 \\(\\mathbf K_s=\\int\\mathbf N^{\\mathsf T} k_s\\mathbf N\\,dx\\). 보 강성과 합쳐 변위를 계산.",
+    "screen": "figures/SB7-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SB7 · base · 상세변형 · 이전 앱 실행"
+  },
+  {
+    "id": "SB8",
+    "title": "깊은 보 진동수",
+    "conditions": [
+      "Timoshenko 2절점 보 Kφ=λMφ, f=√λ/(2π). 병진 집중질량, 회전관성 제외.",
+      "256요소 · L=3 m · A=0.6² m² · I=0.6⁴/12 m⁴ · E/G=30,000/12,500 MPa · 전단면적 5A/6 · 선질량 2.4A."
+    ],
+    "rows": [
+      {
+        "id": "SB8-01",
+        "name": "1 차 고유진동수 f₁",
+        "unit": "Hz",
+        "page": "25 / 23쪽 · 표 2-9 · 1행",
+        "actual": 102.14935889,
+        "substitution": "256요소 · 1차 고유모드\nf = ω/(2π), ω = 641.823351 rad/s (저장 f에서 환산)\n고유잔차 1.92e-11",
+        "math": "\\begin{aligned}&f_1=\\frac{641.823351}{2\\pi}\\quad\\text{(저장 진동수 환산)}\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SB8-02",
+        "name": "2 차 고유진동수 f₂",
+        "unit": "Hz",
+        "page": "25 / 23쪽 · 표 2-9 · 2행",
+        "actual": 364.05667312,
+        "substitution": "256요소 · 2차 고유모드\nf = ω/(2π), ω = 2287.43554 rad/s (저장 f에서 환산)\n고유잔차 3.509e-12",
+        "math": "\\begin{aligned}&f_2=\\frac{2287.43554}{2\\pi}\\quad\\text{(저장 진동수 환산)}\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SB8-03",
+        "name": "3 차 고유진동수 f₃",
+        "unit": "Hz",
+        "page": "25 / 23쪽 · 표 2-9 · 3행",
+        "actual": 706.67171214,
+        "substitution": "256요소 · 3차 고유모드\nf = ω/(2π), ω = 4440.14932 rad/s (저장 f에서 환산)\n고유잔차 1.509e-10",
+        "math": "\\begin{aligned}&f_3=\\frac{4440.14932}{2\\pi}\\quad\\text{(저장 진동수 환산)}\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SB8-04",
+        "name": "4 차 고유진동수 f₄",
+        "unit": "Hz",
+        "page": "25 / 23쪽 · 표 2-9 · 4행",
+        "actual": 1078.0375135,
+        "substitution": "256요소 · 4차 고유모드\nf = ω/(2π), ω = 6773.50947 rad/s (저장 f에서 환산)\n고유잔차 2.76e-09",
+        "math": "\\begin{aligned}&f_4=\\frac{6773.50947}{2\\pi}\\quad\\text{(저장 진동수 환산)}\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SB8-05",
+        "name": "5 차 고유진동수 f₅",
+        "unit": "Hz",
+        "page": "25 / 23쪽 · 표 2-9 · 5행",
+        "actual": 1455.6387422,
+        "substitution": "256요소 · 5차 고유모드\nf = ω/(2π), ω = 9146.04796 rad/s (저장 f에서 환산)\n고유잔차 7.471e-10",
+        "math": "\\begin{aligned}&f_5=\\frac{9146.04796}{2\\pi}\\quad\\text{(저장 진동수 환산)}\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SB8-06",
+        "name": "6 차 고유진동수 f₆",
+        "unit": "Hz",
+        "page": "25 / 23쪽 · 표 2-9 · 6행",
+        "actual": 1831.6997478,
+        "substitution": "256요소 · 6차 고유모드\nf = ω/(2π), ω = 11508.9089 rad/s (저장 f에서 환산)\n고유잔차 3.005e-09",
+        "math": "\\begin{aligned}&f_6=\\frac{11508.9089}{2\\pi}\\quad\\text{(저장 진동수 환산)}\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      }
+    ],
+    "sources": [
+      [
+        "https://doi.org/10.1006/jsvi.1999.2257",
+        "Han, Benaroya & Wei(1999), Dynamics of Transversely Vibrating Beams Using Four Engineering Theories, 969쪽 식 (114) · 양단 힌지 Timoshenko 보의 일반 진동조건"
+      ],
+      [
+        "",
+        "SB8 참조해는 회전관성을 제외한 특수조건. 주파수 환산은 아래 고유치 관계를 적용"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SB8.pdf#page=2",
+        "원문 SB8 개별 검증서 2쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/verification/framework/benchmarks/strix21FirstBatch.js#L397",
+        "S-Structures · solveSb8Mesh (397행)"
+      ]
+    ],
+    "figure": "figures/SB8.jpg",
+    "caption": "SB8 개별 예제 · 모델 및 관측 위치",
+    "law": "\\mathbf K\\boldsymbol\\phi_r=\\lambda_r\\mathbf M\\boldsymbol\\phi_r,\\qquad f_r=\\frac{\\sqrt{\\lambda_r}}{2\\pi}",
+    "derivation": "\\(\\mathbf M\\ddot{\\mathbf u}+\\mathbf K\\mathbf u=0\\)에 조화응답 \\(\\mathbf u=\\boldsymbol\\phi\\sin\\omega t\\) 대입. \\(\\lambda=\\omega^2\\)에서 초당 진동수 \\(f=\\sqrt{\\lambda}/(2\\pi)\\).",
+    "screen": "figures/SB8-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SB8 · base · 상세모드1 · 이전 앱 실행"
+  },
+  {
+    "id": "SB9",
+    "title": "강절 골조 변형",
+    "conditions": [
+      "중앙 T4의 X 이동 구속 · 조합별 강성 변경 후 Kff uf=Ff · T4 전역 Uz 회수.",
+      "경간 288 in · 높이 144 in · E=29,900 ksi · A=9.12 in² · Iz=110 in⁴ · w=0.1 kip/in · 보 8분할."
+    ],
+    "rows": [
+      {
+        "id": "SB9-01",
+        "name": "중앙 처짐 U — 축 + 휨 z",
+        "unit": "mm",
+        "page": "26 / 24쪽 · 표 2-10 · 1행",
+        "actual": -69.372833131,
+        "substitution": "A×1, Iz×1\nT4.Uz = -0.0693728331312 m × 1000",
+        "math": "\\begin{aligned}&(A/A_0,I_z/I_{z0})=(1,1)\\\\[-1pt]&u_{z,T4}=-0.06937283313\\times10^3\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SB9-02",
+        "name": "중앙 처짐 U — 휨만(단면적 ×10⁵) z",
+        "unit": "mm",
+        "page": "26 / 24쪽 · 표 2-10 · 2행",
+        "actual": -69.179685969,
+        "substitution": "A×100000, Iz×1\nT4.Uz = -0.0691796859692 m × 1000",
+        "math": "\\begin{aligned}&(A/A_0,I_z/I_{z0})=(100000,1)\\\\[-1pt]&u_{z,T4}=-0.06917968597\\times10^3\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SB9-03",
+        "name": "중앙 처짐 U — 축만(I ×10⁷) z z",
+        "unit": "mm",
+        "page": "26 / 24쪽 · 표 2-10 · 3행",
+        "actual": -0.19315601158,
+        "substitution": "A×1, Iz×10000000\nT4.Uz = -0.00019315601158 m × 1000",
+        "math": "\\begin{aligned}&(A/A_0,I_z/I_{z0})=(1,10000000)\\\\[-1pt]&u_{z,T4}=-0.0001931560116\\times10^3\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      }
+    ],
+    "sources": [
+      [
+        "https://www.scribd.com/document/250700502/SapVerification-pdf",
+        "CSI SAP2000 Software Verification, 예제 1-018. 단위하중법은 Cook & Young, Advanced Mechanics of Materials(1985), 244쪽으로 인용(책 식 번호 미확인)"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SB9.pdf#page=2",
+        "원문 SB9 개별 검증서 2쪽 §5"
+      ],
+      [
+        "",
+        "검산 스크립트 막과_골조_재현.mjs 14행"
+      ]
+    ],
+    "figure": "figures/SB9.jpg",
+    "caption": "SB9 개별 예제 · 모델 및 관측 위치",
+    "law": "\\mathbf K_{ff}(EA,EI_z)\\mathbf u_f=\\mathbf F_f,\\qquad u_{z,\\mathrm{mm}}=10^3 u_{z,\\mathrm{m}}",
+    "derivation": "참조 처짐은 단위하중 내력 \\(n,m\\)을 써서 \\(\\int(Nn/EA+Mm/EI_z)\\,ds\\). 각각의 단면강성 조건에서 계산한 T4 절점변위를 m에서 mm로 환산.",
+    "screen": "figures/SB9-run.jpg",
+    "screenCaption": "S-Structures af1eadc · 실제 해석 화면"
+  },
+  {
+    "id": "SB10",
+    "title": "비대칭 2부재 트러스",
+    "conditions": [
+      "트러스 ke = (EA/L) n nᵀ를 절점에 조립. 변위에서 축력 N=(EA/L)nᵀ(uj−ui), 반력 Ku−F 회수.",
+      "두 가새 L=5 m, E=200,000 MPa, A=0.001 m². 꼭짓점 하중 (Fx,Fz)=(−10,−20) kN. 두 가새 직교."
+    ],
+    "rows": [
+      {
+        "id": "SB10-01",
+        "name": "가새 E1 축력 N",
+        "unit": "kN",
+        "page": "27 / 25쪽 · 표 2-11 · 1행",
+        "actual": 10.0,
+        "substitution": "memberResults.SB10-E1.end[6] → 10 = 10\n손계산 (10,20)·(−0.6,0.8) = 10",
+        "math": "\\begin{aligned}&N_1=10\\quad\\text{(해석)}\\\\[-1pt]&(10,20)\\cdot(-0.6,0.8)\\end{aligned}",
+        "reason": "",
+        "limit": "1e-06%"
+      },
+      {
+        "id": "SB10-02",
+        "name": "가새 E2 축력 N",
+        "unit": "kN",
+        "page": "27 / 25쪽 · 표 2-11 · 2행",
+        "actual": 20.0,
+        "substitution": "memberResults.SB10-E2.end[6] → 20 = 20\n손계산 (10,20)·(0.8,0.6) = 20",
+        "math": "\\begin{aligned}&N_2=20\\quad\\text{(해석)}\\\\[-1pt]&(10,20)\\cdot(0.8,0.6)\\end{aligned}",
+        "reason": "",
+        "limit": "1e-06%"
+      },
+      {
+        "id": "SB10-03",
+        "name": "꼭짓점 변위 u x",
+        "unit": "mm",
+        "page": "27 / 25쪽 · 표 2-11 · 3행",
+        "actual": -0.25,
+        "substitution": "disp.SB10-N3[0] × 1000 → -0.00025 × 1000 = -0.25\n손계산 −10000/40000 = -0.25",
+        "math": "\\begin{aligned}&u_{3x}=-0.25\\quad\\text{(해석)}\\\\[-1pt]&\\frac{-10000}{40000}\\end{aligned}",
+        "reason": "",
+        "limit": "1e-06%"
+      },
+      {
+        "id": "SB10-04",
+        "name": "꼭짓점 변위 u z",
+        "unit": "mm",
+        "page": "27 / 25쪽 · 표 2-11 · 4행",
+        "actual": -0.5,
+        "substitution": "disp.SB10-N3[2] × 1000 → -0.0005 × 1000 = -0.5\n손계산 −20000/40000 = -0.5",
+        "math": "\\begin{aligned}&u_{3z}=-0.5\\quad\\text{(해석)}\\\\[-1pt]&\\frac{-20000}{40000}\\end{aligned}",
+        "reason": "",
+        "limit": "1e-06%"
+      },
+      {
+        "id": "SB10-05",
+        "name": "지점 N1 반력 R x",
+        "unit": "kN",
+        "page": "27 / 25쪽 · 표 2-11 · 5행",
+        "actual": -6.0,
+        "substitution": "reactions.SB10-N1.rx → -6 = -6\n손계산 10×(−0.6) = -6",
+        "math": "\\begin{aligned}&R_{1x}=-6\\quad\\text{(해석)}\\\\[-1pt]&10(-0.6)\\end{aligned}",
+        "reason": "",
+        "limit": "1e-06%"
+      },
+      {
+        "id": "SB10-06",
+        "name": "지점 N1 반력 R z",
+        "unit": "kN",
+        "page": "27 / 25쪽 · 표 2-11 · 6행",
+        "actual": 8.0,
+        "substitution": "reactions.SB10-N1.rz → 8 = 8\n손계산 10×0.8 = 8",
+        "math": "\\begin{aligned}&R_{1z}=8\\quad\\text{(해석)}\\\\[-1pt]&10(0.8)\\end{aligned}",
+        "reason": "",
+        "limit": "1e-06%"
+      },
+      {
+        "id": "SB10-07",
+        "name": "지점 N2 반력 R x",
+        "unit": "kN",
+        "page": "27 / 25쪽 · 표 2-11 · 7행",
+        "actual": 16.0,
+        "substitution": "reactions.SB10-N2.rx → 16 = 16\n손계산 20×0.8 = 16",
+        "math": "\\begin{aligned}&R_{2x}=16\\quad\\text{(해석)}\\\\[-1pt]&20(0.8)\\end{aligned}",
+        "reason": "",
+        "limit": "1e-06%"
+      },
+      {
+        "id": "SB10-08",
+        "name": "지점 N2 반력 R z",
+        "unit": "kN",
+        "page": "27 / 25쪽 · 표 2-11 · 8행",
+        "actual": 12.0,
+        "substitution": "reactions.SB10-N2.rz → 12 = 12\n손계산 20×0.6 = 12",
+        "math": "\\begin{aligned}&R_{2z}=12\\quad\\text{(해석)}\\\\[-1pt]&20(0.6)\\end{aligned}",
+        "reason": "",
+        "limit": "1e-06%"
+      }
+    ],
+    "sources": [
+      [
+        "https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/c41082eb8e8022644f8de9a9f6f91c2c_MIT3_11F99_truss.pdf",
+        "Roylance, Trusses, 13–14쪽 그림 12·13 및 14쪽 식 (10). 봉의 방향코사인과 축강성으로 전역 절점력·변위 관계 구성"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SB10.pdf#page=2",
+        "원문 SB10 개별 검증서 2쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/src/solver/linear3dAssembly.js#L937",
+        "S-Structures · assembleStiffness3D (937행)"
+      ]
+    ],
+    "figure": "figures/SB10.jpg",
+    "caption": "SB10 개별 예제 · 모델 및 관측 위치",
+    "law": "\\mathbf k_e=\\frac{EA}{L}\\mathbf n\\mathbf n^{\\mathsf T},\\qquad N_e=\\frac{EA}{L}\\mathbf n^{\\mathsf T}(\\mathbf u_j-\\mathbf u_i),\\qquad\\mathbf R=\\mathbf K\\mathbf u-\\mathbf F",
+    "derivation": "절점 상대변위를 축으로 투영해 \\(\\Delta L=\\mathbf n^{\\mathsf T}(\\mathbf u_j-\\mathbf u_i)\\). \\(N=EA\\,\\Delta L/L\\)에 방향벡터를 곱하면 양단 절점력과 강성 블록 \\((EA/L)\\mathbf n\\mathbf n^{\\mathsf T}\\).",
+    "screen": "figures/SB10-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SB10 · base · 상세표 · 반력 · 이전 앱 실행"
+  },
+  {
+    "id": "SB12",
+    "title": "경사 탄성링크",
+    "conditions": [
+      "원문 요구식 Kglobal=TᵀKlocalT, Kglobal u=F · 동일 모델 미확보.",
+      "링크 자세 +25° / −40° · 양단 좌표, 병진강성 2개 및 하중 6성분 미확보."
+    ],
+    "rows": [
+      {
+        "id": "SB12-01",
+        "name": "경사(β 25°) U x",
+        "unit": "mm",
+        "page": "27 / 25쪽 · 표 2-12 · 1행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SB12-02",
+        "name": "경사(β 25°) U y",
+        "unit": "mm",
+        "page": "27 / 25쪽 · 표 2-12 · 2행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SB12-03",
+        "name": "경사(β 25°) U z",
+        "unit": "mm",
+        "page": "27 / 25쪽 · 표 2-12 · 3행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SB12-04",
+        "name": "경사(β 25°) R x",
+        "unit": "rad",
+        "page": "27 / 25쪽 · 표 2-12 · 4행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SB12-05",
+        "name": "경사(β 25°) R y",
+        "unit": "rad",
+        "page": "27 / 25쪽 · 표 2-12 · 5행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SB12-06",
+        "name": "경사(β 25°) R z",
+        "unit": "rad",
+        "page": "27 / 25쪽 · 표 2-12 · 6행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SB12-07",
+        "name": "연직 근접(β −40°) U x",
+        "unit": "mm",
+        "page": "27 / 25쪽 · 표 2-12 · 7행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SB12-08",
+        "name": "연직 근접(β −40°) U y",
+        "unit": "mm",
+        "page": "27 / 25쪽 · 표 2-12 · 8행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SB12-09",
+        "name": "연직 근접(β −40°) U z",
+        "unit": "mm",
+        "page": "28 / 26쪽 · 표 2-12 · 9행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SB12-10",
+        "name": "연직 근접(β −40°) R x",
+        "unit": "rad",
+        "page": "28 / 26쪽 · 표 2-12 · 10행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SB12-11",
+        "name": "연직 근접(β −40°) R y",
+        "unit": "rad",
+        "page": "28 / 26쪽 · 표 2-12 · 11행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SB12-12",
+        "name": "연직 근접(β −40°) R z",
+        "unit": "rad",
+        "page": "28 / 26쪽 · 표 2-12 · 12행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "회전각 +25°, −40° 및 회전강성 일부는 공개돼 있다. 절점의 정확한 좌표, 나머지 병진강성 2개와 6개 하중성분의 원수치가 있어야 두 자세의 12개 병진·회전 결과를 재현할 수 있다. 기능시험은 자체 예제에서 좌표변환과 연결 구속을 확인한 것이다.",
+        "limit": "0.01%"
+      }
+    ],
+    "sources": [
+      [
+        "",
+        "문제 고유식 · 원문 SB12, 3쪽 §5의 전단–회전 연성 및 국부축 변환. 비교용 폐형식은 변형에너지의 좌표변환으로 유도"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SB12.pdf#page=3",
+        "원문 SB12 개별 검증서 3쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/verification/framework/benchmarks/strix21Completion.js#L216",
+        "S-Structures · runSb12 (216행)"
+      ]
+    ],
+    "figure": "figures/SB12.jpg",
+    "caption": "SB12 개별 예제 · 모델 및 관측 위치",
+    "law": "\\mathbf K_{\\rm global}=(\\mathbf C\\mathbf T)^{\\mathsf T}\\operatorname{diag}(\\mathbf k_{\\rm local})(\\mathbf C\\mathbf T),\\qquad\\mathbf K_{\\rm global}\\mathbf u=\\mathbf F",
+    "derivation": "링크 변형 \\(\\mathbf d=\\mathbf C\\mathbf T\\mathbf u\\)를 \\(U=\\tfrac12\\mathbf d^{\\mathsf T}\\mathbf k\\mathbf d\\)에 대입. \\(U\\)를 전역 변위로 두 번 미분하면 \\((\\mathbf C\\mathbf T)^{\\mathsf T}\\mathbf k(\\mathbf C\\mathbf T)\\).",
+    "screen": "figures/SB12-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SB12 · example · 실패진단 · 이전 앱 실행",
+    "note": "링크 양단 좌표, 병진강성 2개 및 6성분 하중 조합 미확보"
+  },
+  {
+    "id": "PD1",
+    "title": "축력과 P-Δ",
+    "conditions": [
+      "무인장 선형해와 인장 양(+) 기하강성을 반영한 직접 2차해 비교. 중앙 N16 처짐·부재 최대 Mz 크기 회수.",
+      "32요소, 8하중단계 · 경간 300 in · E=30,000 ksi · A=9 in² · I=6.75 in⁴ · w=0.002 kip/in · 인장 20.25 kip."
+    ],
+    "rows": [
+      {
+        "id": "PD1-01",
+        "name": "처짐 U — 인장 없음 z",
+        "unit": "mm",
+        "page": "28 / 26쪽 · 표 2-13 · 1행",
+        "actual": -26.458333333,
+        "substitution": "Uz without tension\n-1.04166667 in × 25.4",
+        "math": "\\begin{aligned}&-1.041666667\\times25.4\\end{aligned}",
+        "reason": "",
+        "limit": "0.1%"
+      },
+      {
+        "id": "PD1-02",
+        "name": "모멘트 M — 인장 없음 y",
+        "unit": "kN·m",
+        "page": "28 / 26쪽 · 표 2-13 · 2행",
+        "actual": 2.5421586531,
+        "substitution": "My without tension\n22.5 kip-in × 0.11298482903",
+        "math": "\\begin{aligned}&22.5\\times0.112984829\\end{aligned}",
+        "reason": "",
+        "limit": "0.1%"
+      },
+      {
+        "id": "PD1-03",
+        "name": "처짐 U — 인장 있음 z",
+        "unit": "mm",
+        "page": "28 / 26쪽 · 표 2-13 · 3행",
+        "actual": -13.799940814,
+        "substitution": "Uz with tension\n-0.543304756 in × 25.4",
+        "math": "\\begin{aligned}&-0.5433047565\\times25.4\\end{aligned}",
+        "reason": "",
+        "limit": "0.1%"
+      },
+      {
+        "id": "PD1-04",
+        "name": "모멘트 M — 인장 있음 y",
+        "unit": "kN·m",
+        "page": "28 / 26쪽 · 표 2-13 · 4행",
+        "actual": 1.2999265916,
+        "substitution": "My with tension\n11.5053198 kip-in × 0.11298482903",
+        "math": "\\begin{aligned}&11.50531981\\times0.112984829\\end{aligned}",
+        "reason": "",
+        "limit": "0.1%"
+      }
+    ],
+    "sources": [
+      [
+        "https://pdfcoffee.com/timoshenko-strength-of-materials-vol2-pdf-free.html",
+        "Timoshenko, Strength of Materials, Part II, 제3판(1956). 28쪽 식 (23)의 무차원 축력 변수, 43쪽 식 (43) 중앙 처짐·식 (45) 중앙 모멘트"
+      ],
+      [
+        "",
+        "위 접선강성식은 S-Structures의 증분 평형 해법"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/PD1.pdf#page=2",
+        "원문 PD1 개별 검증서 2쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/verification/framework/benchmarks/strix21FirstBatch.js#L487",
+        "S-Structures · solvePd1Mesh (487행)"
+      ]
+    ],
+    "figure": "figures/PD1.jpg",
+    "caption": "PD1 개별 예제 · 모델 및 관측 위치",
+    "law": "\\mathbf K_t(\\mathbf u,N)\\,\\Delta\\mathbf u=\\mathbf F_{\\rm ext}-\\mathbf F_{\\rm int},\\qquad N\\in\\{0,20.25\\}\\ \\mathrm{kip}",
+    "derivation": "현 단계의 잔차를 \\(\\mathbf r=\\mathbf F_{\\rm ext}-\\mathbf F_{\\rm int}(\\mathbf u)\\)로 두고 내부력을 1차 전개. \\(\\mathbf F_{\\rm int}(\\mathbf u+\\Delta\\mathbf u)\\simeq\\mathbf F_{\\rm int}+\\mathbf K_t\\Delta\\mathbf u\\)를 평형식에 대입.",
+    "screen": "figures/PD1-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · PD1 · 1 · 상세변형 · 이전 앱 실행"
+  },
+  {
+    "id": "SM5",
+    "title": "평면 골조 고유값",
+    "conditions": [
+      "Kφ=ω²Mφ, m절점=Σ(선질량×부재길이/2), 고유벡터 질량 정규화.",
+      "10경간×9층 · 경간 6.096 m · 층고 3.048 m · 선질량 입력 143.641 · E=20,684 MPa · A=0.278709 m² · I=0.008631 m⁴."
+    ],
+    "rows": [
+      {
+        "id": "SM5-01",
+        "name": "1 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "29 / 27쪽 · 표 2-14 · 1행",
+        "actual": 0.58953431096,
+        "substitution": "Kφ = λMφ · 모드 1\nλ = 0.58953431096, 고유잔차 4.854e-13",
+        "math": "\\begin{aligned}&\\boldsymbol\\phi^{\\mathsf T}\\mathbf M\\boldsymbol\\phi=1,\\quad\\lambda_1=0.589534311\\\\[-1pt]&\\varepsilon_{\\rm eig}=4.8544\\times10^{-13}\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SM5-02",
+        "name": "2 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "29 / 27쪽 · 표 2-14 · 2행",
+        "actual": 5.5268905892,
+        "substitution": "Kφ = λMφ · 모드 2\nλ = 5.5268905892, 고유잔차 7.665e-14",
+        "math": "\\begin{aligned}&\\boldsymbol\\phi^{\\mathsf T}\\mathbf M\\boldsymbol\\phi=1,\\quad\\lambda_2=5.526890589\\\\[-1pt]&\\varepsilon_{\\rm eig}=7.6649\\times10^{-14}\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SM5-03",
+        "name": "3 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "29 / 27쪽 · 표 2-14 · 3행",
+        "actual": 16.587673965,
+        "substitution": "Kφ = λMφ · 모드 3\nλ = 16.587673965, 고유잔차 6.433e-09",
+        "math": "\\begin{aligned}&\\boldsymbol\\phi^{\\mathsf T}\\mathbf M\\boldsymbol\\phi=1,\\quad\\lambda_3=16.58767397\\\\[-1pt]&\\varepsilon_{\\rm eig}=6.4328\\times10^{-9}\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      }
+    ],
+    "sources": [
+      [
+        "https://doi.org/10.1061/JMCEA3.0001693",
+        "Bathe & Wilson(1972), Large Eigenvalue Problems in Dynamic Analysis, 1471쪽 식 (2)–(4) · 1481쪽 표 2의 Plane frame 행(첫 세 고유값)"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SM5.pdf#page=2",
+        "원문 SM5 개별 검증서 2쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/verification/framework/benchmarks/strix21FirstBatch.js#L553",
+        "S-Structures · runSm5 (553행)"
+      ]
+    ],
+    "figure": "figures/SM5.jpg",
+    "caption": "SM5 개별 예제 · 모델 및 관측 위치",
+    "law": "\\mathbf K\\boldsymbol\\phi_r=\\lambda_r\\mathbf M\\boldsymbol\\phi_r,\\qquad\\lambda_r=\\frac{\\boldsymbol\\phi_r^{\\mathsf T}\\mathbf K\\boldsymbol\\phi_r}{\\boldsymbol\\phi_r^{\\mathsf T}\\mathbf M\\boldsymbol\\phi_r},\\qquad \\boldsymbol\\phi_r^{\\mathsf T}\\mathbf M\\boldsymbol\\phi_r=1",
+    "derivation": "고유방정식 좌변·우변에 \\(\\boldsymbol\\phi^{\\mathsf T}\\)를 곱해 나누면 Rayleigh 몫. 모드를 \\(\\sqrt{\\boldsymbol\\phi^{\\mathsf T}\\mathbf M\\boldsymbol\\phi}\\)로 나누면 일반화 질량이 1.",
+    "screen": "figures/SM5-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SM5 · base · 상세모드1 · 이전 앱 실행"
+  },
+  {
+    "id": "SM5b",
+    "title": "강체격막 고유값",
+    "conditions": [
+      "강체격막 구속 후 고유치 문제 Kφ=ω²Mφ · 원문 모델의 독립 대입값 미확보.",
+      "5층·4기둥 · 층별 절점 질량과 코너 강성배치 일부 역추정 · 예시 고유값 별도."
+    ],
+    "rows": [
+      {
+        "id": "SM5b-01",
+        "name": "1 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "30 / 28쪽 · 표 2-15 · 1행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "공개 입력에는 5층·4기둥과 강성 배수가 있으나, 기존 실행기는 층질량과 코너 강성배치 일부를 참조 결과에 맞춰 역추정했다. 그 고유값을 독립 검증값으로 채택할 수 없다.",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM5b-02",
+        "name": "2 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "30 / 28쪽 · 표 2-15 · 2행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "공개 입력에는 5층·4기둥과 강성 배수가 있으나, 기존 실행기는 층질량과 코너 강성배치 일부를 참조 결과에 맞춰 역추정했다. 그 고유값을 독립 검증값으로 채택할 수 없다.",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM5b-03",
+        "name": "3 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "30 / 28쪽 · 표 2-15 · 3행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "공개 입력에는 5층·4기둥과 강성 배수가 있으나, 기존 실행기는 층질량과 코너 강성배치 일부를 참조 결과에 맞춰 역추정했다. 그 고유값을 독립 검증값으로 채택할 수 없다.",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM5b-04",
+        "name": "4 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "30 / 28쪽 · 표 2-15 · 4행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "공개 입력에는 5층·4기둥과 강성 배수가 있으나, 기존 실행기는 층질량과 코너 강성배치 일부를 참조 결과에 맞춰 역추정했다. 그 고유값을 독립 검증값으로 채택할 수 없다.",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM5b-05",
+        "name": "5 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "30 / 28쪽 · 표 2-15 · 5행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "공개 입력에는 5층·4기둥과 강성 배수가 있으나, 기존 실행기는 층질량과 코너 강성배치 일부를 참조 결과에 맞춰 역추정했다. 그 고유값을 독립 검증값으로 채택할 수 없다.",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM5b-06",
+        "name": "6 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "30 / 28쪽 · 표 2-15 · 6행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "공개 입력에는 5층·4기둥과 강성 배수가 있으나, 기존 실행기는 층질량과 코너 강성배치 일부를 참조 결과에 맞춰 역추정했다. 그 고유값을 독립 검증값으로 채택할 수 없다.",
+        "limit": "0.05%"
+      }
+    ],
+    "sources": [
+      [
+        "https://docs.csiamerica.com/manuals/sap2000/CSiRefer.pdf",
+        "격막 구속식 대조 · CSI Analysis Reference Manual, 54쪽 그림 10 및 Constraint Equations(무번호)"
+      ],
+      [
+        "",
+        "원문 고유값은 층당 3자유도 독립 조립 모델의 수치해. 아래는 해당 참조모델의 축약 과정"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SM5b.pdf#page=2",
+        "원문 SM5b 개별 검증서 2쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/verification/framework/benchmarks/strix21Completion.js#L54",
+        "S-Structures · runSm5b (54행)"
+      ]
+    ],
+    "figure": "figures/SM5b.jpg",
+    "caption": "SM5b 개별 예제 · 모델 및 관측 위치",
+    "law": "\\mathbf K_r\\boldsymbol\\phi_i=\\omega_i^2\\mathbf M_r\\boldsymbol\\phi_i",
+    "derivation": "평면 강체운동 \\(u_x=U-y\\Theta,\\ u_y=V+x\\Theta\\)를 \\(\\mathbf u=\\mathbf B\\mathbf q\\)로 묶음. 변형·운동에너지에서 \\(\\mathbf K_r=\\mathbf B^{\\mathsf T}\\mathbf K\\mathbf B,\\ \\mathbf M_r=\\mathbf B^{\\mathsf T}\\mathbf M\\mathbf B\\).",
+    "screen": "figures/SM5b-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SM5b · example · 상세모드1 · 이전 앱 실행",
+    "note": "층별 원질량과 코너별 강성 배치 미확보 · 역추정 예시는 검증에서 제외"
+  },
+  {
+    "id": "SM6",
+    "title": "3차원 골조 고유값",
+    "conditions": [
+      "Kφ=ω²Mφ · 모드별 ω² 출력 · T=2π/ω.",
+      "모서리 이격 8.625 in · 모서리/기타 질량 0.02536/0.008942 lb·s²/in · 전단면적 A/2. 18절점·18부재."
+    ],
+    "rows": [
+      {
+        "id": "SM6-01",
+        "name": "1 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "32 / 30쪽 · 표 2-16 · 1행",
+        "actual": 488507.63809,
+        "substitution": "λ = ω² · 고유치 488507.63809\n주기 검산 (2π / 0.0089896790972)²",
+        "math": "\\begin{aligned}&\\lambda_1=\\left(\\frac{2\\pi}{0.008989679097}\\right)^2\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM6-02",
+        "name": "2 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "32 / 30쪽 · 표 2-16 · 2행",
+        "actual": 529389.90879,
+        "substitution": "λ = ω² · 고유치 529389.90879\n주기 검산 (2π / 0.008635590484)²",
+        "math": "\\begin{aligned}&\\lambda_2=\\left(\\frac{2\\pi}{0.008635590484}\\right)^2\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM6-03",
+        "name": "3 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "32 / 30쪽 · 표 2-16 · 3행",
+        "actual": 742909.18061,
+        "substitution": "λ = ω² · 고유치 742909.18061\n주기 검산 (2π / 0.007289739445)²",
+        "math": "\\begin{aligned}&\\lambda_3=\\left(\\frac{2\\pi}{0.007289739445}\\right)^2\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM6-04",
+        "name": "4 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "32 / 30쪽 · 표 2-16 · 4행",
+        "actual": 1838703.0615,
+        "substitution": "λ = ω² · 고유치 1838703.0615\n주기 검산 (2π / 0.0046336589863)²",
+        "math": "\\begin{aligned}&\\lambda_4=\\left(\\frac{2\\pi}{0.004633658986}\\right)^2\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM6-05",
+        "name": "5 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "32 / 30쪽 · 표 2-16 · 5행",
+        "actual": 6449144.4948,
+        "substitution": "λ = ω² · 고유치 6449144.4948\n주기 검산 (2π / 0.0024741658864)²",
+        "math": "\\begin{aligned}&\\lambda_5=\\left(\\frac{2\\pi}{0.002474165886}\\right)^2\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM6-06",
+        "name": "6 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "32 / 30쪽 · 표 2-16 · 6행",
+        "actual": 7047845.5104,
+        "substitution": "λ = ω² · 고유치 7047845.5104\n주기 검산 (2π / 0.0023667461564)²",
+        "math": "\\begin{aligned}&\\lambda_6=\\left(\\frac{2\\pi}{0.002366746156}\\right)^2\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM6-07",
+        "name": "7 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "32 / 30쪽 · 표 2-16 · 7행",
+        "actual": 8046609.6571,
+        "substitution": "λ = ω² · 고유치 8046609.6571\n주기 검산 (2π / 0.0022149983207)²",
+        "math": "\\begin{aligned}&\\lambda_7=\\left(\\frac{2\\pi}{0.002214998321}\\right)^2\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      },
+      {
+        "id": "SM6-08",
+        "name": "8 차 고유값 ω²",
+        "unit": "rad²/s²",
+        "page": "32 / 30쪽 · 표 2-16 · 8행",
+        "actual": 11892861.561,
+        "substitution": "λ = ω² · 고유치 11892861.561\n주기 검산 (2π / 0.0018219509741)²",
+        "math": "\\begin{aligned}&\\lambda_8=\\left(\\frac{2\\pi}{0.001821950974}\\right)^2\\end{aligned}",
+        "reason": "",
+        "limit": "0.05%"
+      }
+    ],
+    "sources": [
+      [
+        "https://doi.org/10.1061/JMCEA3.0001693",
+        "자유진동 방정식 · Bathe & Wilson(1972), 1471쪽 식 (2)–(4)"
+      ],
+      [
+        "",
+        "42자유도 비교값은 원문 SM6 §5의 독립 조립 및 고유치 해석 결과"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SM6.pdf#page=2",
+        "원문 SM6 개별 검증서 2쪽 §5"
+      ],
+      [
+        "",
+        "검산 스크립트 공개도면_골조.mjs 24행"
+      ]
+    ],
+    "figure": "figures/SM6.jpg",
+    "caption": "SM6 개별 예제 · 모델 및 관측 위치",
+    "law": "\\lambda_r=\\omega_r^2,\\quad \\mathbf K\\boldsymbol\\phi_r=\\lambda_r\\mathbf M\\boldsymbol\\phi_r,\\quad T_r=\\frac{2\\pi}{\\omega_r}",
+    "derivation": "자유진동 평형에 조화모드를 대입해 \\(\\lambda=\\omega^2\\). 주기는 한 회전에 해당하는 \\(2\\pi/\\omega\\). 저장된 주기로 고유값을 재계산할 때 \\(\\lambda=(2\\pi/T)^2\\).",
+    "screen": "figures/SM6-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SM6 · base · 상세모드1 · 이전 앱 실행"
+  },
+  {
+    "id": "SR1",
+    "title": "2차원 응답스펙트럼",
+    "conditions": [
+      "Γ=Σmφx/Σmφx² · 모드별 하중 Fi=miΓφiSa · 정적 응답 yi의 SRSS=√Σyi².",
+      "240 in 경간 · 120 in 층고 · 1층/2층 질량비 2:1 · m=0.5182 kip·s²/in · g=9.80665 m/s²."
+    ],
+    "rows": [
+      {
+        "id": "SR1-01",
+        "name": "1 차 모드 고유주기",
+        "unit": "s",
+        "page": "32 / 30쪽 · 표 2-17 · 1행",
+        "actual": 1.5621431051,
+        "substitution": "T = 2π / √16.177749416",
+        "math": "\\begin{aligned}&T_1=\\frac{2\\pi}{\\sqrt{16.17774942}}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR1-02",
+        "name": "2 차 모드 고유주기",
+        "unit": "s",
+        "page": "32 / 30쪽 · 표 2-17 · 2행",
+        "actual": 0.58687227457,
+        "substitution": "T = 2π / √114.62320593",
+        "math": "\\begin{aligned}&T_2=\\frac{2\\pi}{\\sqrt{114.6232059}}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR1-03",
+        "name": "1 층 변위 U (절점 2) x",
+        "unit": "mm",
+        "page": "32 / 30쪽 · 표 2-17 · 3행",
+        "actual": 192.42745356,
+        "substitution": "SRSS(184.503328, 54.6520512)",
+        "math": "\\begin{aligned}&\\sqrt{(184.503328)^2+(54.6520512)^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR1-04",
+        "name": "최상층 변위 U (절점 3) x",
+        "unit": "mm",
+        "page": "32 / 30쪽 · 표 2-17 · 4행",
+        "actual": 478.48594425,
+        "substitution": "SRSS(476.610847, -42.3190226)",
+        "math": "\\begin{aligned}&\\sqrt{(476.610847)^2+(-42.3190226)^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR1-05",
+        "name": "1 층 기둥 하단 모멘트(절점 1)",
+        "unit": "kN·m",
+        "page": "32 / 30쪽 · 표 2-17 · 5행",
+        "actual": 1427.6186404,
+        "substitution": "SRSS(1314.617, 556.66609)",
+        "math": "\\begin{aligned}&\\sqrt{(1314.617)^2+(556.66609)^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR1-06",
+        "name": "2 층 기둥 하단 모멘트(절점 2)",
+        "unit": "kN·m",
+        "page": "32 / 30쪽 · 표 2-17 · 6행",
+        "actual": 680.49142599,
+        "substitution": "SRSS(528.288597, -428.928594)",
+        "math": "\\begin{aligned}&\\sqrt{(528.288597)^2+(-428.928594)^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR1-07",
+        "name": "1 층 보 단부 모멘트(절점 2)",
+        "unit": "kN·m",
+        "page": "32 / 30쪽 · 표 2-17 · 7행",
+        "actual": 1108.3963379,
+        "substitution": "SRSS(1105.74336, 76.6424978)",
+        "math": "\\begin{aligned}&\\sqrt{(1105.74336)^2+(76.6424978)^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR1-08",
+        "name": "지붕 보 단부 모멘트(절점 3)",
+        "unit": "kN·m",
+        "page": "32 / 30쪽 · 표 2-17 · 8행",
+        "actual": 590.04489172,
+        "substitution": "SRSS(538.12183, -242.028657)",
+        "math": "\\begin{aligned}&\\sqrt{(538.12183)^2+(-242.028657)^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      }
+    ],
+    "sources": [
+      [
+        "https://www.scribd.com/document/250700502/SapVerification-pdf",
+        "CSI SAP2000 예제 1-020, 2쪽 비교표가 인용한 참조해 · Chopra, Dynamics of Structures(1995), 521쪽 예제 13.11(책 식 번호 미확인)"
+      ],
+      [
+        "https://edwilson.org/bookshelf/2005/2005%20Chapter%2015%20MODIFIED%202014.pdf",
+        "모드변위 · Wilson 15장, 15-4쪽 식 (15.6)–(15.7)"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SR1.pdf#page=2",
+        "원문 SR1 개별 검증서 2쪽 §5"
+      ],
+      [
+        "",
+        "검산 스크립트 공개도면_골조.mjs 63행"
+      ]
+    ],
+    "figure": "figures/SR1.jpg",
+    "caption": "SR1 개별 예제 · 모델 및 관측 위치",
+    "law": "\\Gamma_r=\\frac{\\sum_i m_i\\phi_{ix,r}}{\\sum_i m_i\\phi_{ix,r}^2},\\quad F_{i,r}=m_i\\Gamma_r\\phi_{i,r}S_{a,r},\\quad y_{\\rm SRSS}=\\sqrt{\\sum_r y_r^2}",
+    "derivation": "가진방향 \\(\\mathbf e_x\\)의 모드 하중을 일반화 질량으로 나누면 \\(\\Gamma_r=(\\boldsymbol\\phi_r^{\\mathsf T}\\mathbf M\\mathbf e_x)/(\\boldsymbol\\phi_r^{\\mathsf T}\\mathbf M\\boldsymbol\\phi_r)\\). 여기에 \\(m_i\\phi_{ir}S_a\\)를 곱해 층 관성력 산정.",
+    "screen": "figures/SR1-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SR1 · base · 상세모드1 · 이전 앱 실행"
+  },
+  {
+    "id": "SR2",
+    "title": "편심 골조 응답스펙트럼",
+    "conditions": [
+      "Γ=Σmφx/Σm(φx²+φy²) · 모드별 지붕 x변위 y=1000ΓφCM2,x(0.4g)/ω² · SRSS/CQC/ABS/NRC10 조합.",
+      "층고 13 ft · 경간 35×25 ft · 질량중심 (38,27) ft · 층 수평질량 6.2112 kip·s²/ft · 감쇠비 0.04."
+    ],
+    "rows": [
+      {
+        "id": "SR2-01",
+        "name": "1 차 모드 고유주기",
+        "unit": "s",
+        "page": "33 / 31쪽 · 표 2-18 · 1행",
+        "actual": 0.22705526213,
+        "substitution": "T = 2π / √765.76690668",
+        "math": "\\begin{aligned}&T_1=\\frac{2\\pi}{\\sqrt{765.7669067}}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR2-02",
+        "name": "2 차 모드 고유주기",
+        "unit": "s",
+        "page": "33 / 31쪽 · 표 2-18 · 2행",
+        "actual": 0.21562058881,
+        "substitution": "T = 2π / √849.13996465",
+        "math": "\\begin{aligned}&T_2=\\frac{2\\pi}{\\sqrt{849.1399647}}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR2-03",
+        "name": "3 차 모드 고유주기",
+        "unit": "s",
+        "page": "33 / 31쪽 · 표 2-18 · 3행",
+        "actual": 0.073343678053,
+        "substitution": "T = 2π / √7338.9573903",
+        "math": "\\begin{aligned}&T_3=\\frac{2\\pi}{\\sqrt{7338.95739}}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR2-04",
+        "name": "4 차 모드 고유주기",
+        "unit": "s",
+        "page": "33 / 31쪽 · 표 2-18 · 4행",
+        "actual": 0.072002978806,
+        "substitution": "T = 2π / √7614.8053975",
+        "math": "\\begin{aligned}&T_4=\\frac{2\\pi}{\\sqrt{7614.805398}}\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR2-05",
+        "name": "최상층 질량중심 U — SRSS x",
+        "unit": "mm",
+        "page": "33 / 31쪽 · 표 2-18 · 5행",
+        "actual": 6.1273285868,
+        "substitution": "SRSS(6.12643095, 0.0112372233, -0.104260416, -0.00172523066)",
+        "math": "\\begin{aligned}&\\operatorname{SRSS}\\bigl(6.1264309,0.011237223,-0.10426042,-0.0017252307\\bigr)\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR2-06",
+        "name": "최상층 질량중심 U — CQC x",
+        "unit": "mm",
+        "page": "33 / 31쪽 · 표 2-18 · 6행",
+        "actual": 6.1348672103,
+        "substitution": "CQC(6.12643095, 0.0112372233, -0.104260416, -0.00172523066)",
+        "math": "\\begin{aligned}&\\operatorname{CQC}\\bigl(6.1264309,0.011237223,-0.10426042,-0.0017252307\\bigr)\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR2-07",
+        "name": "최상층 질량중심 U — ABS x",
+        "unit": "mm",
+        "page": "33 / 31쪽 · 표 2-18 · 7행",
+        "actual": 6.2436538154,
+        "substitution": "ABS(6.12643095, 0.0112372233, -0.104260416, -0.00172523066)",
+        "math": "\\begin{aligned}&\\operatorname{ABS}\\bigl(6.1264309,0.011237223,-0.10426042,-0.0017252307\\bigr)\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SR2-08",
+        "name": "최상층 질량중심 U — NRC 10 % x",
+        "unit": "mm",
+        "page": "33 / 31쪽 · 표 2-18 · 8행",
+        "actual": 6.1385831836,
+        "substitution": "NRC10(6.12643095, 0.0112372233, -0.104260416, -0.00172523066)",
+        "math": "\\begin{aligned}&\\operatorname{NRC10}\\bigl(6.1264309,0.011237223,-0.10426042,-0.0017252307\\bigr)\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      }
+    ],
+    "sources": [
+      [
+        "https://www.scribd.com/document/250700502/SapVerification-pdf",
+        "대조값 · CSI SAP2000 예제 1-024, 3쪽 결과표. 인용 원전은 Peterson, EASE2 Example Problem Manual(1981), 원전 쪽·식 미확인"
+      ],
+      [
+        "https://edwilson.org/bookshelf/2005/2005%20Chapter%2015%20MODIFIED%202014.pdf",
+        "모드변위 · Wilson 15장, 15-4쪽 식 (15.6)–(15.7)"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SR2.pdf#page=2",
+        "원문 SR2 개별 검증서 2쪽 §5"
+      ],
+      [
+        "",
+        "검산 스크립트 공개도면_골조.mjs 94행"
+      ]
+    ],
+    "figure": "figures/SR2.jpg",
+    "caption": "SR2 개별 예제 · 모델 및 관측 위치",
+    "law": "\\Gamma_r=\\frac{\\sum_i m_i\\phi_{ix,r}}{\\sum_i m_i(\\phi_{ix,r}^2+\\phi_{iy,r}^2)},\\qquad y_r=10^3\\,\\frac{\\Gamma_r\\phi_{\\mathrm{CM2},x,r}\\,(0.4g)}{\\omega_r^2}",
+    "derivation": "X·Y 병진 질량으로 일반화 질량을 합산하고 X가진 항으로 참여계수를 산정. \\(S_d=S_a/\\omega_r^2\\)에 지붕 모드성분과 \\(\\Gamma_r\\)를 곱한 뒤 m를 mm로 환산.",
+    "screen": "figures/SR2-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SR2 · ABS · 결과창 · 이전 앱 실행"
+  },
+  {
+    "id": "SR2b",
+    "title": "L형 가새 골조 응답스펙트럼",
+    "conditions": [
+      "수정본 모달 해석 Kφ=ω²Mφ · 강체격막 병진·회전 질량 유지 · 모드별 지붕변위와 부재 축력 조합",
+      "경간 20 ft · 층고 12 ft · 질량중심 (400,400) in · 층질량 1.24224 kip·s²/in · 회전관성 174907.4 kip·in·s² · 감쇠비 0.05."
+    ],
+    "rows": [
+      {
+        "id": "SR2b-01",
+        "name": "1 차 모드 진동수",
+        "unit": "Hz",
+        "page": "35 / 33쪽 · 표 2-19 · 1행",
+        "actual": 3.0591594623,
+        "substitution": "f = 1/T = 1 / 0.3268871768",
+        "math": "\\begin{aligned}&f_1=\\frac{1}{0.3268871768}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-02",
+        "name": "2 차 모드 진동수",
+        "unit": "Hz",
+        "page": "35 / 33쪽 · 표 2-19 · 2행",
+        "actual": 3.1187596803,
+        "substitution": "f = 1/T = 1 / 0.32064028733",
+        "math": "\\begin{aligned}&f_2=\\frac{1}{0.3206402873}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-03",
+        "name": "최상층 질량중심 U — CQC x",
+        "unit": "mm",
+        "page": "35 / 33쪽 · 표 2-19 · 3행",
+        "actual": 26.213916582,
+        "substitution": "CQC(13.5077421, 12.9448198)",
+        "math": "\\begin{aligned}&(y_1,y_2)=(13.5077421,12.9448198),\\quad \\rho_{12}=0.96405997\\\\[-1pt]&\\sqrt{y_1^2+2\\rho_{12}y_1y_2+y_2^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-04",
+        "name": "최상층 질량중심 U — SRSS x",
+        "unit": "mm",
+        "page": "35 / 33쪽 · 표 2-19 · 4행",
+        "actual": 18.709020716,
+        "substitution": "SRSS(13.5077421, 12.9448198)",
+        "math": "\\begin{aligned}&\\sqrt{(13.5077421)^2+(12.9448198)^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-05",
+        "name": "최상층 질량중심 U — ABS x",
+        "unit": "mm",
+        "page": "35 / 33쪽 · 표 2-19 · 5행",
+        "actual": 26.452561894,
+        "substitution": "ABS(13.5077421, 12.9448198)",
+        "math": "\\begin{aligned}&|13.5077421|+|12.9448198|\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-06",
+        "name": "최상층 질량중심 U — CQC y",
+        "unit": "mm",
+        "page": "35 / 33쪽 · 표 2-19 · 6행",
+        "actual": 3.5896364373,
+        "substitution": "CQC(-13.5077421, 12.9448198)",
+        "math": "\\begin{aligned}&(y_1,y_2)=(-13.5077421,12.9448198),\\quad \\rho_{12}=0.96405997\\\\[-1pt]&\\sqrt{y_1^2+2\\rho_{12}y_1y_2+y_2^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-07",
+        "name": "최상층 질량중심 U — SRSS y",
+        "unit": "mm",
+        "page": "35 / 33쪽 · 표 2-19 · 7행",
+        "actual": 18.709020716,
+        "substitution": "SRSS(-13.5077421, 12.9448198)",
+        "math": "\\begin{aligned}&\\sqrt{(-13.5077421)^2+(12.9448198)^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-08",
+        "name": "최상층 질량중심 U — ABS y",
+        "unit": "mm",
+        "page": "35 / 33쪽 · 표 2-19 · 8행",
+        "actual": 26.452561894,
+        "substitution": "ABS(-13.5077421, 12.9448198)",
+        "math": "\\begin{aligned}&|-13.5077421|+|12.9448198|\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-09",
+        "name": "최상층 질량중심 R — CQC z",
+        "unit": "rad",
+        "page": "35 / 33쪽 · 표 2-19 · 9행",
+        "actual": 0.00025164326043,
+        "substitution": "CQC(0.00025164326, 1.96897763e-14)",
+        "math": "\\begin{aligned}&(y_1,y_2)=(0.00025164326,1.96897763\\times10^{-14}),\\quad \\rho_{12}=0.96405997\\\\[-1pt]&\\sqrt{y_1^2+2\\rho_{12}y_1y_2+y_2^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-10",
+        "name": "최상층 질량중심 R — SRSS z",
+        "unit": "rad",
+        "page": "35 / 33쪽 · 표 2-19 · 10행",
+        "actual": 0.00025164326041,
+        "substitution": "SRSS(0.00025164326, 1.96897763e-14)",
+        "math": "\\begin{aligned}&\\sqrt{(0.00025164326)^2+(1.96897763\\times10^{-14})^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-11",
+        "name": "최상층 질량중심 R — ABS z",
+        "unit": "rad",
+        "page": "35 / 33쪽 · 표 2-19 · 11행",
+        "actual": 0.00025164326043,
+        "substitution": "ABS(0.00025164326, 1.96897763e-14)",
+        "math": "\\begin{aligned}&|0.00025164326|+|1.96897763\\times10^{-14}|\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-12",
+        "name": "부재 1 축력 — CQC",
+        "unit": "kN",
+        "page": "35 / 33쪽 · 표 2-19 · 12행",
+        "actual": 1242.1636278,
+        "substitution": "CQC(694.063813, 559.280765)",
+        "math": "\\begin{aligned}&(y_1,y_2)=(694.063813,559.280765),\\quad \\rho_{12}=0.96405997\\\\[-1pt]&\\sqrt{y_1^2+2\\rho_{12}y_1y_2+y_2^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-13",
+        "name": "부재 1 축력 — SRSS",
+        "unit": "kN",
+        "page": "35 / 33쪽 · 표 2-19 · 13행",
+        "actual": 891.35826141,
+        "substitution": "SRSS(694.063813, 559.280765)",
+        "math": "\\begin{aligned}&\\sqrt{(694.063813)^2+(559.280765)^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-14",
+        "name": "부재 1 축력 — ABS",
+        "unit": "kN",
+        "page": "35 / 33쪽 · 표 2-19 · 14행",
+        "actual": 1253.3445777,
+        "substitution": "ABS(694.063813, 559.280765)",
+        "math": "\\begin{aligned}&|694.063813|+|559.280765|\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-15",
+        "name": "부재 4 축력 — CQC",
+        "unit": "kN",
+        "page": "35 / 33쪽 · 표 2-19 · 15행",
+        "actual": 864.47558115,
+        "substitution": "CQC(483.029131, 389.227758)",
+        "math": "\\begin{aligned}&(y_1,y_2)=(483.029131,389.227758),\\quad \\rho_{12}=0.96405997\\\\[-1pt]&\\sqrt{y_1^2+2\\rho_{12}y_1y_2+y_2^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-16",
+        "name": "부재 4 축력 — SRSS",
+        "unit": "kN",
+        "page": "35 / 33쪽 · 표 2-19 · 16행",
+        "actual": 620.33490099,
+        "substitution": "SRSS(483.029131, 389.227758)",
+        "math": "\\begin{aligned}&\\sqrt{(483.029131)^2+(389.227758)^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-17",
+        "name": "부재 4 축력 — ABS",
+        "unit": "kN",
+        "page": "35 / 33쪽 · 표 2-19 · 17행",
+        "actual": 872.25688947,
+        "substitution": "ABS(483.029131, 389.227758)",
+        "math": "\\begin{aligned}&|483.029131|+|389.227758|\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-18",
+        "name": "부재 6 축력 — CQC",
+        "unit": "kN",
+        "page": "35 / 33쪽 · 표 2-19 · 18행",
+        "actual": 535.66756204,
+        "substitution": "CQC(-299.306357, -241.18285)",
+        "math": "\\begin{aligned}&(y_1,y_2)=(-299.306357,-241.18285),\\quad \\rho_{12}=0.96405997\\\\[-1pt]&\\sqrt{y_1^2+2\\rho_{12}y_1y_2+y_2^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-19",
+        "name": "부재 6 축력 — SRSS",
+        "unit": "kN",
+        "page": "35 / 33쪽 · 표 2-19 · 19행",
+        "actual": 384.38712591,
+        "substitution": "SRSS(-299.306357, -241.18285)",
+        "math": "\\begin{aligned}&\\sqrt{(-299.306357)^2+(-241.18285)^2}\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      },
+      {
+        "id": "SR2b-20",
+        "name": "부재 6 축력 — ABS",
+        "unit": "kN",
+        "page": "35 / 33쪽 · 표 2-19 · 20행",
+        "actual": 540.48920714,
+        "substitution": "ABS(-299.306357, -241.18285)",
+        "math": "\\begin{aligned}&|-299.306357|+|-241.18285|\\end{aligned}",
+        "reason": "",
+        "limit": "1.5%"
+      }
+    ],
+    "sources": [
+      [
+        "https://www.scribd.com/document/250700502/SapVerification-pdf",
+        "대조값 · CSI SAP2000 예제 1-025, 3–4쪽 결과표. 인용 원전은 Peterson, EASE2 Example Problem Manual(1981), 원전 쪽·식 미확인"
+      ],
+      [
+        "https://edwilson.org/bookshelf/2005/2005%20Chapter%2015%20MODIFIED%202014.pdf",
+        "모드변위 · Wilson 15장, 15-4쪽 식 (15.6)–(15.7)"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SR2b.pdf#page=2",
+        "원문 SR2b 개별 검증서 2쪽 §5"
+      ],
+      [
+        "",
+        "검산 스크립트 공개도면_골조.mjs 140행"
+      ]
+    ],
+    "figure": "figures/SR2b.jpg",
+    "caption": "SR2b 개별 예제 · 모델 및 관측 위치",
+    "law": "\\mathbf K\\boldsymbol\\phi_r=\\omega_r^2\\mathbf M\\boldsymbol\\phi_r,\\qquad \\mathbf u_r=\\frac{\\Gamma_r S_{a,r}}{\\omega_r^2}\\boldsymbol\\phi_r,\\qquad N_e=\\frac{EA\\,\\Delta L_e}{L_e}",
+    "derivation": "모드 스펙트럼 변위 \\(S_d=S_a/\\omega_r^2\\)를 \\(\\Gamma_r\\boldsymbol\\phi_r\\)에 곱함. 각 가새의 양단 상대변위를 축에 투영해 \\(\\Delta L_e\\)를 얻고 \\(EA/L_e\\)를 곱함.",
+    "screen": "figures/SR2b-run.jpg",
+    "screenCaption": "S-Structures af1eadc · 실제 해석 화면"
+  },
+  {
+    "id": "P3S2",
+    "title": "벽체 면내 고유주기",
+    "conditions": [
+      "QM6 면내 강성 · 수평 집중질량 · 역반복 Kx=Mv, v=x/√(xᵀMx), λ=vᵀKv, T=2π/√λ.",
+      "벽체 3×9 m · t=0.2 m · E=30 GPa · ν=0.2 · 질량밀도 24000/9.80665 kg/m³ · 하단 고정."
+    ],
+    "rows": [
+      {
+        "id": "P3S2-01",
+        "name": "면내 1 차 고유주기 — 요소 분할 3×6",
+        "unit": "s",
+        "page": "36 / 34쪽 · 표 2-20 · 1행",
+        "actual": 0.050540737101,
+        "substitution": "(3×6) 절점 질량 기여\n(24000/9.80665) × 0.2 × 1 × 1.5 / 4 = 183.548918 kg\nT = 2π/√λ, λ = 15455.2699 (T에서 역산)",
+        "math": "\\begin{aligned}&m_e/4=\\frac{24000\\cdot0.2\\cdot1\\cdot1.5}{4\\cdot9.80665}\\\\[-1pt]& T_1=\\frac{2\\pi}{\\sqrt{15455.2699}}\\quad(\\lambda_1:\\text{주기에서 역산})\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      },
+      {
+        "id": "P3S2-02",
+        "name": "면내 1 차 고유주기 — 요소 분할 6×12",
+        "unit": "s",
+        "page": "36 / 34쪽 · 표 2-20 · 2행",
+        "actual": 0.050488794561,
+        "substitution": "(6×12) 절점 질량 기여\n(24000/9.80665) × 0.2 × 0.5 × 0.75 / 4 = 45.8872296 kg\nT = 2π/√λ, λ = 15487.0868 (T에서 역산)",
+        "math": "\\begin{aligned}&m_e/4=\\frac{24000\\cdot0.2\\cdot0.5\\cdot0.75}{4\\cdot9.80665}\\\\[-1pt]& T_1=\\frac{2\\pi}{\\sqrt{15487.0868}}\\quad(\\lambda_1:\\text{주기에서 역산})\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      },
+      {
+        "id": "P3S2-03",
+        "name": "면내 1 차 고유주기 — 요소 분할 12×24",
+        "unit": "s",
+        "page": "36 / 34쪽 · 표 2-20 · 3행",
+        "actual": 0.050496182035,
+        "substitution": "(12×24) 절점 질량 기여\n(24000/9.80665) × 0.2 × 0.25 × 0.375 / 4 = 11.4718074 kg\nT = 2π/√λ, λ = 15482.5557 (T에서 역산)",
+        "math": "\\begin{aligned}&m_e/4=\\frac{24000\\cdot0.2\\cdot0.25\\cdot0.375}{4\\cdot9.80665}\\\\[-1pt]& T_1=\\frac{2\\pi}{\\sqrt{15482.5557}}\\quad(\\lambda_1:\\text{주기에서 역산})\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      },
+      {
+        "id": "P3S2-04",
+        "name": "면내 1 차 고유주기 — 요소 분할 24×48",
+        "unit": "s",
+        "page": "36 / 34쪽 · 표 2-20 · 4행",
+        "actual": 0.05050365953,
+        "substitution": "(24×48) 절점 질량 기여\n(24000/9.80665) × 0.2 × 0.125 × 0.1875 / 4 = 2.86795185 kg\nT = 2π/√λ, λ = 15477.9714 (T에서 역산)",
+        "math": "\\begin{aligned}&m_e/4=\\frac{24000\\cdot0.2\\cdot0.125\\cdot0.1875}{4\\cdot9.80665}\\\\[-1pt]& T_1=\\frac{2\\pi}{\\sqrt{15477.9714}}\\quad(\\lambda_1:\\text{주기에서 역산})\\end{aligned}",
+        "reason": "",
+        "limit": "0.5%"
+      }
+    ],
+    "sources": [
+      [
+        "https://doi.org/10.1115/1.3641787",
+        "연속체 참조 · Huang(1961), J. Applied Mechanics 28, 579–584쪽(논문 전체). P3S2는 외팔보에서 회전관성항을 제외"
+      ],
+      [
+        "https://doi.org/10.1061/JMCEA3.0001693",
+        "수치해의 출발식 · Bathe & Wilson(1972), 1471쪽 식 (4)"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/P3S2.pdf#page=3",
+        "원문 P3S2 개별 검증서 3쪽 §5"
+      ],
+      [
+        "",
+        "검산 스크립트 벽체모드.mjs 12행"
+      ]
+    ],
+    "figure": "figures/P3S2.jpg",
+    "caption": "P3S2 개별 예제 · 모델 및 관측 위치",
+    "law": "\\mathbf K\\mathbf x=\\mathbf M\\mathbf v,\\qquad \\mathbf v_{\\rm new}=\\frac{\\mathbf x}{\\sqrt{\\mathbf x^{\\mathsf T}\\mathbf M\\mathbf x}},\\qquad\\lambda=\\mathbf v^{\\mathsf T}\\mathbf K\\mathbf v,\\quad T=\\frac{2\\pi}{\\sqrt{\\lambda}}",
+    "derivation": "\\(\\mathbf K^{-1}\\mathbf M\\boldsymbol\\phi_i=\\boldsymbol\\phi_i/\\lambda_i\\)이므로 역반복은 최저 모드를 증폭. 매회 질량 정규화한 뒤 \\(\\lambda=\\mathbf v^{\\mathsf T}\\mathbf K\\mathbf v\\)에서 주기로 환산.",
+    "screen": "figures/P3S2-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · P3S2 · 12 · 상세모드1 · 이전 앱 실행"
+  },
+  {
+    "id": "SP1",
+    "title": "푸시오버",
+    "conditions": [
+      "공회전 3차원 골조·집중힌지의 단계별 평형 · 하단 힌지 모멘트 잔차 소거 · 제어변위와 회전 회수.",
+      "L=24 in · EI=1.1×3600×5832 kip·in² · 60/80 kip · θy=0.0025, θc=0.04 rad."
+    ],
+    "rows": [
+      {
+        "id": "SP1-01",
+        "name": "자유단 처짐 U — 항복점(P = M /L) z y",
+        "unit": "mm",
+        "page": "38 / 36쪽 · 표 2-21 · 1행",
+        "actual": 1.8280676442,
+        "substitution": "60 kip · 단계 15\nT.Ux = 0.00182806764416 m × 1000",
+        "math": "\\begin{aligned}&u_{T,x}=0.001828067644\\times10^3\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SP1-02",
+        "name": "하단 소성힌지 회전 — 항복점",
+        "unit": "rad",
+        "page": "38 / 36쪽 · 표 2-21 · 2행",
+        "actual": 0.0024999893123,
+        "substitution": "60 kip · 단계 15\n하단 힌지 |θ| = |-0.0024999893123|",
+        "math": "\\begin{aligned}&|\\theta_{C,i,z}|=\\left|-0.002499989312\\right|\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SP1-03",
+        "name": "자유단 처짐 U — 최대강도점(P = M /L) z c",
+        "unit": "mm",
+        "page": "38 / 36쪽 · 표 2-21 · 3행",
+        "actual": 24.707649121,
+        "substitution": "80 kip · 단계 20\nT.Ux = 0.0247076491208 m × 1000",
+        "math": "\\begin{aligned}&u_{T,x}=0.02470764912\\times10^3\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SP1-04",
+        "name": "하단 소성힌지 회전 — 최대강도점(= θ ) C",
+        "unit": "rad",
+        "page": "38 / 36쪽 · 표 2-21 · 4행",
+        "actual": 0.039877328821,
+        "substitution": "80 kip · 단계 20\n하단 힌지 |θ| = |-0.0398773288213|",
+        "math": "\\begin{aligned}&|\\theta_{C,i,z}|=\\left|-0.03987732882\\right|\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      },
+      {
+        "id": "SP1-05",
+        "name": "최대강도점 전 모든 하중 단계의 U z 자기일관성",
+        "unit": "%",
+        "page": "38 / 36쪽 · 표 2-21 · 5행",
+        "actual": -0.25254095887,
+        "substitution": "19단계 · 76 kip\n100 × (0.793155871 / 0.795163986 − 1)",
+        "math": "\\begin{aligned}&e_{19}=100\\left(\\frac{0.7931558708}{0.7951639855}-1\\right)\\end{aligned}",
+        "reason": "",
+        "limit": "1%"
+      }
+    ],
+    "sources": [
+      [
+        "https://www.scribd.com/document/250700502/SapVerification-pdf",
+        "CSI SAP2000 예제 1-026, 1쪽 모멘트–회전 곡선·2쪽 단위하중법 설명. CSI 인용 · Cook & Young, Advanced Mechanics of Materials(1985), 244쪽(책 식 번호 미확인)"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SP1.pdf#page=3",
+        "원문 SP1 개별 검증서 3쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/verification/framework/benchmarks/strix21Completion.js#L482",
+        "S-Structures · runSp1 (482행)"
+      ]
+    ],
+    "figure": "figures/SP1.jpg",
+    "caption": "SP1 개별 예제 · 모델 및 관측 위치",
+    "law": "u_{\\rm ref}(P)=\\frac{PL^3}{3EI_{\\rm mod}}+L\\theta(P),\\qquad \\theta(P)=\\begin{cases}0.0025P/60,&0\\le P\\le60\\\\ 0.0025+(P-60)\\dfrac{0.0375}{20},&60<P\\le80\\end{cases}\\quad[P:\\mathrm{kip}]",
+    "derivation": "자유단 단위하중의 모멘트 \\(m=L-x\\)로 \\(\\int_0^L P(L-x)m/(EI_{\\rm mod})\\,dx=PL^3/(3EI_{\\rm mod})\\). 하단 회전에 의한 \\(L\\theta\\)를 더하고, 60–80 kip에서 \\(\\theta\\)는 0.0025–0.0400 rad를 직선 보간.",
+    "screen": "figures/SP1-run.jpg",
+    "screenCaption": "S-Structures af1eadc · 실제 해석 화면",
+    "steps": [
+      {
+        "step": 1,
+        "baseShear": 4,
+        "baseMoment": 96,
+        "elasticDisplacement": 0.0007981045018082053,
+        "controlDisplacement": 0.00479810443432084,
+        "expectedDisplacement": 0.004798104501808205,
+        "errorPct": -1.406542218847759e-06
+      },
+      {
+        "step": 2,
+        "baseShear": 8,
+        "baseMoment": 192,
+        "elasticDisplacement": 0.0015962090036164107,
+        "controlDisplacement": 0.009596208155380977,
+        "expectedDisplacement": 0.00959620900361641,
+        "errorPct": -8.839276353423047e-06
+      },
+      {
+        "step": 3,
+        "baseShear": 12.000000000000002,
+        "baseMoment": 288.00000000000006,
+        "elasticDisplacement": 0.0023943135054246166,
+        "controlDisplacement": 0.014394310449920025,
+        "expectedDisplacement": 0.014394313505424621,
+        "errorPct": -2.1227164426531383e-05
+      },
+      {
+        "step": 4,
+        "baseShear": 16,
+        "baseMoment": 384,
+        "elasticDisplacement": 0.0031924180072328214,
+        "controlDisplacement": 0.0191924106046791,
+        "expectedDisplacement": 0.01919241800723282,
+        "errorPct": -3.857019850229306e-05
+      },
+      {
+        "step": 5,
+        "baseShear": 20,
+        "baseMoment": 480,
+        "elasticDisplacement": 0.003990522509041027,
+        "controlDisplacement": 0.023990507906401195,
+        "expectedDisplacement": 0.023990522509041025,
+        "errorPct": -6.086836926734759e-05
+      },
+      {
+        "step": 6,
+        "baseShear": 24,
+        "baseMoment": 576,
+        "elasticDisplacement": 0.004788627010849232,
+        "controlDisplacement": 0.02878860164183202,
+        "expectedDisplacement": 0.028788627010849232,
+        "errorPct": -8.812166416890479e-05
+      },
+      {
+        "step": 7,
+        "baseShear": 28,
+        "baseMoment": 672,
+        "elasticDisplacement": 0.0055867315126574375,
+        "controlDisplacement": 0.03358669109772034,
+        "expectedDisplacement": 0.03358673151265744,
+        "errorPct": -0.0001203300686853119
+      },
+      {
+        "step": 8,
+        "baseShear": 32,
+        "baseMoment": 768,
+        "elasticDisplacement": 0.006384836014465643,
+        "controlDisplacement": 0.03838477556081907,
+        "expectedDisplacement": 0.03838483601446564,
+        "errorPct": -0.00015749356478174639
+      },
+      {
+        "step": 9,
+        "baseShear": 36,
+        "baseMoment": 864,
+        "elasticDisplacement": 0.007182940516273848,
+        "controlDisplacement": 0.04318285431788565,
+        "expectedDisplacement": 0.04318294051627385,
+        "errorPct": -0.0001996121319541009
+      },
+      {
+        "step": 10,
+        "baseShear": 39.99999999999999,
+        "baseMoment": 959.9999999999998,
+        "elasticDisplacement": 0.007981045018082052,
+        "controlDisplacement": 0.04798092665568255,
+        "expectedDisplacement": 0.04798104501808205,
+        "errorPct": -0.0002466857473717647
+      },
+      {
+        "step": 11,
+        "baseShear": 43.99999999999999,
+        "baseMoment": 1055.9999999999998,
+        "elasticDisplacement": 0.008779149519890258,
+        "controlDisplacement": 0.05277899186097814,
+        "expectedDisplacement": 0.052779149519890246,
+        "errorPct": -0.00029871438539692135
+      },
+      {
+        "step": 12,
+        "baseShear": 48,
+        "baseMoment": 1152,
+        "elasticDisplacement": 0.009577254021698465,
+        "controlDisplacement": 0.05757704922054763,
+        "expectedDisplacement": 0.057577254021698464,
+        "errorPct": -0.0003556980170670152
+      },
+      {
+        "step": 13,
+        "baseShear": 52.00000000000001,
+        "baseMoment": 1248.0000000000002,
+        "elasticDisplacement": 0.010375358523506671,
+        "controlDisplacement": 0.062375098021172734,
+        "expectedDisplacement": 0.062375358523506674,
+        "errorPct": -0.00041763661180734956
+      },
+      {
+        "step": 14,
+        "baseShear": 56.00000000000001,
+        "baseMoment": 1344.0000000000002,
+        "elasticDisplacement": 0.011173463025314877,
+        "controlDisplacement": 0.0671731375496439,
+        "expectedDisplacement": 0.06717346302531488,
+        "errorPct": -0.0004845301348562577
+      },
+      {
+        "step": 15,
+        "baseShear": 60.00000000000001,
+        "baseMoment": 1440.0000000000002,
+        "elasticDisplacement": 0.011971567527123082,
+        "controlDisplacement": 0.07197116709275878,
+        "expectedDisplacement": 0.07197156752712351,
+        "errorPct": -0.0005563785512735107
+      },
+      {
+        "step": 16,
+        "baseShear": 64.00000000000001,
+        "baseMoment": 1536.0000000000005,
+        "elasticDisplacement": 0.012769672028931289,
+        "controlDisplacement": 0.25260735311486465,
+        "expectedDisplacement": 0.25276967202893214,
+        "errorPct": -0.06421613509428611
+      },
+      {
+        "step": 17,
+        "baseShear": 68.00000000000001,
+        "baseMoment": 1632.0000000000005,
+        "elasticDisplacement": 0.013567776530739494,
+        "controlDisplacement": 0.43304910800108226,
+        "expectedDisplacement": 0.43356777653074036,
+        "errorPct": -0.11962801613355623
+      },
+      {
+        "step": 18,
+        "baseShear": 72.00000000000003,
+        "baseMoment": 1728.0000000000007,
+        "elasticDisplacement": 0.014365881032547701,
+        "controlDisplacement": 0.6132451511750941,
+        "expectedDisplacement": 0.6143658810325489,
+        "errorPct": -0.18242058878190365
+      },
+      {
+        "step": 19,
+        "baseShear": 76.00000000000003,
+        "baseMoment": 1824.0000000000007,
+        "elasticDisplacement": 0.015163985534355908,
+        "controlDisplacement": 0.7931558707806837,
+        "expectedDisplacement": 0.7951639855343571,
+        "errorPct": -0.2525409588720094
+      }
+    ]
+  },
+  {
+    "id": "SH1",
+    "title": "P-M-M 힌지",
+    "conditions": [
+      "FEMA 골격곡선 구간 보간·탄성 제하 / 두 축 모멘트의 Bresler 방사 투영.",
+      "Mu=10⁸ N·mm · θp=0.02, θpc=0.04 rad · 경화비 1.25, 잔류비 0.2 · 제하강성 10¹⁰ N·mm/rad · 상호작용 지수 1.5."
+    ],
+    "rows": [
+      {
+        "id": "SH1-01",
+        "name": "1 축 골격 — 경화 구간 중간",
+        "unit": "kN·m",
+        "page": "38 / 36쪽 · 표 2-22 · 1행",
+        "actual": 112.5,
+        "substitution": "100 + (125−100)×0.01/0.02 = 112.5 kN·m",
+        "math": "\\begin{aligned}&100+(125-100)\\frac{0.01}{0.02}\\end{aligned}",
+        "reason": "",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SH1-02",
+        "name": "1 축 골격 — 최대강도점",
+        "unit": "kN·m",
+        "page": "38 / 36쪽 · 표 2-22 · 2행",
+        "actual": 125.0,
+        "substitution": "100 + (125−100)×0.02/0.02 = 125 kN·m",
+        "math": "\\begin{aligned}&100+(125-100)\\frac{0.02}{0.02}\\end{aligned}",
+        "reason": "",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SH1-03",
+        "name": "1 축 골격 — 연화 구간 중간",
+        "unit": "kN·m",
+        "page": "38 / 36쪽 · 표 2-22 · 3행",
+        "actual": 72.5,
+        "substitution": "125 + (20−125)×(0.04−0.02)/0.04 = 72.5 kN·m",
+        "math": "\\begin{aligned}&125+(20-125)\\frac{0.04-0.02}{0.04}\\end{aligned}",
+        "reason": "",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SH1-04",
+        "name": "1 축 골격 — 잔류 구간",
+        "unit": "kN·m",
+        "page": "38 / 36쪽 · 표 2-22 · 4행",
+        "actual": 20.0,
+        "substitution": "잔류강도 100×0.2 (θ=0.08) = 20 kN·m",
+        "math": "\\begin{aligned}&100(0.2)\\end{aligned}",
+        "reason": "",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SH1-05",
+        "name": "경화 구간에서 탄성 제하(Δθ = −0.005 rad)",
+        "unit": "kN·m",
+        "page": "38 / 36쪽 · 표 2-22 · 5행",
+        "actual": 62.5,
+        "substitution": "112.5 + (10¹⁰/10⁶)×(0.005−0.01) = 62.5 kN·m",
+        "math": "\\begin{aligned}&112.5+\\frac{10^{10}}{10^6}(0.005-0.01)\\end{aligned}",
+        "reason": "",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SH1-06",
+        "name": "2 축 경로 — 대칭 비 M z",
+        "unit": "kN·m",
+        "page": "38 / 36쪽 · 표 2-22 · 6행",
+        "actual": 70.870559057,
+        "substitution": "θy/θz=0.01/0.01 rad · 축별 현재 골격강도로 정규화 · β=1/(1^1.5+1^1.5)^(1/1.5)=0.6299605249 · 112500000×0.6299605249/10⁶=70.87055906 kN·m",
+        "math": "\\begin{aligned}&\\beta=(1^{1.5}+1^{1.5})^{-1/1.5}\\\\[-1pt]&\\frac{112500000\\,\\beta}{10^6}\\end{aligned}",
+        "reason": "",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SH1-07",
+        "name": "2 축 경로 — 대칭 비 M y",
+        "unit": "kN·m",
+        "page": "38 / 36쪽 · 표 2-22 · 7행",
+        "actual": 70.870559057,
+        "substitution": "θy/θz=0.01/0.01 rad · 축별 현재 골격강도로 정규화 · β=1/(1^1.5+1^1.5)^(1/1.5)=0.6299605249 · 112500000×0.6299605249/10⁶=70.87055906 kN·m",
+        "math": "\\begin{aligned}&\\beta=(1^{1.5}+1^{1.5})^{-1/1.5}\\\\[-1pt]&\\frac{112500000\\,\\beta}{10^6}\\end{aligned}",
+        "reason": "",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SH1-08",
+        "name": "2 축 경로 — 비대칭 비 M z",
+        "unit": "kN·m",
+        "page": "38 / 36쪽 · 표 2-22 · 8행",
+        "actual": 74.807812338,
+        "substitution": "θy/θz=0.005/0.015 rad · 축별 현재 골격강도로 정규화 · β=1/(1^1.5+1^1.5)^(1/1.5)=0.6299605249 · 118750000×0.6299605249/10⁶=74.80781234 kN·m",
+        "math": "\\begin{aligned}&\\beta=(1^{1.5}+1^{1.5})^{-1/1.5}\\\\[-1pt]&\\frac{118750000\\,\\beta}{10^6}\\end{aligned}",
+        "reason": "",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SH1-09",
+        "name": "2 축 경로 — 비대칭 비 M y",
+        "unit": "kN·m",
+        "page": "39 / 37쪽 · 표 2-22 · 9행",
+        "actual": 66.933305776,
+        "substitution": "θy/θz=0.005/0.015 rad · 축별 현재 골격강도로 정규화 · β=1/(1^1.5+1^1.5)^(1/1.5)=0.6299605249 · 106250000×0.6299605249/10⁶=66.93330578 kN·m",
+        "math": "\\begin{aligned}&\\beta=(1^{1.5}+1^{1.5})^{-1/1.5}\\\\[-1pt]&\\frac{106250000\\,\\beta}{10^6}\\end{aligned}",
+        "reason": "",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SH1-10",
+        "name": "축력별 최대강도 — N = −1,500 kN",
+        "unit": "kN·m",
+        "page": "39 / 37쪽 · 표 2-22 · 10행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "첫 9행은 S-Structures의 힌지 구성식에 지정 변형경로를 가한 구성요소 응답이다. 축력 의존 PCHIP 두 행은 기존 실행기가 공개 결과로부터 역으로 맞춘 용량표를 사용했으므로 독립 판정을 보류한다.",
+        "limit": "0.01%"
+      },
+      {
+        "id": "SH1-11",
+        "name": "축력별 최대강도 — N = 500 kN",
+        "unit": "kN·m",
+        "page": "39 / 37쪽 · 표 2-22 · 11행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "첫 9행은 S-Structures의 힌지 구성식에 지정 변형경로를 가한 구성요소 응답이다. 축력 의존 PCHIP 두 행은 기존 실행기가 공개 결과로부터 역으로 맞춘 용량표를 사용했으므로 독립 판정을 보류한다.",
+        "limit": "0.01%"
+      }
+    ],
+    "sources": [
+      [
+        "https://www.nehrp.gov/pdf/fema356.pdf",
+        "단축 골격곡선 · FEMA 356(2000), 2-15쪽 그림 C2-1. A–E 절점의 일반화된 힘–변형 관계"
+      ],
+      [
+        "",
+        "이축 축소는 원문 SH1 §5의 자체 투영식. 지수 1.5는 검토 모델 입력"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/SH1.pdf#page=3",
+        "원문 SH1 개별 검증서 3쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/verification/framework/benchmarks/strix21Completion.js#L257",
+        "S-Structures · runSh1 (257행)"
+      ],
+      [
+        "https://opensees.github.io/OpenSeesDocumentation/user/manual/material/uniaxialMaterials/HystereticSM.html",
+        "OpenSees 단축 재료 HystereticSM · 총회전 = 소성회전 + M/K. 동일 소성회전을 만족하는 총회전에서 모멘트 추출."
+      ]
+    ],
+    "figure": "figures/SH1.jpg",
+    "caption": "SH1 개별 예제 · 모델 및 관측 위치",
+    "law": "M(\\theta)=M_a+(M_b-M_a)\\frac{\\theta-\\theta_a}{\\theta_b-\\theta_a},\\qquad \\beta=\\min\\!\\left\\{1,(|r_y|^{1.5}+|r_z|^{1.5})^{-1/1.5}\\right\\}",
+    "derivation": "단축은 두 골격점 사이의 기울기 \\((M_b-M_a)/(\\theta_b-\\theta_a)\\)를 적용. 이축은 \\(p=1.5,\\ \\Phi=(|r_y|^p+|r_z|^p)^{1/p}\\)에서 \\(\\beta\\Phi=1\\)을 풀고 \\(\\beta\\leq1\\)로 제한.",
+    "screen": "figures/SH1-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · SH1 · example · 사전검사 · 이전 앱 실행",
+    "note": "단축 골격곡선·제하 5행 대조 · 이축 방사 투영 4행은 동등한 OpenSees 구성식 미확인 · 축력 의존 2행은 입력표 미확보"
+  },
+  {
+    "id": "TH1",
+    "title": "선형 시간이력",
+    "conditions": [
+      "단자유도 M ü+C u̇+Ku=−M ag(t). Newmark 평균가속도 β=1/4, γ=1/2. Keff=K+M/(βΔt²)+γC/(βΔt).",
+      "M=1, T=1 s, K=(2π)², C=2ζ·2π · ag(t)=1000sin(2πt) mm/s² · 5초 · Δt=0.003125 s."
+    ],
+    "rows": [
+      {
+        "id": "TH1-01",
+        "name": "최대 상대변위 — ζ 5 % · dt 0.003125 s",
+        "unit": "mm",
+        "page": "39 / 37쪽 · 표 2-23 · 1행",
+        "actual": 200.78279833,
+        "substitution": "ζ = 0.05 · dt = 0.003125 s\nKeff = (2π)² + 409600×1 + 640×0.628318531 = 410041.602\nmax |u| · 1601표본",
+        "math": "\\begin{aligned}&K_{\\rm eff}=(2\\pi)^2+409600+640(0.628318531)\\\\[-1pt]&\\max_{0\\le n\\le1600}|u_n|=200.7827983\\ \\mathrm{mm}\\end{aligned}",
+        "reason": "",
+        "limit": "0.01%"
+      },
+      {
+        "id": "TH1-02",
+        "name": "최대 상대변위 — ζ 0 % · dt 0.003125 s",
+        "unit": "mm",
+        "page": "39 / 37쪽 · 표 2-23 · 2행",
+        "actual": 397.85533425,
+        "substitution": "ζ = 0 · dt = 0.003125 s\nKeff = (2π)² + 409600×1 + 640×0 = 409639.478\nmax |u| · 1601표본",
+        "math": "\\begin{aligned}&K_{\\rm eff}=(2\\pi)^2+409600+640(0)\\\\[-1pt]&\\max_{0\\le n\\le1600}|u_n|=397.8553342\\ \\mathrm{mm}\\end{aligned}",
+        "reason": "",
+        "limit": "0.01%"
+      },
+      {
+        "id": "TH1-03",
+        "name": "다자유도 지붕 U 최대 — 모드 해석 ↔ x Rayleigh 상대차",
+        "unit": "%",
+        "page": "39 / 37쪽 · 표 2-23 · 3행",
+        "actual": null,
+        "substitution": "",
+        "math": "",
+        "reason": "단자유도 질량 1, 주기 1초, Newmark 평균가속도, dt=0.003125초에서 감쇠 5%와 0%의 최대 상대변위를 직접 추출했다. 마지막 행은 9모드 건물의 감쇠 구현 비교로서 관측량이 다르다.",
+        "limit": "0.5% 미만"
+      }
+    ],
+    "sources": [
+      [
+        "https://doi.org/10.1061/JMCEA3.0000098",
+        "Newmark(1959), A Method of Computation for Structural Dynamics, 67–94쪽(논문 전체)"
+      ],
+      [
+        "https://edwilson.org/bookshelf/2005/2005%20Chapter%2020.pdf",
+        "행렬식 대조 · Wilson, Three Dimensional Static and Dynamic Analysis of Structures(2005), 20-3쪽 식 (20.4a,b)–(20.6), 20-4쪽 표 20.1"
+      ],
+      [
+        "https://lpksoft.com/assets/reports/TH1.pdf#page=3",
+        "원문 TH1 개별 검증서 3쪽 §5"
+      ],
+      [
+        "https://github.com/m-ill/s-structures/blob/af1eadcc80d98b4e72a260dd2d56e50ddff67384/src/dynamics/linearDirectIntegration.js#L98",
+        "S-Structures · 유효강성 조립 (98행)"
+      ]
+    ],
+    "figure": "figures/TH1.jpg",
+    "caption": "TH1 개별 예제 · 모델 및 관측 위치",
+    "law": "M\\ddot u+C\\dot u+Ku=-M a_g(t),\\quad K_{\\rm eff}=K+\\frac{M}{\\beta\\,\\Delta t^2}+\\frac{\\gamma C}{\\beta\\,\\Delta t},\\quad \\beta=\\frac14,\\ \\gamma=\\frac12",
+    "derivation": "Newmark 갱신식에서 새 변위에 곱해지는 가속도 계수는 \\(1/(\\beta\\Delta t^2)\\), 속도 계수는 \\(\\gamma/(\\beta\\Delta t)\\). 이를 \\(M\\ddot u+C\\dot u+Ku\\)에 넣고 변위 계수만 합산.",
+    "screen": "figures/TH1-run.jpg",
+    "screenCaption": "S-Structures 보관 화면 · TH1 · z0 · 실행 · preliminary · 이전 앱 실행",
+    "note": "단자유도 감쇠 0%·5% 최대변위 2행 대조 · 9모드 건물 감쇠 비교는 모드별 이력 미확보"
+  },
+  {
+    "id": "PLATE",
+    "title": "판 요소망과 절점 합치기",
+    "conditions": [
+      "짧은 변 a=2 m · E=30 GPa · ν=0.3 · κ=5/6 · 전체 등분포 q=100 N/m² 또는 집중 P=100 N · ¼ 모델 집중하중 25 N."
+    ],
+    "rows": [
+      {
+        "id": "SB5-01/16",
+        "name": "단순지지 · 1:1 · 등분포 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 1행",
+        "actual": 0.00405925270641074,
+        "substitution": "0.00236410878 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.00236410878\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-01/32",
+        "name": "단순지지 · 1:1 · 등분포 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 1행",
+        "actual": 0.004064596861974759,
+        "substitution": "0.00236722121 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.00236722121\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-01/48",
+        "name": "단순지지 · 1:1 · 등분포 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 1행",
+        "actual": 0.004066726684962002,
+        "substitution": "0.00236846162 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.00236846162\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-02/16",
+        "name": "단순지지 · 5:1 · 등분포 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 2행",
+        "actual": 0.012892390798718463,
+        "substitution": "0.0075085284 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.0075085284\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-02/32",
+        "name": "단순지지 · 5:1 · 등분포 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 2행",
+        "actual": 0.012952109883474273,
+        "substitution": "0.0075433088 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.0075433088\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-02/48",
+        "name": "단순지지 · 5:1 · 등분포 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 2행",
+        "actual": 0.012963260032598407,
+        "substitution": "0.00754980264 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.00754980264\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-03/16",
+        "name": "고정 · 1:1 · 등분포 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 3행",
+        "actual": 0.0012622706686454374,
+        "substitution": "0.000735146437 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.000735146437\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-03/32",
+        "name": "고정 · 1:1 · 등분포 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 3행",
+        "actual": 0.0012650292852166053,
+        "substitution": "0.000736753056 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.000736753056\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-03/48",
+        "name": "고정 · 1:1 · 등분포 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 3행",
+        "actual": 0.0012655425723003657,
+        "substitution": "0.000737051994 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.000737051994\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-04/16",
+        "name": "고정 · 5:1 · 등분포 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 4행",
+        "actual": 0.002564387580593132,
+        "substitution": "0.00149349933 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.00149349933\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-04/32",
+        "name": "고정 · 5:1 · 등분포 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 4행",
+        "actual": 0.0025949366031313413,
+        "substitution": "0.00151129108 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.00151129108\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-04/48",
+        "name": "고정 · 5:1 · 등분포 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 4행",
+        "actual": 0.002600594061377875,
+        "substitution": "0.00151458598 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{0.00151458598\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-05/16",
+        "name": "단순지지 · 1:1 · 중앙 집중 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 5행",
+        "actual": 0.01158689159658459,
+        "substitution": "0.00168705142 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.00168705142\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-05/32",
+        "name": "단순지지 · 1:1 · 중앙 집중 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 5행",
+        "actual": 0.01160597177999803,
+        "substitution": "0.00168982949 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.00168982949\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-05/48",
+        "name": "단순지지 · 1:1 · 중앙 집중 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 5행",
+        "actual": 0.011612986715754631,
+        "substitution": "0.00169085087 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.00169085087\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-06/16",
+        "name": "단순지지 · 5:1 · 중앙 집중 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 6행",
+        "actual": 0.01690286588905201,
+        "substitution": "0.00246105727 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.00246105727\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-06/32",
+        "name": "단순지지 · 5:1 · 중앙 집중 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 6행",
+        "actual": 0.016951874725997473,
+        "substitution": "0.00246819296 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.00246819296\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-06/48",
+        "name": "단순지지 · 5:1 · 중앙 집중 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 6행",
+        "actual": 0.016962943469405828,
+        "substitution": "0.00246980457 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.00246980457\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-07/16",
+        "name": "고정 · 1:1 · 중앙 집중 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 7행",
+        "actual": 0.0055599765978888395,
+        "substitution": "0.000809532593 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.000809532593\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-07/32",
+        "name": "고정 · 1:1 · 중앙 집중 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 7행",
+        "actual": 0.005602306517894799,
+        "substitution": "0.000815695829 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.000815695829\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-07/48",
+        "name": "고정 · 1:1 · 중앙 집중 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 7행",
+        "actual": 0.005611158096965943,
+        "substitution": "0.000816984619 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.000816984619\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-08/16",
+        "name": "고정 · 5:1 · 중앙 집중 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 8행",
+        "actual": 0.007153648121239539,
+        "substitution": "0.00104157117 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.00104157117\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-08/32",
+        "name": "고정 · 5:1 · 중앙 집중 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 8행",
+        "actual": 0.007223756757515525,
+        "substitution": "0.00105177898 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.00105177898\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB5-08/48",
+        "name": "고정 · 5:1 · 중앙 집중 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 8행",
+        "actual": 0.007237748990215758,
+        "substitution": "0.00105381625 × 30×10⁹ × 0.01³ / [12(1−0.3²) × 100 × 2^2]",
+        "math": "\\alpha=\\frac{0.00105381625\\,(30\\!\\times\\!10^9)\\,(0.01)^3}{12(1-0.3^2)\\,100\\cdot2^{2}}",
+        "limit": "2%"
+      },
+      {
+        "id": "SB6-01/16",
+        "name": "1:1 · a/t = 50 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 9행",
+        "actual": 0.004065658337850244,
+        "substitution": "3.69974909e-05 × 30×10⁹ × 0.04³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{3.69974909\\times10^{-5}\\,(30\\!\\times\\!10^9)\\,(0.04)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-01/32",
+        "name": "1:1 · a/t = 50 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 9행",
+        "actual": 0.00406949960555127,
+        "substitution": "3.70324464e-05 × 30×10⁹ × 0.04³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{3.70324464\\times10^{-5}\\,(30\\!\\times\\!10^9)\\,(0.04)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-01/48",
+        "name": "1:1 · a/t = 50 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 9행",
+        "actual": 0.004070207105583423,
+        "substitution": "3.70388847e-05 × 30×10⁹ × 0.04³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{3.70388847\\times10^{-5}\\,(30\\!\\times\\!10^9)\\,(0.04)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-02/16",
+        "name": "1:1 · a/t = 20 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 10행",
+        "actual": 0.0041099976327228,
+        "substitution": "2.39366262e-06 × 30×10⁹ × 0.1³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{2.39366262\\times10^{-6}\\,(30\\!\\times\\!10^9)\\,(0.1)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-02/32",
+        "name": "1:1 · a/t = 20 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 10행",
+        "actual": 0.0041137364591677964,
+        "substitution": "2.39584011e-06 × 30×10⁹ × 0.1³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{2.39584011\\times10^{-6}\\,(30\\!\\times\\!10^9)\\,(0.1)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-02/48",
+        "name": "1:1 · a/t = 20 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 10행",
+        "actual": 0.004114425040215628,
+        "substitution": "2.39624114e-06 × 30×10⁹ × 0.1³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{2.39624114\\times10^{-6}\\,(30\\!\\times\\!10^9)\\,(0.1)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-03/16",
+        "name": "1:1 · a/t = 10 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 11행",
+        "actual": 0.004268352331271886,
+        "substitution": "3.1073605e-07 × 30×10⁹ × 0.2³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{3.1073605\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.2)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-03/32",
+        "name": "1:1 · a/t = 10 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 11행",
+        "actual": 0.0042717252255855265,
+        "substitution": "3.10981596e-07 × 30×10⁹ × 0.2³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{3.10981596\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.2)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-03/48",
+        "name": "1:1 · a/t = 10 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 11행",
+        "actual": 0.00427234623638203,
+        "substitution": "3.11026806e-07 × 30×10⁹ × 0.2³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{3.11026806\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.2)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-04/16",
+        "name": "1:1 · a/t = 5 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 12행",
+        "actual": 0.004901771990055874,
+        "substitution": "4.46061251e-08 × 30×10⁹ × 0.4³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{4.46061251\\times10^{-8}\\,(30\\!\\times\\!10^9)\\,(0.4)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-04/32",
+        "name": "1:1 · a/t = 5 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 12행",
+        "actual": 0.004903680338165542,
+        "substitution": "4.46234911e-08 × 30×10⁹ × 0.4³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{4.46234911\\times10^{-8}\\,(30\\!\\times\\!10^9)\\,(0.4)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-04/48",
+        "name": "1:1 · a/t = 5 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 12행",
+        "actual": 0.004904031030090867,
+        "substitution": "4.46266824e-08 × 30×10⁹ × 0.4³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{4.46266824\\times10^{-8}\\,(30\\!\\times\\!10^9)\\,(0.4)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-05/16",
+        "name": "2:1 · a/t = 10 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 13행",
+        "actual": 0.010418764130438796,
+        "substitution": "7.58486029e-07 × 30×10⁹ × 0.2³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{7.58486029\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.2)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-05/32",
+        "name": "2:1 · a/t = 10 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 13행",
+        "actual": 0.010445220836517877,
+        "substitution": "7.60412077e-07 × 30×10⁹ × 0.2³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{7.60412077\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.2)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-05/48",
+        "name": "2:1 · a/t = 10 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 13행",
+        "actual": 0.01045010610185773,
+        "substitution": "7.60767724e-07 × 30×10⁹ × 0.2³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{7.60767724\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.2)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-06/16",
+        "name": "2:1 · a/t = 5 · 16분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 14행",
+        "actual": 0.011395767335789177,
+        "substitution": "1.03701483e-07 × 30×10⁹ × 0.4³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{1.03701483\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.4)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-06/32",
+        "name": "2:1 · a/t = 5 · 32분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 14행",
+        "actual": 0.011421504558587649,
+        "substitution": "1.03935691e-07 × 30×10⁹ × 0.4³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{1.03935691\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.4)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      },
+      {
+        "id": "SB6-06/48",
+        "name": "2:1 · a/t = 5 · 48분할",
+        "unit": "무차원",
+        "page": "42 / 40쪽 · 표 2-26 · 14행",
+        "actual": 0.011426256774816335,
+        "substitution": "1.03978937e-07 × 30×10⁹ × 0.4³ / [12(1−0.3²) × 100 × 2^4]",
+        "math": "\\alpha=\\frac{1.03978937\\times10^{-7}\\,(30\\!\\times\\!10^9)\\,(0.4)^3}{12(1-0.3^2)\\,100\\cdot2^{4}}",
+        "limit": "0.5%"
+      }
+    ],
+    "sources": [
+      [
+        "https://ru.djvu.online/file/lM8cQRlBat6pU",
+        "Timoshenko & Woinowsky-Krieger, Theory of Plates and Shells, 제2판(1959). 휨강성 5쪽 식 (3). 단순지지 등분포 120쪽 표 8·집중 143쪽 식 (147), 표 23. 고정 등분포 202쪽 표 35·집중 206쪽 표 37"
+      ]
+    ],
+    "figure": "figures/SB5.jpg",
+    "caption": "얇은 판 기준 형상 · 두꺼운 판 조건은 SB6 참조",
+    "law": "D=\\frac{Et^3}{12(1-\\nu^2)},\\qquad \\alpha_q=\\frac{|w_c|D}{qa^4},\\qquad \\alpha_P=\\frac{|w_c|D}{Pa^2}",
+    "derivation": "두께 방향으로 평면응력의 모멘트를 적분하면 \\(D=\\frac{E}{1-\\nu^2}\\int_{-t/2}^{t/2}z^2\\,dz\\). 원전의 \\(w_c=\\alpha qa^4/D\\) 또는 \\(\\alpha Pa^2/D\\)를 \\(\\alpha\\)에 대해 정리.",
+    "note": "42개 분할망의 처짐계수 대조 · 절점 병합 검증은 병합 전 절점망 미확보"
+  },
+  {
+    "id": "B01",
+    "title": "건물 1 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 4 층 · 지하 1 층 · 옥탑 1 · 높이 18.0 m · 지하 깊이 5.8 m · 층고 4.0 ~ 5.0 m · 평면 35.4 × 45.4 m",
+      "부재 · 단면 · 기둥 79 개(500×500 ~ 1,200×600) · 보 465 개(600×400 ~ 1,300×500) · 벽 요소 199 개(두께 200 ~ 400 mm)",
+      "재료 · 콘크리트 fck 27 MPa · 사용자 정의 콘크리트 2 종 · 철근 SD500(fy 500 MPa)",
+      "중력하중 · DL: 보 분포하중 746 · 절점하중 114 / LL: 보 분포하중 746 · 절점하중 114",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 6.00 · LL 1.00 / 바닥하중 2: DL 6.20 · LL 10.00 / 바닥하중 3: DL 6.90 · LL 3.00 / 바닥하중 4: DL 6.90 · LL 6.00 / 바닥하중 5: DL 4.50 · LL 4.00 / 바닥하중 6: DL 4.50 · LL 4.00 / 바닥하중 7: DL 6.90 · LL 12.00 / 바닥하중 8: DL 6.20 · LL 5.00 / 바닥하중 9: DL 8.90 · LL 2.00 (슬래브 148 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 5 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 10 15(2019) · 기본풍속 26 m/s · 노풍도 B",
+      "해석 모델 · 지점 92 개(6 자유도 고정 92) · 강체 격막 지정 6 / 7 레벨 · 단부 해제 부재 143 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 1행",
+        "published": 0.437,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 1행",
+        "published": 1897.7,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 1행",
+        "published": 1674.8,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B01.jpg",
+    "caption": "원문 모델 형상 · PDF 237쪽 / 인쇄 235쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B02",
+    "title": "건물 2 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 4 층 · 지하 1 층 · 옥탑 1 · 높이 15.4 m · 지하 깊이 3.1 m · 층고 3.8 ~ 4.0 m · 평면 29.1 × 33.6 m",
+      "부재 · 단면 · 기둥 68 개(φ400 ~ 600×600) · 보 359 개(500×200 ~ 900×500) · 벽 요소 132 개(두께 200 ~ 300 mm)",
+      "재료 · 콘크리트 fck 24 MPa · 사용자 정의 콘크리트 4 종 · 철근 —",
+      "중력하중 · DL: 보 분포하중 641 · 절점하중 88 / LL: 보 분포하중 561 · 절점하중 88",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 4.80 · LL 5.00 / 바닥하중 2: DL 4.80 · LL 5.00 / 바닥하중 3: DL 4.80 · LL 3.50 / 바닥하중 4: DL 7.60 · LL 5.00 / 바닥하중 5: DL 4.80 · LL 5.00 / 바닥하중 6: DL 4.80 · LL 4.00 / 바닥하중 7: DL 5.30 · LL 2.00 / 바닥하중 8: DL 6.40 · LL 3.00 / 바닥하중 9: DL 5.30 · LL 1.00 / 바닥하중 10: DL 6.40 · LL 10.00 / 바닥하중 11: DL 6.00 · LL 20.00 / 바닥하중 12: DL 6.40 · LL 3.00 / 바닥하중 13: DL 7.55 · LL 3.00 / 바닥하중 14: DL 4.80 · LL 7.00 (슬래브 99 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 5 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 10 15(2019) · 기본풍속 28 m/s · 노풍도 C",
+      "해석 모델 · 지점 53 개(6 자유도 고정 53) · 강체 격막 지정 6 / 7 레벨(제외 절점 9 개) · 단부 해제 부재 152 개 · 치수 10 mm 이하 형식 단면 부재 53 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 18 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 2행",
+        "published": 0.529,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 2행",
+        "published": 1137.9,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 2행",
+        "published": 1544.1,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B02.jpg",
+    "caption": "원문 모델 형상 · PDF 238쪽 / 인쇄 236쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B03",
+    "title": "건물 3 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 4 층 · 지하 1 층 · 옥탑 1 · 높이 13.8 m · 지하 깊이 5.0 m · 층고 3.4 ~ 3.6 m · 평면 16.4 × 41.6 m",
+      "부재 · 단면 · 기둥 23 개(400×400) · 보 458 개(500×200 ~ 600×500) · 벽 요소 602 개(두께 200 ~ 300 mm)",
+      "재료 · 콘크리트 fck 27 MPa · 사용자 정의 콘크리트 3 종 · 철근 —",
+      "중력하중 · DL: 절점하중 596 · 보 분포하중 325 / LL: 절점하중 596 · 보 분포하중 325",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 5.30 · LL 1.00 / 바닥하중 2: DL 5.30 · LL 2.00 / 바닥하중 3: DL 5.30 · LL 4.00 / 바닥하중 4: DL 5.30 · LL 4.00 / 바닥하중 5: DL 5.30 · LL 3.00 / 바닥하중 6: DL 7.55 · LL 5.00 / 바닥하중 7: DL 8.80 · LL 5.00 (슬래브 43 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 I(Iₑ 1.2) · R 4 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 C",
+      "해석 모델 · 지점 130 개(6 자유도 고정 130) · 강체 격막 지정 6 / 7 레벨 · 탄성 연결 2 개 · 단부 해제 부재 56 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 3행",
+        "published": 0.378,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 3행",
+        "published": 2447.3,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 3행",
+        "published": 1882.8,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B03.jpg",
+    "caption": "원문 모델 형상 · PDF 238쪽 / 인쇄 236쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B04",
+    "title": "건물 4 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 4 층 · 지하 1 층 · 높이 16.8 m · 지하 깊이 5.2 m · 층고 3.9 ~ 5.1 m · 평면 24.0 × 28.2 m",
+      "부재 · 단면 · 기둥 72 개(500×700 ~ 700×500) · 보 548 개(150×1,000 ~ 1,100×450) · 벽 요소 282 개(두께 150 ~ 300 mm)",
+      "재료 · 콘크리트 fck 24 MPa · 사용자 정의 콘크리트 2 종 · 철근 SD400(fy 400 MPa) · SD500(fy 500 MPa)",
+      "중력하중 · DL: 보 분포하중 1,133 · 절점하중 45 / LL: 보 분포하중 938 · 절점하중 45",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 4.40 · LL 5.00 / 바닥하중 2: DL 4.40 · LL 4.00 / 바닥하중 3: DL 4.40 · LL 4.00 / 바닥하중 4: DL 15.00 · LL 3.00 / 바닥하중 5: DL 6.70 · LL 3.00 / 바닥하중 6: DL 4.60 · LL 1.00 / 바닥하중 7: DL 5.00 · LL 2.50 / 바닥하중 8: DL 5.90 · LL 5.00 / 바닥하중 9: DL 8.46 · LL 5.00 / 바닥하중 10: DL 4.80 · LL 5.00 / 바닥하중 11: DL 15.20 · LL 5.00 / 바닥하중 12: DL 5.90 · LL 6.00 / 바닥하중 13: DL 12.65 · LL 3.00 (슬래브 134 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 5 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 10 15(2019) · 기본풍속 26 m/s · 노풍도 C",
+      "해석 모델 · 지점 147 개(6 자유도 고정 147) · 강체 격막 지정 5 / 6 레벨 · 단부 해제 부재 135 개 · 치수 10 mm 이하 형식 단면 부재 36 개 · 고유치 해석 12 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 4행",
+        "published": 0.453,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 4행",
+        "published": 1586.0,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 4행",
+        "published": 1211.0,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B04.jpg",
+    "caption": "원문 모델 형상 · PDF 239쪽 / 인쇄 237쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B05",
+    "title": "건물 5 (철골조)",
+    "conditions": [
+      "구조 형식 · 철골조 · 횡력 저항 요소 골조 · 가새",
+      "규모 · 레벨 7 개(지붕 보조 레벨 포함) · 높이 7.9 m · 층고 0.2 ~ 3.0 m · 평면 12.3 × 24.5 m",
+      "부재 · 단면 · 기둥 34 개(H-194×150×6×9 ~ H-350×175×7×11) · 보 69 개(H- 200×100×5.5×8 ~ H-350×175×7×11) · 가새 64 개(φ19 ~ DL section 70) _",
+      "재료 · SS275(fy 275 MPa)",
+      "중력하중 · DL: 보 분포하중 44 / LL: 보 분포하중 44",
+      "바닥하중 (kN/m²) · 바닥하중 1: WXP −1.09 · WYPA 0.76 / 바닥하중 2: WXN −1.04 · WYPA −0.76 / 바닥하중 3: WXPA 0.76 · WYP −1.09 / 바닥하중 4: WXPA −0.76 · WYN −1.14 / 바닥하중 5: WXP −0.77 · WXN −0.27 · WYPA −0.14 · WYNA −0.14 / 바닥하중 6: WXP −0.27 · WXN 0.77 · WYPA −0.14 · WYNA −0.14 / 바닥하중 7: WYP −0.71 · WYN 0.39 · WXPA 0.62 · WXNA 0.62 / 바닥하중 8: WYP −0.39 · WYN 0.71 · WXPA −0.62 · WXNA −0.62 / 바닥하중 9: WYP −0.28 · WYN −0.54 · WXP −0.58 · WXN −0.58 / 바닥하중 10: WYP −0.54 · WYN −0.28 · WXP −0.58 · WXN −0.58 / 바닥하중 11: DL 0.50 · LL 0.90 · WX −0.54 · WY −0.54 (슬래브 22 개에 적용)",
+      "지진하중 · —",
+      "풍하중 · —",
+      "해석 모델 · 지점 16 개(고정 0 · 핀 16) · 강체 격막 지정 0 / 7 레벨 · 단부 해제 부재 127 개 · 치수 10 mm 이하 형식 단면 부재 18 개 · 인장 전용 가새 64 개 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 5행",
+        "published": 0.204,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 5행",
+        "published": null,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 5행",
+        "published": null,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B05.jpg",
+    "caption": "원문 모델 형상 · PDF 240쪽 / 인쇄 238쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B06",
+    "title": "건물 6 (철골조)",
+    "conditions": [
+      "구조 형식 · 철골조 · 횡력 저항 요소 골조",
+      "규모 · 지상 2 층 · 높이 8.0 m · 층고 3.2 ~ 4.8 m · 평면 12.3 × 27.6 m",
+      "부재 · 단면 · 기둥 36 개(H-300×300×10×15 ~ H-400×400×13×21) · 보 131 개 (H-250×125×6×9 ~ H-600×200×11×17)",
+      "재료 · SHN275(fy 275 MPa)",
+      "중력하중 · DL: 절점하중 6 · 보 분포하중 156 / LL: 절점하중 6 · 보 분포하중 101",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 1.50 · LL 0.75 / 바닥하중 2: DL 0.50 · LL 0.50 / 바닥하중 3: DL 4.40 · LL 4.00 / 바닥하중 4: DL 4.96 · LL 4.00 / 바닥하중 5: DL 15.65 · LL 12.00 / 바닥하중 6: DL 4.80 · LL 5.00 / 바닥하중 7: DL 4.80 · LL 4.00 / 바닥하중 8: DL 6.10 · LL 5.00 / 바닥하중 9: DL 7.59 · LL 5.00 / 바닥하중 10: DL 5.90 · LL 3.00 / 바닥하중 11: DL 9.95 · LL 5.00 / 바닥하중 12: DL 5.66 / 바닥하중 13: DL 4.32 / 바닥하중 14: DL 5.87 / 바닥하중 15: DL 4.56 / 바닥하중 16: DL 5.00 / 바닥하중 17: DL 4.50 · LL 1.00 / 바닥하중 18: DL 6.31 · LL 5.00 / 바닥하중 19: DL 15.65 · LL 5.00 / 바닥하중 20: DL 13.51 · LL 5.00 / 바닥하중 21: DL 18.72 · LL 5.00 / 바닥하중 22: DL 17.41 · LL 5.00 / 바닥하중 23: DL 11.51 · LL 5.00 / 바닥하중 24: DL 11.51 · LL 5.00 / 바닥하중 25: DL 6.31 · LL 5.00 / 바닥하중 26: DL 6.70 · LL 1.00 / 바닥하중 27: DL 6.70 · LL 3.00 / 바닥하중 28: DL 4.70 · LL 4.00 / 바닥하중 29: DL 6.70 · LL 5.00 / 바닥하중 30: DL 6.00 · LL 2.00 / 바닥하중 31: DL 6.31 · LL 7.00 / 바닥하중 32: DL 1.00 · LL 5.00 / 바닥하중 33: DL 3.00 / 바닥하중 34: DL 4.70 · LL 5.00 (슬래브 9 개에 적용)",
+      "지진하중 · —",
+      "풍하중 · KBC 2016 · 기본풍속 26 m/s · 노풍도 C",
+      "해석 모델 · 지점 18 개(고정 0 · 핀 18) · 강체 격막 지정 2 / 3 레벨(제외 절점 8 개) · 단부 해제 부재 47 개 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 6행",
+        "published": 0.991,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 6행",
+        "published": null,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 6행",
+        "published": null,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B06.jpg",
+    "caption": "원문 모델 형상 · PDF 241쪽 / 인쇄 239쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B07",
+    "title": "건물 7 (철골조)",
+    "conditions": [
+      "구조 형식 · 철골조 · 횡력 저항 요소 골조 · 가새",
+      "규모 · 레벨 6 개(지붕 보조 레벨 포함) · 높이 8.7 m · 층고 0.4 ~ 3.0 m · 평면 18.2 × 24.5 m",
+      "부재 · 단면 · 기둥 24 개(H-244×175×7×11 ~ H-500×200×10×16) · 보 59 개(H- 250×125×6×9 ~ H-500×200×10×16) · 가새 52 개(φ19 ~ L section _ 65)",
+      "재료 · SS275(fy 275 MPa)",
+      "중력하중 · DL: 보 분포하중 104 / LL: 보 분포하중 44",
+      "바닥하중 (kN/m²) · 바닥하중 1: WXP −0.73 · WXN 0.35 · WYPA −0.49 · WYNA −0.49 / 바닥하중 2: WXP −0.35 · WXN 0.73 · WYPA 0.49 · WYNA 0.49 / 바닥하중 3: WYP −0.70 · WYN 0.39 · WXPA −0.51 · WXNA −0.51 / 바닥하중 4: WYP −0.39 · WYN 0.70 · WXPA 0.51 · WXNA 0.51 / 바닥하중 5: WYP −0.50 · WYN −0.50 · WXP −0.55 · WXN −0.55 / 바닥하중 6: WYP −0.50 · WYN −0.50 · WXP −0.55 · WXN −0.55 / 바닥하중 7: DL 0.50 · LL 1.00 / 바닥하중 8: DL 0.50 (슬래브 38 개에 적용)",
+      "지진하중 · —",
+      "풍하중 · —",
+      "해석 모델 · 지점 16 개(고정 0 · 핀 16) · 강체 격막 지정 0 / 6 레벨 · 단부 해제 부재 95 개 · 치수 10 mm 이하 형식 단면 부재 18 개 · 인장 전용 가새 52 개 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 7행",
+        "published": 0.294,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 7행",
+        "published": null,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 7행",
+        "published": null,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B07.jpg",
+    "caption": "원문 모델 형상 · PDF 242쪽 / 인쇄 240쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B08",
+    "title": "건물 8 (철골조)",
+    "conditions": [
+      "구조 형식 · 철골조 · 횡력 저항 요소 골조 · 가새",
+      "규모 · 레벨 10 개(지붕 보조 레벨 포함) · 높이 11.8 m · 층고 0.0 ~ 5.0 m · 평면 19.6 × 23.6 m",
+      "부재 · 단면 · 기둥 64 개(H-244×175×7×11 ~ H-350×350×12×19) · 보 138 개 (H-200×200×8×12 ~ H-600×200×11×17) · 가새 82 개(φ19 ~ L section 100) _",
+      "재료 · SS275(fy 275 MPa)",
+      "중력하중 · DL: 보 분포하중 103 / LL: 절점하중 1 · 보 분포하중 103",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 6.00 · LL 6.00 / 바닥하중 2: WXP −0.64 · WXN 0.36 · WYPA −0.44 · WYNA −0.44 / 바닥하중 3: WXP −0.36 · WXN 0.64 · WYPA 0.44 · WYNA 0.44 / 바닥하중 4: WYP −0.63 · WYN 0.39 · WXPA −0.45 · WXNA −0.45 / 바닥하중 5: WYP −0.39 · WYN 0.63 · WXPA 0.45 · WXNA 0.45 / 바닥하중 6: WYP −0.35 · WYN −0.52 · WXP −0.57 · WXN −0.57 / 바닥하중 7: WYP −0.52 · WYN −0.35 · WXP −0.57 · WXN −0.57 / 바닥하중 8: DL 0.50 · LL 1.00 / 바닥하중 9: DL 1.50 · LL 5.00 (슬래브 28 개에 적용)",
+      "지진하중 · —",
+      "풍하중 · —",
+      "해석 모델 · 지점 29 개(고정 0 · 핀 29) · 강체 격막 지정 1 / 10 레벨 · 단부 해제 부재 143 개 · 치수 10 mm 이하 형식 단면 부재 23 개 · 인장 전용 가새 82 개 · 고유치 해석 30 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 8행",
+        "published": 0.652,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 8행",
+        "published": null,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 8행",
+        "published": null,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B08.jpg",
+    "caption": "원문 모델 형상 · PDF 243쪽 / 인쇄 241쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B09",
+    "title": "건물 9 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 5 층 · 지하 1 층 · 높이 14.7 m · 지하 깊이 1.7 m · 층고 1.7 ~ 4.2 m · 평면 39.6 × 62.2 m",
+      "부재 · 단면 · 기둥 302 개(400×400 ~ 500×400) · 보 677 개(600×400 ~ 1,300×300) · 벽 요소 210 개(두께 150 ~ 250 mm)",
+      "재료 · 콘크리트 fck 21 MPa · 철근 SD400(fy 400 MPa)",
+      "중력하중 · DL: 절점하중 17 · 보 분포하중 1,738 · intermediate point load 331 _ _ / LL: 절점하중 14 · 보 분포하중 1,183 · intermediate point load _ _ 216 / 0.5B: / CON: / 1.0B:",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 3.32 · LL 1.00 / 바닥하중 2: DL 3.82 · LL 5.00 / 바닥하중 3: DL 3.32 · LL 1.00 / 바닥하중 4: DL 4.42 · LL 3.00 / 바닥하중 5: DL 4.12 · LL 3.00 / 바닥하중 6: DL 4.12 · LL 3.00 / 바닥하중 7: DL 4.12 · LL 5.00 / 바닥하중 8: DL 3.70 · LL 3.00 / 바닥하중 9: DL 3.82 · LL 3.00 / 바닥하중 10: DL 4.42 · LL 3.00 / 바닥하중 11: DL 4.80 · LL 3.00 / 바닥하중 12: DL 3.72 · LL 4.00 / 바닥하중 13: DL 4.20 · LL 5.00 / 바닥하중 14: DL 3.80 · LL 5.00 / 바닥하중 15: DL 8.10 · LL 5.00 / 바닥하중 16: DL 8.10 · LL 10.00 / 바닥하중 17: DL 5.80 · LL 6.00 / 바닥하중 18: DL 5.80 · LL 7.00 / 바닥하중 19: DL 5.80 · LL 5.00 / 바닥하중 20: DL 5.80 · LL 5.00 / 바닥하중 21: DL 4.12 · LL 5.00 / 바닥하중 22: DL 6.62 · LL 5.00 (슬래브 98 개에 적용)",
+      "지진하중 · —",
+      "풍하중 · —",
+      "해석 모델 · 지점 90 개(고정 0 · 핀 90) · 강체 격막 지정 6 / 7 레벨 · 단부 해제 부재 27 개 · 치수 10 mm 이하 형식 단면 부재 129 개 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 9행",
+        "published": 0.187,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 9행",
+        "published": null,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 9행",
+        "published": null,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B09.jpg",
+    "caption": "원문 모델 형상 · PDF 244쪽 / 인쇄 242쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B10",
+    "title": "건물 10 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 5 층 · 지하 2 층 · 높이 14.4 m · 지하 깊이 3.6 m · 층고 0.6 ~ 3.9 m · 평면 27.3 × 63.4 m",
+      "부재 · 단면 · 기둥 188 개(400×400 ~ 700×600) · 보 521 개(100×100 ~ 1,200×300) · 벽 요소 137 개(두께 200 mm)",
+      "재료 · 콘크리트 fck 21 MPa · SS400(fy 235 MPa) · 철근 —",
+      "중력하중 · DL: 보 분포하중 981 · intermediate point load 182 · 절점하중 75 / _ _ LL: 보 분포하중 729 · 절점하중 75 · intermediate point load 120 / _ _ SL: 보 분포하중 152 · 절점하중 16 · intermediate point load 4 _ _",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 3.87 · LL 1.00 · SL 0.50 / 바닥하중 2: DL 3.87 · LL 3.00 · SL 0.50 / 바닥하중 3: DL 0.50 · LL 0.50 / 바닥하중 4: DL 5.00 · LL 5.00 / 바닥하중 5: DL 5.00 · LL 3.00 / 바닥하중 6: DL 4.48 · LL 4.00 / 바닥하중 7: DL 4.48 · LL 5.00 / 바닥하중 8: DL 4.95 · LL 3.00 / 바닥하중 9: DL 11.33 · LL 5.00 / 바닥하중 10: DL 6.40 (슬래브 61 개에 적용)",
+      "지진하중 · —",
+      "풍하중 · —",
+      "해석 모델 · 지점 73 개(고정 0 · 핀 73) · 강체 격막 지정 6 / 8 레벨(제외 절점 103 개) · 강체 연결 1 개 · 단부 해제 부재 97 개 · 고유치 해석 25 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 10행",
+        "published": 1.042,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 10행",
+        "published": null,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 10행",
+        "published": null,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B10.jpg",
+    "caption": "원문 모델 형상 · PDF 245쪽 / 인쇄 243쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B11",
+    "title": "건물 11 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조 · 가새",
+      "규모 · 지상 4 층 · 지하 1 층 · 높이 13.2 m · 지하 깊이 3.0 m · 층고 3.3 m · 평면 20.0 × 92.5 m",
+      "부재 · 단면 · 기둥 542 개(400×350 ~ 500×350) · 보 623 개(400×250 ~ 600×300) · 가새 122 개(440×190 ~ 1,020×190) · 벽 요소 19 개 (두께 200 mm)",
+      "재료 · 사용자 정의 콘크리트 2 종 · 철근 fy 240 MPa",
+      "중력하중 · Dead: 절점하중 11 · 보 분포하중 1,390 · intermediate point load 6 _ _ / Live: 절점하중 11 · 보 분포하중 989 · intermediate point load 4 _ _",
+      "바닥하중 (kN/m²) · 바닥하중 1: Dead 4.03 · Live 2.50 / 바닥하중 2: Dead 4.03 · Live 3.50 / 바닥하중 3: Dead 3.83 · Live 2.50 / 바닥하중 4: Dead 5.38 · Live 3.50 / 바닥하중 5: Dead 5.33 · Live 6.00 / 바닥하중 6: Dead 4.42 · Live 1.00 / 바닥하중 7: Dead 0.60 · Live 0.60 / 바닥하중 8: Dead 4.03 · Live 3.00 / 바닥하중 9: Dead 4.03 · Live 3.50 / 바닥하중 10: Dead 4.03 · Live 7.50 / 바닥하중 11: Dead 3.88 · Live 2.50 / 바닥하중 12: Dead 3.58 · Live 2.00 / 바닥하중 13: Dead 5.33 · Live 1.00 (슬래브 54 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 특(Iₑ 1.5) · R 1 · S 0.176 · 방향 X · Y",
+      "풍하중 · —",
+      "해석 모델 · 지점 76 개(고정 0 · 핀 76) · 강체 격막 지정 5 / 6 레벨(제외 절점 54 개) · 단부 해제 부재 122 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 10 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 11행",
+        "published": 1.168,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 11행",
+        "published": 10535.8,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 11행",
+        "published": 13369.7,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B11.jpg",
+    "caption": "원문 모델 형상 · PDF 246쪽 / 인쇄 244쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B12",
+    "title": "건물 12 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 2 층 · 옥탑 1 · 높이 7.8 m · 층고 3.9 m · 평면 36.1 × 39.0 m",
+      "부재 · 단면 · 기둥 56 개(600×600) · 보 403 개(100×100 ~ 800×500) · 벽 요소 193 개(두께 200 mm)",
+      "재료 · 콘크리트 fck 24 MPa · 사용자 정의 콘크리트 5 종 · 철근 SD400(fy 400 MPa)",
+      "중력하중 · DL: 보 분포하중 573 · 절점하중 58 / LL: 보 분포하중 573 · 절점하중 58",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 6.50 · LL 1.00 / 바닥하중 2: DL 6.50 · LL 3.00 / 바닥하중 3: DL 7.65 · LL 3.00 / 바닥하중 4: DL 7.65 · LL 5.00 / 바닥하중 5: DL 8.34 · LL 12.00 / 바닥하중 6: DL 7.65 · LL 6.00 / 바닥하중 7: DL 5.10 · LL 3.00 / 바닥하중 8: DL 5.10 · LL 4.00 / 바닥하중 9: DL 5.10 · LL 4.00 / 바닥하중 10: DL 7.00 · LL 3.00 / 바닥하중 11: DL 5.90 · LL 2.00 / 바닥하중 12: DL 8.05 · LL 5.00 (슬래브 37 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S2 · 중요도 I(Iₑ 1.2) · R 5 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 D",
+      "해석 모델 · 지점 143 개(고정 3 · 핀 140) · 강체 격막 지정 3 / 4 레벨 · 단부 해제 부재 57 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 12행",
+        "published": 0.209,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 12행",
+        "published": 1947.5,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 12행",
+        "published": 1847.0,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B12.jpg",
+    "caption": "원문 모델 형상 · PDF 246쪽 / 인쇄 244쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B13",
+    "title": "건물 13 (벽식아파트)",
+    "conditions": [
+      "구조 형식 · 벽식아파트 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 25 층 · 지하 1 층 · 높이 70.6 m · 지하 깊이 4.6 m · 층고 2.8 m · 평면 29.2 × 47.2 m",
+      "부재 · 단면 · 기둥 24 개(600×600) · 보 1,191 개(150×150 ~ 2,805×250) · 벽 요소 5,446 개(두께 180 ~ 250 mm)",
+      "재료 · 콘크리트 fck 24 · 27 MPa · 사용자 정의 콘크리트 27 종 · 철근 SD600(fy 600 MPa)",
+      "중력하중 · DL: 절점하중 6,537 · 보 분포하중 105 / LL: 절점하중 6,537 · 보 분포하중 105",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 5.88 · LL 3.00 / 바닥하중 2: DL 5.90 · LL 15.00 / 바닥하중 3: DL 6.22 · LL 3.00 / 바닥하중 4: DL 4.82 · LL 1.00 (유형 정의만 — 하중은 절점 · 보 하중으로 입력됨)",
+      "지진하중 · 응답스펙트럼 · KBC 2009 · 지반 S · 중요도 I(Iₑ 1.2) · R 4 · S 0.176 · C 방향 X · Y",
+      "풍하중 · KBC 2009 · 기본풍속 30 m/s · 노풍도 C",
+      "해석 모델 · 지점 246 개(6 자유도 고정 246) · 절점 스프링 1 개 · 강체 격막 지정 26 / 27 레벨(제외 절점 6 개) · 단부 해제 부재 2 개 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 13행",
+        "published": 2.637,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 13행",
+        "published": 6480.9,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 13행",
+        "published": 4862.7,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B13.jpg",
+    "caption": "원문 모델 형상 · PDF 247쪽 / 인쇄 245쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B14",
+    "title": "건물 14 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 4 층 · 지하 1 층 · 다락 · 높이 14.7 m · 지하 깊이 3.2 m · 층고 2.3 ~ 3.1 m · 평면 14.0 × 35.6 m",
+      "부재 · 단면 · 기둥 14 개(400×400 ~ 900×400) · 보 288 개(100×100 ~ 1,200×400) · 벽 요소 574 개(두께 150 ~ 200 mm)",
+      "재료 · 콘크리트 fck 24 MPa · 사용자 정의 콘크리트 7 종 · 철근 —",
+      "중력하중 · DL: 절점하중 508 · 보 분포하중 225 / LL: 절점하중 508 · 보 분포하중 214",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 6.64 · LL 3.00 / 바닥하중 2: DL 7.55 · LL 5.00 / 바닥하중 3: DL 7.60 · LL 12.00 / 바닥하중 4: (슬래브 37 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 4 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 10 15(2019) · 기본풍속 26 m/s · 노풍도 C",
+      "해석 모델 · 지점 90 개(6 자유도 고정 90) · 강체 격막 지정 6 / 7 레벨 · 탄성 연결 2 개 · 단부 해제 부재 25 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 14행",
+        "published": 0.211,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 14행",
+        "published": 983.9,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 14행",
+        "published": 906.4,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B14.jpg",
+    "caption": "원문 모델 형상 · PDF 247쪽 / 인쇄 245쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B15",
+    "title": "건물 15 (벽식아파트)",
+    "conditions": [
+      "구조 형식 · 벽식아파트 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 25 층 · 지하 2 층 · 높이 70.6 m · 지하 깊이 9.4 m · 층고 2.8 m · 평면 42.5 × 64.6 m",
+      "부재 · 단면 · 기둥 58 개(600×1,195 ~ 1,150×600) · 보 1,845 개(400×200 ~ 2,380×200) · 벽 요소 11,768 개(두께 180 ~ 450 mm)",
+      "재료 · 콘크리트 fck 24 · 27 MPa · 사용자 정의 콘크리트 35 종 · 철근 SD600(fy 600 MPa)",
+      "중력하중 · DL: 절점하중 13,347 · 보 분포하중 323 / LL: 절점하중 13,347 · 보 분포하중 323",
+      "바닥하중 (kN/m²) · —",
+      "지진하중 · 응답스펙트럼 · KBC 2016 · 지반 S · 중요도 I(Iₑ 1.2) · R 4 · S 0.176 · D 방향 X · Y",
+      "풍하중 · KBC 2016 · 기본풍속 26 m/s · 노풍도 B",
+      "해석 모델 · 지점 579 개(6 자유도 고정 579) · 절점 스프링 2 개 · 강체 격막 지정 27 / 28 레벨 · 고유치 해석 20 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 15행",
+        "published": 2.684,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 15행",
+        "published": 11367.4,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 15행",
+        "published": 7405.0,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B15.jpg",
+    "caption": "원문 모델 형상 · PDF 248쪽 / 인쇄 246쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B16",
+    "title": "건물 16 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 7 층 · 지하 2 층 · 옥탑 1 · 높이 40.3 m · 지하 깊이 8.8 m · 층고 5.5 ~ 6.8 m · 평면 49.5 × 79.5 m",
+      "부재 · 단면 · 기둥 290 개(600×600 ~ 1,100×800) · 보 2,339 개(100×100 ~ 1,450×700) · 벽 요소 1,319 개(두께 200 ~ 800 mm)",
+      "재료 · 콘크리트 fck 30 MPa · 사용자 정의 콘크리트 1 종 · 철근 SD400(fy 400 MPa) · SD500(fy 500 MPa)",
+      "중력하중 · DL: 보 분포하중 3,205 · 절점하중 379 / LL: 보 분포하중 2,628 · 절점하중 379",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 5.65 · LL 4.00 / 바닥하중 2: DL 5.65 · LL 5.00 / 바닥하중 3: DL 8.72 · LL 3.00 / 바닥하중 4: DL 5.65 · LL 6.00 / 바닥하중 5: DL 7.50 · LL 4.00 / 바닥하중 6: DL 6.35 · LL 1.00 / 바닥하중 7: DL 6.15 · LL 15.00 / 바닥하중 8: DL 13.32 · LL 5.00 / 바닥하중 9: DL 6.53 · LL 5.00 / 바닥하중 10: DL 5.65 · LL 6.00 / 바닥하중 11: DL 8.86 · LL 2.00 / 바닥하중 12: DL 8.74 · LL 5.00 / 바닥하중 13: DL 6.65 · LL 4.00 / 바닥하중 14: DL 6.81 · LL 5.00 / 바닥하중 15: DL 6.75 · LL 5.00 / 바닥하중 16: DL 6.60 · LL 5.00 / 바닥하중 17: DL 6.75 · LL 5.00 / 바닥하중 18: DL 8.65 · LL 7.00 / 바닥하중 19: DL 8.65 · LL 6.00 / 바닥하중 20: DL 5.60 · LL 5.00 / 바닥하중 21: DL 7.50 · LL 5.00 / 바닥하중 22: DL 3.60 · LL 2.00 / 바닥하중 23: DL 7.50 · LL 6.00 / 바닥하중 24: DL 8.41 · LL 2.00 / 바닥하중 25: DL 12.85 · LL 5.00 / 바닥하중 26: DL 6.65 · LL 2.00 / 바닥하중 27: DL 4.80 · LL 5.00 / 바닥하중 28: DL 13.29 · LL 4.00 / 바닥하중 29: DL 20.37 · LL 20.00 / 바닥하중 30: DL 18.21 · LL 20.00 / 바닥하중 31: DL 16.77 · LL 20.00 / 바닥하중 32: DL 14.61 · LL 20.00 / 바닥하중 33: DL 14.43 · LL 20.00 / 바닥하중 34: DL 15.60 · LL 20.00 / 바닥하중 35: DL 17.85 · LL 6.00 / 바닥하중 36: DL 6.40 / 바닥하중 37: DL 9.20 · LL 4.00 / 바닥하중 38: DL 20.01 · LL 20.00 / 바닥하중 39: DL 13.89 · LL 20.00 (슬래브 316 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 5 · S 0.22 · 방향 X · Y / 등가정적 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 5 · S 0.22 · 근사고유주기 Tₐ 0.8617 s",
+      "풍하중 · KDS 41 10 15(2019) · 기본풍속 32 m/s · 노풍도 C",
+      "해석 모델 · 지점 271 개(고정 255 · 핀 0) · 강체 격막 지정 8 / 11 레벨 · 강체 연결 2 개 · 단부 해제 부재 697 개 · 고유치 해석 20 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 16행",
+        "published": 1.115,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 16행",
+        "published": 9365.5,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 16행",
+        "published": 6944.5,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B16.jpg",
+    "caption": "원문 모델 형상 · PDF 249쪽 / 인쇄 247쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B17",
+    "title": "건물 17 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 4 층 · 지하 1 층 · 옥탑 1 · 높이 17.7 m · 지하 깊이 5.8 m · 층고 4.2 ~ 4.8 m · 평면 31.9 × 48.4 m",
+      "부재 · 단면 · 기둥 165 개(100×100 ~ 1,400×600) · 보 1,198 개(100×100 ~ 2,300×550) · 벽 요소 457 개(두께 200 ~ 500 mm)",
+      "재료 · 콘크리트 fck 30 MPa · 사용자 정의 콘크리트 1 종 · 철근 SD400(fy 400 MPa) · SD500(fy 500 MPa)",
+      "중력하중 · DL: 보 분포하중 2,010 · 절점하중 69 / LL: 보 분포하중 1,891 · 절점하중 69 / SL: 보 분포하중 144 / LR:",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 7.95 · LL 5.00 · SL 1.00 / 바닥하중 2: DL 12.72 · LL 3.00 / 바닥하중 3: DL 6.00 · LL 4.00 / 바닥하중 4: DL 6.00 · LL 5.00 / 바닥하중 5: DL 6.00 · LL 2.00 / 바닥하중 6: DL 6.00 · LL 5.00 / 바닥하중 7: DL 6.90 · LL 5.00 / 바닥하중 8: DL 21.02 · LL 5.00 / 바닥하중 9: DL 7.10 · LL 6.00 / 바닥하중 10: DL 4.45 · LR 1.00 · SL 1.00 / 바닥하중 11: DL 4.45 · LL 10.00 / 바닥하중 12: DL 4.60 · LL 5.00 / 바닥하중 13: DL 6.05 · LL 5.00 / 바닥하중 14: DL 6.05 · LL 5.00 / 바닥하중 15: DL 6.05 · LL 5.00 / 바닥하중 16: DL 6.05 · LL 2.00 / 바닥하중 17: DL 4.80 / 바닥하중 18: DL 9.75 · LL 6.00 / 바닥하중 19: DL 13.35 · LL 6.00 / 바닥하중 20: DL 16.95 · LL 6.00 (슬래브 232 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 5 · S 0.14 · 방향 X · Y / 등가정적 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 5 · S 0.14 · 근사고유주기 Tₐ 0.4736 s",
+      "풍하중 · KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 C / KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 C",
+      "해석 모델 · 지점 169 개(6 자유도 고정 169) · 강체 격막 지정 6 / 7 레벨 · 강체 연결 5 개 · 단부 해제 부재 349 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 17행",
+        "published": 0.414,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 17행",
+        "published": 3492.4,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 17행",
+        "published": 3672.5,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B17.jpg",
+    "caption": "원문 모델 형상 · PDF 250쪽 / 인쇄 248쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B18",
+    "title": "건물 18 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 3 층 · 지하 1 층 · 높이 10.6 m · 지하 깊이 2.8 m · 층고 3.3 ~ 4.0 m · 평면 7.5 × 12.3 m",
+      "부재 · 단면 · 기둥 2 개(500×425) · 보 336 개(500×200) · 벽 요소 127 개(두께 150 ~ 200 mm)",
+      "재료 · 콘크리트 fck 27 MPa · 철근 —",
+      "중력하중 · DL: 절점하중 70 · 보 분포하중 59 / LL: 절점하중 70 · 보 분포하중 59",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 7.55 · LL 2.00 / 바닥하중 2: / 바닥하중 3: / 바닥하중 4: (슬래브 6 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S5 · 중요도 II(Iₑ 1) · R 4 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 C",
+      "해석 모델 · 지점 31 개(6 자유도 고정 31) · 강체 격막 지정 4 / 5 레벨 · 단부 해제 부재 49 개 · 치수 10 mm 이하 형식 단면 부재 39 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 12 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 18행",
+        "published": 0.115,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 18행",
+        "published": 333.8,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 18행",
+        "published": 239.8,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B18.jpg",
+    "caption": "원문 모델 형상 · PDF 250쪽 / 인쇄 248쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B19",
+    "title": "건물 19 (철골조)",
+    "conditions": [
+      "구조 형식 · 철골조 · 횡력 저항 요소 골조",
+      "규모 · 지상 3 층 · 옥탑 2 · 높이 15.0 m · 층고 4.5 ~ 6.0 m · 평면 11.7 × 30.5 m",
+      "부재 · 단면 · 기둥 61 개(H-200×200×8×12 ~ H-400×400×13×21) · 보 220 개 (H-200×100×5.5×8 ~ H-500×200×10×16)",
+      "재료 · SM355(fy 355 MPa) · SS275(fy 275 MPa)",
+      "중력하중 · DL: 보 분포하중 334 / LL: 보 분포하중 188",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 6.60 · LL 1.00 / 바닥하중 2: DL 6.60 · LL 2.50 / 바닥하중 3: DL 9.80 · LL 4.80 / 바닥하중 4: DL 4.65 · LL 3.00 / 바닥하중 5: DL 3.50 · LL 5.00 / 바닥하중 6: DL 7.29 · LL 4.00 / 바닥하중 7: DL 0.30 (슬래브 87 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 3 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 B",
+      "해석 모델 · 지점 17 개(6 자유도 고정 17) · 강체 격막 지정 5 / 6 레벨 · 단부 해제 부재 137 개 · 치수 10 mm 이하 형식 단면 부재 23 개 · 보- 기둥 접합부 강역 고려 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 19행",
+        "published": 2.575,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 19행",
+        "published": 246.7,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 19행",
+        "published": 300.6,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B19.jpg",
+    "caption": "원문 모델 형상 · PDF 251쪽 / 인쇄 249쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B20",
+    "title": "건물 20 (철골조)",
+    "conditions": [
+      "구조 형식 · 철골조 · 횡력 저항 요소 골조",
+      "규모 · 지상 4 층 · 높이 14.0 m · 층고 3.5 m · 평면 12.0 × 36.4 m",
+      "부재 · 단면 · 기둥 52 개(H-300×300×10×15 ~ H-414×405×18×28) · 보 358 개 (H-200×100×5.5×8 ~ H-582×300×12×17)",
+      "재료 · SM355(fy 355 MPa) · SS275(fy 275 MPa)",
+      "중력하중 · DL: 보 분포하중 472 / LL: 보 분포하중 296",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 6.65 · LL 3.00 / 바닥하중 2: DL 5.05 · LL 5.00 / 바닥하중 3: DL 10.95 · LL 7.50 / 바닥하중 4: DL 3.50 · LL 5.00 / 바닥하중 5: DL 5.05 · LL 5.00 / 바닥하중 6: DL 6.65 · LL 3.00 / 바닥하중 7: DL 5.05 · LL 3.50 / 바닥하중 8: DL 0.50 (슬래브 94 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 3 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 C",
+      "해석 모델 · 지점 20 개(6 자유도 고정 20) · 강체 격막 지정 4 / 5 레벨 · 단부 해제 부재 222 개 · 치수 10 mm 이하 형식 단면 부재 48 개 · 보- 기둥 접합부 강역 고려 · 고유치 해석 12 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 20행",
+        "published": 1.305,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 20행",
+        "published": 607.5,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 20행",
+        "published": 595.6,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B20.jpg",
+    "caption": "원문 모델 형상 · PDF 251쪽 / 인쇄 249쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B21",
+    "title": "건물 21 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 3 층 · 지하 1 층 · 옥탑 1 · 높이 10.8 m · 지하 깊이 3.5 m · 층고 3.6 m · 평면 15.3 × 24.6 m",
+      "부재 · 단면 · 기둥 51 개(500×400 ~ 700×500) · 보 243 개(350×850 ~ 600×500) · 벽 요소 160 개(두께 200 mm)",
+      "재료 · 콘크리트 fck 27 MPa · 사용자 정의 콘크리트 2 종 · 철근 —",
+      "중력하중 · DL: 보 분포하중 361 · 절점하중 58 / LL: 보 분포하중 357 · 절점하중 58",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 6.40 · LL 3.00 / 바닥하중 2: DL 6.40 · LL 1.00 / 바닥하중 3: DL 4.90 · LL 4.00 / 바닥하중 4: DL 6.30 · LL 5.00 / 바닥하중 5: DL 7.55 · LL 5.00 / 바닥하중 6: DL 4.90 · LL 5.00 / 바닥하중 7: DL 5.10 · LL 3.00 / 바닥하중 8: DL 11.30 · LL 6.00 (슬래브 46 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 3 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 C",
+      "해석 모델 · 지점 52 개(6 자유도 고정 52) · 강체 격막 지정 5 / 6 레벨 · 강체 연결 5 개 · 단부 해제 부재 35 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 21행",
+        "published": 0.167,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 21행",
+        "published": 922.8,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 21행",
+        "published": 1137.7,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B21.jpg",
+    "caption": "원문 모델 형상 · PDF 252쪽 / 인쇄 250쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B22",
+    "title": "건물 22 (철골조)",
+    "conditions": [
+      "구조 형식 · 철골조 · 횡력 저항 요소 골조 · 가새",
+      "규모 · 레벨 6 개(지붕 보조 레벨 포함) · 높이 11.5 m · 층고 0.2 ~ 5.5 m · 평면 13.6 × 24.4 m",
+      "부재 · 단면 · 기둥 37 개(H-194×150×6×9 ~ H-414×405×18×28) · 보 164 개 (100×100 ~ H-792×300×14×22) · 가새 32 개(L section 50) _",
+      "재료 · DM · SM355(fy 355 MPa) · SS275(fy 275 MPa)",
+      "중력하중 · DL: 절점하중 4 · 보 분포하중 198 / LR: 절점하중 2 · 보 분포하중 52 / LL: 절점하중 2 · 보 분포하중 62 / SL: 절점하중 2 · 보 분포하중 52",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 0.30 · LR 1.00 · SL 1.00 / 바닥하중 2: DL 0.80 · LL 25.00 / 바닥하중 3: DL 0.80 · LL 5.00 / 바닥하중 4: DL 3.55 · LL 5.00 / 바닥하중 5: WX 풍상벽 −0.76 / 바닥하중 6: WX 풍하벽 −0.34 / 바닥하중 7: WY 풍상벽 −0.70 / 바닥하중 8: WY 풍하벽 −0.47 / 바닥하중 9: WY 풍상지붕 −1.45 / 바닥하중 10: WY 풍하지붕 −1.45 / 바닥하중 11: DL 0.50 (슬래브 64 개에 적용)",
+      "지진하중 · 등가정적 · KDS 41 17 00(2019) · 지반 S5 · 중요도 II(Iₑ 1) · R 3 · S 0.176 · 근사고유주기 Tₐ 0.5109 s",
+      "풍하중 · —",
+      "해석 모델 · 지점 19 개(6 자유도 고정 19) · 강체 격막 지정 1 / 6 레벨 · 단부 해제 부재 100 개 · 인장 전용 가새 32 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 10 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 22행",
+        "published": 0.786,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 22행",
+        "published": null,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 22행",
+        "published": null,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B22.jpg",
+    "caption": "원문 모델 형상 · PDF 252쪽 / 인쇄 250쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B23",
+    "title": "건물 23 (철골조)",
+    "conditions": [
+      "구조 형식 · 철골조 · 횡력 저항 요소 골조",
+      "규모 · 지상 3 층 · 높이 9.0 m · 층고 4.5 m · 평면 12.5 × 21.6 m",
+      "부재 · 단면 · 기둥 25 개(H-194×150×6×9 ~ H-350×350×12×19) · 보 97 개 (C section 125 ~ H-606×201×12×20) _",
+      "재료 · SM355(fy 355 MPa) · SS275(fy 275 MPa)",
+      "중력하중 · DL: 보 분포하중 124 / LL: 보 분포하중 74",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 4.80 · LL 5.00 / 바닥하중 2: DL 1.00 / 바닥하중 3: DL 3.50 · LL 5.00 / 바닥하중 4: DL 6.40 · LL 3.00 (슬래브 14 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S5 · 중요도 II(Iₑ 1) · R 3 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 C",
+      "해석 모델 · 지점 14 개(6 자유도 고정 14) · 강체 격막 지정 2 / 3 레벨 · 단부 해제 부재 62 개 · 치수 10 mm 이하 형식 단면 부재 13 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 10 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 23행",
+        "published": 1.182,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 23행",
+        "published": 247.1,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 23행",
+        "published": 389.1,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B23.jpg",
+    "caption": "원문 모델 형상 · PDF 253쪽 / 인쇄 251쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B24",
+    "title": "건물 24 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽",
+      "규모 · 지상 2 층 · 높이 8.0 m · 층고 3.0 ~ 5.0 m · 평면 8.2 × 11.9 m",
+      "부재 · 단면 · 보 81 개(500×200) · 벽 요소 85 개(두께 180 ~ 200 mm)",
+      "재료 · 콘크리트 fck 27 MPa · 사용자 정의 콘크리트 2 종 · 철근 —",
+      "중력하중 · DL: 절점하중 55 · 보 분포하중 9 / LL: 절점하중 55 · 보 분포하중 9",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 7.55 · LL 2.00 / 바닥하중 2: (슬래브 2 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S5 · 중요도 II(Iₑ 1) · R 4 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 C",
+      "해석 모델 · 지점 53 개(6 자유도 고정 53) · 강체 격막 지정 2 / 3 레벨 · 단부 해제 부재 2 개 · 치수 10 mm 이하 형식 단면 부재 8 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 6 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 24행",
+        "published": 0.113,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 24행",
+        "published": 95.6,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 24행",
+        "published": 75.7,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B24.jpg",
+    "caption": "원문 모델 형상 · PDF 253쪽 / 인쇄 251쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B25",
+    "title": "건물 25 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 3 층 · 옥탑 1 · 높이 9.9 m · 층고 3.2 ~ 3.5 m · 평면 7.7 × 9.3 m",
+      "부재 · 단면 · 기둥 12 개(500×400) · 보 75 개(500×200) · 벽 요소 88 개(두께 200 mm)",
+      "재료 · 콘크리트 fck 27 MPa · 사용자 정의 콘크리트 2 종 · 철근 —",
+      "중력하중 · DL: 보 분포하중 78 · 절점하중 38 / LL: 보 분포하중 76 · 절점하중 38",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 6.50 · LL 1.00 / 바닥하중 2: DL 6.50 · LL 3.00 / 바닥하중 3: DL 7.55 · LL 5.00 / 바닥하중 4: DL 4.90 · LL 5.00 / 바닥하중 5: DL 5.40 · LL 3.00 (슬래브 12 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 II(Iₑ 1) · R 3 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 10 15(2019) · 기본풍속 26 m/s · 노풍도 C",
+      "해석 모델 · 지점 26 개(6 자유도 고정 26) · 강체 격막 지정 4 / 5 레벨 · 단부 해제 부재 9 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 12 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 25행",
+        "published": 0.162,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 25행",
+        "published": 398.8,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 25행",
+        "published": 243.6,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B25.jpg",
+    "caption": "원문 모델 형상 · PDF 254쪽 / 인쇄 252쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B26",
+    "title": "건물 26 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조",
+      "규모 · 지상 3 층 · 지하 1 층 · 옥탑 1 · 높이 15.6 m · 층고 3.6 ~ 4.0 m · 평면 20.7 × 48.5 m",
+      "부재 · 단면 · 기둥 49 개(500×500 ~ 600×600) · 보 463 개(100×100 ~ 600×500) · 벽 요소 233 개(두께 200 ~ 300 mm)",
+      "재료 · 콘크리트 fck 27 MPa · 사용자 정의 콘크리트 5 종 · 철근 —",
+      "중력하중 · DL: 보 분포하중 830 · 절점하중 116 / LL: 보 분포하중 712 · 절점하중 116",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 5.30 · LL 1.00 / 바닥하중 2: DL 7.60 · LL 3.00 / 바닥하중 3: DL 6.00 · LL 5.00 / 바닥하중 4: DL 7.60 · LL 5.00 / 바닥하중 5: DL 4.80 · LL 4.00 / 바닥하중 6: DL 8.05 · LL 5.00 / 바닥하중 7: DL 7.60 · LL 2.00 (슬래브 123 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S5 · 중요도 II(Iₑ 1) · R 5 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 D",
+      "해석 모델 · 지점 94 개(6 자유도 고정 94) · 강체 격막 지정 5 / 6 레벨 · 강체 연결 8 개 · 단부 해제 부재 92 개 · 보-기둥 접합부 강역 고려 · 고유치 해석 15 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 26행",
+        "published": 0.329,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 26행",
+        "published": 1518.9,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 26행",
+        "published": 1155.6,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B26.jpg",
+    "caption": "원문 모델 형상 · PDF 254쪽 / 인쇄 252쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "B27",
+    "title": "건물 27 (RC조)",
+    "conditions": [
+      "구조 형식 · RC조 · 횡력 저항 요소 벽 · 골조 · 가새",
+      "규모 · 지상 5 층 · 지하 1 층 · 높이 16.8 m · 지하 깊이 3.9 m · 층고 3.0 ~ 3.8 m · 평면 18.4 × 28.2 m",
+      "부재 · 단면 · 기둥 109 개(□−100×100×4.5 ~ 400×300) · 보 391 개(100×100 ~ 700×300) · 가새 50 개(pipe 48.6 ~ pipe 76.3) · 벽 요소 220 개(두께 200 ~ 250 mm)",
+      "재료 · 콘크리트 fck 21 · 30 MPa · 사용자 정의 콘크리트 1 종 · SS275(fy 275 MPa) · 철근 SD400(fy 400 MPa)",
+      "중력하중 · DL: 보 분포하중 543 · 절점하중 108 / LL: 보 분포하중 544 · 절점하중 108",
+      "바닥하중 (kN/m²) · 바닥하중 1: DL 4.60 · LL 4.00 / 바닥하중 2: DL 7.20 · LL 5.00 / 바닥하중 3: DL 5.20 · LL 5.00 / 바닥하중 4: DL 4.60 · LL 3.50 / 바닥하중 5: DL 6.20 · LL 3.00 / 바닥하중 6: DL 0.50 · LL 1.00 · WX −0.50 · WY −0.50 / 바닥하중 7: DL 5.30 · LL 5.00 / 바닥하중 8: DL 5.00 · LL 15.00 / 바닥하중 9: DL 6.20 · LL 1.00 / 바닥하중 10: DL 8.20 · LL 5.00 / 바닥하중 11: DL 6.40 · LL 5.00 / 바닥하중 12: (슬래브 84 개에 적용)",
+      "지진하중 · 응답스펙트럼 · KDS 41 17 00(2019) · 지반 S4 · 중요도 I(Iₑ 1.2) · R 3 · S 0.176 · 방향 X · Y",
+      "풍하중 · KDS 41 12 00(2022) · 기본풍속 28 m/s · 노풍도 B",
+      "해석 모델 · 지점 103 개(6 자유도 고정 103) · 강체 격막 지정 6 / 7 레벨(제외 절점 33 개) · 단부 해제 부재 119 개 · 인장 전용 가새 50 개 · 보- 기둥 접합부 강역 고려 · 고유치 해석 30 모드"
+    ],
+    "rows": [
+      {
+        "name": "1차 고유주기",
+        "unit": "s",
+        "page": "186 / 184쪽 · 표 6-3 · 27행",
+        "published": 0.271,
+        "actual": null
+      },
+      {
+        "name": "RS X 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 27행",
+        "published": 1041.4,
+        "actual": null
+      },
+      {
+        "name": "RS Y 밑면전단력",
+        "unit": "kN",
+        "page": "186 / 184쪽 · 표 6-3 · 27행",
+        "published": 1455.3,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "figure": "figures/B27.jpg",
+    "caption": "원문 모델 형상 · PDF 255쪽 / 인쇄 253쪽",
+    "note": "동일 모델 재해석 보류 · 절점 좌표, 부재 연결, 단면 배정, 질량 및 하중의 실행용 원모델 필요"
+  },
+  {
+    "id": "NL01",
+    "title": "벽식 2층 모델 푸시오버와 시간이력",
+    "conditions": [
+      "2층 벽식 시험체 · 섬유벽 요소 3개 · 기둥·보 P-M-M 힌지 36개 · 층별 강체격막",
+      "1차 모드 분포 횡하중 X·Y · 벽 P-Δ 제외 · RSN12 Parkfield-02_CA 기본·성분 교환 · 원문 PDF 110쪽 §3.5"
+    ],
+    "rows": [
+      {
+        "name": "X 최대 밑면전단력",
+        "unit": "kN",
+        "page": "110 / 108쪽 · 표 3-52",
+        "published": 401.6,
+        "actual": null
+      },
+      {
+        "name": "Y 최대 밑면전단력",
+        "unit": "kN",
+        "page": "110 / 108쪽 · 표 3-52",
+        "published": 322.3,
+        "actual": null
+      },
+      {
+        "name": "X 최대강도 이후 80% 최초 도달",
+        "unit": "mm",
+        "page": "110 / 108쪽 · 표 3-52",
+        "published": 56.5,
+        "actual": null
+      },
+      {
+        "name": "기본 제어절점 X",
+        "unit": "mm",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 24.1,
+        "actual": null
+      },
+      {
+        "name": "기본 제어절점 Y",
+        "unit": "mm",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 37.26,
+        "actual": null
+      },
+      {
+        "name": "기본 밑면전단력 X",
+        "unit": "kN",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 697.6,
+        "actual": null
+      },
+      {
+        "name": "기본 밑면전단력 Y",
+        "unit": "kN",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 364.9,
+        "actual": null
+      },
+      {
+        "name": "기본 최대 층간변위비 X",
+        "unit": "%",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 0.503,
+        "actual": null
+      },
+      {
+        "name": "기본 최대 층간변위비 Y",
+        "unit": "%",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 1.022,
+        "actual": null
+      },
+      {
+        "name": "교환 제어절점 X",
+        "unit": "mm",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 21.56,
+        "actual": null
+      },
+      {
+        "name": "교환 제어절점 Y",
+        "unit": "mm",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 49.29,
+        "actual": null
+      },
+      {
+        "name": "교환 밑면전단력 X",
+        "unit": "kN",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 771.6,
+        "actual": null
+      },
+      {
+        "name": "교환 밑면전단력 Y",
+        "unit": "kN",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 350.4,
+        "actual": null
+      },
+      {
+        "name": "교환 최대 층간변위비 X",
+        "unit": "%",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 0.423,
+        "actual": null
+      },
+      {
+        "name": "교환 최대 층간변위비 Y",
+        "unit": "%",
+        "page": "112 / 110쪽 · 표 3-53",
+        "published": 1.229,
+        "actual": null
+      }
+    ],
+    "sources": [],
+    "note": "절점 배치·치수 도면, 지진파 시계열 및 힌지별 이력 미확보",
+    "figure": "figures/NL01.jpg",
+    "caption": "원문 §3.5 층 구성 개념도 · 실제 벽 배치·경간·층고 미확보"
+  },
+  {
+    "id": "STAT",
+    "title": "설계 판정 집계",
+    "conditions": [
+      "원문 PDF 121 / 인쇄 119쪽 · 표 4-3 · 재료·부재별 설계 판정 합계"
+    ],
+    "rows": [],
+    "sources": [],
+    "note": "원문 표는 설계 프로그램 간 집계. OpenSees 설계 판정 열과 부재별 원장이 없어 비교 대상에서 제외."
+  }
+]
