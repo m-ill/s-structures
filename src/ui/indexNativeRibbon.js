@@ -589,6 +589,43 @@ function injectNativeRibbonStyle(doc) {
   .ss-ribbon-group{padding:3px 5px;}
   .ss-ribbon-title{flex-basis:100%;}
 }
+@media screen and (min-width:600px) and (max-width:1024px),
+       screen and (min-width:600px) and (max-width:1400px) and (pointer:coarse){
+  .ss-native-ui #topbar{
+    height:auto;flex-wrap:wrap;gap:2px 5px;padding:4px 8px;overflow:visible;
+  }
+  #topbar > *{order:2;}
+  #topbar > :is(#menuBtn,#ssModeTabs,#ssPhase13WorkspaceOpen,#accountBtn,#undoBtn,#redoBtn){order:0;}
+  #topbar::after{content:"";order:1;flex:0 0 100%;height:0;}
+  #topbar > :is(.tb-sep,.spacer){display:none;}
+  #topbar .tb-btn,#topbar .ss-mode-tab,#ssPhase13WorkspaceOpen{min-height:36px;padding:0 8px;}
+  #topbar .tb-btn{min-width:36px;}
+  #topbar #accountBtn{display:inline-flex;align-items:center;}
+  #topbar .ss-topbar-common{
+    flex:1 1 180px;max-width:none;margin:0;min-height:36px;
+  }
+  #topbar .ss-topbar-common .ss-ribbon-group{width:100%;padding:0;}
+  #topbar .ss-topbar-common .ss-ribbon-items{
+    overflow-x:auto;justify-content:flex-start;scrollbar-width:thin;
+  }
+  #topbar .ss-topbar-common .ss-ribbon-items > *{flex:none;}
+  #topbar .ss-topbar-common .ss-ribbon-title{flex-basis:auto;}
+  #topbar .ss-topbar-common :is(button,select){min-height:36px;}
+  /* Keep the model visible while additional commands scroll within the ribbon. */
+  .ss-native-ui #subbar{max-height:min(17dvh,140px);overflow:auto;align-content:flex-start;row-gap:2px;scrollbar-width:thin;}
+  #ssNativeRibbon .ss-ribbon-panel{gap:3px;}
+  #ssNativeRibbon .ss-ribbon-group{padding:2px 4px;}
+  #canvasWrap #quickBar{left:8px;transform:none;width:max-content;max-width:calc(100% - 132px);}
+  #canvasWrap #quickBar > *{flex:none;}
+  #palette.collapsed ~ #canvasWrap #quickBar{left:102px;max-width:calc(100% - 234px);}
+  #canvasWrap #playerBar{max-width:calc(100% - 16px);}
+  #canvasWrap #playerBar input[type=range]{min-width:40px;flex:1 1 auto;}
+  #palette.collapsed ~ #canvasWrap #playerBar{left:calc(50% + 48px);max-width:calc(100% - 116px);}
+  #reportModal .modal{display:flex;flex-direction:column;max-height:90dvh;overflow:hidden;}
+  #reportBody{min-height:0;overflow:auto;overscroll-behavior:contain;}
+  #reportBody table{display:block;max-width:100%;overflow-x:auto;}
+  #reportModal .modal-btns{flex:none;}
+}
 `;
   (doc.head || doc.documentElement || doc.body)?.appendChild?.(style);
 }

@@ -1822,6 +1822,20 @@ function injectStyle(doc) {
 /* Keep the model and main mode tabs accessible beside the workbench. */
 .ss-p13-header{grid-template-columns:1fr;min-height:0;gap:8px;padding:10px}.ss-p13-title{display:flex}.ss-p13-nav{min-width:0;justify-content:flex-start;flex-wrap:wrap}.ss-p13-actions{justify-content:flex-start;flex-wrap:wrap}.ss-p13-body{grid-template-columns:170px minmax(0,1fr)}.ss-p13-inspector{display:block;grid-column:1/-1;border-top:1px solid #dbe4eb}.ss-p13-body{overflow:auto}.ss-p13-center,.ss-p13-tree{overflow:visible}.ss-p13-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:760px){.ss-p13-workspace{left:8px;width:auto;top:96px}.ss-p13-body{grid-template-columns:1fr}.ss-p13-card-grid{grid-template-columns:1fr}.ss-p13-actions button{padding:0 8px;font-size:12px}}
+@media screen and (min-width:600px) and (max-width:1024px),
+       screen and (min-width:600px) and (max-width:1400px) and (pointer:coarse){
+  body.ss-p13-workspace-open #main{margin-right:0;}
+  body.ss-p13-workspace-open #subbar{display:none;}
+  .ss-p13-workspace{left:8px;right:8px;width:auto;grid-template-rows:auto minmax(0,1fr) clamp(60px,9dvh,90px);}
+  .ss-p13-header{grid-template-columns:minmax(0,1fr);padding:8px 12px;gap:5px;}
+  .ss-p13-nav,.ss-p13-actions{flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:thin;}
+  .ss-p13-nav > *,.ss-p13-actions > *{flex:none;}
+  .ss-p13-body{grid-template-columns:clamp(140px,21vw,210px) minmax(0,1fr);}
+  .ss-p13-tree{display:block;padding:10px;}
+  .ss-p13-center{padding:12px;}
+  .ss-p13-card-grid,.ss-p13-card-grid.compact{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));}
+  .ss-p13-table{max-width:100%;overflow-x:auto;}
+}
 `;
   (doc.head || doc.documentElement || doc.body)?.appendChild?.(style);
 }
