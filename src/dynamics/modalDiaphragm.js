@@ -7,8 +7,7 @@ import { buildDiaphragmMassAudit } from './mass6dof.js';
 
 export const MODAL_DIAPHRAGM_VERSION = 'p7-modal-rigid-diaphragm-v1';
 
-export function buildModalConstraintDomain(model, system, mass) {
-  const groups = resolveRigidDiaphragms(model, model.nodes || []);
+export function buildModalConstraintDomain(model, system, mass, groups = resolveRigidDiaphragms(model, model.nodes || [])) {
   const constraints = model.constraints || [];
   if (!groups.length && !constraints.length) {
     return {

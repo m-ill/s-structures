@@ -1142,7 +1142,8 @@ export function assembleStiffness3D(nodes, members, ctx = {}) {
   }
   const autoFixedDofs = [
     ...(rigidModeGauge?.gaugeDofs || []),
-    ...autoFixIsolatedDofs(K, fixedDofs),
+    // A zero-stiffness full DOF can participate in a stiff diaphragm coordinate.
+    ...(ctx.deferIsolatedDofs ? [] : autoFixIsolatedDofs(K, fixedDofs)),
   ];
   const free = [];
   for (let i = 0; i < ndof; i += 1) {

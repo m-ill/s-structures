@@ -1,5 +1,6 @@
 import { materialOf, sectionOf } from '../core/catalogs.js';
 import { resolveCriterion } from '../core/analysisCriteria.js';
+import { resolveRigidDiaphragms } from '../core/diaphragmGroups.js';
 import { buildMassSourceTrace } from '../loads/loadsV2.js';
 import { assembleStiffness3D } from '../solver/linear3dAssembly.js';
 import { effectiveSectionMaterial } from '../solver/linear3dPost.js';
@@ -74,8 +75,10 @@ export function analyzeDynamics(model, options = {}) {
   model = domain.solverModel;
   const settings = { ...(model.analysisSettings || {}), ...(options || {}) };
   const modeCount = Math.max(1, settings.modalModeCount | 0 || 6);
+  const rigidGroups = resolveRigidDiaphragms(model, model.nodes || []);
   const elasticSystem = assembleStiffness3D(model.nodes || [], model.members || [], {
     model,
+    deferIsolatedDofs: rigidGroups.length > 0 || (model.constraints || []).length > 0,
     mat: (id) => materialOf(model, id),
     sec: (id) => sectionOf(model, id),
     shells: domain.shellAssembly?.femElements || [],
@@ -127,7 +130,7 @@ export function analyzeDynamics(model, options = {}) {
     ? buildMassSourceTrace(model, massSourceSpec, { shellData: elasticSystem.shellData || [] })
     : null;
   const mass = buildLumpedMass(model, system, massSourceSpec, massSourceTrace);
-  const constraintDomain = buildModalConstraintDomain(model, system, mass);
+  const constraintDomain = buildModalConstraintDomain(model, system, mass, rigidGroups);
   const modalSystem = constraintDomain.system;
   const physicalModalDofs = system.free.filter((dof) => mass[dof] > 0);
   const modalDofs = modalSystem.free.filter((dof) => (

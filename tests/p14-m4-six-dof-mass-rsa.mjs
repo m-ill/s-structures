@@ -76,6 +76,25 @@ assert.ok(Object.values(xCombined.nodeRotations).some((vector) => Math.abs(vecto
 assert.ok(Object.values(xCombined.nodeInertiaMoments).some((vector) => Math.abs(vector[2]) > 1e-12));
 assert.equal(xCombined.memberForces.status, 'available');
 
+// A diaphragm-only point must inherit its floor motion even when its own
+// unreduced stiffness rows are zero. Relocating in-plane mass to a coincident
+// diaphragm point must leave the natural frequencies unchanged.
+const auxiliaryModel = frameModel();
+const top = auxiliaryModel.nodes.find(node => node.id === 'T1');
+auxiliaryModel.nodes.push({
+  id: 'AUX', x: top.x, y: top.y, z: top.z,
+  support: 'custom', fix: [false, false, true, true, true, false],
+  mass: [top.mass[0], top.mass[1], 0, 0, 0, top.mass[5]],
+});
+top.mass = [0, 0, top.mass[2], 0, 0, 0];
+auxiliaryModel.diaphragms[0].nodeIds.push('AUX');
+const auxiliary = analyzeDynamics(auxiliaryModel);
+assert.equal(auxiliary.ok, true, auxiliary.reason);
+assert.equal(auxiliary.modes.length, analysis.modes.length);
+for (const [i, mode] of auxiliary.modes.entries()) {
+  close(mode.period / analysis.modes[i].period, 1, 1e-8, 'diaphragm-only mass period ratio');
+}
+
 const cliDirectory = await mkdtemp(join(tmpdir(), 'sstructures-p14-m4-'));
 const cliModelPath = join(cliDirectory, 'model.json');
 const cliCasePath = join(cliDirectory, 'case.json');
