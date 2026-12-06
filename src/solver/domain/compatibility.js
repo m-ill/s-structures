@@ -1,3 +1,4 @@
+// Compatibility facade. Preserve adapter checks against the canonical analysis domain.
 import { DOMAIN_ADAPTER_COMPATIBILITY_VERSION } from '../../metadata/numericVersions.js';
 export { DOMAIN_ADAPTER_COMPATIBILITY_VERSION };
 import { stableHash } from '../../core/stableHash.js';

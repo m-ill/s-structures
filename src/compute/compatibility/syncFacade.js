@@ -6,8 +6,8 @@ export const SYNC_ANALYSIS_COMPATIBILITY_VERSION = 'p9-sync-analysis-compatibili
 export const SYNC_ANALYSIS_COMPATIBILITY_POLICY = Object.freeze({
   owner: 'product-analysis-service',
   introduced: 'P9-M1',
-  expires: 'P9-M9',
-  deleteBy: 'P9-M10',
+  expires: 'Phase35',
+  deleteBy: 'Phase35',
   maxNodes: 40,
   maxMembers: 80,
   maxDof: 240,

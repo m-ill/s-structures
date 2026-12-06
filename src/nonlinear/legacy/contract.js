@@ -1,3 +1,4 @@
+// Compatibility facade. Preserve the legacy preliminary nonlinear result contract.
 import {
   NONLINEAR_CAPABILITY_VERSION,
   NONLINEAR_ENGINE_IDS,

@@ -1,3 +1,4 @@
+// Compatibility facade. Preserve the result shape expected by the legacy index UI.
 export const INDEX_LEGACY_RESULT_SHAPE_VERSION = 'm24-legacy-result-shape';
 
 export function normalizeIndexResult(result, metadata = {}, options = {}) {

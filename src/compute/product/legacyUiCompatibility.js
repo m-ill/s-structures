@@ -10,7 +10,7 @@ export const LEGACY_UI_ANALYSIS_COMPATIBILITY_POLICY = Object.freeze({
   gpuAllowed: false,
   reviewedAtMilestone: 'P9-M10',
   expires: null,
-  reviewBy: 'Phase10',
+  reviewBy: 'Phase35',
   removalGate: 'PUBLIC_API_BREAK_APPROVAL_REQUIRED',
 });
 
