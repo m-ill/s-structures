@@ -6,16 +6,16 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 885,
+  "plannedCount": 888,
   "categoryCounts": {
     "e2e": 15,
     "integration": 51,
     "qualification": 225,
-    "unit": 594
+    "unit": 597
   },
   "executionCounts": {
     "default": 314,
-    "release-long": 571
+    "release-long": 574
   },
   "records": [
     {
@@ -407,6 +407,24 @@
       "taxonomy": "integration",
       "execution": "default",
       "owner": "legacy-milestones"
+    },
+    {
+      "file": "tests/native-agent-branch-receipt.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/native-agent-live-sync.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/native-agent-mcp-cli.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
     },
     {
       "file": "tests/p10-m0-quick-corrections.mjs",
