@@ -589,7 +589,7 @@ function injectNativeRibbonStyle(doc) {
   .ss-ribbon-group{padding:3px 5px;}
   .ss-ribbon-title{flex-basis:100%;}
 }
-@media screen and (min-width:600px) and (max-width:1024px),
+@media screen and (min-width:600px) and (max-width:1280px),
        screen and (min-width:600px) and (max-width:1400px) and (pointer:coarse){
   .ss-native-ui #topbar{
     height:auto;flex-wrap:wrap;gap:2px 5px;padding:4px 8px;overflow:visible;
@@ -611,6 +611,9 @@ function injectNativeRibbonStyle(doc) {
   #topbar .ss-topbar-common .ss-ribbon-items > *{flex:none;}
   #topbar .ss-topbar-common .ss-ribbon-title{flex-basis:auto;}
   #topbar .ss-topbar-common :is(button,select){min-height:36px;}
+}
+@media screen and (min-width:600px) and (max-width:1024px),
+       screen and (min-width:600px) and (max-width:1400px) and (pointer:coarse){
   /* Keep the model visible while additional commands scroll within the ribbon. */
   .ss-native-ui #subbar{max-height:min(17dvh,140px);overflow:auto;align-content:flex-start;row-gap:2px;scrollbar-width:thin;}
   #ssNativeRibbon .ss-ribbon-panel{gap:3px;}
@@ -621,9 +624,11 @@ function injectNativeRibbonStyle(doc) {
   #canvasWrap #playerBar{max-width:calc(100% - 16px);}
   #canvasWrap #playerBar input[type=range]{min-width:40px;flex:1 1 auto;}
   #palette.collapsed ~ #canvasWrap #playerBar{left:calc(50% + 48px);max-width:calc(100% - 116px);}
+  #reportBody table{display:block;max-width:100%;overflow-x:auto;}
+}
+@media screen{
   #reportModal .modal{display:flex;flex-direction:column;max-height:90dvh;overflow:hidden;}
   #reportBody{min-height:0;overflow:auto;overscroll-behavior:contain;}
-  #reportBody table{display:block;max-width:100%;overflow-x:auto;}
   #reportModal .modal-btns{flex:none;}
 }
 `;
