@@ -6,6 +6,7 @@ import { createUserStore } from './store/userStore.mjs';
 import { createProjectStore, withProjectStoreRequestCache } from './store/projectStore.mjs';
 import { acquireDataDirLock, DataDirLockError } from './store/lockfile.mjs';
 import { createAuditLog } from './store/auditLog.mjs';
+import { registerAgentSessionRoutes } from './routes/agentSession.mjs';
 import { registerAuthRoutes } from './routes/auth.mjs';
 import { registerProjectRoutes } from './routes/projects.mjs';
 import { registerRevisionRoutes } from './routes/revisions.mjs';
@@ -52,6 +53,7 @@ export function createApp(overrides = {}) {
   registerApprovalRoutes(router, ctx);
   registerLibraryRoutes(router, ctx);
   registerEvidenceRoutes(router, ctx);
+  registerAgentSessionRoutes(router, ctx);
 
   const server = http.createServer((req, res) => handleRequest(req, res, router, config, ctx));
   server.requestTimeout = config.requestTimeoutMs;

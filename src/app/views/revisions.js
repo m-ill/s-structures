@@ -1,3 +1,4 @@
+import { mountAgentProposals } from './agentProposals.js';
 import { buildHash } from '../routes.js';
 import { clearElement } from '../domUtil.js';
 
@@ -45,9 +46,10 @@ export function mountRevisionsView(container, ctx) {
   }
 
   refresh();
+  const stopProposals = mountAgentProposals(container, ctx, refresh);
 
   return {
-    unmount() { clearElement(container); },
+    unmount() { stopProposals(); clearElement(container); },
     refresh,
   };
 }

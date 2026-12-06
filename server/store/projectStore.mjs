@@ -146,43 +146,58 @@ export function createProjectStore(dataDir) {
       return (await readJson(join(projectDir(id), 'revisions', 'index.json'), [])) || [];
     },
 
-    async saveRevision(id, { model, note, author, parentRev }) {
+    async revisionModelHash(id, revision) {
+      if (!revision) return null;
+      const model = await this.getRevision(id, revision.rev);
+      if (!model) throw new Error('Revision model is missing.');
+      return hashRevisionModel(model);
+    },
+
+    async saveRevision(id, { model, note, author, parentRev, proposal, verifyProposal }) {
       if (!isValidId(id)) return null;
-      const [meta, revisions] = await Promise.all([this.get(id), this.listRevisions(id)]);
-      if (!meta) return null;
-      const latest = revisions.at(-1) || null;
-      const rev = (latest?.rev ?? 0) + 1;
-      const lineageWarning = latest != null && parentRev != null && parentRev !== latest.rev;
-      const entry = {
-        rev, author, savedAt: new Date().toISOString(), note: note || '',
-        schemaVersion: model?.schemaVersion ?? null, parentRev: parentRev ?? latest?.rev ?? null,
-        modelHash: hashRevisionModel(model),
-      };
-      revisions.push(entry);
-      await writeJsonAtomic(join(projectDir(id), 'revisions', 'index.json'), revisions);
-      await writeJsonAtomic(join(projectDir(id), 'revisions', `${rev}.json`), model);
-      meta.revisionCount = revisions.length;
-      meta.updatedAt = new Date().toISOString();
-      const approval = normalizeApproval(meta.approval);
-      if (['approved', 'released'].includes(approval.state) && approval.rev !== rev) {
-        const now = new Date().toISOString();
-        const staleState = approval.state === 'released' ? 'stale' : 'revoked';
-        meta.approval = {
-          ...approval,
-          state: staleState,
-          current: false,
-          version: approval.version + 1,
-          staleAt: now,
-          staleReason: 'NEW_REVISION',
-          supersededByRev: rev,
-          history: [...approval.history, {
-            state: staleState, rev: approval.rev, modelHash: approval.modelHash,
-            at: now, reason: 'NEW_REVISION', supersededByRev: rev,
-          }],
+      return withLock(join(projectDir(id), 'revision-write'), async () => {
+        const [meta, revisions] = await Promise.all([readJson(join(projectDir(id), 'project.json'), null), this.listRevisions(id)]);
+        if (!meta || meta.deleted) return null;
+        const latest = revisions.at(-1) || null;
+        if (proposal) {
+          const currentHash = await this.revisionModelHash(id, latest);
+          if (currentHash !== proposal.baseModelHash) return { stale: true };
+          verifyProposal(proposal.receipt, model);
+        }
+        const rev = (latest?.rev ?? 0) + 1;
+        const lineageWarning = latest != null && parentRev != null && parentRev !== latest.rev;
+        const entry = {
+          ...(proposal ? { proposalId: proposal.id } : {}),
+          rev, author, savedAt: new Date().toISOString(), note: note || '',
+          schemaVersion: model?.schemaVersion ?? null, parentRev: parentRev ?? latest?.rev ?? null,
+          modelHash: hashRevisionModel(model),
         };
-      }
-      await writeProjectMeta(id, meta);
-      return { entry, lineageWarning, latestRev: latest?.rev ?? null };
+        revisions.push(entry);
+        await writeJsonAtomic(join(projectDir(id), 'revisions', `${rev}.json`), model);
+        meta.revisionCount = revisions.length;
+        meta.updatedAt = new Date().toISOString();
+        const approval = normalizeApproval(meta.approval);
+        if (['approved', 'released'].includes(approval.state) && approval.rev !== rev) {
+          const now = new Date().toISOString();
+          const staleState = approval.state === 'released' ? 'stale' : 'revoked';
+          meta.approval = {
+            ...approval,
+            state: staleState,
+            current: false,
+            version: approval.version + 1,
+            staleAt: now,
+            staleReason: 'NEW_REVISION',
+            supersededByRev: rev,
+            history: [...approval.history, {
+              state: staleState, rev: approval.rev, modelHash: approval.modelHash,
+              at: now, reason: 'NEW_REVISION', supersededByRev: rev,
+            }],
+          };
+        }
+        await writeProjectMeta(id, meta);
+        await writeJsonAtomic(join(projectDir(id), 'revisions', 'index.json'), revisions);
+        return { entry, lineageWarning, latestRev: latest?.rev ?? null };
+      });
     },
 
     async getRevision(id, rev) {

@@ -34,7 +34,16 @@ const app = createApp({
 });
 const registered = app.router.listRoutes();
 const projectRoutes = registered.filter((row) => row.path === '/api/projects' || row.path.startsWith('/api/projects/'));
-assert.equal(projectRoutes.length, 25);
+const phase3Projects = projectRoutes.filter(row => planned.includes(row.method + ' ' + row.path));
+assert.equal(phase3Projects.length, 25);
+const proposalPath = '/api/projects/:projectId/agent-proposals';
+assert.deepEqual(projectRoutes.filter(row => !phase3Projects.includes(row))
+  .map(row => [row.method, row.path, row.auth]).sort(), [
+  ['GET', proposalPath, { user: true, project: true, role: 'viewer' }],
+  ['GET', proposalPath + '/events', { user: true, project: true, role: 'viewer' }],
+  ['POST', proposalPath, { user: true, project: true, role: 'engineer' }],
+  ['POST', proposalPath + '/:proposalId/decision', { user: true, project: true, role: 'engineer' }],
+].sort());
 for (const route of projectRoutes) {
   assert.ok(route.auth, `${route.method} ${route.path} must declare auth metadata`);
   if (route.path === '/api/projects') {
