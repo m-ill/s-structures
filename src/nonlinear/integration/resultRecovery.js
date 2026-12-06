@@ -155,6 +155,18 @@ export function recoverNonlinearHistoryEnvelope(input = {}) {
           }
           target.distributedFiber[id] = current;
         }
+        if (member.energies?.mvlemFiberDissipated != null) {
+          const current = target.mvlem || { maxDissipatedEnergy: 0, maxFiberDissipatedEnergy: 0, maxShearDissipatedEnergy: 0 };
+          const dissipated = Number(member.energies.dissipated || 0);
+          if (dissipated > current.maxDissipatedEnergy) {
+            current.maxDissipatedEnergy = dissipated;
+            current.time = row.time;
+            current.outputStep = row.outputStep;
+          }
+          current.maxFiberDissipatedEnergy = Math.max(current.maxFiberDissipatedEnergy, Number(member.energies.mvlemFiberDissipated || 0));
+          current.maxShearDissipatedEnergy = Math.max(current.maxShearDissipatedEnergy, Number(member.energies.mvlemShearDissipated || 0));
+          target.mvlem = current;
+        }
         memberEnvelopes.set(memberId, target);
       }
     }
@@ -175,6 +187,7 @@ export function recoverNonlinearHistoryEnvelope(input = {}) {
       localResistingForce: finalizeVectorEnvelope(row.localResistingForce),
       hinges: row.hinges,
       distributedFiber: row.distributedFiber,
+      ...(row.mvlem ? { mvlem: row.mvlem } : {}),
     }])),
     stories: Object.fromEntries([...storyEnvelopes].map(([id, row]) => [id, finalizeStoryEnvelope(row)])),
     eventProvenance,
@@ -230,6 +243,7 @@ function recoverMembers(domain, evaluation, originByMember) {
       releases: clone(descriptor.releases || null),
       hinges: clone(local.hinges || []),
       distributedFiber: clone(local.distributedFiber || null),
+      ...(local.mvlem ? { mvlem: recoverMvlem(local.mvlem) } : {}),
       energies: clone(response.energies || {}),
       audits: { stationClosure: stationAudit, releasedForces: releasedForceAudit },
     }];
@@ -247,16 +261,53 @@ function recoverSources(members) {
       formulation: origin.formulation || 'native-frame',
       qualification: origin.qualification || 'production-frame',
       memberIds: [],
+      mvlemMemberIds: [],
       shellStressAvailable: false,
       resultType: origin.originType === 'member' ? 'frame-member-forces' : 'equivalent-frame-forces',
     };
     group.memberIds.push(member.memberId);
+    if (member.mvlem) group.mvlemMemberIds.push(member.memberId);
     groups.set(key, group);
   }
-  return Object.fromEntries([...groups].sort(([a], [b]) => a.localeCompare(b)).map(([key, row]) => [key, {
+  return Object.fromEntries([...groups].sort(([a], [b]) => a.localeCompare(b)).map(([key, { mvlemMemberIds, ...row }]) => [key, {
     ...row,
     memberIds: row.memberIds.sort(),
+    ...(mvlemMemberIds.length ? {
+      resultType: mvlemMemberIds.length === row.memberIds.length ? 'mvlem-wall-panel-forces' : row.resultType,
+      mvlemMemberIds: mvlemMemberIds.sort(),
+    } : {}),
   }]));
+}
+
+function recoverMvlem(mvlem) {
+  const fibers = Array.isArray(mvlem.fibers) ? mvlem.fibers : [];
+  const strains = fibers.map((fiber) => Number(fiber.strain || 0));
+  return {
+    sectionId: mvlem.sectionId || null,
+    sectionHash: mvlem.sectionHash || null,
+    planeAxis: mvlem.planeAxis || null,
+    rotationCenter: Number(mvlem.c),
+    height: Number(mvlem.height),
+    deformation: clone(mvlem.deformation || null),
+    axialForce: Number(mvlem.axialForce || 0),
+    inPlaneMoment: Number(mvlem.inPlaneMoment || 0),
+    fibers: fibers.map((fiber) => ({
+      id: fiber.id,
+      materialId: fiber.materialId,
+      y: Number(fiber.y),
+      area: Number(fiber.area),
+      strain: Number(fiber.strain || 0),
+      stress: Number(fiber.stress || 0),
+      force: Number(fiber.force || 0),
+      branch: fiber.branch || null,
+    })),
+    maxTensileStrain: strains.length ? Math.max(0, ...strains) : 0,
+    maxCompressiveStrain: strains.length ? Math.min(0, ...strains) : 0,
+    shear: clone(mvlem.shear || null),
+    dissipatedEnergy: Number(mvlem.energy?.dissipated || 0),
+    fiberDissipatedEnergy: Number(mvlem.energy?.fiberDissipated || 0),
+    shearDissipatedEnergy: Number(mvlem.energy?.shearDissipated || 0),
+  };
 }
 
 function recoverStories(domain, evaluation, displacement, massDomain, options = {}) {
@@ -520,7 +571,11 @@ function sourceLimitations(sources) {
   const rows = Object.values(sources);
   const limitations = [];
   if (rows.some((row) => row.originType === 'shell')) limitations.push('Shell results are equivalent frame-link forces; shell stress and strain are not reported.');
-  if (rows.some((row) => row.originType === 'wall')) limitations.push('Wall results are preliminary mid-pier equivalent-member forces.');
+  const walls = rows.filter((row) => row.originType === 'wall');
+  if (walls.some((row) => (row.mvlemMemberIds?.length || 0) < row.memberIds.length)) limitations.push('Wall results are preliminary mid-pier equivalent-member forces.');
+  if (rows.some((row) => row.mvlemMemberIds?.length)) {
+    limitations.push('MVLEM wall results are small-displacement panel resultants with uncoupled flexure and shear; out-of-plane response is elastic.');
+  }
   if (rows.some((row) => row.originType === 'diaphragm')) limitations.push('Semi-rigid diaphragm results are equivalent brace-link forces.');
   return limitations;
 }

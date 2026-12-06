@@ -103,6 +103,7 @@ export async function runProductionPushover(model = {}, analysisCase = {}, optio
     const elements = buildHingedFrame3dEntries(loadSet.domain, {
       assignmentResolution: hingeResolution,
       fiberSections: fiberPmm.byMember,
+      wallSections: merged.wallSections,
       stationCount: merged.stationCount,
       integrationPoints: merged.fiberPmm?.integrationPoints,
     });
@@ -114,6 +115,7 @@ export async function runProductionPushover(model = {}, analysisCase = {}, optio
     const gravityElements = buildHingedFrame3dEntries(loadSet.gravityDomain, {
       assignmentResolution: gravityHingeResolution,
       fiberSections: fiberPmm.byMember,
+      wallSections: merged.wallSections,
       stationCount: merged.stationCount,
       integrationPoints: merged.fiberPmm?.integrationPoints,
     });

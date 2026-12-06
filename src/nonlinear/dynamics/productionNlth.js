@@ -114,6 +114,7 @@ export async function runProductionNlth(model = {}, analysisCase = {}, options =
     const elements = buildHingedFrame3dEntries(loadSet.domain, {
       assignmentResolution: hingeResolution,
       fiberSections: fiberPmm.byMember,
+      wallSections: merged.wallSections,
       stationCount: merged.stationCount,
       integrationPoints: merged.fiberPmm?.integrationPoints,
     });
@@ -125,6 +126,7 @@ export async function runProductionNlth(model = {}, analysisCase = {}, options =
     const gravityElements = buildHingedFrame3dEntries(loadSet.gravityDomain, {
       assignmentResolution: gravityHingeResolution,
       fiberSections: fiberPmm.byMember,
+      wallSections: merged.wallSections,
       stationCount: merged.stationCount,
       integrationPoints: merged.fiberPmm?.integrationPoints,
     });

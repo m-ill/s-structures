@@ -1970,8 +1970,8 @@
     },
     {
       "path": "src/nonlinear/equilibrium/backends/phase8_solver.wasm",
-      "bytes": 242964,
-      "sha256": "6fa069395a583af7a87080d9d46c7823a6fedeb900944de2c81ab85d07e75086",
+      "bytes": 290483,
+      "sha256": "8f3226693f8cebf6fe7ed2810bea5c8162d0bec68f53c406e4312e971f0a48c0",
       "matchesPhase24": false
     },
     {

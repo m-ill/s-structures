@@ -6,16 +6,16 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 890,
+  "plannedCount": 891,
   "categoryCounts": {
     "e2e": 15,
     "integration": 51,
-    "qualification": 227,
+    "qualification": 228,
     "unit": 597
   },
   "executionCounts": {
     "default": 316,
-    "release-long": 574
+    "release-long": 575
   },
   "records": [
     {
@@ -818,6 +818,12 @@
     },
     {
       "file": "tests/p13-m1-index-workspace-integration.mjs",
+      "taxonomy": "qualification",
+      "execution": "release-long",
+      "owner": "phase13"
+    },
+    {
+      "file": "tests/p13-m1-mvlem-wall-nonlinear.mjs",
       "taxonomy": "qualification",
       "execution": "release-long",
       "owner": "phase13"

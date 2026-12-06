@@ -62,7 +62,23 @@ export function evaluateNonlinearIntegrationCapabilities(input = {}, options = {
         'Shell behavior is represented by preliminary elastic frame links; shell stresses are not recovered.',
       ));
     }
-    if (descriptor.origin?.type === 'wall') {
+    const mvlem = descriptor.nonlinear?.formulation === 'mvlem' || Boolean(descriptor.nonlinear?.mvlem);
+    if (mvlem) {
+      const entityType = descriptor.origin?.type === 'wall' ? 'wall' : 'member';
+      const entityId = descriptor.origin?.type === 'wall' ? descriptor.origin.id : descriptor.id;
+      issues.push(warning(
+        'MVLEM_SHEAR_FLEXURE_UNCOUPLED',
+        entityType,
+        entityId,
+        'MVLEM wall panels use uncoupled flexure/axial fibers and a horizontal shear spring; out-of-plane bending and torsion stay elastic.',
+      ));
+      issues.push(warning(
+        'MVLEM_SMALL_DISPLACEMENT',
+        entityType,
+        entityId,
+        'MVLEM wall kinematics are small-displacement; wall P-Delta and finite rotations are not included.',
+      ));
+    } else if (descriptor.origin?.type === 'wall') {
       issues.push(warning(
         'NONLINEAR_WALL_EQUIVALENT_ONLY',
         'wall',
@@ -207,6 +223,7 @@ function featureRows() {
     row('truss', true, true, 'axial-only corotational kernel'),
     row('unilateral-member', false, false, 'active-set solver required'),
     row('wall-shell-equivalent', true, true, 'preliminary elastic equivalent only'),
+    row('wall-mvlem', true, true, 'small-displacement MVLEM fibers with uncoupled shear spring'),
     row('follower-load', false, false, 'consistent follower tangent unavailable'),
     row('multi-support-dynamic-motion', false, false, 'single uniform ground-motion input only'),
   ];

@@ -6,6 +6,7 @@ import {
 import { resolveDomainHingeAssignments } from '../properties/assignments.js';
 import { createDistributedFiberFrame3dKernel } from './distributedFiberFrame3d.js';
 import { buildZeroLengthPmmEntries } from './zeroLengthPmmEntries.js';
+import { createMvlemWall3dKernel, isMvlemWallDescriptor } from './mvlemWall3d.js';
 
 
 
@@ -25,6 +26,9 @@ export function createHingedFrame3dKernel(descriptor, hingeAssignments = [], opt
 export function buildHingedFrame3dEntries(domain, options = {}) {
   const resolution = options.assignmentResolution || resolveDomainHingeAssignments(domain, options);
   return [...domain.elements.map((descriptor) => {
+    if (isMvlemWallDescriptor(descriptor) || mapValue(options.wallSections, descriptor.id)) {
+      return buildMvlemWallEntry(descriptor, resolution.byElement[descriptor.id] || [], options);
+    }
     const hingeAssignments = resolution.byElement[descriptor.id] || [];
     const distributed = descriptor.nonlinear?.formulation === 'distributed-plasticity';
     if (distributed && hingeAssignments.length) {
@@ -57,6 +61,30 @@ export function buildHingedFrame3dEntries(domain, options = {}) {
       kernel,
     });
   }), ...buildZeroLengthPmmEntries(domain)];
+}
+
+function buildMvlemWallEntry(descriptor, hingeAssignments, options) {
+  if (hingeAssignments.length || descriptor.nonlinear?.formulation === 'distributed-plasticity') {
+    const error = new Error(`Element ${descriptor.id} cannot combine MVLEM with hinges or distributed fiber plasticity.`);
+    error.code = 'NONLINEAR_FORMULATION_CONFLICT';
+    throw error;
+  }
+  const kernel = createMvlemWall3dKernel(descriptor, mapValue(options.wallSections, descriptor.id) || null);
+  return Object.freeze({
+    id: descriptor.id,
+    dofs: Int32Array.from(descriptor.fullDofs),
+    descriptor,
+    hingeAssignments: [],
+    fiberSection: null,
+    wallSection: kernel.section,
+    handlesMemberPrestress: false,
+    handlesMechanicalMemberLoads: false,
+    usesFiniteRotationCoordinates: false,
+    requiredMatrixClass: 'general',
+    usesDistributedFiber: true,
+    usesMvlem: true,
+    kernel,
+  });
 }
 
 function mapValue(source, key) {

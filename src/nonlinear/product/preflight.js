@@ -1,5 +1,6 @@
 import { changedAnalysisDomainHashes } from '../../core/analysisDomainHashes.js';
 import { buildZeroLengthPmmEntries } from '../elements/zeroLengthPmmEntries.js';
+import { isMvlemWallDescriptor, validateMvlemWallSection } from '../elements/mvlemWall3d.js';
 import { normalizeAnalysisCase } from '../../core/analysisCase.js';
 import { stableHash, stableStringify } from '../../core/stableHash.js';
 import { validateModel } from '../../core/validation.js';
@@ -231,6 +232,7 @@ export function preflightProductionNonlinearCase(model = {}, inputCase = {}, opt
         label: '문제 객체 선택',
       }));
     }
+    validateMvlemWalls(domain, options.wallSections || analysisCase.settings?.wallSections, issues);
   }
 
   if (mode === 'pushover') validatePushoverControl(model, analysisCase, issues);
@@ -688,6 +690,22 @@ function deduplicateIssues(rows) {
   const map = new Map();
   for (const row of rows || []) map.set(`${row.severity}:${row.stage}:${row.code}:${row.entityId || ''}`, row);
   return [...map.values()].sort((a, b) => `${a.stage}:${a.code}:${a.entityId || ''}`.localeCompare(`${b.stage}:${b.code}:${b.entityId || ''}`));
+}
+
+function validateMvlemWalls(domain, wallSections, issues) {
+  for (const descriptor of domain.elements || []) {
+    const explicit = wallSections instanceof Map ? wallSections.get(descriptor.id) : wallSections?.[descriptor.id];
+    if (!explicit && !isMvlemWallDescriptor(descriptor)) continue;
+    const validation = validateMvlemWallSection(descriptor, explicit || null);
+    for (const row of validation.issues) {
+      issues.push(issue('blocking', 'properties', row.code, row.message, {
+        entityType: descriptor.origin?.type === 'wall' ? 'wall' : 'member',
+        entityId: descriptor.origin?.type === 'wall' ? descriptor.origin.id : descriptor.id,
+        action: 'focus-entity',
+        label: 'MVLEM 벽체 단면 수정',
+      }));
+    }
+  }
 }
 
 function countNonlinearMembers(model) {
