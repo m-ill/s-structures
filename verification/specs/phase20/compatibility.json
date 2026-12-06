@@ -6,7 +6,7 @@
       "role": "public-compatibility",
       "owner": "product-analysis-service",
       "reason": "Retain exported sync/shape contract; internal consumers use canonical owners where applicable.",
-      "sourceHash": "c665a747b23ccda0c37a811914b8dae5d1796073da9f03c3abe2addfe4c32915",
+      "sourceHash": "faa11d7d394554f16a6031d141ab9cecfb25f3ac663307eb5adf8b8121477e82",
       "allowedCallers": [
         "src/compute/governance/phase9M1.js",
         "src/compute/index.js",
@@ -24,7 +24,7 @@
       "role": "public-compatibility",
       "owner": "product-analysis-service",
       "reason": "Retain exported sync/shape contract; internal consumers use canonical owners where applicable.",
-      "sourceHash": "f11922de68e7ce4d23f52866c298974732a017451c202adf829bdb12c06a7d39",
+      "sourceHash": "20f30db4cb27fd83820ee55ad7e606482c8febbb67a95de29aafd0aead777375",
       "allowedCallers": [
         "tests/p9-m10-cleanup-audit.mjs"
       ],
@@ -40,7 +40,7 @@
       "role": "public-compatibility",
       "owner": "product-analysis-service",
       "reason": "Retain exported sync/shape contract; internal consumers use canonical owners where applicable.",
-      "sourceHash": "eeb4647dbf63c514cb8d30a9ee8ca1fde55c2c206ecd431ef1bc4dd988ca2dd9",
+      "sourceHash": "a7f9450f76c5d29474447516fc2df9a993925440255632f3dafd7acaf664976a",
       "allowedCallers": [
         "src/ui/agentManifest.js",
         "src/ui/indexAgentApi.js",
@@ -94,7 +94,7 @@
       "role": "legacy-qualification-policy",
       "owner": "product-analysis-service",
       "reason": "Preserves explicit legacy identity and forbids design transfer.",
-      "sourceHash": "2f1dce9a25b554d58a14c15fe2af67955338fb4b604c9bd674c9029265f3fed5",
+      "sourceHash": "6eb4ddd41970d484febf877de4d21d11a1c3f5641c076fd1d141ea937ac43218",
       "allowedCallers": [
         "src/index.js",
         "src/nonlinear/dynamics/newmark.js",
@@ -113,7 +113,7 @@
       "role": "public-compatibility",
       "owner": "product-analysis-service",
       "reason": "Retain exported sync/shape contract; internal consumers use canonical owners where applicable.",
-      "sourceHash": "441f2461224746e647c086294662d25484ec0815e6e52f752088d637a9ef2cf2",
+      "sourceHash": "f7d0dd9850ce541a9c1aee05f28ba1af71b7ef3ed99e941009e3a710ef480e6f",
       "allowedCallers": [
         "src/index.js",
         "src/nonlinear/analysisRouter.js"
@@ -130,7 +130,7 @@
       "role": "public-compatibility",
       "owner": "product-analysis-service",
       "reason": "Retain exported sync/shape contract; internal consumers use canonical owners where applicable.",
-      "sourceHash": "5a8271e936b0a39aec953f3dcec4801920690b89de145ae9e10385542af9eb3e",
+      "sourceHash": "34062fb24119f0d98c84e6c652750b81036b7b739cae8c5fa564eb314ce817e3",
       "allowedCallers": [
         "src/index.js",
         "src/nonlinear/analysisRouter.js"
@@ -147,7 +147,7 @@
       "role": "canonical-domain-contract",
       "owner": "analysis-domain",
       "reason": "Domain adapter identity is active production logic, not a removable facade.",
-      "sourceHash": "965a692bd01cd8093d2fe37bda54101119fe2752e9e1bd7d50ff60c3c3f45f4a",
+      "sourceHash": "0fca2bd151b21a0b13b00cccdf3fc4ca9868ddb9c329f6ec74100336019a68bf",
       "allowedCallers": [
         "src/dynamics/modal.js",
         "src/nonlinear/integration/governance.js",
@@ -166,7 +166,7 @@
       "role": "public-compatibility",
       "owner": "product-analysis-service",
       "reason": "Retain exported sync/shape contract; internal consumers use canonical owners where applicable.",
-      "sourceHash": "1015d76f586ee9f85f47a6cd38650e6ffbb5ce30c02b3440e87e023421b9b6be",
+      "sourceHash": "b838fcb651aa7c13a48ac313d8ab5a41e144cc9b43e13fa5b8983f071596f1d1",
       "allowedCallers": [
         "src/index.js",
         "tests/browser/p9-m5-webgpu-runner.js",
@@ -257,7 +257,7 @@
       "role": "public-compatibility",
       "owner": "product-analysis-service",
       "reason": "Retain exported sync/shape contract; internal consumers use canonical owners where applicable.",
-      "sourceHash": "a22f9fe875ae6fcbbbe7e5a8fc2e9c051135e97a4f67d3e0864e583866d03ef0",
+      "sourceHash": "8746a8541b3e39a294b8691752f13957a8045dde9473db505910d65eed31febb",
       "allowedCallers": [
         "src/ui/indexAgentApi.js",
         "src/ui/indexBridge.js",
@@ -277,7 +277,7 @@
       "role": "public-compatibility",
       "owner": "product-analysis-service",
       "reason": "Retain exported sync/shape contract; internal consumers use canonical owners where applicable.",
-      "sourceHash": "f497a116744c166ec5550282b89bab19771af565ae0c385993fc8cfa86880a6d",
+      "sourceHash": "b2f6f697119a43b3770d0d4441420d6e0fead01e976e3848b2c1a65bfba9e118",
       "allowedCallers": [
         "tests/p15-m8-nonlinear-qualification-boundary.mjs",
         "verification/framework/matrix/stabilityCases.js"
@@ -377,7 +377,7 @@
       "role": "active-solve-policy",
       "owner": "product-analysis-service",
       "reason": "CG/LDLT selection and diagnostics remain active; only reexport facades are bypassed.",
-      "sourceHash": "076763ee9d40228ee956319fa8f5f959b108af7e17a33afdc9af56cf983be5a9",
+      "sourceHash": "9949ba27e0bbaff8a48c4d337d1fe9b39e690291ee2b3301561b879485d1e466",
       "allowedCallers": [
         "src/index.js",
         "src/nonlinear/equilibrium/referenceBackends.js",
@@ -396,7 +396,7 @@
       "role": "explicit-preparation-public-api",
       "owner": "result-preparation",
       "reason": "Public builder may prepare calculations; renderer consumes data only.",
-      "sourceHash": "a0155d9fd564829d1fda39bac791a0e926e3310277ed6107fa6877753ad7808e",
+      "sourceHash": "445e36bf09f7caf9b00daf83aafa581ef544bb2946ce918610dbd6656e3d2789",
       "allowedCallers": [
         "src/compute/product/resultPreparationBuilders.js",
         "src/index.js",
@@ -417,7 +417,7 @@
       "role": "explicit-preparation-public-api",
       "owner": "result-preparation",
       "reason": "Public builder may prepare calculations; renderer consumes data only.",
-      "sourceHash": "c4e6438de0ab5d6208fd09f39d263f2985e1d46dcd1da1e061c723d95887df19",
+      "sourceHash": "8f775f4b2e473fa86a1519878471fe3d2e256821f00af601673d24f0a8ec0e5c",
       "allowedCallers": [
         "src/compute/product/resultPreparationBuilders.js",
         "src/diagnostics/stabilizationHarness.js",

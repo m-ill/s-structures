@@ -1668,6 +1668,7 @@ export function summarizeSolverDiagnostics(components) {
     };
   }
   const executionMethods = [...new Set(finite.map((item) => item.sparse?.method).filter(Boolean))].sort();
+  const residualAudits = finite.map((item) => item.sparse?.trueResidual).filter(Boolean);
   return {
     type: 'linear_static_3d_frame',
     componentCount: finite.length,
@@ -1688,7 +1689,7 @@ export function summarizeSolverDiagnostics(components) {
     sparse: {
       componentCount: finite.filter((item) => item.sparse).length,
       sparseAttemptedCount: finite.filter((item) => item.sparse?.sparseAttempted).length,
-      residualAudits: finite.map((item) => item.sparse?.trueResidual).filter(Boolean),
+      ...(residualAudits.length && { residualAudits }),
       fallbackCount: finite.filter((item) => item.sparse?.fallback).length,
       maxFillInRatio: Math.max(0, ...finite.map((item) => Number(item.sparse?.fillInRatio) || 0)),
       totalFactorizationMs: finite.reduce((sum, item) => sum + (Number(item.sparse?.factorizationMs) || 0), 0),

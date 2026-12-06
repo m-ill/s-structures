@@ -47,6 +47,8 @@ export function solveRequestedGeneralizedEigen(input = {}, options = {}) {
   const ownedBackend = !input.backend && !options.backend;
   const backend = input.backend || options.backend || createCpuSparseBackend({
     maxBytes: input.maxFactorBytes ?? options.maxFactorBytes,
+    // Keep the full-space reference solve reproducible down to its residual audit hash.
+    useNativeLdlt: dimension > smallReferenceLimit,
   });
   let prepared = null;
   const convergenceTrace = [];

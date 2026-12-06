@@ -16,6 +16,7 @@ import { tryCreateSyncLdlt } from '../backends/wasmCpuBackend.js';
 export const SPARSE_FACTOR_RUNTIME_VERSION = 'p9-m2-factor-runtime-v1';
 
 export function createSparseFactorRuntime(options = {}) {
+  const useNativeLdlt = options.useNativeLdlt !== false;
   const maxBytes = positiveInteger(options.maxBytes, 512 * 1024 * 1024);
   const symbolicCacheLimit = positiveInteger(options.symbolicCacheLimit, 64);
   const symbolicCache = new Map();
@@ -74,7 +75,7 @@ export function createSparseFactorRuntime(options = {}) {
       prepareOptions.pivotTolerance ?? 1e-12, prepareOptions.factorDropTolerance || 0].join(':');
     let numeric = numericCache.get(numericKey);
     const numericReused = !!numeric;
-    const native = !numeric && matrixClass === 'spd' ? tryCreateSyncLdlt(matrix, prepareOptions) : null;
+    const native = useNativeLdlt && !numeric && matrixClass === 'spd' ? tryCreateSyncLdlt(matrix, prepareOptions) : null;
     const symbolicKey = patternHash + ':' + (prepareOptions.ordering || 'approximate-minimum-degree');
     let symbolic = symbolicCache.get(symbolicKey);
     const symbolicReused = numericReused || (native ? native.diagnostics.symbolicReused : !!symbolic);
