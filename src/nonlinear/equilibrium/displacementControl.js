@@ -12,7 +12,7 @@ import {
   updateTrialState,
 } from '../core/stateStore.js';
 import { evaluateMdofConvergence } from './convergence.js';
-import { prepareMdofActiveSystem } from './newton.js';
+import { prepareMdofActiveSystem, withLinearSolveSession } from './newton.js';
 import { requireEquilibriumBackend } from './referenceBackends.js';
 
 
@@ -163,7 +163,11 @@ export function buildAugmentedDisplacementSystem(input = {}) {
   });
 }
 
-export async function solveMdofDisplacementStep(input = {}) {
+export function solveMdofDisplacementStep(input = {}) {
+  return withLinearSolveSession(input, solveMdofDisplacementStepImpl);
+}
+
+async function solveMdofDisplacementStepImpl(input = {}) {
   const assembler = input.assembler;
   const originalStore = input.stateStore;
   if (!assembler?.domain?.constraint?.ok || typeof assembler.evaluate !== 'function') {
@@ -338,7 +342,7 @@ export async function solveMdofDisplacementStep(input = {}) {
     }
     let solved;
     try {
-      solved = await backend.solve(augmented.matrix, augmented.rhs, {
+      solved = await (input.linearSession || backend).solve(augmented.matrix, augmented.rhs, {
         matrixClass: 'general',
         pivotTolerance: options.pivotTolerance,
         relativeTolerance: options.linearRelativeTolerance,
@@ -438,7 +442,11 @@ export async function solveMdofDisplacementStep(input = {}) {
   return failed(originalStore, working, originalSnapshot, 'MAX_ITERATIONS', iterations);
 }
 
-export async function runMdofDisplacementControl(input = {}) {
+export function runMdofDisplacementControl(input = {}) {
+  return withLinearSolveSession(input, runMdofDisplacementControlImpl);
+}
+
+async function runMdofDisplacementControlImpl(input = {}) {
   if (!input.stateStore?.committed) return runResult(false, 'STATE_STORE_REQUIRED', input.stateStore, [], [], null, 'blocked');
   let control;
   try {

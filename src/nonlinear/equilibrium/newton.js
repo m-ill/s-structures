@@ -14,7 +14,29 @@ import { requireEquilibriumBackend } from './referenceBackends.js';
 
 
 
-export async function solveMdofNewtonStep(input = {}) {
+export async function withLinearSolveSession(input, run) {
+  const backend = input?.backend;
+  if (input?.linearSession || typeof backend?.createSolveSession !== 'function' || input?.options?.residentFactor === false) {
+    return run(input);
+  }
+  let session;
+  try {
+    session = backend.createSolveSession();
+  } catch {
+    return run(input);
+  }
+  try {
+    return await run({ ...input, linearSession: session });
+  } finally {
+    session.dispose();
+  }
+}
+
+export function solveMdofNewtonStep(input = {}) {
+  return withLinearSolveSession(input, solveMdofNewtonStepImpl);
+}
+
+async function solveMdofNewtonStepImpl(input = {}) {
   const assembler = input.assembler;
   const originalStore = input.stateStore;
   if (!assembler?.domain?.constraint?.ok || typeof assembler.evaluate !== 'function') {
@@ -177,7 +199,7 @@ export async function solveMdofNewtonStep(input = {}) {
       if (linearSystem.activeDofCount === 0) {
         solved = { ok: true, x: new Float64Array(0), diagnostics: { method: 'inactive-dof-elimination' } };
       } else {
-        solved = await backend.solve(linearSystem.matrix, linearSystem.rhs, {
+        solved = await (input.linearSession || backend).solve(linearSystem.matrix, linearSystem.rhs, {
           matrixClass,
           pivotTolerance: options.pivotTolerance,
           relativeTolerance: options.linearRelativeTolerance,

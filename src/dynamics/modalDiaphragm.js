@@ -1,3 +1,9 @@
+import { cscToCsr } from '../compute/sparse/matrix.js';
+import {
+  addMutableSparseValue,
+  createMutableSparseAccumulator,
+  finalizeMutableSparseAccumulator,
+} from '../compute/sparse/assembly.js';
 import { resolveRigidDiaphragms } from '../core/diaphragmGroups.js';
 import { buildDiaphragmDofMap } from '../solver/diaphragmDofMap.js';
 import { reducedFixedDofs } from '../solver/diaphragmFixedDofs.js';
@@ -42,7 +48,9 @@ export function buildModalConstraintDomain(model, system, mass, groups = resolve
       };
     }
     const fixedDofs = new Set();
-    const K = reduceConstraintMatrix(contract, system.K);
+    const K = system.K.format === 'csc'
+      ? reduceSparseStiffness(system.K, contract.rows, contract.reducedDofCount, contract.transform)
+      : reduceConstraintMatrix(contract, system.K);
     fixIsolatedDofs(K, fixedDofs);
     const free = [];
     for (let dof = 0; dof < contract.reducedDofCount; dof += 1) {
@@ -53,7 +61,7 @@ export function buildModalConstraintDomain(model, system, mass, groups = resolve
       ncols: contract.reducedDofCount,
       columnKeys: contract.reducedDofs.map((row) => row.key),
     };
-    const massMatrix = reduceDiagonalMass(mass, map);
+    const massMatrix = reduceDiagonalMass(mass, map, K.format === 'csc');
     const massAudit = buildDiaphragmMassAudit({ nodes: model.nodes || [], groups, mass, map, reducedMass: massMatrix });
     return {
       version: MODAL_DIAPHRAGM_VERSION,
@@ -89,23 +97,25 @@ export function buildModalConstraintDomain(model, system, mass, groups = resolve
   }
 
   const map = buildDiaphragmDofMap(model.nodes || [], groups);
-  const reduced = reduceSystem(system.K, new Array(system.ndof).fill(0), map);
+  const K = system.K.format === 'csc'
+    ? reduceSparseStiffness(system.K, map.rows, map.ncols)
+    : reduceSystem(system.K, new Array(system.ndof).fill(0), map).K;
   const fixedDofs = reducedFixedDofs(system.fixedDofs, map);
-  fixIsolatedDofs(reduced.K, fixedDofs);
+  fixIsolatedDofs(K, fixedDofs);
   const free = [];
   for (let dof = 0; dof < map.ncols; dof += 1) {
     if (!fixedDofs.has(dof)) free.push(dof);
   }
   const reducedSystem = {
     ...system,
-    K: reduced.K,
+    K,
     free,
     fixedDofs,
     ndof: map.ncols,
     diaphragmMap: map,
   };
 
-  const massMatrix = reduceDiagonalMass(mass, map);
+  const massMatrix = reduceDiagonalMass(mass, map, K.format === 'csc');
   const massAudit = buildDiaphragmMassAudit({ nodes: model.nodes || [], groups, mass, map, reducedMass: massMatrix });
   return {
     version: MODAL_DIAPHRAGM_VERSION,
@@ -137,21 +147,67 @@ export function buildModalConstraintDomain(model, system, mass, groups = resolve
   };
 }
 
-function reduceDiagonalMass(mass, map) {
-  const out = Array.from({ length: map.ncols }, () => new Array(map.ncols).fill(0));
+function reduceSparseStiffness(K, rows, size, transform) {
+  const reduced = createMutableSparseAccumulator(size);
+  const csr = cscToCsr(K);
+  // The affine contract computes T' * (K * T). Keep its unrounded coefficients
+  // and product order, including when several full DOFs share a coordinate.
+  const terms = transform
+    ? transform.map((row) => row.flatMap((value, i) => value ? [[i, value]] : []))
+    : rows;
+  for (let i = 0; i < rows.length; i += 1) {
+    if (!terms[i].length) continue;
+    const productRow = transform ? new Map() : null;
+    for (let p = csr.rowPtr[i]; p < csr.rowPtr[i + 1]; p += 1) {
+      const value = csr.values[p];
+      for (const [column, cb] of terms[csr.colIdx[p]]) {
+        if (productRow) {
+          productRow.set(column, (productRow.get(column) || 0) + value * cb);
+        } else {
+          for (const [row, ca] of terms[i]) addMutableSparseValue(reduced, row, column, ca * value * cb);
+        }
+      }
+    }
+    if (productRow) {
+      for (const [row, ca] of terms[i]) {
+        for (const [column, value] of productRow) addMutableSparseValue(reduced, row, column, ca * value);
+      }
+    }
+  }
+  return finalizeMutableSparseAccumulator(reduced);
+}
+
+function reduceDiagonalMass(mass, map, sparse) {
+  const accumulator = sparse ? createMutableSparseAccumulator(map.ncols) : null;
+  const out = sparse ? null : Array.from({ length: map.ncols }, () => new Array(map.ncols).fill(0));
   for (let fullDof = 0; fullDof < map.rows.length; fullDof += 1) {
     const value = Number(mass[fullDof]) || 0;
     if (!(value > 0)) continue;
     for (const [row, rowCoefficient] of map.rows[fullDof]) {
       for (const [column, columnCoefficient] of map.rows[fullDof]) {
-        out[row][column] += rowCoefficient * value * columnCoefficient;
+        const term = rowCoefficient * value * columnCoefficient;
+        if (sparse) addMutableSparseValue(accumulator, row, column, term);
+        else out[row][column] += term;
       }
     }
   }
-  return out;
+  return sparse ? finalizeMutableSparseAccumulator(accumulator) : out;
 }
 
 function fixIsolatedDofs(K, fixedDofs) {
+  if (K.format === 'csc') {
+    const maxima = new Float64Array(K.rowCount);
+    let scale = 1;
+    for (let i = 0; i < K.nnz; i += 1) {
+      const value = Math.abs(K.values[i]);
+      maxima[K.rowIdx[i]] = Math.max(maxima[K.rowIdx[i]], value);
+      scale = Math.max(scale, value);
+    }
+    maxima.forEach((value, dof) => {
+      if (value <= scale * 1e-14) fixedDofs.add(dof);
+    });
+    return;
+  }
   const scale = Math.max(1, ...K.map((row) => Math.max(0, ...row.map((value) => Math.abs(value)))));
   const tolerance = scale * 1e-14;
   for (let dof = 0; dof < K.length; dof += 1) {

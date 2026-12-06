@@ -12,7 +12,7 @@ import {
   updateTrialState,
 } from '../core/stateStore.js';
 import { evaluateMdofConvergence } from '../equilibrium/convergence.js';
-import { prepareMdofActiveSystem } from '../equilibrium/newton.js';
+import { prepareMdofActiveSystem, withLinearSolveSession } from '../equilibrium/newton.js';
 import { requireEquilibriumBackend } from '../equilibrium/referenceBackends.js';
 import { createDynamicHistoryCollector } from './dynamicHistory.js';
 import { recoverDynamicInertia } from './massDomain.js';
@@ -28,7 +28,11 @@ import {
 
 export const MDOF_NEWMARK_PARAMETERS = Object.freeze({ beta: 0.25, gamma: 0.5 });
 
-export async function solveMdofNewmarkStep(input = {}) {
+export function solveMdofNewmarkStep(input = {}) {
+  return withLinearSolveSession(input, solveMdofNewmarkStepImpl);
+}
+
+async function solveMdofNewmarkStepImpl(input = {}) {
   const assembler = input.assembler;
   const massDomain = input.massDomain;
   const damping = input.damping;
@@ -240,7 +244,7 @@ export async function solveMdofNewmarkStep(input = {}) {
       linearSystem = prepareMdofActiveSystem(evaluation, assembler, options);
       solved = linearSystem.activeDofCount === 0
         ? { ok: true, x: new Float64Array(0), diagnostics: { method: 'inactive-dof-elimination' } }
-        : await backend.solve(linearSystem.matrix, linearSystem.rhs, {
+        : await (input.linearSession || backend).solve(linearSystem.matrix, linearSystem.rhs, {
           matrixClass,
           pivotTolerance: options.pivotTolerance,
           relativeTolerance: options.linearRelativeTolerance,
@@ -347,7 +351,11 @@ export async function solveMdofNewmarkStep(input = {}) {
   }
 }
 
-export async function runMdofNewmark(input = {}) {
+export function runMdofNewmark(input = {}) {
+  return withLinearSolveSession(input, runMdofNewmarkImpl);
+}
+
+async function runMdofNewmarkImpl(input = {}) {
   const assembler = input.assembler;
   const massDomain = input.massDomain;
   const damping = input.damping;
@@ -455,6 +463,7 @@ export async function runMdofNewmark(input = {}) {
       groundMotion,
       stateStore: startStore,
       backend: input.backend,
+      linearSession: input.linearSession,
       production: input.production,
       dt,
       targetTime: Number(startStore.committed.time) + dt,

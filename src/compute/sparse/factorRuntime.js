@@ -11,6 +11,7 @@ import {
 import { factorLdlt, solveLdlt } from './ldlt.js';
 import { factorSparseLu, solveSparseLu } from './lu.js';
 import { symbolicFactor } from './symbolic.js';
+import { tryCreateSyncLdlt } from '../backends/wasmCpuBackend.js';
 
 export const SPARSE_FACTOR_RUNTIME_VERSION = 'p9-m2-factor-runtime-v1';
 
@@ -20,6 +21,7 @@ export function createSparseFactorRuntime(options = {}) {
   const symbolicCache = new Map();
   const numericCache = new Map();
   const handles = new Map();
+  const finalizer = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry(release) : null;
   let sequence = 0;
   let symbolicAnalysisCount = 0;
   let numericFactorizationCount = 0;
@@ -68,9 +70,16 @@ export function createSparseFactorRuntime(options = {}) {
       });
     }
 
-    let symbolic = symbolicCache.get(patternHash);
-    const symbolicReused = !!symbolic;
-    if (!symbolic) {
+    const numericKey = [matrixClass, patternHash, valueHash, prepareOptions.ordering || 'approximate-minimum-degree',
+      prepareOptions.pivotTolerance ?? 1e-12, prepareOptions.factorDropTolerance || 0].join(':');
+    let numeric = numericCache.get(numericKey);
+    const numericReused = !!numeric;
+    const native = !numeric && matrixClass === 'spd' ? tryCreateSyncLdlt(matrix, prepareOptions) : null;
+    const symbolicKey = patternHash + ':' + (prepareOptions.ordering || 'approximate-minimum-degree');
+    let symbolic = symbolicCache.get(symbolicKey);
+    const symbolicReused = numericReused || (native ? native.diagnostics.symbolicReused : !!symbolic);
+    if (native && !symbolicReused) symbolicAnalysisCount += 1;
+    if (!numeric && !native && !symbolic) {
       symbolic = Object.freeze({
         ...symbolicFactor(matrix, { ordering: prepareOptions.ordering || 'approximate-minimum-degree' }),
         patternHash,
@@ -78,30 +87,30 @@ export function createSparseFactorRuntime(options = {}) {
       });
       symbolicAnalysisCount += 1;
       if (symbolicCache.size >= symbolicCacheLimit) evictUnusedSymbolic();
-      symbolicCache.set(patternHash, symbolic);
+      symbolicCache.set(symbolicKey, symbolic);
       allocate(symbolic.bytes);
     }
 
-    const numericKey = `${matrixClass}:${patternHash}:${valueHash}`;
-    let numeric = numericCache.get(numericKey);
-    const numericReused = !!numeric;
     if (!numeric) {
       const factorOptions = {
         pivotTolerance: prepareOptions.pivotTolerance,
         factorDropTolerance: prepareOptions.factorDropTolerance,
-        permutation: matrixClass === 'spd' ? symbolic.permutation : undefined,
+        permutation: matrixClass === 'spd' ? symbolic?.permutation : undefined,
         shouldCancel: () => cancelled(prepareOptions),
       };
-      const factor = matrixClass === 'spd'
+      const factor = native?.diagnostics ?? (matrixClass === 'spd'
         ? factorLdlt(matrix, factorOptions)
-        : factorSparseLu(matrix, factorOptions);
-      if (!factor.ok) return failure(factor.reason, 'numeric-factorization', { factor });
-      if (matrixClass === 'spd' && factor.D.some((value) => !(value > 0))) {
+        : factorSparseLu(matrix, factorOptions));
+      if (!native && !factor.ok) return failure(factor.reason, 'numeric-factorization', { factor });
+      if (matrixClass === 'spd' && factor.D?.some((value) => !(value > 0))) {
         return failure('MATRIX_NOT_POSITIVE_DEFINITE', 'numeric-factorization');
       }
-      const bytes = factorBytes(factor);
-      if (allocatedBytes + bytes > maxBytes) return failure('MEMORY_BUDGET_EXCEEDED', 'numeric-factorization');
-      numeric = { key: numericKey, factor, bytes, refCount: 0 };
+      const bytes = native ? matrixBytes + factor.factorNonzeros * 16 + matrix.rowCount * 32 : factorBytes(factor);
+      if (allocatedBytes + bytes > maxBytes) {
+        native?.dispose();
+        return failure('MEMORY_BUDGET_EXCEEDED', 'numeric-factorization');
+      }
+      numeric = { key: numericKey, factor, native, bytes, refCount: 0 };
       numericCache.set(numericKey, numeric);
       numericFactorizationCount += 1;
       allocate(bytes);
@@ -120,6 +129,7 @@ export function createSparseFactorRuntime(options = {}) {
       numericReused,
       symbolicAnalysisCount,
       numericFactorizationCount,
+      ...(numeric.native && { factorStorage: numeric.factor.factorStorage, factorMethod: numeric.factor.method }),
       pivotMin: numeric.factor.pivotMin ?? null,
       pivotMinIndex: numeric.factor.pivotMinIndex ?? null,
       pivotMinOriginalIndex: numeric.factor.pivotMinOriginalIndex ?? numeric.factor.pivotMinIndex ?? null,
@@ -129,7 +139,10 @@ export function createSparseFactorRuntime(options = {}) {
       denseFallbackAllocated: false,
       disposed: false,
     });
-    handles.set(id, { handle, numeric });
+    // Retain the metadata for lookup by id, without rooting the public ownership token.
+    const row = { handle: numeric.native ? { ...handle } : handle, numeric };
+    handles.set(id, row);
+    if (numeric.native) finalizer?.register(handle, id, row);
     return { ok: true, handle, reason: null, diagnostics: handleDiagnostics(handle) };
   }
 
@@ -139,9 +152,7 @@ export function createSparseFactorRuntime(options = {}) {
     if (cancelled(solveOptions)) return failure('CANCELLED', 'solve');
     let solved;
     try {
-      solved = row.handle.matrixClass === 'spd'
-        ? solveLdlt(row.numeric.factor, normalizeRhs(rhs, row.handle.matrix.rowCount))
-        : solveSparseLu(row.numeric.factor, rhs, { shouldCancel: () => cancelled(solveOptions) });
+      solved = solveChannel(row, rhs, solveOptions);
     } catch (error) {
       return failure(error.code || 'INVALID_RHS', 'solve');
     }
@@ -153,6 +164,14 @@ export function createSparseFactorRuntime(options = {}) {
     if (!row.ok) return { ok: false, results: [], reason: row.reason, diagnostics: row.diagnostics };
     if (!Array.isArray(rhsList) || rhsList.length < 1) return failureMultiple('INVALID_RHS_BATCH', row.handle);
     const results = [];
+    if (row.numeric.native && !solveOptions.shouldCancel && !cancelled(solveOptions)) {
+      const batch = row.numeric.native.solveMultiple(rhsList);
+      if (batch.ok) {
+        return multipleResult(row.handle, batch.results.map((item, index) =>
+          finishSolve(row.handle, rhsList[index], item, rhsList.length, index)), rhsList.length, null);
+      }
+      // Preserve partial results and the CPU error code for the first invalid channel.
+    }
     for (let index = 0; index < rhsList.length; index += 1) {
       if (cancelled(solveOptions)) {
         results.push(failure('CANCELLED', 'solve', { rhsIndex: index }));
@@ -161,9 +180,7 @@ export function createSparseFactorRuntime(options = {}) {
       const rhs = rhsList[index];
       let solved;
       try {
-        solved = row.handle.matrixClass === 'spd'
-          ? solveLdlt(row.numeric.factor, normalizeRhs(rhs, row.handle.matrix.rowCount))
-          : solveSparseLu(row.numeric.factor, rhs);
+        solved = solveChannel(row, rhs, solveOptions);
       } catch (error) {
         solved = { ok: false, x: null, reason: error.code || 'INVALID_RHS', solveMs: 0 };
       }
@@ -178,19 +195,18 @@ export function createSparseFactorRuntime(options = {}) {
     const row = handles.get(id);
     if (!row) return false;
     handles.delete(id);
+    finalizer?.unregister(row);
     row.numeric.refCount -= 1;
     if (row.numeric.refCount === 0) {
       numericCache.delete(row.numeric.key);
+      row.numeric.native?.dispose();
       free(row.numeric.bytes);
     }
     return true;
   }
 
   function dispose() {
-    for (const row of handles.values()) row.numeric.refCount -= 1;
-    handles.clear();
-    for (const row of numericCache.values()) free(row.bytes);
-    numericCache.clear();
+    for (const id of handles.keys()) release(id);
     for (const row of symbolicCache.values()) free(row.bytes);
     symbolicCache.clear();
     disposed = true;
@@ -253,12 +269,20 @@ export function createSparseFactorRuntime(options = {}) {
   function evictUnusedSymbolic() {
     const activePatterns = new Set([...handles.values()].map((row) => row.handle.patternHash));
     for (const [key, value] of symbolicCache) {
-      if (activePatterns.has(key)) continue;
+      if (activePatterns.has(value.patternHash)) continue;
       symbolicCache.delete(key);
       free(value.bytes);
       return;
     }
   }
+}
+
+function solveChannel(row, rhs, options) {
+  if (row.handle.matrixClass !== 'spd') {
+    return solveSparseLu(row.numeric.factor, rhs, { shouldCancel: () => cancelled(options) });
+  }
+  const values = normalizeRhs(rhs, row.handle.matrix.rowCount);
+  return row.numeric.native ? row.numeric.native.solve(values) : solveLdlt(row.numeric.factor, values);
 }
 
 function finishSolve(handle, rhs, solved, rhsCount, rhsIndex) {
@@ -311,6 +335,7 @@ function handleDiagnostics(handle) {
     numericReused: handle.numericReused,
     symbolicAnalysisCount: handle.symbolicAnalysisCount,
     numericFactorizationCount: handle.numericFactorizationCount,
+    ...(handle.factorMethod && { factorStorage: handle.factorStorage, factorMethod: handle.factorMethod }),
     pivotMin: handle.pivotMin,
     pivotMinIndex: handle.pivotMinIndex,
     pivotMinOriginalIndex: handle.pivotMinOriginalIndex,

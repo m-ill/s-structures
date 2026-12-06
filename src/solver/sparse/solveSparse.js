@@ -1,7 +1,8 @@
 import { resolveCriterion } from '../../core/analysisCriteria.js';
 import { cscMatVec, cscToDense, denseToCsc, sparseStats } from '../../compute/sparse/matrix.js';
 import { factorLdlt, solveLdlt } from '../../compute/sparse/ldlt.js';
-import { symbolicFactor } from '../../compute/sparse/symbolic.js';
+import { invertPermutation, SPARSE_SYMBOLIC_VERSION, symbolicFactor } from '../../compute/sparse/symbolic.js';
+import { tryCreateSyncLdlt } from '../../compute/backends/wasmCpuBackend.js';
 import { buildSolverWarningDiagnostics, matrixSymmetryError } from './diagnostics.js';
 
 export const SPARSE_SOLVE_VERSION = 'p7-m10-sparse-solve-v3';
@@ -30,13 +31,11 @@ export function solveSparseLinear(A, b, options = {}) {
     criteriaModel,
     preparedMatrix: matrix,
   });
-  return solvePreparedFactorization(prepared, b, {
-    ...options,
-    criteriaModel,
-    rhsCount: 1,
-    rhsIndex: 0,
-    startedAt,
-  });
+  try {
+    return solvePreparedFactorization(prepared, b, { ...options, criteriaModel, rhsCount: 1, rhsIndex: 0, startedAt });
+  } finally {
+    prepared.dispose?.();
+  }
 }
 
 export function createSparseFactorization(A, options = {}) {
@@ -59,9 +58,15 @@ export function createSparseFactorization(A, options = {}) {
   }
 
   const symbolicStartedAt = now();
-  const symbolic = symbolicFactor(matrix, { ordering: options.ordering || 'approximate-minimum-degree' });
-  const symbolicMs = elapsed(symbolicStartedAt);
-  const factor = factorLdlt(matrix, {
+  // Tiny dense inputs keep their existing map-storage diagnostics. Near-singular
+  // factors use the JS retry to localize the minimum pivot in original DOFs.
+  const native = inputStorage === 'dense' && matrix.colCount <= 8 ? null : tryCreateSyncLdlt(matrix, {
+    ...options, pivotTolerance, pivotWarn: resolveCriterion(criteriaModel, 'solver.pivotWarn'),
+  });
+  const symbolic = native ? nativeSymbolic(matrix, native)
+    : symbolicFactor(matrix, { ordering: options.ordering || 'approximate-minimum-degree' });
+  const symbolicMs = native ? null : elapsed(symbolicStartedAt);
+  const factor = native ? { ok: true, ...native.diagnostics, nonzerosL: native.diagnostics.factorNonzeros } : factorLdlt(matrix, {
     permutation: symbolic.permutation,
     pivotTolerance,
     factorDropTolerance: options.factorDropTolerance,
@@ -79,6 +84,8 @@ export function createSparseFactorization(A, options = {}) {
       symbolic,
       symbolicMs,
       factor,
+      native,
+      dispose: () => native?.dispose(),
       fallbackFactor: null,
       fallback: false,
       fallbackAttempted: false,
@@ -135,6 +142,7 @@ export function createSparseFactorization(A, options = {}) {
     ok: true,
     version: SPARSE_SOLVE_VERSION,
     method: 'dense-partial-pivot-fallback',
+    dispose() {},
     matrix,
     inputStorage,
     matrixStorage: 'csc',
@@ -159,6 +167,28 @@ export function createSparseFactorization(A, options = {}) {
 }
 
 export function solvePreparedFactorization(prepared, rhs, options = {}) {
+  return solvePreparedChannel(prepared, rhs, options);
+}
+
+function nativeSymbolic(matrix, native) {
+  const permutation = Array.from(native.permutation);
+  const lowerTriangleNonzeros = native.diagnostics.factorNonzeros - native.diagnostics.fillInCount;
+  return {
+    version: SPARSE_SYMBOLIC_VERSION,
+    ordering: native.ordering,
+    permutation,
+    inversePermutation: invertPermutation(permutation),
+    inputNonzeros: matrix.nnz,
+    adjacencyNonzeros: matrix.nnz,
+    diagonalNonzeros: matrix.colCount,
+    lowerTriangleNonzeros,
+    estimatedFillIn: 2 * native.diagnostics.predictedFillInCount,
+    storageFormat: 'csc-pattern',
+    denseConversionCount: 0,
+  };
+}
+
+function solvePreparedChannel(prepared, rhs, options, nativeResult) {
   const startedAt = options.startedAt || now();
   const solveStartedAt = now();
   let solved;
@@ -166,6 +196,9 @@ export function solvePreparedFactorization(prepared, rhs, options = {}) {
     solved = { ok: false, x: null, reason: prepared?.reason || 'FACTORIZATION_NOT_AVAILABLE', solveMs: 0 };
   } else if (!validRhs(rhs, prepared.matrix.colCount)) {
     solved = { ok: false, x: null, reason: 'INVALID_RHS', solveMs: elapsed(solveStartedAt) };
+  } else if (prepared.native) {
+    const result = prepared.native.valid ? nativeResult ?? prepared.native.solve(rhs) : { reason: 'FACTOR_HANDLE_INVALID' };
+    solved = { ok: !!result.ok, x: result.ok ? Array.from(result.x) : null, reason: result.reason, solveMs: elapsed(solveStartedAt) };
   } else if (prepared.method === 'sparse-ldlt') {
     solved = solveLdlt(prepared.factor, rhs);
   } else {
@@ -294,14 +327,15 @@ export function solveSparseMultiple(A, rhsList = [], options = {}) {
     criteriaModel,
     preparedMatrix: matrix,
   });
-  const results = rhsList.map((rhs, rhsIndex) => solvePreparedFactorization(prepared, rhs, {
-    ...options,
-    criteriaModel,
-    rhsCount: rhsList.length,
-    rhsIndex,
-    startedAt: now(),
-  }));
-  return attachMultipleDiagnostics(results, multipleSummary(results, prepared));
+  try {
+    const batch = prepared.native?.solveMultiple(rhsList);
+    const results = rhsList.map((rhs, rhsIndex) => solvePreparedChannel(prepared, rhs, {
+      ...options, criteriaModel, rhsCount: rhsList.length, rhsIndex, startedAt: now(),
+    }, batch?.results[rhsIndex]));
+    return attachMultipleDiagnostics(results, multipleSummary(results, prepared));
+  } finally {
+    prepared.dispose?.();
+  }
 }
 
 export function factorDenseGaussian(A, options = {}) {

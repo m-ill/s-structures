@@ -935,12 +935,21 @@ function serializableMatrix(matrix) {
 }
 
 export function assembleStiffness3D(nodes, members, ctx = {}) {
+  return assembleStiffnessSystem(nodes, members, ctx, false);
+}
+
+export function assembleSparseStiffness3D(nodes, members, ctx = {}) {
+  return assembleStiffnessSystem(nodes, members, ctx, true);
+}
+
+function assembleStiffnessSystem(nodes, members, ctx, sparse) {
   const getMat = ctx.mat || ((id) => materialOf(null, id));
   const getSec = ctx.sec || ((id) => sectionOf(null, id));
   const nodeMap = Object.fromEntries(nodes.map((node) => [node.id, node]));
   const idx = Object.fromEntries(nodes.map((node, i) => [node.id, i]));
   const ndof = nodes.length * 6;
-  const K = Array.from({ length: ndof }, () => new Array(ndof).fill(0));
+  const accumulator = sparse ? createSparseAccumulator(ndof, ndof) : null;
+  let K = sparse ? null : Array.from({ length: ndof }, () => new Array(ndof).fill(0));
   const memData = {};
   const shellData = [];
   const linkData = [];
@@ -1084,26 +1093,28 @@ export function assembleStiffness3D(nodes, members, ctx = {}) {
     if (!conditioned.ok) return { ...conditioned, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, ndof };
     const { klA } = conditioned;
     const kg = matMul(matTrans(md.T), matMul(klA, md.T));
-    for (let i = 0; i < 12; i += 1) {
-      for (let j = 0; j < 12; j += 1) K[md.dof[i]][md.dof[j]] += kg[i][j];
-    }
+    addBlock(md.dof, kg);
   }
+  for (const shell of shellData) addBlock(shell.dof, shell.built.matrix);
+  for (const link of linkData) addBlock(link.dof, link.built.globalStiffness);
 
-  for (const shell of shellData) {
-    for (let i = 0; i < 24; i += 1) {
-      for (let j = 0; j < 24; j += 1) K[shell.dof[i]][shell.dof[j]] += shell.built.matrix[i][j];
-    }
-  }
-
-  for (const link of linkData) {
-    for (let i = 0; i < 12; i += 1) {
-      for (let j = 0; j < 12; j += 1) K[link.dof[i]][link.dof[j]] += link.built.globalStiffness[i][j];
+  function addBlock(dofs, block) {
+    for (let i = 0; i < dofs.length; i += 1) {
+      for (let j = 0; j < dofs.length; j += 1) {
+        if (sparse) addSparseValue(accumulator, dofs[i], dofs[j], block[i][j]);
+        else K[dofs[i]][dofs[j]] += block[i][j];
+      }
     }
   }
 
   const fixedDofs = buildFixedDofs(nodes);
   const F = new Array(ndof).fill(0);
-  applyNodeSprings(nodes, idx, K, F);
+  if (sparse) {
+    applyNodeSpringsSparse(nodes, idx, accumulator, F);
+    K = sparseAccumulatorToCsc(accumulator);
+  } else {
+    applyNodeSprings(nodes, idx, K, F);
+  }
   if (!fixedDofs.size && !nodes.some((node) => node.support === 'spring')) return { ok: false, reason: 'NO_SUPPORT', K, free: [], fixedDofs, nodeMap, idx, memData };
   const hasCoordinateReduction = (ctx.model?.constraints || ctx.constraints || []).length
     || (ctx.model?.diaphragms || ctx.diaphragms || []).length;
@@ -1111,6 +1122,7 @@ export function assembleStiffness3D(nodes, members, ctx = {}) {
   let rigidModeGauge = null;
   if (!hasCoordinateReduction) {
     const stabilized = stabilizeUnsupportedRotationSystem(K, nodes, fixedDofs, ctx.shellCriteria?.unsupportedRotationFloorRatio);
+    K = stabilized.matrix;
     rotationStabilization = stabilized.audit;
     const translationFreeComponents = translationFreeRigidRotationComponents(
       nodes,
@@ -1141,10 +1153,11 @@ export function assembleStiffness3D(nodes, members, ctx = {}) {
       for (const dof of rigidModeGauge.gaugeDofs) fixedDofs.add(dof);
     }
   }
+  const fixIsolated = sparse ? autoFixIsolatedDofsSparse : autoFixIsolatedDofs;
   const autoFixedDofs = [
     ...(rigidModeGauge?.gaugeDofs || []),
     // A zero-stiffness full DOF can participate in a stiff diaphragm coordinate.
-    ...(ctx.deferIsolatedDofs ? [] : autoFixIsolatedDofs(K, fixedDofs)),
+    ...(ctx.deferIsolatedDofs ? [] : fixIsolated(K, fixedDofs)),
   ];
   const free = [];
   for (let i = 0; i < ndof; i += 1) {

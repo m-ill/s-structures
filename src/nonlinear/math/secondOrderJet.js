@@ -24,7 +24,54 @@ export function jetAdd(left, right) {
 }
 
 export function jetSub(left, right) {
-  return jetAdd(left, jetScale(right, -1));
+  requirePair(left, right);
+  const out = createJet(left.value - right.value, left.size);
+  const gradient = out.gradient;
+  const hessian = out.hessian;
+  for (let i = 0; i < gradient.length; i += 1) gradient[i] = left.gradient[i] + right.gradient[i] * -1;
+  for (let i = 0; i < hessian.length; i += 1) hessian[i] = left.hessian[i] + right.hessian[i] * -1;
+  return finishJet(out);
+}
+
+// acc + term * scalar without materialising the scaled jet; bitwise equal to jetAdd(acc, jetScale(term, scalar)).
+export function jetAddScaled(acc, term, scalar) {
+  requirePair(acc, term);
+  const factor = finite(scalar, 'scale');
+  const scaledValue = term.value * factor;
+  finite(scaledValue, 'result');
+  const out = createJet(acc.value + scaledValue, acc.size);
+  const gradient = out.gradient;
+  const hessian = out.hessian;
+  for (let i = 0; i < gradient.length; i += 1) gradient[i] = acc.gradient[i] + term.gradient[i] * factor;
+  for (let i = 0; i < hessian.length; i += 1) hessian[i] = acc.hessian[i] + term.hessian[i] * factor;
+  return finishJet(out);
+}
+
+// acc + left * right without materialising the product jet; bitwise equal to jetAdd(acc, jetMul(left, right)).
+export function jetAddProduct(acc, left, right) {
+  requirePair(left, right);
+  requirePair(acc, left);
+  const n = left.size;
+  const productValue = left.value * right.value;
+  finite(productValue, 'result');
+  const out = createJet(acc.value + productValue, n);
+  const gradient = out.gradient;
+  const hessian = out.hessian;
+  const lg = left.gradient;
+  const rg = right.gradient;
+  for (let i = 0; i < n; i += 1) gradient[i] = acc.gradient[i] + (lg[i] * right.value + rg[i] * left.value);
+  for (let row = 0; row < n; row += 1) {
+    const lRow = lg[row];
+    const rRow = rg[row];
+    for (let column = 0; column < n; column += 1) {
+      const index = row * n + column;
+      hessian[index] = acc.hessian[index] + (left.hessian[index] * right.value
+        + right.hessian[index] * left.value
+        + lRow * rg[column]
+        + rRow * lg[column]);
+    }
+  }
+  return finishJet(out);
 }
 
 export function jetScale(input, scalar) {

@@ -11,6 +11,8 @@ import { createNonlinearElementContract } from '../core/elementContract.js';
 import {
   SECOND_ORDER_JET_VERSION,
   jetAdd,
+  jetAddProduct,
+  jetAddScaled,
   jetAtan2,
   jetConstant,
   jetCos,
@@ -38,6 +40,160 @@ import { evaluateFiberCoupledHingeTrial } from '../fiber/hingeInteraction.js';
 
 const DOF_COUNT = 12;
 const ROTATION_LOG_LIMIT = ROTATION_VECTOR_LIMIT;
+
+// Resident WASM kernel (native/phase8-solver/src/corotational.rs, p11_* ABI). Core records
+// (no internal rotations) return the exact second-order energy gradient/Hessian; condensed records
+// (releases, series hinges) return the first-order member forces the internal Newton loop and
+// condensation consume. The JS jet path stays the reference and the fallback for every non-OK
+// status, so error codes and messages are unchanged.
+const RESIDENT_ABI_VERSION = 1;
+const RESIDENT_MAX_INTERNAL = 6;
+const RESIDENT_DUAL_RECORD = 1 + DOF_COUNT + RESIDENT_MAX_INTERNAL;
+const RESIDENT_IN = Object.freeze({
+  behavior: 0,
+  referenceLength: 1,
+  minimumLength: 2,
+  referenceMatrix: 3,
+  referenceAxes: 12,
+  referenceJointJ: 21,
+  offsetI: 24,
+  offsetJ: 27,
+  u: 30,
+  initialStrainForce: 42,
+  mechanicalJointForce: 54,
+  localStiffness: 66,
+  internalCount: 210,
+  internalValues: 211,
+  internalEnd: 217,
+  internalAxis: 223,
+  stride: 232,
+});
+const RESIDENT_OUT = Object.freeze({
+  status: 0,
+  symmetryError: 1,
+  energy: 2,
+  elasticEnergy: 3,
+  initialStrainPotential: 4,
+  currentLength: 5,
+  resistingForce: 6,
+  tangent: 18,
+  deformation: 162,
+  physicalElastic: 174,
+  physicalInternal: 186,
+  physicalMechanical: 198,
+  physicalTotal: 210,
+  axes: 222,
+  totalDuals: 232,
+  forceDuals: 232 + DOF_COUNT * RESIDENT_DUAL_RECORD,
+  stride: 232 + 2 * DOF_COUNT * RESIDENT_DUAL_RECORD,
+});
+const RESIDENT_WASM_URL = new URL('../equilibrium/backends/phase8_solver.wasm', import.meta.url);
+let residentKernel = null;
+let residentEnabled = true;
+let residentLoadError = null;
+
+function installResidentKernel(module) {
+  if (WebAssembly.Module.imports(module).length !== 0) {
+    throw elementError('COROTATIONAL_WASM_IMPORTS', 'Resident corotational WASM must be self-contained.');
+  }
+  const exports = new WebAssembly.Instance(module, {}).exports;
+  if (
+    typeof exports.p11_element_abi_version !== 'function'
+    || typeof exports.p11_corotational_eval_batch !== 'function'
+    || typeof exports.p11_corotational_scratch !== 'function'
+    || !(exports.memory instanceof WebAssembly.Memory)
+    || exports.p11_element_abi_version() >>> 0 !== RESIDENT_ABI_VERSION
+    || exports.p11_corotational_input_stride() >>> 0 !== RESIDENT_IN.stride
+    || exports.p11_corotational_output_stride() >>> 0 !== RESIDENT_OUT.stride
+  ) {
+    throw elementError('COROTATIONAL_WASM_ABI', 'Resident corotational WASM ABI mismatch.');
+  }
+  const capacity = 1;
+  const inputPointer = exports.p11_corotational_scratch(capacity) >>> 0;
+  residentKernel = {
+    exports,
+    inputPointer,
+    outputPointer: inputPointer + capacity * RESIDENT_IN.stride * Float64Array.BYTES_PER_ELEMENT,
+    input: null,
+    output: null,
+    evaluations: 0,
+    fallbacks: 0,
+  };
+  refreshResidentViews(residentKernel);
+  residentLoadError = null;
+}
+
+function refreshResidentViews(kernel) {
+  const buffer = kernel.exports.memory.buffer;
+  kernel.input = new Float64Array(buffer, kernel.inputPointer, RESIDENT_IN.stride);
+  kernel.output = new Float64Array(buffer, kernel.outputPointer, RESIDENT_OUT.stride);
+}
+
+function loadResidentKernelSync() {
+  const runtime = globalThis.process;
+  if (
+    typeof WebAssembly !== 'object'
+    || !runtime?.versions?.node
+    || typeof runtime.getBuiltinModule !== 'function'
+    || RESIDENT_WASM_URL.protocol !== 'file:'
+  ) return;
+  if (/^(0|false|off)$/i.test(String(runtime.env?.S_STRUCTURES_COROTATIONAL_WASM ?? ''))) {
+    residentEnabled = false;
+    return;
+  }
+  try {
+    const { readFileSync } = runtime.getBuiltinModule('node:fs');
+    installResidentKernel(new WebAssembly.Module(readFileSync(RESIDENT_WASM_URL)));
+  } catch (error) {
+    residentKernel = null;
+    residentLoadError = error;
+  }
+}
+
+loadResidentKernelSync();
+
+/**
+ * Pre-warms the resident WASM corotational kernel where synchronous loading is unavailable
+ * (browsers). Until it resolves, element evaluation uses the JS jet path.
+ */
+export async function initCorotationalWasm({ wasmBytes, wasmUrl } = {}) {
+  if (residentKernel) return true;
+  try {
+    let module;
+    if (wasmBytes instanceof WebAssembly.Module) {
+      module = wasmBytes;
+    } else if (wasmBytes != null) {
+      module = await WebAssembly.compile(wasmBytes);
+    } else {
+      const response = await fetch(wasmUrl ?? RESIDENT_WASM_URL);
+      if (!response.ok) throw new Error(`Failed to fetch corotational WASM (${response.status}).`);
+      module = await WebAssembly.compile(await response.arrayBuffer());
+    }
+    installResidentKernel(module);
+    return true;
+  } catch (error) {
+    residentKernel = null;
+    residentLoadError = error;
+    return false;
+  }
+}
+
+/** Enables or disables the resident WASM kernel (the JS jet path is always available). */
+export function setCorotationalWasmEnabled(enabled) {
+  residentEnabled = Boolean(enabled);
+}
+
+export function getCorotationalWasmStatus() {
+  return {
+    loaded: residentKernel != null,
+    enabled: residentEnabled,
+    active: residentKernel != null && residentEnabled,
+    abiVersion: residentKernel ? residentKernel.exports.p11_element_abi_version() >>> 0 : null,
+    evaluations: residentKernel ? residentKernel.evaluations : 0,
+    fallbacks: residentKernel ? residentKernel.fallbacks : 0,
+    error: residentLoadError ? String(residentLoadError.message || residentLoadError) : null,
+  };
+}
 
 export function createCorotationalFrame3dKernel(descriptor, options = {}) {
   const prepared = prepareDescriptor(descriptor, options);
@@ -100,7 +256,7 @@ export function createCorotationalFrame3dKernel(descriptor, options = {}) {
         mechanicalReferenceJointForce,
         input.committedState,
       );
-      const response = condensed.response;
+      const response = numericCoreResponse(condensed.response);
       const tangentGlobal = condensed.tangentGlobal;
       const resistingForceGlobal = condensed.resistingForceGlobal;
       const rawTangentSymmetryError = condensed.rawTangentSymmetryError;
@@ -124,14 +280,14 @@ export function createCorotationalFrame3dKernel(descriptor, options = {}) {
       requireFiniteVector(resistingForceGlobal, 'resistingForceGlobal');
       requireFiniteMatrix(tangentGlobal, 'tangentGlobal');
 
-      const deformation = response.deformation.map((value) => value.value);
+      const deformation = response.deformation;
       const generalizedElasticEndForce = numericMatrixVector(prepared.localStiffness, deformation);
-      const elasticEndForce = response.physicalElasticEndForce.map((value) => value.value);
-      const internalEndForce = response.physicalInternalEndForce.map((value) => value.value);
+      const elasticEndForce = response.physicalElasticEndForce;
+      const internalEndForce = response.physicalInternalEndForce;
       const fixedEndForce = originalFixedEndForce;
-      const currentAxes = response.currentAxes.map((axis) => axis.map((value) => value.value));
+      const currentAxes = response.currentAxes;
       const currentInternalEndForce = internalEndForce;
-      const recoveredEndForce = response.physicalTotalEndForce.map((value) => value.value);
+      const recoveredEndForce = response.physicalTotalEndForce;
       const referenceInternalEndForce = transformLocalEndForce(
         currentInternalEndForce,
         currentAxes,
@@ -144,10 +300,10 @@ export function createCorotationalFrame3dKernel(descriptor, options = {}) {
       );
       const effectiveDeformation = deformation;
       const inactiveModesGlobal = buildReleaseNullModes(prepared, u, condensed.releaseRotations);
-      const basicRotationI = response.rotationI.map((value) => value.value);
-      const basicRotationJ = response.rotationJ.map((value) => value.value);
-      const currentLength = response.currentLength.value;
-      const memberStrainEnergy = response.elasticEnergy.value;
+      const basicRotationI = response.rotationI;
+      const basicRotationJ = response.rotationJ;
+      const currentLength = response.currentLength;
+      const memberStrainEnergy = response.elasticEnergy;
       const hingeRecoverableEnergy = condensed.hingeResponses.reduce(
         (sum, item) => sum + Number(item.response.energies.recoverable || 0),
         0,
@@ -161,8 +317,8 @@ export function createCorotationalFrame3dKernel(descriptor, options = {}) {
         0,
       );
       const strainEnergy = memberStrainEnergy + hingeRecoverableEnergy;
-      const initialStrainPotential = response.initialStrainPotential.value;
-      const elementPotential = response.energy.value;
+      const initialStrainPotential = response.initialStrainPotential;
+      const elementPotential = response.energy;
       if (strainEnergy < -1e-8 * Math.max(1, Math.abs(strainEnergy))) {
         throw elementError('COROTATIONAL_ENERGY_NEGATIVE', `Element ${descriptor.id} produced negative strain energy.`);
       }
@@ -454,10 +610,11 @@ function evaluateEnergy(
   let elasticEnergy = zero();
   let initialStrainPotential = zero();
   for (let index = 0; index < DOF_COUNT; index += 1) {
-    elasticEnergy = jetAdd(elasticEnergy, jetScale(jetMul(deformation[index], localForce[index]), 0.5));
-    initialStrainPotential = jetAdd(
+    elasticEnergy = jetAddScaled(elasticEnergy, jetMul(deformation[index], localForce[index]), 0.5);
+    initialStrainPotential = jetAddScaled(
       initialStrainPotential,
-      jetScale(deformation[index], Number(initialStrainForce[index] || 0)),
+      deformation[index],
+      Number(initialStrainForce[index] || 0),
     );
   }
   const energy = jetAdd(elasticEnergy, initialStrainPotential);
@@ -542,6 +699,8 @@ function evaluateCondensedElement(
 ) {
   const internalCount = prepared.internalRotationVariables.length;
   if (internalCount === 0) {
+    const resident = evaluateResidentCore(prepared, u, initialStrainForce, mechanicalReferenceJointForce);
+    if (resident) return resident;
     const variables = u.map((value, index) => jetVariable(value, index, DOF_COUNT));
     const response = evaluateEnergy(prepared, variables, initialStrainForce, mechanicalReferenceJointForce, committedState);
     const mechanicalJets = mechanicalJointGeneralizedJets(variables, mechanicalReferenceJointForce);
@@ -638,7 +797,7 @@ function evaluateCondensedElement(
     );
   }
 
-  const forceJets = releasedGlobalInternalForceJets(prepared, evaluated);
+  const forceJets = evaluated.releasedForceJets ?? releasedGlobalInternalForceJets(prepared, evaluated);
   const resistingForceGlobal = forceJets.map((value) => value.value);
   const internalIndices = prepared.internalRotationVariables.map((item) => item.variableIndex);
   const internalJacobian = evaluated.internalResiduals.map((residualJet) => (
@@ -660,14 +819,22 @@ function evaluateCondensedElement(
       }
     }
   }
-  const nodalVariables = u.map((value, index) => jetVariable(value, index, DOF_COUNT));
-  const nodalDeformation = evaluateEnergy(
+  // Nodal-only deformation: absent internal coordinates evaluate as zero rotations.
+  const nodalResident = evaluateResidentInternal(
     prepared,
-    nodalVariables,
+    u,
+    new Array(internalCount).fill(0),
     initialStrainForce,
     mechanicalReferenceJointForce,
     committedState,
-  ).deformation.map((value) => value.value);
+  );
+  const nodalDeformation = (nodalResident || evaluateEnergy(
+    prepared,
+    u.map((value, index) => jetVariable(value, index, DOF_COUNT)),
+    initialStrainForce,
+    mechanicalReferenceJointForce,
+    committedState,
+  )).deformation.map((value) => value.value);
   const releaseRotations = prepared.releaseVariables.map((item) => internalRotations[item.internalIndex]);
   const releaseResidual = maxResidualForKind(prepared, evaluated, 'release');
   const hingeResidual = maxResidualForKind(prepared, evaluated, 'hinge');
@@ -696,9 +863,221 @@ function evaluateInternalJets(
   mechanicalReferenceJointForce,
   committedState,
 ) {
+  const resident = evaluateResidentInternal(
+    prepared,
+    u,
+    internalRotations,
+    initialStrainForce,
+    mechanicalReferenceJointForce,
+    committedState,
+  );
+  if (resident) return resident;
   const values = [...u, ...internalRotations];
   const variables = values.map((value, index) => jetVariable(value, index, values.length));
   return evaluateEnergy(prepared, variables, initialStrainForce, mechanicalReferenceJointForce, committedState);
+}
+
+function residentCoreTemplate(prepared) {
+  const template = new Float64Array(RESIDENT_IN.stride);
+  template[RESIDENT_IN.internalCount] = prepared.internalRotationVariables.length;
+  prepared.internalRotationVariables.forEach((internal, index) => {
+    template[RESIDENT_IN.internalEnd + index] = internal.end === 'i' ? 0 : 1;
+    template[RESIDENT_IN.internalAxis + index] = internal.axisIndex;
+  });
+  template[RESIDENT_IN.behavior] = prepared.behavior === 'truss' ? 1 : 0;
+  template[RESIDENT_IN.referenceLength] = prepared.referenceLength;
+  template[RESIDENT_IN.minimumLength] = prepared.minimumLength;
+  template.set(prepared.referenceMatrix.flat(), RESIDENT_IN.referenceMatrix);
+  template.set(prepared.referenceAxes.flat(), RESIDENT_IN.referenceAxes);
+  template.set(prepared.referenceJointJ, RESIDENT_IN.referenceJointJ);
+  template.set(prepared.offsetVectorI, RESIDENT_IN.offsetI);
+  template.set(prepared.offsetVectorJ, RESIDENT_IN.offsetJ);
+  template.set(prepared.localStiffness.flat(), RESIDENT_IN.localStiffness);
+  return template;
+}
+
+// Returns the same condensed record as the internal-count-zero JS branch, or null so the JS jet
+// path evaluates (and reports any failure) instead.
+function runResidentKernel(prepared, u, internalRotations, initialStrainForce, mechanicalReferenceJointForce) {
+  const kernel = residentKernel;
+  if (!kernel || !residentEnabled || !prepared.residentTemplate) return null;
+  if (kernel.input.buffer !== kernel.exports.memory.buffer) refreshResidentViews(kernel);
+  const { input, output } = kernel;
+  input.set(prepared.residentTemplate);
+  input.set(u, RESIDENT_IN.u);
+  if (internalRotations.length) input.set(internalRotations, RESIDENT_IN.internalValues);
+  input.set(initialStrainForce, RESIDENT_IN.initialStrainForce);
+  input.set(mechanicalReferenceJointForce, RESIDENT_IN.mechanicalJointForce);
+  kernel.evaluations += 1;
+  if (kernel.exports.p11_corotational_eval_batch(1, kernel.inputPointer, kernel.outputPointer) !== 0) {
+    kernel.fallbacks += 1;
+    return null;
+  }
+  return output;
+}
+
+function evaluateResidentCore(prepared, u, initialStrainForce, mechanicalReferenceJointForce) {
+  const output = runResidentKernel(prepared, u, [], initialStrainForce, mechanicalReferenceJointForce);
+  if (!output) return null;
+  const read = (offset, length) => Array.from(output.subarray(offset, offset + length));
+  const tangentGlobal = new Array(DOF_COUNT);
+  for (let row = 0; row < DOF_COUNT; row += 1) {
+    tangentGlobal[row] = read(RESIDENT_OUT.tangent + row * DOF_COUNT, DOF_COUNT);
+  }
+  const deformation = read(RESIDENT_OUT.deformation, DOF_COUNT);
+  return {
+    response: {
+      numeric: true,
+      energy: output[RESIDENT_OUT.energy],
+      elasticEnergy: output[RESIDENT_OUT.elasticEnergy],
+      initialStrainPotential: output[RESIDENT_OUT.initialStrainPotential],
+      currentLength: output[RESIDENT_OUT.currentLength],
+      deformation,
+      physicalElasticEndForce: read(RESIDENT_OUT.physicalElastic, DOF_COUNT),
+      physicalInternalEndForce: read(RESIDENT_OUT.physicalInternal, DOF_COUNT),
+      physicalMechanicalEndForce: read(RESIDENT_OUT.physicalMechanical, DOF_COUNT),
+      physicalTotalEndForce: read(RESIDENT_OUT.physicalTotal, DOF_COUNT),
+      currentAxes: [0, 1, 2].map((axis) => read(RESIDENT_OUT.axes + axis * 3, 3)),
+      rotationI: deformation.slice(3, 6),
+      rotationJ: deformation.slice(9, 12),
+    },
+    resistingForceGlobal: read(RESIDENT_OUT.resistingForce, DOF_COUNT),
+    tangentGlobal,
+    rawTangentSymmetryError: output[RESIDENT_OUT.symmetryError],
+    releaseRotations: [],
+    releaseResidual: 0,
+    releaseIterations: 0,
+    internalRotations: [],
+    internalResidual: 0,
+    internalIterations: 0,
+    hingeResidual: 0,
+    hingeResponses: [],
+    nodalDeformation: deformation.slice(),
+  };
+}
+
+// Condensed counterpart of evaluateInternalJets: member forces come from the resident kernel as
+// first-order duals ({ value, gradient }) over the 12 nodal and internal coordinates, and the
+// hinge / release residual tail repeats evaluateEnergy. Returns null to defer to the JS jet path.
+function evaluateResidentInternal(
+  prepared,
+  u,
+  internalRotations,
+  initialStrainForce,
+  mechanicalReferenceJointForce,
+  committedState,
+) {
+  const output = runResidentKernel(prepared, u, internalRotations, initialStrainForce, mechanicalReferenceJointForce);
+  if (!output) return null;
+  const size = DOF_COUNT + internalRotations.length;
+  const duals = (offset) => Array.from({ length: DOF_COUNT }, (_value, row) => {
+    const record = offset + row * RESIDENT_DUAL_RECORD;
+    return { value: output[record], gradient: output.slice(record + 1, record + 1 + size) };
+  });
+  const scalars = (offset, length) => Array.from(output.subarray(offset, offset + length), (value) => ({ value }));
+  const physicalTotalEndForce = duals(RESIDENT_OUT.totalDuals);
+  const releasedForceJets = duals(RESIDENT_OUT.forceDuals);
+  const values = [...u, ...internalRotations];
+  const tail = residentInternalTail(prepared, values, physicalTotalEndForce, committedState);
+  if (!tail) return null;
+  return {
+    coordinates: null,
+    energy: { value: output[RESIDENT_OUT.energy] },
+    elasticEnergy: { value: output[RESIDENT_OUT.elasticEnergy] },
+    initialStrainPotential: { value: output[RESIDENT_OUT.initialStrainPotential] },
+    physicalElasticEndForce: scalars(RESIDENT_OUT.physicalElastic, DOF_COUNT),
+    physicalInternalEndForce: scalars(RESIDENT_OUT.physicalInternal, DOF_COUNT),
+    physicalMechanicalEndForce: scalars(RESIDENT_OUT.physicalMechanical, DOF_COUNT),
+    physicalTotalEndForce,
+    internalResiduals: tail.internalResiduals,
+    releaseResiduals: prepared.releaseVariables.map((release) => tail.internalResiduals[release.internalIndex]),
+    hingeResponses: tail.hingeResponses,
+    deformation: scalars(RESIDENT_OUT.deformation, DOF_COUNT),
+    currentLength: { value: output[RESIDENT_OUT.currentLength] },
+    currentAxes: [0, 1, 2].map((axis) => scalars(RESIDENT_OUT.axes + axis * 3, 3)),
+    rotationI: scalars(RESIDENT_OUT.deformation + 3, 3),
+    rotationJ: scalars(RESIDENT_OUT.deformation + 9, 3),
+    releasedForceJets,
+  };
+}
+
+function residentInternalTail(prepared, values, physicalTotalEndForce, committedState) {
+  const size = values.length;
+  const subtract = (left, right) => ({
+    value: left.value - right.value,
+    gradient: left.gradient.map((value, index) => value + right.gradient[index] * -1),
+  });
+  const hingeResponses = prepared.hingeVariables.map((hinge) => {
+    const base = hinge.assignment.end === 'i' ? 0 : 6;
+    const axial = subtract(physicalTotalEndForce[6], physicalTotalEndForce[0]);
+    const forceState = {
+      axialForce: { value: axial.value * 0.5, gradient: axial.gradient.map((value) => value * 0.5) },
+      momentY: physicalTotalEndForce[base + 4],
+      momentZ: physicalTotalEndForce[base + 5],
+    };
+    const coupled = evaluateFiberCoupledHingeTrial(
+      -values[hinge.variableIndex],
+      hinge.assignment,
+      committedState?.hinges?.[hinge.assignment.id],
+      Object.fromEntries(Object.entries(forceState).map(([key, value]) => [key, value.value])),
+      {
+        elementId: prepared.id,
+        assignmentId: hinge.assignment.id,
+        end: hinge.assignment.end,
+        axis: hinge.assignment.axis,
+      },
+    );
+    return {
+      assignment: hinge.assignment,
+      response: coupled.response,
+      interaction: coupled.interaction,
+      interactionProperty: coupled.property,
+      sensitivities: coupled.sensitivities,
+      forceState,
+    };
+  });
+  const hingeResponseById = new Map(hingeResponses.map((item) => [item.assignment.id, item]));
+  const internalResiduals = prepared.internalRotationVariables.map((internal) => {
+    const memberMoment = physicalTotalEndForce[internal.dof];
+    if (internal.kind === 'release') return memberMoment;
+    const coupled = hingeResponseById.get(internal.assignment.id);
+    const response = coupled.response;
+    const springMoment = { value: Number(response.moment), gradient: new Float64Array(size) };
+    for (let index = 0; index < size; index += 1) {
+      springMoment.gradient[index] = (
+        coupled.sensitivities.axialForce * coupled.forceState.axialForce.gradient[index]
+        + coupled.sensitivities.momentY * coupled.forceState.momentY.gradient[index]
+        + coupled.sensitivities.momentZ * coupled.forceState.momentZ.gradient[index]
+      );
+    }
+    springMoment.gradient[internal.variableIndex] += -response.tangent;
+    return subtract(memberMoment, springMoment);
+  });
+  // Non-finite spring data: the JS jet path reproduces the exact contract error.
+  const finiteDual = (dual) => Number.isFinite(dual.value) && dual.gradient.every(Number.isFinite);
+  if (!internalResiduals.every(finiteDual)) return null;
+  return { hingeResponses, internalResiduals };
+}
+
+function numericCoreResponse(response) {
+  if (response.numeric) return response;
+  const values = (jets) => jets.map((value) => value.value);
+  return {
+    numeric: true,
+    lambda: response.lambda,
+    energy: response.energy.value,
+    elasticEnergy: response.elasticEnergy.value,
+    initialStrainPotential: response.initialStrainPotential.value,
+    currentLength: response.currentLength.value,
+    deformation: values(response.deformation),
+    physicalElasticEndForce: values(response.physicalElasticEndForce),
+    physicalInternalEndForce: values(response.physicalInternalEndForce),
+    physicalMechanicalEndForce: values(response.physicalMechanicalEndForce),
+    physicalTotalEndForce: values(response.physicalTotalEndForce),
+    currentAxes: response.currentAxes.map(values),
+    rotationI: values(response.rotationI),
+    rotationJ: values(response.rotationJ),
+  };
 }
 
 function mechanicalJointGeneralizedJets(coordinates, jointForce) {
@@ -963,7 +1342,7 @@ function prepareDescriptor(descriptor, options) {
   });
   const internalRotationVariables = Object.freeze([...releaseVariables, ...hingeVariables]);
   const referenceX = referenceAxes[0];
-  return Object.freeze({
+  const prepared = {
     id: descriptor.id,
     behavior,
     referenceLength,
@@ -990,7 +1369,11 @@ function prepareDescriptor(descriptor, options) {
     internalTolerance: positive(options.internalTolerance ?? options.releaseTolerance, 1e-11),
     internalAbsoluteTolerance: positive(options.internalAbsoluteTolerance ?? options.releaseAbsoluteTolerance, 1e-8),
     internalMaxIterations: Math.max(4, Math.trunc(positive(options.internalMaxIterations ?? options.releaseMaxIterations, 32))),
-  });
+  };
+  prepared.residentTemplate = internalRotationVariables.length <= RESIDENT_MAX_INTERNAL
+    ? residentCoreTemplate(prepared)
+    : null;
+  return Object.freeze(prepared);
 }
 
 function scaleMemberLoads(trace, lambda) {
@@ -1175,7 +1558,7 @@ function identityMatrix(size) {
 function matrixMultiply(left, right) {
   return left.map((row, i) => right[0].map((_value, j) => {
     let value = jetConstant(0, left[0][0].size);
-    for (let k = 0; k < right.length; k += 1) value = jetAdd(value, jetMul(left[i][k], right[k][j]));
+    for (let k = 0; k < right.length; k += 1) value = jetAddProduct(value, left[i][k], right[k][j]);
     return value;
   }));
 }
@@ -1183,7 +1566,7 @@ function matrixMultiply(left, right) {
 function matrixMultiplyConstantRight(left, right) {
   return left.map((row, i) => right[0].map((_value, j) => {
     let value = jetConstant(0, left[0][0].size);
-    for (let k = 0; k < right.length; k += 1) value = jetAdd(value, jetScale(left[i][k], right[k][j]));
+    for (let k = 0; k < right.length; k += 1) value = jetAddScaled(value, left[i][k], right[k][j]);
     return value;
   }));
 }
@@ -1194,14 +1577,14 @@ function matrixTranspose(matrix) {
 
 function matrixVector(matrix, vector) {
   return matrix.map((row) => row.reduce(
-    (sum, value, index) => jetAdd(sum, jetMul(value, vector[index])),
+    (sum, value, index) => jetAddProduct(sum, value, vector[index]),
     jetConstant(0, matrix[0][0].size),
   ));
 }
 
 function constantMatrixVector(matrix, vector) {
   return matrix.map((row) => row.reduce(
-    (sum, value, index) => jetAdd(sum, jetScale(vector[index], value)),
+    (sum, value, index) => jetAddScaled(sum, vector[index], value),
     jetConstant(0, vector[0].size),
   ));
 }
@@ -1220,7 +1603,7 @@ function vectorScale(vector, scalar) {
 
 function vectorDot(left, right) {
   let value = jetConstant(0, left[0].size);
-  for (let index = 0; index < left.length; index += 1) value = jetAdd(value, jetMul(left[index], right[index]));
+  for (let index = 0; index < left.length; index += 1) value = jetAddProduct(value, left[index], right[index]);
   return value;
 }
 

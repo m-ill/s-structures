@@ -13,7 +13,7 @@ import {
   updateTrialState,
 } from '../core/stateStore.js';
 import { evaluateMdofConvergence } from './convergence.js';
-import { prepareMdofActiveSystem } from './newton.js';
+import { prepareMdofActiveSystem, withLinearSolveSession } from './newton.js';
 import { requireEquilibriumBackend } from './referenceBackends.js';
 
 
@@ -366,7 +366,11 @@ export function buildArcLengthPathDiagnostics(acceptedSteps = [], rejectedSteps 
   });
 }
 
-export async function solveMdofArcLengthStep(input = {}) {
+export function solveMdofArcLengthStep(input = {}) {
+  return withLinearSolveSession(input, solveMdofArcLengthStepImpl);
+}
+
+async function solveMdofArcLengthStepImpl(input = {}) {
   const assembler = input.assembler;
   const originalStore = input.stateStore;
   if (!assembler?.domain?.constraint?.ok || typeof assembler.evaluate !== 'function') {
@@ -436,7 +440,7 @@ export async function solveMdofArcLengthStep(input = {}) {
     active0 = prepareMdofActiveSystem(evaluation0, assembler, options);
     const activeReference = select(evaluation0.dResidualDlambdaReduced, active0.activeDofs);
     if (!(maxAbs(activeReference) > 0)) throw arcError('ARC_LENGTH_REFERENCE_VECTOR_ZERO', 'The active reference-load derivative is zero.');
-    predictorSolve = await backend.solve(active0.matrix, activeReference, linearSolveOptions(options));
+    predictorSolve = await (input.linearSession || backend).solve(active0.matrix, activeReference, linearSolveOptions(options));
     if (!predictorSolve?.ok || !finiteSolution(predictorSolve.x, active0.activeDofCount)) {
       throw arcError(predictorSolve?.reason || 'ARC_LENGTH_PREDICTOR_SOLVE_FAILED', 'The arc-length tangent predictor could not be solved.', predictorSolve);
     }
@@ -631,7 +635,7 @@ export async function solveMdofArcLengthStep(input = {}) {
         radius,
         scaling: selectScaling(scaling, active.activeDofs),
       });
-      solved = await backend.solve(augmented.matrix, augmented.rhs, linearSolveOptions(options));
+      solved = await (input.linearSession || backend).solve(augmented.matrix, augmented.rhs, linearSolveOptions(options));
     } catch (error) {
       return failed(originalStore, working, originalSnapshot, error.code || 'ARC_LENGTH_AUGMENTED_SYSTEM_FAILED', iterations, error);
     }
@@ -775,7 +779,11 @@ export async function solveMdofArcLengthStep(input = {}) {
   return failed(originalStore, working, originalSnapshot, 'MAX_ITERATIONS', iterations);
 }
 
-export async function runMdofArcLength(input = {}) {
+export function runMdofArcLength(input = {}) {
+  return withLinearSolveSession(input, runMdofArcLengthImpl);
+}
+
+async function runMdofArcLengthImpl(input = {}) {
   const resolved = resolveRunState(input);
   if (!resolved.ok) return runResult(false, resolved.reason, resolved.stateStore, [], [], null, 'blocked', resolved.details);
   const options = input.options || {};

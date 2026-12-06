@@ -20,6 +20,7 @@ export function createElasticFactorSession(options = {}) {
     pivotTolerance: options.pivotTolerance,
   });
   const factors = new Map();
+  const inputCache = [];
   const seenGroupKeys = new Set();
   const seenFactorUnitKeys = new Set();
   let solveCount = 0;
@@ -38,9 +39,7 @@ export function createElasticFactorSession(options = {}) {
 
   function solve(matrixInput, rhs, solveOptions = {}) {
     if (disposed) return failed('ELASTIC_FACTOR_SESSION_DISPOSED');
-    const matrix = canonicalCsc(matrixInput);
-    const patternHash = sparsePatternHash(matrix);
-    const valueHash = sparseValueHash(matrix);
+    const { matrix, patternHash, valueHash } = resolveMatrix(matrixInput);
     const groupKey = requiredText(solveOptions.groupKey, 'groupKey');
     const componentKey = requiredText(solveOptions.componentKey, 'componentKey');
     const matrixClass = String(solveOptions.matrixClass || 'spd').toLowerCase();
@@ -121,6 +120,40 @@ export function createElasticFactorSession(options = {}) {
     return sessionResult(result, matrixInput, groupKey, componentKey, factorReused, row.rhsCount);
   }
 
+  // Exact bitwise content comparison (O(nnz)) so in-place edits of a reused input are never missed.
+  function resolveMatrix(matrixInput) {
+    if (matrixInput?.format !== 'csc' || !isTyped(matrixInput.colPtr) || !isTyped(matrixInput.rowIdx) || !isTyped(matrixInput.values)) {
+      const matrix = canonicalCsc(matrixInput);
+      return { matrix, patternHash: sparsePatternHash(matrix), valueHash: sparseValueHash(matrix) };
+    }
+    for (let index = 0; index < inputCache.length; index += 1) {
+      const entry = inputCache[index];
+      if (entry.rowCount === matrixInput.rowCount && entry.colCount === matrixInput.colCount
+        && sameBits(entry.colPtr, matrixInput.colPtr) && sameBits(entry.rowIdx, matrixInput.rowIdx)
+        && sameBits(entry.values, matrixInput.values)) {
+        if (index > 0) {
+          inputCache.splice(index, 1);
+          inputCache.unshift(entry);
+        }
+        return entry;
+      }
+    }
+    const matrix = canonicalCsc(matrixInput);
+    const entry = {
+      rowCount: matrixInput.rowCount,
+      colCount: matrixInput.colCount,
+      colPtr: matrixInput.colPtr.slice(),
+      rowIdx: matrixInput.rowIdx.slice(),
+      values: matrixInput.values.slice(),
+      matrix,
+      patternHash: sparsePatternHash(matrix),
+      valueHash: sparseValueHash(matrix),
+    };
+    inputCache.unshift(entry);
+    if (inputCache.length > INPUT_CACHE_LIMIT) inputCache.pop();
+    return entry;
+  }
+
   function snapshot() {
     const rows = [...factors.values()].map((row) => ({
       groupKey: row.groupKey,
@@ -153,6 +186,7 @@ export function createElasticFactorSession(options = {}) {
       else backend.releaseFactor(row.handle);
     }
     factors.clear();
+    inputCache.length = 0;
     iterativeAllocatedBytes = 0;
     spdPolicy.dispose();
     backend.dispose();
@@ -202,6 +236,24 @@ export function createElasticFactorSession(options = {}) {
       },
     };
   }
+}
+
+const INPUT_CACHE_LIMIT = 8;
+
+function isTyped(array) {
+  return ArrayBuffer.isView(array) && !(array instanceof DataView);
+}
+
+function sameBits(left, right) {
+  if (left.length !== right.length || left.constructor !== right.constructor) return false;
+  if (left instanceof Float64Array) {
+    const a = new Uint32Array(left.buffer, left.byteOffset, left.length * 2);
+    const b = new Uint32Array(right.buffer, right.byteOffset, right.length * 2);
+    for (let index = 0; index < a.length; index += 1) if (a[index] !== b[index]) return false;
+    return true;
+  }
+  for (let index = 0; index < left.length; index += 1) if (left[index] !== right[index]) return false;
+  return true;
 }
 
 function canonicalCsc(matrix) {

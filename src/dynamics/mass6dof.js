@@ -1,3 +1,4 @@
+import { cscDiagonal } from '../compute/sparse/matrix.js';
 import { stableHash } from '../core/stableHash.js';
 import { MASS_6DOF_COMPONENTS, normalizeNodeMass6Dof } from '../core/massSchema.js';
 
@@ -56,6 +57,7 @@ export function buildSixDofMassAudit(model = {}, mass = [], options = {}) {
 
 export function buildDiaphragmMassAudit({ nodes = [], groups = [], mass = [], map, reducedMass } = {}) {
   const nodeIndex = new Map(nodes.map((node, index) => [node.id, index]));
+  const diagonal = reducedMass?.format === 'csc' ? cscDiagonal(reducedMass) : null;
   const rows = groups.map((group) => {
     const offsetPolarInertia = [0, 0, 0];
     const directRotationalInertia = [0, 0, 0];
@@ -79,7 +81,7 @@ export function buildDiaphragmMassAudit({ nodes = [], groups = [], mass = [], ma
     const columnKeys = map?.columnKeys || [];
     const reducedRz = columnKeys.indexOf(`dia:${group.id}:rz`);
     const expectedRz = directRotationalInertia[2] + offsetPolarInertia[2];
-    const actualRz = reducedRz >= 0 ? Number(reducedMass?.[reducedRz]?.[reducedRz]) || 0 : null;
+    const actualRz = reducedRz >= 0 ? Number(diagonal?.[reducedRz] ?? reducedMass?.[reducedRz]?.[reducedRz]) || 0 : null;
     const tolerance = 1e-10 * Math.max(1, Math.abs(expectedRz));
     return {
       diaphragmId: group.id,

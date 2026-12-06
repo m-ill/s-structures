@@ -2,7 +2,7 @@ import { materialOf, sectionOf } from '../core/catalogs.js';
 import { resolveCriterion } from '../core/analysisCriteria.js';
 import { resolveRigidDiaphragms } from '../core/diaphragmGroups.js';
 import { buildMassSourceTrace } from '../loads/loadsV2.js';
-import { assembleStiffness3D } from '../solver/linear3dAssembly.js';
+import { assembleSparseStiffness3D } from '../solver/linear3dAssembly.js';
 import { effectiveSectionMaterial } from '../solver/linear3dPost.js';
 import { taperedMemberMass } from '../solver/taperedMember.js';
 import { DYNAMIC_COMPLETENESS_VERSION } from './elasticCompleteness.js';
@@ -16,7 +16,7 @@ import { applyBaseShearScaling } from '../results/rsa/baseShearScale.js';
 import { buildModalConstraintDomain } from './modalDiaphragm.js';
 import { buildCanonicalAnalysisDomain } from '../solver/domain/canonicalDomain.js';
 import { buildDomainAdapterIdentity } from '../solver/domain/compatibility.js';
-import { createCscFromTriplets } from '../compute/sparse/matrix.js';
+import { createCscFromTriplets, cscDiagonal, cscToCsr, cscToDense, extractCscSubmatrix } from '../compute/sparse/matrix.js';
 import {
   createSymmetricSparseOperator,
   createSymmetricSparseOperatorFromDense,
@@ -76,7 +76,7 @@ export function analyzeDynamics(model, options = {}) {
   const settings = { ...(model.analysisSettings || {}), ...(options || {}) };
   const modeCount = Math.max(1, settings.modalModeCount | 0 || 6);
   const rigidGroups = resolveRigidDiaphragms(model, model.nodes || []);
-  const elasticSystem = assembleStiffness3D(model.nodes || [], model.members || [], {
+  const elasticSystem = assembleSparseStiffness3D(model.nodes || [], model.members || [], {
     model,
     deferIsolatedDofs: rigidGroups.length > 0 || (model.constraints || []).length > 0,
     mat: (id) => materialOf(model, id),
@@ -133,8 +133,10 @@ export function analyzeDynamics(model, options = {}) {
   const constraintDomain = buildModalConstraintDomain(model, system, mass, rigidGroups);
   const modalSystem = constraintDomain.system;
   const physicalModalDofs = system.free.filter((dof) => mass[dof] > 0);
+  const reducedMass = constraintDomain.massMatrix;
+  const massDiagonal = reducedMass?.format === 'csc' ? cscDiagonal(reducedMass) : reducedMass?.map((row, i) => row[i]);
   const modalDofs = modalSystem.free.filter((dof) => (
-    constraintDomain.applied ? constraintDomain.massMatrix[dof]?.[dof] > 0 : mass[dof] > 0
+    (massDiagonal || mass)[dof] > 0
   ));
   if (!modalDofs.length) return blockedModalResult('NO_MASS', {
     analysisDomain: domainIdentity,
@@ -142,18 +144,19 @@ export function analyzeDynamics(model, options = {}) {
   });
 
   const coordinateDofs = modalSystem.free.slice();
-  const residualDofs = coordinateDofs.filter((dof) => !modalDofs.includes(dof));
+  const massive = new Set(modalDofs);
+  const residualDofs = coordinateDofs.filter((dof) => !massive.has(dof));
   let condensation = implicitSparseCondensation(modalDofs, residualDofs);
   let stiffnessOperator;
   let massOperator;
   try {
-    stiffnessOperator = createSymmetricSparseOperatorFromDense(modalSystem.K, {
+    stiffnessOperator = freeDofOperator(modalSystem.K, {
       id: 'modal-elastic-stiffness',
       matrixClass: 'spd',
       indices: coordinateDofs,
     });
     massOperator = constraintDomain.applied
-      ? createSymmetricSparseOperatorFromDense(constraintDomain.massMatrix, {
+      ? freeDofOperator(constraintDomain.massMatrix, {
           id: 'modal-generalized-mass',
           matrixClass: 'positive-semidefinite',
           indices: coordinateDofs,
@@ -203,6 +206,9 @@ export function analyzeDynamics(model, options = {}) {
       eigen: eigenSummary(eig),
     });
   }
+  const coordinateStiffness = modalSystem.K.format === 'csc' && residualDofs.length
+    ? cscToCsr(modalSystem.K)
+    : modalSystem.K;
   const modes = eig.modes
     .map((eigenMode) => modeFromEigen({
       lambda: eigenMode.eigenvalue,
@@ -212,7 +218,7 @@ export function analyzeDynamics(model, options = {}) {
       physicalModalDofs,
       physicalMass: mass,
       nodes: model.nodes || [],
-      coordinateStiffness: modalSystem.K,
+      coordinateStiffness,
       condensation,
       coordinateDofCount: modalSystem.ndof,
       expandVector: constraintDomain.expandVector,
@@ -267,7 +273,7 @@ export function analyzeDynamics(model, options = {}) {
       units: model.units || {},
       modalAnalysisType: prestressRequested ? 'prestressed_modal_lumped_mass' : 'modal_lumped_mass',
       model,
-      system,
+      system: system.K.format === 'csc' ? { ...system, K: stiffnessRowView(system.K) } : system,
       diaphragmAssembly: constraintDomain.summary,
       members: model.members || [],
       stationCount: Math.max(21, settings.memberStations | 0 || settings.rsaMemberStations | 0 || 21),
@@ -316,9 +322,13 @@ export function analyzeDynamics(model, options = {}) {
     rsa,
     prestress: prestressRequested ? settings.prestressTrace || null : null,
   };
+  // Direct integration consumes dense matrices. Ordinary modal and RSA callers only need modes.
+  let directSystem;
   Object.defineProperty(result, 'dynamicSystem', {
     enumerable: false,
-    value: buildDirectDynamicSystem(model, elasticSystem, modalSystem, constraintDomain, mass, modalDofs, residualDofs),
+    get() {
+      return directSystem ??= buildDirectDynamicSystem(model, elasticSystem, modalSystem, constraintDomain, mass, modalDofs, residualDofs);
+    },
   });
   return result;
 }
@@ -374,13 +384,14 @@ function blockedModalResult(reason, extras = {}) {
 
 function buildDirectDynamicSystem(model, elasticSystem, modalSystem, constraintDomain, physicalMass, modalDofs, residualDofs) {
   const free = modalSystem.free.slice();
-  const stiffness = free.map((row) => free.map((column) => modalSystem.K[row][column]));
+  const fullK = modalSystem.K.format === 'csc' ? cscToDense(modalSystem.K) : modalSystem.K;
+  const stiffness = free.map((row) => free.map((column) => fullK[row][column]));
   const fullMass = constraintDomain.applied
-    ? constraintDomain.massMatrix
+    ? (constraintDomain.massMatrix.format === 'csc' ? cscToDense(constraintDomain.massMatrix) : constraintDomain.massMatrix)
     : physicalMass.map((value, index) => physicalMass.map((_other, column) => index === column ? value : 0));
   const mass = free.map((row) => free.map((column) => fullMass[row][column]));
   const condensation = condenseMasslessDynamicDofs({
-    stiffness: modalSystem.K,
+    stiffness: fullK,
     mass: fullMass,
     activeDofs: modalDofs,
     residualDofs,
@@ -1141,6 +1152,31 @@ function implicitSparseCondensation(modalDofs, residualDofs) {
   };
 }
 
+function freeDofOperator(matrix, options) {
+  return matrix.format === 'csc'
+    ? createSymmetricSparseOperator(extractCscSubmatrix(matrix, options.indices), options)
+    : createSymmetricSparseOperatorFromDense(matrix, options);
+}
+
+// RSA member recovery expects an array-shaped K and recovers forces from element data.
+// Expose indexable rows without materializing the global matrix.
+function stiffnessRowView(matrix) {
+  const rows = new Array(matrix.rowCount);
+  let csr;
+  for (let i = 0; i < rows.length; i += 1) {
+    Object.defineProperty(rows, i, {
+      enumerable: true,
+      get() {
+        csr ??= cscToCsr(matrix);
+        const row = new Array(matrix.colCount).fill(0);
+        for (let p = csr.rowPtr[i]; p < csr.rowPtr[i + 1]; p += 1) row[csr.colIdx[p]] = csr.values[p];
+        return row;
+      },
+    });
+  }
+  return rows;
+}
+
 function diagonalMassOperator(values) {
   const triplets = values
     .map((value, index) => ({ row: index, column: index, value: Number(value) || 0 }))
@@ -1264,8 +1300,13 @@ function residualEquilibriumCheck(K, vector, condensation) {
   for (const dof of condensation.residualDofs) {
     let residual = 0;
     let scale = 0;
-    for (let column = 0; column < vector.length; column += 1) {
-      const term = finiteNumber(K?.[dof]?.[column], 0) * finiteNumber(vector[column], 0);
+    const sparse = K.format === 'csr';
+    const start = sparse ? K.rowPtr[dof] : 0;
+    const end = sparse ? K.rowPtr[dof + 1] : vector.length;
+    for (let p = start; p < end; p += 1) {
+      const column = sparse ? K.colIdx[p] : p;
+      const value = sparse ? K.values[p] : finiteNumber(K[dof][p], 0);
+      const term = value * finiteNumber(vector[column], 0);
       residual += term;
       scale += Math.abs(term);
     }
