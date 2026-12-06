@@ -46,7 +46,8 @@ try {
   assert.ok(capabilities.engineVersion && capabilities.agentStartGuide.workflow.length);
   const toolNames = ['sstructures_capabilities', 'sstructures_inspect_model', 'sstructures_run_elastic',
     'sstructures_run_modal', 'sstructures_run_design', 'sstructures_compare_branches',
-    'sstructures_run_goal_loop', 'sstructures_verify_receipt', 'sstructures_publish_proposal'];
+    'sstructures_run_goal_loop', 'sstructures_verify_receipt', 'sstructures_publish_proposal',
+    'sstructures_mesh_wall_panels', 'sstructures_review_wall_piers'];
   assert.deepEqual(capabilities.tools, toolNames);
   assert.equal(command(['inspect', '--sample']).counts.nodes, 2);
   const run = name => command([name, '--model', file]);

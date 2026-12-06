@@ -6,15 +6,15 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 889,
+  "plannedCount": 890,
   "categoryCounts": {
     "e2e": 15,
     "integration": 51,
-    "qualification": 226,
+    "qualification": 227,
     "unit": 597
   },
   "executionCounts": {
-    "default": 315,
+    "default": 316,
     "release-long": 574
   },
   "records": [
@@ -770,6 +770,12 @@
     },
     {
       "file": "tests/p12-m2-config-migration-secret-lifecycle.mjs",
+      "taxonomy": "qualification",
+      "execution": "default",
+      "owner": "phase12"
+    },
+    {
+      "file": "tests/p12-m2-wall-opening-pier.mjs",
       "taxonomy": "qualification",
       "execution": "default",
       "owner": "phase12"

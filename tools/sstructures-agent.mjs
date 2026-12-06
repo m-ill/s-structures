@@ -4,20 +4,22 @@ import { compareModelBranches } from '../src/agentHarness/branchSession.js';
 import { runDesignGoalLoop } from '../src/agentHarness/goalLoop.js';
 import { verifyEngineeringReceipt } from '../src/agentHarness/receipt.js';
 import { createCantileverTipLoad } from '../src/examples/verification.js';
-import { getAgentCapabilities, inspectModel, runDesignCheck, runElasticAnalysis, runModalAnalysis } from '../src/agentHarness/headlessRuntime.js';
+import { getAgentCapabilities, inspectModel, meshWallPanels, reviewWallPiers, runDesignCheck, runElasticAnalysis, runModalAnalysis } from '../src/agentHarness/headlessRuntime.js';
 
 function main([command, ...args]) {
   if (command === 'capabilities' && !args.length) return getAgentCapabilities();
-  if (['compare', 'goal-loop', 'verify-receipt', 'publish-proposal'].includes(command)) {
+  if (['compare', 'goal-loop', 'verify-receipt', 'publish-proposal', 'mesh-wall', 'review-wall'].includes(command)) {
     if (args.length !== 2 || args[0] !== '--input') throw new Error('Expected --input <request.json>.');
     const input = JSON.parse(readFileSync(args[1], 'utf8').replace(/^\uFEFF/, ''));
     if (command === 'publish-proposal') return publishProposal(input);
+    if (command === 'mesh-wall') return meshWallPanels(input);
+    if (command === 'review-wall') return reviewWallPiers(input);
     if (command === 'compare') return compareModelBranches(input.model, input.branches, input.options);
     if (command === 'goal-loop') return runDesignGoalLoop(input.model, input.options);
     return verifyEngineeringReceipt(input.receipt, input.model);
   }
   const actions = new Map(Object.entries({ inspect: inspectModel, solve: runElasticAnalysis, modal: runModalAnalysis, design: runDesignCheck }));
-  if (!actions.has(command)) throw new Error('Expected capabilities, inspect, solve, modal, design, compare, goal-loop verify-receipt or publish-proposal.');
+  if (!actions.has(command)) throw new Error('Expected capabilities, inspect, solve, modal, design, compare, goal-loop, verify-receipt, publish-proposal, mesh-wall or review-wall.');
   let model;
   if (args.length === 1 && args[0] === '--sample') {
     model = createCantileverTipLoad().model;

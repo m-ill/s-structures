@@ -6,12 +6,42 @@ import { analyzeModel } from '../compute/product/elasticAnalysisWorkflow.js';
 import { getSyncWasmSparseBackend } from '../compute/backends/wasmCpuBackend.js';
 import { analyzeDynamics } from '../dynamics/modal.js';
 import { AGENT_START_GUIDE } from './startContext.js';
+import { createElasticFactorSession } from '../compute/elastic/factorSession.js';
+import { generateWallOpeningMesh } from '../solver/shell/wallOpeningMesh.js';
+import { integrateWallSectionForces } from '../solver/shell/wallSectionCut.js';
+import { reviewWallPiersFromSectionDemands } from '../design/rc/wallPierAdapter.js';
 
 export const toolNames = Object.freeze([
   'sstructures_capabilities', 'sstructures_inspect_model', 'sstructures_run_elastic',
   'sstructures_run_modal', 'sstructures_run_design',
   'sstructures_compare_branches', 'sstructures_run_goal_loop', 'sstructures_verify_receipt', 'sstructures_publish_proposal',
+  'sstructures_mesh_wall_panels', 'sstructures_review_wall_piers',
 ]);
+
+export function meshWallPanels({ panelSpec, loads, material }) {
+  return generateWallOpeningMesh({ ...panelSpec, loads: loads ?? panelSpec?.loads,
+    material: { ...panelSpec?.material, ...material } });
+}
+
+export function reviewWallPiers(request) {
+  const mesh = meshWallPanels(request);
+  if (!mesh.ok) return mesh;
+  const session = createElasticFactorSession({ iccgThreshold: Infinity });
+  try {
+    const analysis = analyzeModel(mesh.model, { factorSession: session, factorGroupKey: mesh.meshHash });
+    if (!analysis.ok || !analysis.audit?.ok) return { ok: false, reason: analysis.reason
+      || analysis.validation.errors[0]?.code || 'WALL_ANALYSIS_FAILED' };
+    const demands = Object.values(analysis.byCombo).flatMap(r => integrateWallSectionForces({
+      mesh, elements: r.shellResults, cuts: request.cuts, comboId: r.combo.id }));
+    return { ok: true, meshHash: mesh.meshHash, regions: mesh.regions, netArea: mesh.netArea,
+      demands, ...reviewWallPiersFromSectionDemands({ demands, wallSpec: request.wallSpec, material: mesh.model.materials[0] }),
+      solver: session.snapshot() };
+  } catch (error) {
+    return { ok: false, reason: error.message };
+  } finally {
+    session.dispose();
+  }
+}
 
 export function getAgentCapabilities() {
   try {

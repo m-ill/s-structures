@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { compareModelBranches } from '../src/agentHarness/branchSession.js';
 import { runDesignGoalLoop } from '../src/agentHarness/goalLoop.js';
 import { verifyEngineeringReceipt } from '../src/agentHarness/receipt.js';
-import { getAgentCapabilities, inspectModel, runDesignCheck, runElasticAnalysis, runModalAnalysis } from '../src/agentHarness/headlessRuntime.js';
+import { getAgentCapabilities, inspectModel, meshWallPanels, reviewWallPiers, runDesignCheck, runElasticAnalysis, runModalAnalysis } from '../src/agentHarness/headlessRuntime.js';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const objectSchema = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
@@ -37,7 +37,27 @@ const catalog = new Map([
       proposedModel: model, receipt: { type: 'object' }, baseModelHash: { type: ['string', 'null'] },
       summary: { type: 'string' }, comparison: {} }, ['serverUrl', 'projectId', 'token', 'proposedModel', 'receipt']),
     (_model, _options, args) => publishProposal(args)]],
+  ['sstructures_mesh_wall_panels', ['Mesh a rectangular wall with door/window openings.',
+    wallSchema(false), (_model, _options, args) => meshWallPanels(args)]],
+  ['sstructures_review_wall_piers', ['Solve wall loads and review pier section forces.',
+    wallSchema(true), (_model, _options, args) => reviewWallPiers(args)]],
 ]);
+
+function wallSchema(review) {
+  const number = { type: 'number' };
+  const loads = { description: 'Local top-edge totals in kN (axial positive in compression, lateral along x), or native nodal loads in case W.',
+    anyOf: [objectSchema({ axial: number, lateral: number }), { type: 'array', items: {type:'object'} }] };
+  const vector = { type:'array', minItems:3, maxItems:3, items:number };
+  const material = {type:'object', description:'E, fc and fy in MPa, nu dimensionless.'};
+  const panelSpec = objectSchema({ id:{type:'string'}, width:number, height:number, thickness:number, matId:{type:'string'},
+    plane:{enum:['XZ','YZ']}, origin:vector, xAxis:vector, zAxis:vector, maxElementSize:number,
+    baseSupport:{enum:['fixed','pinned']}, storyLevels:{type:'array',items:number}, loads, material,
+    openings:{type:'array',items:objectSchema({id:{type:'string'},kind:{enum:['door','window']},
+      x0:number,x1:number,z0:number,z1:number},['kind','x0','x1','z0','z1'])} },['width','height','thickness']);
+  return objectSchema({panelSpec,loads,material,...(review ? {cuts:{type:'array',items:objectSchema({
+    id:{type:'string'}, xCut:number, zCut:number, regionId:{type:'string'}, regionKind:{enum:['Pier','Spandrel']}
+  })},wallSpec:{type:'object'}} : {})},['panelSpec']);
+}
 const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
 
 function matchesType(value, type) {
