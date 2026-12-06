@@ -6,15 +6,15 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 888,
+  "plannedCount": 889,
   "categoryCounts": {
     "e2e": 15,
     "integration": 51,
-    "qualification": 225,
+    "qualification": 226,
     "unit": 597
   },
   "executionCounts": {
-    "default": 314,
+    "default": 315,
     "release-long": 574
   },
   "records": [
@@ -752,6 +752,12 @@
     },
     {
       "file": "tests/p12-m0-baseline-governance.mjs",
+      "taxonomy": "qualification",
+      "execution": "default",
+      "owner": "phase12"
+    },
+    {
+      "file": "tests/p12-m1-shell-wasm-parity.mjs",
       "taxonomy": "qualification",
       "execution": "default",
       "owner": "phase12"

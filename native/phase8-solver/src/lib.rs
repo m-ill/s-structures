@@ -5,6 +5,7 @@ use std::slice;
 mod corotational;
 mod ordering;
 mod p10;
+mod shell;
 
 const ABI_VERSION: u32 = 1;
 const P9_ABI_VERSION: u32 = 2;

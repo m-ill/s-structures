@@ -38,9 +38,9 @@ import {
   reduceConstraintMatrix,
   reduceConstraintVector,
 } from './domain/constraintSystem.js';
-import { buildFlatShellQm6Mitc4 } from './shell/flatShellQm6Mitc4.js';
-import { buildSlabPlateMitc4, buildSlabPressureLoad } from './shell/slabPlateMitc4.js';
-import { buildWallMembraneQm6, recoverWallMembraneQm6 } from './shell/wallMembraneQm6.js';
+import { buildShellElements } from './shell/shellBatch.js';
+import { buildSlabPressureLoad } from './shell/slabPlateMitc4.js';
+import { recoverWallMembraneQm6 } from './shell/wallMembraneQm6.js';
 import { buildElasticLink6dofMatrix } from './link/elasticLink6dof.js';
 import {
   buildUnsupportedRotationFloorPlan,
@@ -171,22 +171,9 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
     };
   }
 
-  for (const shell of ctx.shells || []) {
-    const nodeIds = shell.nodeIds || [];
-    if (nodeIds.length !== 4) return { ok: false, reason: 'SHELL_NODE_COUNT_INVALID', shellId: shell.id || null };
-    if (new Set(nodeIds).size !== 4) return { ok: false, reason: 'SHELL_NODE_IDS_DUPLICATE', shellId: shell.id || null };
-    const missingNodeId = nodeIds.find((id) => idx[id] == null);
-    if (missingNodeId != null) return { ok: false, reason: 'SHELL_NODE_REFERENCE_MISSING', shellId: shell.id || null, nodeId: missingNodeId };
-    const input = { ...shell, nodes: nodeIds.map((id) => nodeMap[id]), material: shell.material || getMat(shell.matId) };
-    const formulation = resolveShellFormulation(shell.formulation);
-    if (!formulation) return { ok: false, reason: 'SHELL_FORMULATION_UNSUPPORTED', shellId: shell.id || null };
-    const built = formulation === 'membrane'
-      ? buildWallMembraneQm6(input, {
-          drillingAlpha: ctx.shellCriteria?.drillingAlpha,
-          drillingStiffnessRatioMax: ctx.shellCriteria?.drillingStiffnessRatioMax,
-        })
-      : formulation === 'plate' ? buildSlabPlateMitc4(input) : buildFlatShellQm6Mitc4(input, ctx.shellCriteria);
-    if (!built.ok) return { ...built, shellId: shell.id || null };
+  const shellBuild = buildShellRecords(ctx.shells || [], nodeMap, idx, getMat, ctx.shellCriteria);
+  if (!shellBuild.ok) return shellBuild.failure;
+  for (const { shell, nodeIds, formulation, built } of shellBuild.records) {
     shellData.push({ id: shell.id, formulation, built, dof: nodeIds.flatMap((id) => {
       const offset = idx[id] * 6;
       return [offset, offset + 1, offset + 2, offset + 3, offset + 4, offset + 5];
@@ -1058,22 +1045,9 @@ function assembleStiffnessSystem(nodes, members, ctx, sparse) {
     };
   }
 
-  for (const shell of ctx.shells || []) {
-    const nodeIds = shell.nodeIds || [];
-    if (nodeIds.length !== 4) return { ok: false, reason: 'SHELL_NODE_COUNT_INVALID', shellId: shell.id || null, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, ndof };
-    if (new Set(nodeIds).size !== 4) return { ok: false, reason: 'SHELL_NODE_IDS_DUPLICATE', shellId: shell.id || null, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, ndof };
-    const missingNodeId = nodeIds.find((id) => idx[id] == null);
-    if (missingNodeId != null) return { ok: false, reason: 'SHELL_NODE_REFERENCE_MISSING', shellId: shell.id || null, nodeId: missingNodeId, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, ndof };
-    const input = { ...shell, nodes: nodeIds.map((id) => nodeMap[id]), material: shell.material || getMat(shell.matId) };
-    const formulation = resolveShellFormulation(shell.formulation);
-    if (!formulation) return { ok: false, reason: 'SHELL_FORMULATION_UNSUPPORTED', shellId: shell.id || null, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, ndof };
-    const built = formulation === 'membrane'
-      ? buildWallMembraneQm6(input, {
-          drillingAlpha: ctx.shellCriteria?.drillingAlpha,
-          drillingStiffnessRatioMax: ctx.shellCriteria?.drillingStiffnessRatioMax,
-        })
-      : formulation === 'plate' ? buildSlabPlateMitc4(input) : buildFlatShellQm6Mitc4(input, ctx.shellCriteria);
-    if (!built.ok) return { ...built, shellId: shell.id || null, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, ndof };
+  const shellBuild = buildShellRecords(ctx.shells || [], nodeMap, idx, getMat, ctx.shellCriteria);
+  if (!shellBuild.ok) return { ...shellBuild.failure, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, ndof };
+  for (const { shell, nodeIds, formulation, built } of shellBuild.records) {
     shellData.push({
       id: shell.id,
       formulation,
@@ -1179,6 +1153,37 @@ function assembleStiffnessSystem(nodes, members, ctx, sparse) {
     ndof,
     partialFixity: summarizePartialFixity(memData),
   };
+}
+
+// Validates shells in model order and builds every element up to the first invalid one in a
+// single batch (resident WASM when available). A build failure of an earlier shell wins over a
+// validation failure of a later one, exactly as in the element-by-element loop.
+function buildShellRecords(shells, nodeMap, idx, getMat, criteria) {
+  const requests = [];
+  let failure = null;
+  for (const shell of shells) {
+    const nodeIds = shell.nodeIds || [];
+    if (nodeIds.length !== 4) { failure = { ok: false, reason: 'SHELL_NODE_COUNT_INVALID', shellId: shell.id || null }; break; }
+    if (new Set(nodeIds).size !== 4) { failure = { ok: false, reason: 'SHELL_NODE_IDS_DUPLICATE', shellId: shell.id || null }; break; }
+    const missingNodeId = nodeIds.find((id) => idx[id] == null);
+    if (missingNodeId != null) { failure = { ok: false, reason: 'SHELL_NODE_REFERENCE_MISSING', shellId: shell.id || null, nodeId: missingNodeId }; break; }
+    const input = { ...shell, nodes: nodeIds.map((id) => nodeMap[id]), material: shell.material || getMat(shell.matId) };
+    const formulation = resolveShellFormulation(shell.formulation);
+    if (!formulation) { failure = { ok: false, reason: 'SHELL_FORMULATION_UNSUPPORTED', shellId: shell.id || null }; break; }
+    const options = formulation === 'membrane'
+      ? { drillingAlpha: criteria?.drillingAlpha, drillingStiffnessRatioMax: criteria?.drillingStiffnessRatioMax }
+      : formulation === 'plate' ? undefined : criteria;
+    requests.push({ shell, nodeIds, formulation, input, options });
+  }
+  const builtElements = buildShellElements(requests);
+  const records = [];
+  for (let index = 0; index < requests.length; index += 1) {
+    const { shell, nodeIds, formulation } = requests[index];
+    const built = builtElements[index];
+    if (!built.ok) return { ok: false, failure: { ...built, shellId: shell.id || null } };
+    records.push({ shell, nodeIds, formulation, built });
+  }
+  return failure ? { ok: false, failure } : { ok: true, records };
 }
 
 function resolveShellFormulation(value) {

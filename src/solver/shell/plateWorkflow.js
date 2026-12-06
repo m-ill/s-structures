@@ -3,7 +3,8 @@ import { createElasticFactorSession } from '../../compute/elastic/factorSession.
 import { createDeterministicSparseAssembler, extractDeterministicCscSubmatrix } from '../../compute/sparse/assembly.js';
 import { cscQuadratic } from '../../compute/sparse/matrix.js';
 import { createStructuredQuadMesh } from './membraneWorkflow.js';
-import { buildSlabPlateMitc4, buildSlabPressureLoad } from './slabPlateMitc4.js';
+import { buildSlabPressureLoad } from './slabPlateMitc4.js';
+import { buildShellElements } from './shellBatch.js';
 import { recoverMitc4PlateResult } from './shellElementMath.js';
 import { buildPlateBoundaryTemplate } from './plateBoundary.js';
 
@@ -45,9 +46,12 @@ export function solveRectangularPlate(mesh, properties = {}, load = {}, options 
   const nx = mesh.lineage.divisions[0];
   const ny = mesh.lineage.divisions[1];
   const centerElementId = mesh.elements[Math.min(ny - 1, Math.floor(ny / 2)) * nx + Math.min(nx - 1, Math.floor(nx / 2))]?.id;
-  for (const element of mesh.elements) {
-    const nodes = element.nodeIds.map((id) => mesh.nodes[nodeIndex.get(id)]);
-    const built = buildSlabPlateMitc4({ id: element.id, nodes, ...properties });
+  const builtElements = buildShellElements(mesh.elements.map((element) => ({
+    formulation: 'plate',
+    input: { id: element.id, nodes: element.nodeIds.map((id) => mesh.nodes[nodeIndex.get(id)]), ...properties },
+  })));
+  for (const [elementIndex, element] of mesh.elements.entries()) {
+    const built = builtElements[elementIndex];
     if (!built.ok) throw plateError(built.reason, `Plate element ${element.id} build failed.`);
     if (built.qualification?.status !== 'pass') throw plateError(built.qualification.reason || 'SHELL_PLATE_ELEMENT_UNQUALIFIED', `Plate element ${element.id} is outside the qualified geometry envelope.`);
     if (element.id === centerElementId) builtById[element.id] = built;
