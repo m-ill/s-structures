@@ -1,0 +1,171 @@
+import { publishProposal } from './publishProposal.mjs';
+import { once } from 'node:events';
+import { compareModelBranches } from '../src/agentHarness/branchSession.js';
+import { runDesignGoalLoop } from '../src/agentHarness/goalLoop.js';
+import { verifyEngineeringReceipt } from '../src/agentHarness/receipt.js';
+import { getAgentCapabilities, inspectModel, runDesignCheck, runElasticAnalysis, runModalAnalysis } from '../src/agentHarness/headlessRuntime.js';
+
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const objectSchema = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+const model = { type: 'object', description: 'S-Structures model JSON document.' };
+const options = objectSchema({});
+const modalOptions = objectSchema({ modalModeCount: { type: 'integer', minimum: 1, maximum: 2147483647 } });
+const targetMaxRatio = { type: 'number', exclusiveMinimum: 0 };
+const goalOptions = objectSchema({ targetMaxRatio, maxIterations: { type: 'integer', minimum: 1 },
+  candidates: { type: 'array', items: { anyOf: [{ type: 'string' }, { type: 'object', required: ['id'] }] } },
+  memberIds: { type: 'array', items: { type: 'string' } } });
+const updates = { type: 'array', items: { type: 'object', required: ['id'] } };
+const branch = objectSchema({ branchId: { type: 'string' }, label: { type: 'string' },
+  patch: objectSchema({ sections: updates, materials: updates, members: updates, loads: updates }) }, ['branchId']);
+const catalog = new Map([
+  ['sstructures_capabilities', ['Report engine and WASM capabilities.', objectSchema({}), getAgentCapabilities]],
+  ['sstructures_inspect_model', ['Validate and count model entities.', objectSchema({ model }, ['model']), inspectModel]],
+  ['sstructures_run_elastic', ['Solve linear static load combinations.', objectSchema({ model, options }, ['model']), runElasticAnalysis]],
+  ['sstructures_run_modal', ['Solve the modal eigenproblem.', objectSchema({ model, options: modalOptions }, ['model']), runModalAnalysis]],
+  ['sstructures_run_design', ['Evaluate member design checks.', objectSchema({ model, options }, ['model']), runDesignCheck]],
+  ['sstructures_compare_branches', ['Compare patched models and recommend the lightest passing branch.',
+    objectSchema({ model, branches: { type: 'array', minItems: 1, items: branch },
+      options: objectSchema({ includeDesign: { type: 'boolean' }, includeModal: { type: 'boolean' }, targetMaxRatio }) },
+    ['model', 'branches']), (model, options, args) => compareModelBranches(model, args.branches, options)]],
+  ['sstructures_run_goal_loop', ['Iteratively resize members to reach the target D/C ratio.',
+    objectSchema({ model, options: goalOptions }, ['model']), runDesignGoalLoop]],
+  ['sstructures_verify_receipt', ['Verify engineering evidence against the current model.',
+    objectSchema({ model, receipt: { type: 'object' } }, ['model', 'receipt']),
+    (model, options, args) => verifyEngineeringReceipt(args.receipt, model)]],
+  ['sstructures_publish_proposal', ['Submit a verified model for human review on the project revisions page.',
+    objectSchema({ serverUrl: { type: 'string' }, projectId: { type: 'string' }, token: { type: 'string' },
+      proposedModel: model, receipt: { type: 'object' }, baseModelHash: { type: ['string', 'null'] },
+      summary: { type: 'string' }, comparison: {} }, ['serverUrl', 'projectId', 'token', 'proposedModel', 'receipt']),
+    (_model, _options, args) => publishProposal(args)]],
+]);
+const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
+
+function matchesType(value, type) {
+  if (type === 'array') return Array.isArray(value);
+  if (type === 'object') return object(value);
+  return typeof value === type;
+}
+
+async function dispatch(request) {
+  if (!object(request) || request.jsonrpc !== '2.0' || typeof request.method !== 'string'
+      || ('id' in request && request.id !== null && !['string', 'number'].includes(typeof request.id))) {
+    return rpcError(null, -32600, 'Invalid Request');
+  }
+  const { id, method, params = {} } = request;
+  if (id === undefined) return null;
+  const invalid = () => rpcError(id, -32602, 'Invalid params');
+  if (!object(params)) return invalid();
+  let result;
+  switch (method) {
+    case 'initialize':
+      result = { protocolVersion: '2024-11-05', serverInfo: { name: 's-structures-native-agent', version: '0.1.0' }, capabilities: { tools: {} } };
+      break;
+    case 'ping': result = {}; break;
+    case 'tools/list':
+      result = { tools: Array.from(catalog, ([name, [description, inputSchema]]) => ({ name, description, inputSchema })) };
+      break;
+    case 'tools/call': {
+      const tool = catalog.get(params.name);
+      if (!tool) return rpcError(id, -32602, 'Unknown tool');
+      const [, schema, action] = tool;
+      const args = params.arguments === undefined ? {} : params.arguments;
+      if (!object(args) || Object.keys(args).some(key => !Object.hasOwn(schema.properties, key))
+          || schema.required.some(key => !matchesType(args[key], schema.properties[key].type))) return invalid();
+      let value;
+      try {
+        if ('options' in args && (!object(args.options) ||
+          Object.keys(args.options).some(key => !Object.hasOwn(schema.properties.options.properties, key)))) throw new Error('INVALID_OPTIONS');
+        value = await action(args.model, args.options, args);
+      } catch (error) {
+        value = { ok: false, reason: error.message };
+      }
+      result = { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value, isError: !value.ok };
+      break;
+    }
+    default: return rpcError(id, -32601, 'Method not found');
+  }
+  return { jsonrpc: '2.0', id, result };
+}
+
+const maxBody = 32 * 1024 * 1024;
+const maxHeader = 8192;
+const decoder = new TextDecoder('utf-8', { fatal: true });
+
+async function reply(message, framed) {
+  if (!message) return;
+  const body = JSON.stringify(message);
+  const wire = framed ? 'Content-Length: ' + Buffer.byteLength(body) + '\r\n\r\n' + body : body + '\n';
+  if (!process.stdout.write(wire)) await once(process.stdout, 'drain');
+}
+
+async function deliver(bytes, framed) {
+  let request;
+  try {
+    request = JSON.parse(decoder.decode(bytes));
+  } catch {
+    return reply(rpcError(null, -32700, 'Parse error'), framed);
+  }
+  await reply(await dispatch(request), framed);
+}
+
+// Read lines only outside a framed body. Lengths and limits are UTF-8 byte counts.
+async function serve() {
+  let parts = [], size = 0, headerSize = 0, length = null, remaining = null;
+  function append(bytes, limit) {
+    size += bytes.length;
+    if (size > limit) throw new Error('Message too large');
+    if (bytes.length) parts.push(bytes);
+  }
+  function take() {
+    const bytes = Buffer.concat(parts, size);
+    parts = [];
+    size = 0;
+    return bytes;
+  }
+  try {
+    for await (const chunk of process.stdin) {
+      let pos = 0;
+      while (pos < chunk.length) {
+        if (remaining !== null) {
+          const count = Math.min(remaining, chunk.length - pos);
+          append(chunk.subarray(pos, pos + count), maxBody);
+          remaining -= count;
+          pos += count;
+          if (remaining === 0) {
+            await deliver(take(), true);
+            remaining = null;
+          }
+          continue;
+        }
+        const lf = chunk.indexOf(10, pos);
+        append(chunk.subarray(pos, lf < 0 ? chunk.length : lf), headerSize ? maxHeader : maxBody);
+        if (lf < 0) break;
+        pos = lf + 1;
+        const line = take();
+        const ascii = line.toString('latin1').trim();
+        if (headerSize || /^[A-Za-z][\w-]*:/.test(ascii)) {
+          headerSize += line.length + 1;
+          if (headerSize > maxHeader) throw new Error('Headers too large');
+          if (!ascii) {
+            if (length === null) throw new Error('Missing Content-Length');
+            remaining = length;
+            length = null;
+            headerSize = 0;
+            if (!remaining) { await deliver(Buffer.alloc(0), true); remaining = null; }
+          } else if (/^content-length:/i.test(ascii)) {
+            const match = /^content-length:\s*(\d+)$/i.exec(ascii);
+            if (length !== null || !match || Number(match[1]) > maxBody) throw new Error('Invalid Content-Length');
+            length = Number(match[1]);
+          } else if (!/^[\w-]+:[^\r\n]*$/.test(ascii)) throw new Error('Invalid header');
+        } else if (ascii) await deliver(line, false);
+      }
+    }
+    if (headerSize || remaining !== null) throw new Error('Truncated frame');
+    if (size) await deliver(take(), false);
+  } catch (error) {
+    await reply(rpcError(null, -32700, error.message), Boolean(headerSize || remaining !== null));
+    process.exitCode = 1;
+  }
+}
+
+await serve();
