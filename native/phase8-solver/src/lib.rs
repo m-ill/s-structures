@@ -2,6 +2,10 @@ use std::alloc::{alloc, dealloc, Layout};
 use std::mem::{align_of, size_of};
 use std::slice;
 
+mod corotational;
+mod ordering;
+mod p10;
+
 const ABI_VERSION: u32 = 1;
 const P9_ABI_VERSION: u32 = 2;
 const MATRIX_CLASS_SPD: u32 = 0;
@@ -186,6 +190,7 @@ pub unsafe extern "C" fn p8_solve_csr(
     }
 
     let mut diagnostics = Diagnostics::new();
+    let mut lu_cache: Option<LuFactor> = None;
     let status = unsafe {
         solve_checked(
             matrix_class,
@@ -200,6 +205,7 @@ pub unsafe extern "C" fn p8_solve_csr(
             relative_tolerance,
             max_iterations as usize,
             &mut diagnostics,
+            &mut lu_cache,
         )
     };
     diagnostics.status = status;
@@ -253,6 +259,7 @@ pub unsafe extern "C" fn p9_solve_csr_multi(
         return STATUS_INVALID_OPTIONS;
     }
 
+    let mut lu_cache: Option<LuFactor> = None;
     for channel in 0..rhs_count {
         let mut diagnostics = Diagnostics::new();
         let channel_rhs = unsafe { rhs.add(channel * rhs_stride) };
@@ -272,6 +279,7 @@ pub unsafe extern "C" fn p9_solve_csr_multi(
                 relative_tolerance,
                 max_iterations as usize,
                 &mut diagnostics,
+                &mut lu_cache,
             )
         };
         diagnostics.status = status;
@@ -297,6 +305,7 @@ unsafe fn solve_checked(
     relative_tolerance: f64,
     max_iterations: usize,
     diagnostics: &mut Diagnostics,
+    lu_cache: &mut Option<LuFactor>,
 ) -> u32 {
     if dimension == 0 || dimension > u32::MAX as usize - 1 || nonzeros > u32::MAX as usize {
         return STATUS_INVALID_DIMENSIONS;
@@ -370,14 +379,23 @@ unsafe fn solve_checked(
             diagnostics,
         )
     } else {
-        solve_sparse_lu(
-            dimension,
+        let factor = lu_cache.get_or_insert_with(|| {
+            lu_factor(
+                dimension,
+                row_pointer,
+                column_index,
+                values,
+                pivot_tolerance,
+                diagnostics.matrix_norm,
+            )
+        });
+        lu_solve(
+            factor,
             row_pointer,
             column_index,
             values,
             rhs,
             solution,
-            pivot_tolerance,
             relative_tolerance,
             diagnostics,
         )
@@ -603,18 +621,44 @@ fn solve_cg(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-fn solve_sparse_lu(
+struct LuEvent {
+    id: usize,
+    multiplier: f64,
+    fill: usize,
+}
+
+struct LuStep {
+    magnitude: f64,
+    events_end: usize,
+}
+
+enum LuTerminal {
+    None,
+    NonfinitePivot,
+    Singular,
+    NonfiniteElimination,
+}
+
+/// Right-hand-side independent sparse LU elimination: eliminated rows (by original row id), the
+/// pivot order, and the ordered multiplier events that are replayed against each RHS.
+struct LuFactor {
+    rows: Vec<Vec<Entry>>,
+    order: Vec<usize>,
+    steps: Vec<LuStep>,
+    events: Vec<LuEvent>,
+    terminal: LuTerminal,
+    pivot_threshold: f64,
+    factor_nonzeros: usize,
+}
+
+fn lu_factor(
     dimension: usize,
     row_pointer: &[u32],
     column_index: &[u32],
     values: &[f64],
-    rhs: &[f64],
-    solution: &mut [f64],
     pivot_tolerance: f64,
-    relative_tolerance: f64,
-    diagnostics: &mut Diagnostics,
-) -> u32 {
+    matrix_norm: f64,
+) -> LuFactor {
     let mut rows = Vec::with_capacity(dimension);
     for row in 0..dimension {
         let start = row_pointer[row] as usize;
@@ -630,75 +674,169 @@ fn solve_sparse_lu(
         }
         rows.push(entries);
     }
-    let mut transformed_rhs = rhs.to_vec();
-    let pivot_threshold = pivot_tolerance * diagnostics.matrix_norm.max(f64::MIN_POSITIVE);
-    diagnostics.pivot_min = f64::INFINITY;
+    // Column -> row ids that may hold a nonzero (superset: cancelled entries are re-checked).
+    let mut column_rows: Vec<Vec<usize>> = vec![Vec::new(); dimension];
+    for (id, row) in rows.iter().enumerate() {
+        for entry in row {
+            column_rows[entry.column].push(id);
+        }
+    }
+    let mut order: Vec<usize> = (0..dimension).collect();
+    let mut position: Vec<usize> = (0..dimension).collect();
+    let mut steps = Vec::with_capacity(dimension);
+    let mut events = Vec::new();
+    let mut terminal = LuTerminal::None;
+    let pivot_threshold = pivot_tolerance * matrix_norm.max(f64::MIN_POSITIVE);
+    let mut new_columns = Vec::new();
+    let mut candidates: Vec<(usize, usize)> = Vec::new();
 
     for pivot_column in 0..dimension {
-        let mut pivot_row = pivot_column;
+        let column_ids = std::mem::take(&mut column_rows[pivot_column]);
+        let mut pivot_position = pivot_column;
         let mut pivot_magnitude = 0.0;
-        for (candidate, row) in rows.iter().enumerate().skip(pivot_column) {
-            let magnitude = entry_value(row, pivot_column).abs();
-            if magnitude > pivot_magnitude {
+        for &id in &column_ids {
+            let candidate = position[id];
+            if candidate < pivot_column {
+                continue;
+            }
+            let magnitude = entry_value(&rows[id], pivot_column).abs();
+            // Ties resolve to the smallest current row position, as a top-down scan would.
+            if magnitude > pivot_magnitude
+                || (magnitude == pivot_magnitude && magnitude > 0.0 && candidate < pivot_position)
+            {
                 pivot_magnitude = magnitude;
-                pivot_row = candidate;
+                pivot_position = candidate;
             }
         }
-        diagnostics.pivot_min = diagnostics.pivot_min.min(pivot_magnitude);
-        diagnostics.pivot_max = diagnostics.pivot_max.max(pivot_magnitude);
-        diagnostics.update_pivot_ratio();
         if !pivot_magnitude.is_finite() {
-            diagnostics.finite = false;
-            diagnostics.failure_index = pivot_column as f64;
-            return STATUS_NONFINITE_SOLUTION;
+            terminal = LuTerminal::NonfinitePivot;
+            steps.push(LuStep { magnitude: pivot_magnitude, events_end: events.len() });
+            break;
         }
         if pivot_magnitude <= pivot_threshold {
-            diagnostics.failure_index = pivot_column as f64;
-            diagnostics.factor_nonzeros = sparse_entry_count(&rows);
-            return STATUS_SINGULAR_PIVOT;
+            terminal = LuTerminal::Singular;
+            steps.push(LuStep { magnitude: pivot_magnitude, events_end: events.len() });
+            break;
         }
-        if pivot_row != pivot_column {
-            rows.swap(pivot_row, pivot_column);
-            transformed_rhs.swap(pivot_row, pivot_column);
+        if pivot_position != pivot_column {
+            order.swap(pivot_position, pivot_column);
+            position[order[pivot_position]] = pivot_position;
+            position[order[pivot_column]] = pivot_column;
         }
+        let pivot_id = order[pivot_column];
+        let pivot_value = entry_value(&rows[pivot_id], pivot_column);
+        let pivot_entries = std::mem::take(&mut rows[pivot_id]);
 
-        let pivot_value = entry_value(&rows[pivot_column], pivot_column);
-        let pivot_rhs = transformed_rhs[pivot_column];
-        let (factorized_rows, trailing_rows) = rows.split_at_mut(pivot_column + 1);
-        let pivot_entries = &factorized_rows[pivot_column];
-        let (_, trailing_rhs) = transformed_rhs.split_at_mut(pivot_column + 1);
-        for (row, row_rhs) in trailing_rows.iter_mut().zip(trailing_rhs.iter_mut()) {
-            let column_value = entry_value(row, pivot_column);
+        candidates.clear();
+        for &id in &column_ids {
+            if position[id] > pivot_column {
+                candidates.push((position[id], id));
+            }
+        }
+        candidates.sort_unstable();
+        candidates.dedup();
+
+        let mut failed = false;
+        for &(_, id) in &candidates {
+            let column_value = entry_value(&rows[id], pivot_column);
             if column_value == 0.0 {
                 continue;
             }
             let multiplier = column_value / pivot_value;
             if !multiplier.is_finite() {
-                diagnostics.finite = false;
-                diagnostics.failure_index = pivot_column as f64;
-                return STATUS_NONFINITE_SOLUTION;
+                failed = true;
+                break;
             }
-            let Some(new_fill) = eliminate_row(row, pivot_entries, pivot_column, multiplier) else {
-                diagnostics.finite = false;
-                diagnostics.failure_index = pivot_column as f64;
-                return STATUS_NONFINITE_SOLUTION;
+            new_columns.clear();
+            let Some(fill) = eliminate_row(
+                &mut rows[id],
+                &pivot_entries,
+                pivot_column,
+                multiplier,
+                &mut new_columns,
+            ) else {
+                failed = true;
+                break;
             };
-            diagnostics.fill_in_count += new_fill;
-            *row_rhs -= multiplier * pivot_rhs;
+            for &column in &new_columns {
+                column_rows[column].push(id);
+            }
+            events.push(LuEvent { id, multiplier, fill });
+        }
+        rows[pivot_id] = pivot_entries;
+        steps.push(LuStep { magnitude: pivot_magnitude, events_end: events.len() });
+        if failed {
+            terminal = LuTerminal::NonfiniteElimination;
+            break;
+        }
+    }
+
+    let factor_nonzeros = sparse_entry_count(&rows);
+    LuFactor { rows, order, steps, events, terminal, pivot_threshold, factor_nonzeros }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn lu_solve(
+    factor: &LuFactor,
+    row_pointer: &[u32],
+    column_index: &[u32],
+    values: &[f64],
+    rhs: &[f64],
+    solution: &mut [f64],
+    relative_tolerance: f64,
+    diagnostics: &mut Diagnostics,
+) -> u32 {
+    let dimension = rhs.len();
+    let mut transformed_rhs = rhs.to_vec();
+    diagnostics.pivot_min = f64::INFINITY;
+    let mut event_start = 0;
+
+    for (pivot_column, step) in factor.steps.iter().enumerate() {
+        let last = pivot_column + 1 == factor.steps.len();
+        diagnostics.pivot_min = diagnostics.pivot_min.min(step.magnitude);
+        diagnostics.pivot_max = diagnostics.pivot_max.max(step.magnitude);
+        diagnostics.update_pivot_ratio();
+        if last {
+            match factor.terminal {
+                LuTerminal::NonfinitePivot => {
+                    diagnostics.finite = false;
+                    diagnostics.failure_index = pivot_column as f64;
+                    return STATUS_NONFINITE_SOLUTION;
+                }
+                LuTerminal::Singular => {
+                    diagnostics.failure_index = pivot_column as f64;
+                    diagnostics.factor_nonzeros = factor.factor_nonzeros;
+                    return STATUS_SINGULAR_PIVOT;
+                }
+                _ => {}
+            }
+        }
+        let pivot_rhs = transformed_rhs[factor.order[pivot_column]];
+        for event in &factor.events[event_start..step.events_end] {
+            diagnostics.fill_in_count += event.fill;
+            let row_rhs = &mut transformed_rhs[event.id];
+            *row_rhs -= event.multiplier * pivot_rhs;
             if !row_rhs.is_finite() {
                 diagnostics.finite = false;
                 diagnostics.failure_index = pivot_column as f64;
                 return STATUS_NONFINITE_SOLUTION;
             }
         }
+        event_start = step.events_end;
+        if last && matches!(factor.terminal, LuTerminal::NonfiniteElimination) {
+            diagnostics.finite = false;
+            diagnostics.failure_index = pivot_column as f64;
+            return STATUS_NONFINITE_SOLUTION;
+        }
         diagnostics.iterations = pivot_column + 1;
     }
 
-    diagnostics.factor_nonzeros = sparse_entry_count(&rows);
+    diagnostics.factor_nonzeros = factor.factor_nonzeros;
     for row_index in (0..dimension).rev() {
-        let mut sum = transformed_rhs[row_index];
+        let id = factor.order[row_index];
+        let mut sum = transformed_rhs[id];
         let mut diagonal = 0.0;
-        for entry in &rows[row_index] {
+        for entry in &factor.rows[id] {
             if entry.column == row_index {
                 diagonal = entry.value;
             } else if entry.column > row_index {
@@ -710,7 +848,7 @@ fn solve_sparse_lu(
             diagnostics.failure_index = row_index as f64;
             return STATUS_NONFINITE_SOLUTION;
         }
-        if diagonal.abs() <= pivot_threshold {
+        if diagonal.abs() <= factor.pivot_threshold {
             diagnostics.failure_index = row_index as f64;
             return STATUS_SINGULAR_PIVOT;
         }
@@ -743,6 +881,7 @@ fn eliminate_row(
     pivot_row: &[Entry],
     pivot_column: usize,
     multiplier: f64,
+    new_columns: &mut Vec<usize>,
 ) -> Option<usize> {
     let row_start = row.partition_point(|entry| entry.column <= pivot_column);
     let pivot_start = pivot_row.partition_point(|entry| entry.column <= pivot_column);
@@ -769,6 +908,7 @@ fn eliminate_row(
             let value = -multiplier * pivot_entry.value;
             if value != 0.0 {
                 fill_in_count += 1;
+                new_columns.push(pivot_entry.column);
             }
             Entry {
                 column: pivot_entry.column,
