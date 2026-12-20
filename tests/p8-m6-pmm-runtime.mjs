@@ -223,7 +223,7 @@ await assert.rejects(
     requireWorker: true,
     isCancelled: () => lateCancelled,
   }),
-  (error) => error?.code === 'PMM_GENERATION_CANCELLED',
+  (error) => error?.code === 'PMM_GENERATION_CANCELLED' && error?.details?.causeCode === 'CANCELLED',
 );
 assert.equal(lateCancelCache.stats().writes, 0, 'late cancellation must be checked before cache commit');
 assert.equal(lateCancelAdapter.snapshot().length, 0);

@@ -25,6 +25,11 @@ const [first, second] = model.members;
 const original = structuredClone(model);
 const start = solves;
 const initial = api.getSelection();
+for (const manifest of [api.getCapabilities(),bridge.getCapabilities()]) {
+  for (const name of ['getSelection','getDisplayedResult','getMemberForces','getLayerState']) {
+    assert.ok(manifest.readApis.includes(name) && manifest.executeActions.includes(name),name);
+  }
+}
 const select = id => api.selectByIds({ids:[id], source:'test', requestId:'read-1'});
 const frame = m => ({kind:'frame',id:m.id,from:m.n1,to:m.n2});
 const selected = select(first.id);

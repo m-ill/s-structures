@@ -382,7 +382,11 @@ function cancelled(options) {
 
 function throwIfCancelled(options) {
   if (!cancelled(options)) return;
-  throw preprocessorError('PMM_GENERATION_CANCELLED', 'Fiber PMM preprocessing was cancelled.');
+  // A worker can finish before it receives the cancel message. The caller
+  // still cancelled the operation, even when the pre-commit check caught it.
+  throw preprocessorError('PMM_GENERATION_CANCELLED', 'Fiber PMM preprocessing was cancelled.', {
+    causeCode: 'CANCELLED',
+  });
 }
 
 function clone(value) {

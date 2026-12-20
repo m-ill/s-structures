@@ -5,7 +5,7 @@ import { createResultSelectionStore } from '../src/ui/resultSelectionStore.js';
 import { createResourceBudget } from '../src/core/resourceBudget.js';
 import { createIndexStartupSampleModel } from '../src/examples/indexStartupSample.js';
 import { runAnalysisCase } from '../src/ui/analysisRunners.js';
-import { normalizeIndexResult } from '../src/ui/indexResultCompatibility.js';
+import { normalizeIndexResult } from '../src/ui/indexBridge.js';
 import { buildIndexResultVisuals } from '../src/ui/indexResultVisuals.js';
 import { buildIndexResultViewModel } from '../src/ui/indexResultsPanel.js';
 
