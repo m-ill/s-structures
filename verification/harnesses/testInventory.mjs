@@ -7,6 +7,9 @@ export async function collectTestInventory() {
   const files = await collectTestFiles();
   const defaultScript = String(scripts.test || '');
   const covered = new Set(directTestFiles(defaultScript));
+  for (const [, name] of defaultScript.matchAll(/\bnpm run ([\w:-]+)/g)) {
+    directTestFiles(scripts[name] || '').forEach((file) => covered.add(file));
+  }
 
   if (defaultScript.includes('tools/run-milestone-tests.mjs')) {
     for (const [name, script] of Object.entries(scripts)) {

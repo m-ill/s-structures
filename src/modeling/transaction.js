@@ -1,4 +1,12 @@
+import { stableHash } from '../core/stableHash.js';
+import { workflowModelInput } from '../core/workflowIdentity.js';
+import { canEditWorkflow } from '../platform/workflowLock.js';
+import { matchesUndoModelHash } from './inputHistory.js';
+
 export const MODEL_TRANSACTION_VERSION = 'p8-m4-model-transaction-v2';
+
+// Do not put live project objects into a transaction that leaves the UI.
+const committed = new WeakMap();
 
 const COLLECTIONS = new Set([
   'nodes', 'members', 'links', 'loads', 'stories', 'diaphragms', 'materials', 'sections',
@@ -17,6 +25,9 @@ export function applyModelChangeSet(model, changeSet = {}, options = {}) {
   const inverse = [];
   for (const change of changes) applyChange(next, change, inverse);
   inverse.reverse();
+  if (model.storyModel && model.storyModel.count === model.stories?.length && changes.some((row) => row.collection === 'stories')) {
+    next.storyModel.count = next.stories.length;
+  }
 
   const domainValidation = typeof options.validate === 'function' ? options.validate(next) : { ok: true, errors: [] };
   if (domainValidation?.ok === false) {
@@ -45,6 +56,22 @@ export function applyModelChangeSet(model, changeSet = {}, options = {}) {
 }
 
 export function undoModelTransaction(model, transaction, options = {}) {
+  const blocked = (code) => ({
+    ok: false, changed: false, model, code, errors: [error(code, -1, transaction?.id)],
+  });
+  if (!transaction || !Array.isArray(transaction.inverse)) return blocked('UNDO_EMPTY');
+  if ((options.expectedTransactionId !== undefined && options.expectedTransactionId !== transaction.id)
+    || (options.expectedCommand !== undefined && options.expectedCommand !== transaction.command)) {
+    return blocked('UNDO_TARGET_MISMATCH');
+  }
+  const guard = committed.get(transaction);
+  if (!guard && Object.hasOwn(options, 'session')) return blocked('UNDO_TARGET_MISMATCH');
+  if (guard) {
+    if (guard.model !== model || guard.session !== sessionKey(options.session)) return blocked('PROJECT_CHANGED');
+    if (guard.transaction !== stableHash(transaction)) return blocked('UNDO_TARGET_MISMATCH');
+    if (!matchesUndoModelHash(model, guard.input, stableHash(workflowModelInput(model)))) return blocked('UNDO_STALE');
+    if (!canEditWorkflow(model)) return blocked('WORKFLOW_LOCKED');
+  }
   return applyModelChangeSet(model, {
     id: transaction?.id ? `${transaction.id}:undo` : null,
     name: `Undo ${transaction?.name || 'model change'}`,
@@ -52,17 +79,29 @@ export function undoModelTransaction(model, transaction, options = {}) {
   }, options);
 }
 
-export function commitModelTransaction(target, result) {
+export function commitModelTransaction(target, result, options = {}) {
   if (!result?.ok || !result.model || result.model === target) return false;
+  // Detect a readonly/non-configurable key before deleting the first property.
+  if (!canEditWorkflow(target) || !Object.isExtensible(target)
+    || Object.values(Object.getOwnPropertyDescriptors(target)).some((d) => !d.configurable || !d.writable)) return false;
   const previous = clone(target);
   const next = clone(result.model);
+  const guard = result.transaction && {
+    model: target, session: sessionKey(options.session),
+    input: stableHash(workflowModelInput(next)), transaction: stableHash(result.transaction),
+  };
   try {
     replaceObject(target, next);
+    if (guard) committed.set(result.transaction, guard);
     return true;
   } catch (error) {
     replaceObject(target, previous);
     throw error;
   }
+}
+
+function sessionKey(session) {
+  return JSON.stringify([session?.sessionId ?? null, session?.modelId ?? null]);
 }
 
 export function validateChangeSet(model, changes = []) {
@@ -74,6 +113,7 @@ export function validateChangeSet(model, changes = []) {
       for (const item of model?.[collection] || []) {
         const itemId = String(item?.id || '').trim();
         if (!itemId) errors.push(error('EXISTING_MISSING_ID', -1, collection));
+        else if (item.id !== itemId) errors.push(error('EXISTING_INVALID_ID', -1, collection));
         else if (map.has(itemId)) errors.push(error('EXISTING_DUPLICATE_ID', -1, `${collection}:${itemId}`));
         else map.set(itemId, item);
       }
@@ -102,8 +142,8 @@ export function validateChangeSet(model, changes = []) {
       errors.push(error('MISSING_ID', index, collection));
       return;
     }
-    if (explicitId && valueId && explicitId !== valueId) {
-      errors.push(error('ID_MISMATCH', index, `${explicitId}:${valueId}`));
+    if ([change.id, change.value?.id, change.patch?.id].some((key) => key != null && key !== id)) {
+      errors.push(error('ID_MISMATCH', index, `${collection}:${id}`));
       return;
     }
     if (['add', 'replace'].includes(operation) && (!change.value || typeof change.value !== 'object' || Array.isArray(change.value))) {
@@ -112,6 +152,10 @@ export function validateChangeSet(model, changes = []) {
     }
     const map = rows(collection);
     if (operation === 'add') {
+      if (change.index !== undefined && (!Number.isSafeInteger(change.index) || change.index < 0 || change.index > map.size)) {
+        errors.push(error('BAD_INSERT_INDEX', index, `${collection}:${id}`));
+        return;
+      }
       if (map.has(id)) errors.push(error('DUPLICATE_ID', index, `${collection}:${id}`));
       else map.set(id, { ...change.value, id });
     } else if (!map.has(id)) {
@@ -126,14 +170,16 @@ export function validateChangeSet(model, changes = []) {
 function applyChange(model, change, inverse) {
   model[change.collection] ||= [];
   const rows = model[change.collection];
-  const id = String(change.id || change.value?.id);
-  const index = rows.findIndex((item) => item.id === id);
+  const id = String(change.id || change.value?.id || change.patch?.id);
   if (change.op === 'add') {
-    rows.push({ ...clone(change.value), id });
+    rows.splice(change.index ?? rows.length, 0, { ...clone(change.value), id });
     inverse.push({ op: 'remove', collection: change.collection, id });
-  } else if (change.op === 'remove') {
+    return;
+  }
+  const index = rows.findIndex((item) => item.id === id);
+  if (change.op === 'remove') {
     const [removed] = rows.splice(index, 1);
-    inverse.push({ op: 'add', collection: change.collection, id, value: clone(removed) });
+    inverse.push({ op: 'add', collection: change.collection, id, index, value: clone(removed) });
   } else if (change.op === 'replace') {
     const previous = clone(rows[index]);
     rows[index] = { ...clone(change.value), id };

@@ -1,6 +1,8 @@
 import {selectRcMemberResults} from '../results/designResultSelection.js';
 import { buildDesignWorkflow, renderDesignWorkflowMarkup } from './indexDesignWorkflow.js';
 import { equivalentShellBadge } from '../results/equivalentShellScope.js';
+import { pickIndexResult } from './indexResultVisuals.js';
+import { resolveNativeVisualContext } from './nativeCombo.js';
 
 export const INDEX_RESULTS_PANEL_VERSION = 'm10-index-results-panel';
 
@@ -8,7 +10,8 @@ const TABS = ['summary', 'pdelta', 'modal', 'design'];
 
 export function buildIndexResultViewModel(model, analysis, uiState = {}) {
   const activeTab = TABS.includes(uiState.activeTab) ? uiState.activeTab : 'summary';
-  const activeResult = pickActiveResult(analysis);
+  const { id: resultId, result: activeResult } = pickIndexResult(analysis, uiState.resultId);
+  const single = resultId && !['ENVELOPE', 'ENV', 'PDELTA_ENVELOPE'].includes(resultId);
   const pDelta = buildPDeltaView(analysis, uiState);
   const modal = buildModalView(analysis);
   const design = buildDesignView(model, analysis);
@@ -20,12 +23,13 @@ export function buildIndexResultViewModel(model, analysis, uiState = {}) {
     ok: !!analysis?.ok,
     status: analysisStatus(analysis),
     summary: {
+      resultId,
       metrics: [
         metric('Status', analysisStatus(analysis)),
         metric('Combos', analysis?.combos?.length ?? 0),
-        metric('Max disp.', formatLength((analysis?.envelope?.dmax ?? activeResult?.dmax) || 0)),
-        metric('Max util.', formatRatio(analysis?.design?.summary?.maxUtilization ?? activeResult?.maxRatio)),
-        metric('Governing', governingText(analysis)),
+        metric('Max disp.', activeResult ? formatLength(activeResult.dmax) : '-'),
+        metric('Max util.', formatRatio(single ? activeResult?.maxRatio : analysis?.design?.summary?.maxUtilization ?? activeResult?.maxRatio)),
+        single ? metric('Combination', resultId) : metric('Governing', governingText(analysis)),
         metric('Warnings', analysis?.validation?.warnings?.length ?? 0),
       ],
       memberForces,
@@ -74,6 +78,10 @@ export function installIndexResultsPanel(target, bridge, options = {}) {
     pDeltaStep: 0,
     open: false,
   };
+  const buildView = (model, analysis) => {
+    const visual = resolveNativeVisualContext(target, analysis, state);
+    return buildIndexResultViewModel(model, visual.analysis, visual.options);
+  };
 
   const panel = {
     version: INDEX_RESULTS_PANEL_VERSION,
@@ -81,7 +89,7 @@ export function installIndexResultsPanel(target, bridge, options = {}) {
     toggle,
     state,
     render(analysis = bridge?.getLastResult?.(), model = bridge?.getCurrentModel?.()) {
-      const view = buildIndexResultViewModel(model, analysis, state);
+      const view = buildView(model, analysis);
       dock.innerHTML = renderIndexResultsMarkup(view);
       bindPanelEvents(dock, panel, target);
       updatePanelOpen(dock, toggle, state.open);
@@ -129,7 +137,7 @@ export function installIndexResultsPanel(target, bridge, options = {}) {
     panel.render(result, model);
     return result;
   };
-  bridge.getResultView = () => buildIndexResultViewModel(bridge.getCurrentModel?.(), bridge.getLastResult?.(), state);
+  bridge.getResultView = () => buildView(bridge.getCurrentModel?.(), bridge.getLastResult?.());
   bridge.renderResultsPanel = () => panel.render();
   target.analyzeModel = bridge.analyzeModel;
   target.SStructuresResultsPanel = panel;
@@ -218,7 +226,7 @@ function renderSummary(summary) {
       <div class="sse-grid">
         ${summary.metrics.map(renderMetric).join('')}
       </div>
-      <h4>Member Force Envelope</h4>
+      <h4>Member Forces · ${escapeHtml(summary.resultId || '-')}</h4>
       ${renderTable(['Member', 'Ratio', 'N', 'My', 'Mz'], summary.memberForces.map((row) => [
         row.memberId,
         formatRatio(row.ratio),
@@ -567,20 +575,16 @@ function designRow(check, type) {
 }
 
 function buildMemberForceRows(result) {
-  return Object.values(result?.memberResults || {})
-    .map((item) => ({
-      memberId: item.memberId || item.id || '-',
-      ratio: Number(item.check?.ratio) || 0,
+  return Object.entries(result?.memberResults || {})
+    .map(([id, item]) => ({
+      memberId: item.memberId || item.id || id,
+      ratio: item.check?.ratio ?? null,
       n: item.Nmax,
       my: item.Mymax,
       mz: item.Mzmax,
     }))
     .sort((a, b) => b.ratio - a.ratio)
     .slice(0, 8);
-}
-
-function pickActiveResult(analysis) {
-  return analysis?.pDelta?.envelope || analysis?.envelope || Object.values(analysis?.byCombo || {}).find((result) => result?.ok) || null;
 }
 
 function analysisStatus(analysis) {

@@ -10,6 +10,11 @@ export const AGENT_API_CONTROL_ID = 'agent-api-command-bridge';
 const READ_METHODS = new Set([
   'getSnapshot',
   'getScreenState',
+  'getSelection',
+  'getViewerState',
+  'getDisplayedResult',
+  'getMemberForces',
+  'getLayerState',
   'getCapabilities',
   'getModel',
   'getResults',

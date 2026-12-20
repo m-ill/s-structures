@@ -60,9 +60,24 @@ export function installIndexNativeResultControls(target = globalThis, options = 
       target.draw?.();
       return api.getState();
     },
+    syncSelection(memberId) {
+      state.selectedMemberId = memberId || null;
+      if (memberId) renderMemberResult(target, options.bridge, memberId);
+      else {
+        hideMemberPDeltaDock(target);
+        const detail = doc.getElementById?.('propResult');
+        if (detail?.getAttribute?.('data-member-id')) {
+          if (detail.removeAttribute) detail.removeAttribute('data-member-id');
+          else detail.setAttribute('data-member-id', '');
+          detail.style.display = 'none';
+          detail.innerHTML = '';
+        }
+      }
+    },
     showMemberResult(memberId) {
-      state.selectedMemberId = String(memberId || '').trim() || null;
-      renderMemberResult(target, options.bridge, state.selectedMemberId);
+      const id = String(memberId || '').trim();
+      if (target.SStructuresSelection) target.SStructuresSelection.selectByIds({kind:'frame', ids:id ? [id] : []});
+      else api.syncSelection(id);
       return api.getState();
     },
   };
@@ -231,22 +246,39 @@ function renderMemberResult(target, bridge, memberId) {
   const member = (model?.members || []).find((item) => item.id === memberId);
   const result = pickActiveResult(target, analysis);
   const memberResult = result?.memberResults?.[memberId] || null;
-  const design = selectMemberDesignResult(analysis,memberId,memberResult?.check);
+  const design = analysis && selectMemberDesignResult(analysis,memberId,memberResult?.check);
 
   if (!member || !memberResult) {
-    propResult.innerHTML = `<b>Result</b><br>Member ${escapeHtml(memberId)} has no active result.`;
+    propResult.innerHTML = target.SStructuresNativeRuntime
+      ? '<b>해석 결과 없음</b><br>현재 입력으로 다시 해석하세요.'
+      : `<b>Result</b><br>Member ${escapeHtml(memberId)} has no active result.`;
     hideMemberPDeltaDock(target);
   } else {
     const pDeltaReview = buildMemberPDeltaReview(analysis, memberId);
     renderMemberPDeltaDock(target, pDeltaReview, memberId);
+    const display = target.SStructuresNativeRuntime?.displayedResult && target.SStructuresNativeAgentControls?.getDisplayedResult?.();
+    const ratio = hasPreparedRcResults(analysis) ? design?.utilization
+      : memberResult.check?.ratio ?? memberResult.utilization ?? design?.utilization ?? design?.ratio;
+    const heading = display
+      ? `<b>해석 결과 · ${escapeHtml(display.comboId)}</b>${display.referenceOnly ? ' (참고용)' : ''}`
+      : `<b>Member ${escapeHtml(memberId)} result</b>`;
     propResult.innerHTML = [
-      `<b>Member ${escapeHtml(memberId)} result</b>`,
+      heading,
       `N ${formatNumber(memberResult.Nmax)} kN`,
       `Vy ${formatNumber(memberResult.Vymax)} kN / Vz ${formatNumber(memberResult.Vzmax)} kN`,
       `My ${formatNumber(memberResult.Mymax)} kN-m / Mz ${formatNumber(memberResult.Mzmax)} kN-m`,
-      `d ${formatNumber((memberResult.dmaxM || 0) * 1000)} mm`,
-      `check ${formatRatio(hasPreparedRcResults(analysis)?design?.utilization:design?.utilization ?? design?.ratio ?? memberResult.utilization)}`,
-      `status ${escapeHtml(hasPreparedRcResults(analysis)?design?.status||'NOT_CHECKED':design?.status || memberResult.status || 'OK')}`,
+      `d ${formatNumber(memberResult.dmaxM == null ? NaN : memberResult.dmaxM * 1000)} mm`,
+      ...(display ? [
+        `검정비 ${formatRatio(ratio)}`,
+        ...(Array.isArray(memberResult.end) && memberResult.end.length >= 6 ? [
+          `<b>I단 단부력</b> · kN, kN·m`,
+          `N ${formatNumber(memberResult.end[0])} · Vy ${formatNumber(memberResult.end[1])} · Vz ${formatNumber(memberResult.end[2])}`,
+          `T ${formatNumber(memberResult.end[3])} · My ${formatNumber(memberResult.end[4])} · Mz ${formatNumber(memberResult.end[5])}`,
+        ] : []),
+      ] : [
+        `check ${formatRatio(ratio)}`,
+        `status ${escapeHtml(hasPreparedRcResults(analysis) ? design?.status || 'NOT_CHECKED' : design?.status || memberResult.status || 'NOT_CHECKED')}`,
+      ]),
     ].join('<br>');
   }
 
@@ -259,7 +291,7 @@ function renderMemberResult(target, bridge, memberId) {
 
 function bindLegacyMemberSelectionSync(target, bridge, state) {
   const doc = target?.document;
-  if (!doc?.addEventListener || target.__SStructuresNativeMemberResultSync) return;
+  if (target.SStructuresNativeRuntime?.setSelection || !doc?.addEventListener || target.__SStructuresNativeMemberResultSync) return;
   target.__SStructuresNativeMemberResultSync = true;
   const schedule = () => {
     const run = () => syncLegacyMemberSelection(target, bridge, state);
@@ -294,7 +326,7 @@ function renderMemberPDeltaDock(target, review, memberId, selectedComboId = null
     && unifiedState?.resultAvailable === true
   ) {
     hideMemberPDeltaDock(target);
-    target.SStructuresElasticResultPopup.selectMember(memberId, { open: true });
+    target.SStructuresElasticResultPopup.selectMember(memberId, { open: true, syncSelection: false });
     return null;
   }
   const doc = target?.document;
@@ -501,10 +533,8 @@ function ensureMemberPDeltaStyles(doc) {
 function getAnalysis(target, bridge = target?.SStructuresEngine || null) {
   const model = getCurrentModel(target, bridge);
   if (!model) return null;
-  return bridge?.getLastResult?.()
-    || bridge?.analyzeModel?.(model)
-    || target?.analyzeModel?.(model)
-    || null;
+  if (bridge?.getLastResult) return bridge.getLastResult();
+  return target?.analyzeModel?.(model) || null;
 }
 
 function getCurrentModel(target, bridge = target?.SStructuresEngine || null) {
@@ -517,7 +547,7 @@ function runUiAnalysis(target) {
 
 function pickActiveResult(target, analysis) {
   const active = typeof target?.activeResult === 'function' ? target.activeResult() : null;
-  if (target.SStructuresResultSelection?.getState?.().activeCaseId) return active;
+  if (target.SStructuresNativeRuntime || target.SStructuresResultSelection?.getState?.().activeCaseId) return active;
   return active || analysis?.pDelta?.envelope || analysis?.envelope || Object.values(analysis?.byCombo || {})[0] || null;
 }
 
@@ -747,7 +777,7 @@ function textOf(element) {
 
 function formatNumber(value) {
   const number = Number(value);
-  if (!Number.isFinite(number)) return '0';
+  if (!Number.isFinite(number)) return '-';
   if (Math.abs(number) >= 100) return number.toFixed(0);
   if (Math.abs(number) >= 10) return number.toFixed(1);
   return number.toFixed(3);
@@ -755,7 +785,7 @@ function formatNumber(value) {
 
 function formatPDeltaNumber(value) {
   const number = Number(value);
-  if (!Number.isFinite(number)) return '0';
+  if (!Number.isFinite(number)) return '-';
   const abs = Math.abs(number);
   if (abs > 0 && abs < 0.001) return number.toExponential(2);
   if (abs > 0 && abs < 0.01) return number.toFixed(5);

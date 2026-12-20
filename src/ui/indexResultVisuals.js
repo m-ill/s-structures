@@ -13,7 +13,7 @@ const AXIS = {
 export function buildIndexResultVisuals(model, analysis, options = {}) {
   const nodes = model?.nodes || [];
   const members = model?.members || [];
-  const resultChoice = pickResult(analysis, options.resultId);
+  const resultChoice = pickIndexResult(analysis, options.resultId);
   const result = resultChoice.result;
   const baseNodes = nodes.map((node) => ({
     id: node.id,
@@ -83,15 +83,19 @@ export function summarizeIndexResultVisuals(visuals) {
   };
 }
 
-function pickResult(analysis, resultId) {
+export function pickIndexResult(analysis, resultId) {
   if (!analysis) return { id: null, result: null };
-  if (resultId === 'PDELTA_ENVELOPE') return { id: resultId, result: analysis.pDelta?.envelope || analysis.envelope || null };
-  if (resultId?.startsWith?.('PDELTA:')) {
-    const comboId = resultId.slice('PDELTA:'.length);
-    return { id: resultId, result: analysis.pDelta?.byCombo?.[comboId]?.result || analysis.pDelta?.envelope || analysis.envelope || null };
-  }
-  if (resultId && resultId !== 'ENVELOPE') {
-    return { id: resultId, result: analysis.byCombo?.[resultId] || analysis.envelope || null };
+  if (resultId) {
+    const second = typeof resultId === 'string' && (resultId.startsWith('PDELTA:') || resultId === 'PDELTA_ENVELOPE');
+    const family = second ? analysis.pDelta : analysis;
+    const envelope = ['ENVELOPE', 'ENV', 'PDELTA_ENVELOPE'].includes(resultId);
+    const key = second ? resultId.slice('PDELTA:'.length) : resultId;
+    const entry = Object.hasOwn(family?.byCombo || {}, key) ? family.byCombo[key] : null;
+    const result = envelope ? family?.envelope : second ? entry?.result : entry;
+    if (!result || result.ok === false) {
+      throw Object.assign(new Error('Requested combination has no current result.'), { code: 'COMBINATION_RESULT_UNAVAILABLE' });
+    }
+    return { id: resultId, result };
   }
   if (analysis.pDelta?.envelope) return { id: 'PDELTA_ENVELOPE', result: analysis.pDelta.envelope };
   if (analysis.envelope) return { id: 'ENVELOPE', result: analysis.envelope };

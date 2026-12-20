@@ -6,15 +6,15 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 891,
+  "plannedCount": 896,
   "categoryCounts": {
     "e2e": 15,
     "integration": 51,
     "qualification": 228,
-    "unit": 597
+    "unit": 602
   },
   "executionCounts": {
-    "default": 316,
+    "default": 321,
     "release-long": 575
   },
   "records": [
@@ -47,6 +47,12 @@
       "taxonomy": "qualification",
       "execution": "default",
       "owner": "phase8"
+    },
+    {
+      "file": "tests/geometry-patch.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
     },
     {
       "file": "tests/helpers/fakeAppWindow.mjs",
@@ -409,6 +415,12 @@
       "owner": "legacy-milestones"
     },
     {
+      "file": "tests/member-force-query.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
       "file": "tests/native-agent-branch-receipt.mjs",
       "taxonomy": "unit",
       "execution": "release-long",
@@ -424,6 +436,18 @@
       "file": "tests/native-agent-mcp-cli.mjs",
       "taxonomy": "unit",
       "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/native-combo-selection.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/native-viewer-layers.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
       "owner": "release-verification"
     },
     {
@@ -5338,6 +5362,12 @@
       "file": "verification/tests/phase17/run-case-contract.mjs",
       "taxonomy": "unit",
       "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/viewer-selection.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
       "owner": "release-verification"
     },
     {

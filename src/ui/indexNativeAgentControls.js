@@ -1,3 +1,5 @@
+import { createNativeComboControl } from './nativeCombo.js';
+
 export const INDEX_NATIVE_AGENT_CONTROLS_VERSION = 'm28-native-agent-controls';
 
 export const NATIVE_AGENT_CONTROL_ACTIONS = [
@@ -16,10 +18,13 @@ export function installIndexNativeAgentControls(target = globalThis, options = {
   const state = {
     lastAction: null,
   };
+  const combo = createNativeComboControl(target, options.bridge || target.SStructuresEngine, options.getNativeAnalysis);
 
   const api = {
     version: INDEX_NATIVE_AGENT_CONTROLS_VERSION,
     state,
+    getDisplayedResult: combo.getDisplayedResult,
+    renderCombinationOptions: combo.renderCombinationOptions,
     getState() {
       return buildNativeAgentControlState(target);
     },
@@ -27,7 +32,7 @@ export function installIndexNativeAgentControls(target = globalThis, options = {
       if (!NATIVE_AGENT_CONTROL_ACTIONS.includes(action)) {
         throw new Error(`Unsupported native agent control action: ${action}`);
       }
-      const result = runNativeAgentControlAction(target, options.bridge, action, payload);
+      const result = runNativeAgentControlAction(target, combo, action, payload);
       state.lastAction = {
         action,
         ok: !!result.ok,
@@ -62,10 +67,10 @@ export function buildNativeAgentControlState(target = globalThis) {
   };
 }
 
-function runNativeAgentControlAction(target, bridge, action, payload) {
+function runNativeAgentControlAction(target, combo, action, payload) {
   if (action === 'clickNativeControl') return clickNativeControl(target, payload.id || payload.controlId || payload);
   if (action === 'setNativeResultToggle') return setNativeResultToggle(target, payload.id || payload.result || payload.value, payload.on);
-  if (action === 'setNativeCombo') return setNativeCombo(target, bridge, payload.comboId || payload.id || payload.value);
+  if (action === 'setNativeCombo') return combo.set(payload.comboId ?? payload.id ?? payload.value, payload);
   if (action === 'openNativeLoadCombinations') return clickById(target, 'mLoadCombos', 'load-combinations');
   if (action === 'openNativeDesignReport') return clickById(target, 'mDesignReport', 'design-report');
   if (action === 'runNativeValidation') return clickById(target, 'mValidate', 'validation');
@@ -95,19 +100,6 @@ function setNativeResultToggle(target, id, on) {
     target?.draw?.();
   }
   return { ok: true, resultId, on: desired };
-}
-
-function setNativeCombo(target, bridge, comboId) {
-  const combo = target?.document?.getElementById?.('comboSel');
-  if (!combo) throw new Error('Native combination selector is not available.');
-  combo.value = String(comboId || '');
-  combo.dispatchEvent?.({ type: 'change', target: combo });
-  if (typeof target?.reanalyze === 'function') target.reanalyze(true);
-  return {
-    ok: true,
-    comboId: combo.value,
-    modelAvailable: !!(bridge?.getCurrentModel?.() || (typeof target?.model === 'function' ? target.model() : null)),
-  };
 }
 
 function clickById(target, id, label) {

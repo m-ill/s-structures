@@ -80,8 +80,8 @@ function staticView(model, analysisCase, result, state, base) {
     ['checks', '검정'],
   ], state.view || 'deformed');
   const activeTab = activeTabId(tabs);
-  const memberRows = Object.entries(active?.memberResults || {}).map(([memberId, row]) => ({ memberId, ...row }));
-  const selectedMemberId = validMemberId(state.selectedMemberId, memberRows) || memberRows[0]?.memberId || null;
+  const memberRows = Object.entries(active?.memberResults || {}).map(([memberId, row]) => ({ ...row, memberId }));
+  const selectedMemberId = resolveMemberId(state, memberRows);
   const component = staticComponent(state.component);
   const maxDisplacement = finite(active?.dmax, maxNodeDisplacement(active?.disp || active?.nodeDisplacements));
   const view = {
@@ -112,7 +112,7 @@ function staticView(model, analysisCase, result, state, base) {
     view.tables.push(table('ssElasticStaticDisplacementTable', '절점 변위', ['절점', 'dx', 'dy', 'dz'],
       displacementRows(active?.disp || active?.nodeDisplacements || {}, model).slice(0, 12)));
   } else if (activeTab === 'forces') {
-    view.controls.push(selectControl('member', '부재', selectedMemberId, memberRows.map((row) => [row.memberId, row.memberId])));
+    if (!memberControl(view, memberRows, selectedMemberId, state)) return view;
     view.controls.push(segmentedControl('component', '성분', component, [
       ['N', 'N'], ['Vy', 'Vy'], ['Vz', 'Vz'], ['Tq', 'T'], ['My', 'My'], ['Mz', 'Mz'],
     ]));
@@ -182,15 +182,13 @@ function pDeltaView(model, analysisCase, result, state, base) {
     || pDelta.curves?.members?.find((item) => item.comboId === selectedComboId)
     || null;
   const memberRows = memberGraph?.rows || comboRun?.split?.memberRows || [];
-  const selectedMemberId = validMemberId(state.selectedMemberId, memberRows)
-    || memberRows[0]?.memberId
-    || model.members?.[0]?.id
-    || null;
+  const selectedMemberId = resolveMemberId(state, memberRows);
   const summary = pDelta.summary || {};
   const view = {
     ...base,
     method,
     title: `${analysisCase.name || 'P-Delta'} 결과`,
+    selection: {comboId:selectedComboId, runRecordId:result.runRecordId || null},
     tabs,
     activeTab,
     controls: comboIds.length > 1
@@ -244,8 +242,7 @@ function pDeltaView(model, analysisCase, result, state, base) {
         formatLength(row.secondOrderDrift, model), formatNumber(amplification(row.firstOrderDrift, row.secondOrderDrift), 3),
       ])));
   } else if (activeTab === 'member') {
-    view.controls.push(selectControl('member', '부재', selectedMemberId,
-      memberRows.map((row) => [row.memberId, row.memberId])));
+    if (!memberControl(view, memberRows, selectedMemberId, state)) return view;
     const row = memberRows.find((item) => item.memberId === selectedMemberId) || null;
     view.charts.push(chart('ssElasticPDeltaMemberDriftChart', `${selectedMemberId || '-'} 부재 chord drift`, buildGroupedBarChart([
       {
@@ -800,8 +797,21 @@ function topMagnitudeRows(rows, limit) {
   return [...rows].sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, limit);
 }
 
-function validMemberId(memberId, rows) {
-  return memberId && rows.some((row) => row.memberId === memberId) ? memberId : null;
+function resolveMemberId(state, rows) {
+  if (state.selectedMemberId) return rows.some(r => r.memberId === state.selectedMemberId) ? state.selectedMemberId : null;
+  return state.memberSelectionExplicit ? null : rows[0]?.memberId || null;
+}
+
+function memberControl(view, rows, selected, state) {
+  const options = rows.map(row => [row.memberId, row.memberId]);
+  if (!selected) options.unshift(['', '부재 선택']);
+  view.controls.push(selectControl('member', '부재', selected, options));
+  view.displayedMemberId = selected;
+  if (selected) return true;
+  view.memberError = state.selectedMemberId || state.missingMember ? 'MEMBER_NOT_FOUND' : 'MEMBER_REQUIRED';
+  view.notes.push(view.memberError === 'MEMBER_NOT_FOUND'
+    ? '요청한 부재의 결과가 없습니다. 다른 부재를 선택하세요.' : '선도를 표시할 부재를 선택하세요.');
+  return false;
 }
 
 function staticComponent(value) {

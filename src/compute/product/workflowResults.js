@@ -1,6 +1,7 @@
 import {clearReusedDesignArtifacts} from './reusedAnalysisArtifacts.js';
 import { BudgetMap, createResourceBudget } from '../../core/resourceBudget.js';
 import { boundedResultSlice } from '../../core/boundedResultSlice.js';
+import { memberForceStations } from '../../core/memberForceStations.js';
 import { stableHash } from '../../core/stableHash.js';
 import { sameWorkflowInput, validIdentity } from '../../core/workflowIdentity.js';
 import { analysisRunCanTransferToDesign } from '../../core/analysisRunRecord.js';
@@ -101,6 +102,15 @@ export function createWorkflowResultStore({budget=createResourceBudget()} = {}) 
     getAnalysisSlice(id,identity,query) {
       const row=analyses.get(id);if(!row)return problem('RESULT_REQUIRED');
       return {ok:true,analysisRunId:id,stale:!sameWorkflowInput(row.identity,identity),slice:boundedResultSlice(row.result,query),designTransferAllowed:false};
+    },
+    getMemberForces(id, identity, query) {
+      const row = analyses.get(id);
+      if (!row) return problem('RESULT_REQUIRED');
+      if (!sameWorkflowInput(row.identity, identity)) return problem('STALE_INPUT', { stale: true });
+      if (row.executionStatus !== 'completed') return problem('ANALYSIS_NOT_COMPLETED');
+      if (row.kind !== 'static') return problem('STATIC_RESULT_REQUIRED');
+      const payload = row.result?.payload;
+      return memberForceStations(payload, query, payload?.pDelta?.enabled === true);
     },
     getAnalysisMetadata(id) {
       const row=analyses.get(id);if(!row)return problem('RESULT_REQUIRED');

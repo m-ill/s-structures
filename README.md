@@ -5,7 +5,7 @@
 웹 브라우저에서 3D 골조와 전단벽·슬래브를 모델링하고, **자체 Rust/WebAssembly 수치 엔진**으로 선형·모달·응답스펙트럼·비선형(Pushover / NLTH / MVLEM 전단벽) 해석과 강재·RC 검토까지 한 번에 수행하는 구조해석 프로그램입니다.  
 이제는 웹 화면을 넘어, **Claude Code · Codex · Antigravity 같은 로컬 AI 에이전트가 MCP/CLI로 직접 해석·개구부 벽체 자동 메시·Pier 설계·대안 비교·자동 설계 최적화를 수행하고, 사람은 검증된 공학 영수증(Engineering Receipt)을 보고 승인만 하는 협업 워크플로우**까지 지원합니다.
 
-[**🚀 웹앱 바로 실행**](https://m-ill.github.io/s-structures/index.html) · [**📘 사용 설명서**](https://m-ill.github.io/s-structures/help.html) · [**📊 OpenSees 검증보고서**](https://m-ill.github.io/s-structures/reports/opensees/index.html) · [**🗺️ 인터랙티브 개발맵**](https://m-ill.github.io/s-structures/docs/user-manual/development-map.html)
+[**🚀 웹앱 바로 실행**](https://m-ill.github.io/s-structures/index.html) · [**📘 사용 설명서**](https://m-ill.github.io/s-structures/help.html) · [**📊 OpenSees 검증보고서**](https://m-ill.github.io/s-structures/reports/opensees/index.html) · [**🗺️ 인터랙티브 개발맵**](https://m-ill.github.io/s-structures/docs/user-manual/development-map.html) · [**3D 선택과 해석 결과 연동**](docs/user-manual/VIEWER_INTEGRATION.md)
 
 ---
 

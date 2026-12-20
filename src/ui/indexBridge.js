@@ -1,4 +1,8 @@
 import {installWorkspaceUx} from './workspaceUx.js';
+import { installNativeLayers } from '../viewer/nativeLayers.js';
+import { createGeometryPatchService, GEOMETRY_PATCH_VERSION } from '../modeling/geometryPatchService.js';
+import { readMemberForces } from './memberForceQuery.js';
+import { resolveNativeVisualContext } from './nativeCombo.js';
 import {createNativeCanvasResult} from './nativeCanvasResult.js';
 import {prepareRcSpliceMemberMesh} from '../compute/product/rcSpliceMemberMesh.js';
 import {createRcSpliceExecution} from '../compute/product/rcSpliceExecution.js';
@@ -298,10 +302,17 @@ export function installIndexEngineBridge(target = globalThis) {
       const record=workflowResults.getAnalysisMetadata(analysisRunId);if(!record.ok)return record;
       return workflowResults.getAnalysisSlice(analysisRunId,bridge.getWorkflowInputIdentity({caseId:record.caseId}),query);
     },
+    getMemberForces(input) {
+      target.SStructuresSelection?.checkProject();
+      const session = target.SStructuresSelection?.session();
+      return readMemberForces(bridge, input, { workflowResults, lastResult, lastResultIdentity, session });
+    },
     getResultVisuals(options = {}) {
       const model = bridge.getCurrentModel();
       if (!model) return null;
-      return buildIndexResultVisuals(model, requireLastResult(), options);
+      const visual = resolveNativeVisualContext(target, bridge.getLastResult(), options);
+      if (!visual.analysis) throw Object.assign(new Error('Current analysis result required.'), {code:'RESULT_REQUIRED'});
+      return buildIndexResultVisuals(model, visual.analysis, visual.options);
     },
     getReport(options = {}) { return resultBuilders.getReport(options); },
     getDetailedReport(options = {}) { return resultBuilders.getDetailedReport(options); },
@@ -426,6 +437,7 @@ export function installIndexEngineBridge(target = globalThis) {
       model.analysisCases ||= [];
       const analysisCase = createAnalysisCase(input, model.analysisCases);
       model.analysisCases.push(analysisCase);
+      invalidateInputResults({}, 'analysis-case');
       return analysisCase;
     },
     updateAnalysisCase(id, patch = {}) {
@@ -434,7 +446,9 @@ export function installIndexEngineBridge(target = globalThis) {
       model.analysisCases ||= [];
       const index = model.analysisCases.findIndex((item) => item.id === id);
       if (index < 0) return null;
+      const before = bridge.getWorkflowInputIdentity().inputHash;
       model.analysisCases[index] = normalizeAnalysisCase({ ...model.analysisCases[index], ...patch }, index);
+      if (before !== bridge.getWorkflowInputIdentity().inputHash) invalidateInputResults({}, 'analysis-case');
       return model.analysisCases[index];
     },
     deleteAnalysisCase(id) {
@@ -444,9 +458,7 @@ export function installIndexEngineBridge(target = globalThis) {
       if (index < 0) return null;
       const [removed] = model.analysisCases.splice(index, 1);
       if (target.__SStructuresAnalysisResults) delete target.__SStructuresAnalysisResults[id];
-      if (target.SStructuresResultSelection?.getState?.().activeCaseId === id) {
-        target.SStructuresResultSelection.set({ activeCaseId: null, activeResultId: null, modeOrStep: null }, 'analysis-case-delete');
-      }
+      invalidateInputResults({}, 'analysis-case');
       return removed;
     },
     runAnalysisCase(input = {}) {
@@ -559,6 +571,7 @@ export function installIndexEngineBridge(target = globalThis) {
               if (status) status.textContent = `${analysisCase.name || analysisCase.id} · 해석 완료 · 설계 검토 필요`;
               target.__SStructuresResultRevision = (target.__SStructuresResultRevision || 0) + 1;
               syncNativeCanvas();
+              target.SStructuresSelection?.afterAnalysis();
               target.draw?.();
             }
             target.SStructuresWebMcp?.render?.();
@@ -626,6 +639,8 @@ export function installIndexEngineBridge(target = globalThis) {
             lastResult = null;
             lastResultIdentity = null;
             designInputResultsStale = true;
+            nativeCanvasResult.clear();
+            target.SStructuresSelection?.refreshModel({}, 'nonlinear');
             target.__SStructuresResultRevision = (target.__SStructuresResultRevision || 0) + 1;
             target.SStructuresAnalysisCenter?.refresh?.();
             target.draw?.();
@@ -819,30 +834,89 @@ export function installIndexEngineBridge(target = globalThis) {
   target.analyzeModel = bridge.analyzeModel;
   target.validateModel = bridge.validateModel;
   target.SStructuresEngine = bridge;
-  const unsubscribeNativeCanvas=target.SStructuresResultSelection.subscribe(()=>{syncNativeCanvas();target.draw?.();});
+  const subscribeCanvas = () => target.SStructuresResultSelection.subscribe((next, previous) => {
+    // Changing the highlighted entity must never discard the current legacy solve.
+    if (next.activeCaseId !== previous.activeCaseId || next.activeResultId !== previous.activeResultId
+        || next.selectedComboId !== previous.selectedComboId || next.inputHash !== previous.inputHash) {
+      if (next.activeCaseId || previous.activeCaseId) syncNativeCanvas();
+      target.SStructuresSelection?.syncProperties();
+      target.draw?.();
+    }
+  });
+  let unsubscribeNativeCanvas = subscribeCanvas();
   target.addEventListener?.('pagehide',()=>unsubscribeNativeCanvas?.());
-  const designInputs = createDesignInputService({
+  target.addEventListener?.('pageshow', event => {
+    if (event.persisted) {
+      unsubscribeNativeCanvas = subscribeCanvas();
+      if (target.SStructuresNativeRuntime?.getViewport) bridge.nativeLayers = installNativeLayers(target, bridge);
+    }
+  });
+  bridge.resetModelDisplay = () => {
+    // A different document can have identical input hashes, entity IDs and case IDs.
+    // Retire the previous page's runs, including pending worker publications.
+    elasticReview.dispose();
+    analysisProductService?.resetProject();
+    nonlinearProductService?.resetProject();
+    workflowResults.dispose();
+    sharedPracticalCache.clear();
+    for (const service of [drawingExporter, practicalWorkflow, rcServiceWorkflow, rcSpliceExecution]) {
+      service.dispose();
+      service.resume();
+    }
+    resourceBudget.release('legacy-run-catalog');
+    lastResult = lastResultIdentity = null;
+    resourceBudget.release('native-last-analysis');
+    nativeCanvasResult.clear();
+    target.__SStructuresAnalysisResults = {};
+    target.__SStructuresAnalysisLatestAttempts = {};
+    delete target.__SStructuresAnalysisRunStore;
+    ensurePhase7AnalysisState(target);
+    target.__SStructuresResultRevision = (target.__SStructuresResultRevision || 0) + 1;
+    bridge.clearResultViews();
+    target.SStructuresAgent?.clearResultViews?.();
+  };
+  const inputOptions = {
+    getSession: () => target.SStructuresSelection?.session(),
     budget:resourceBudget,
     getModel: () => bridge.getCurrentModel(),
     getIdentity: model => bridge.getWorkflowInputIdentity({ model }),
-    onCommitted: () => {
-      resourceBudget.release('native-last-analysis');
-      lastResult = null;
-      lastResultIdentity = null;
-      designInputResultsStale = true;
-      nativeCanvasResult.clear();
-      target.__SStructuresResultRevision = (target.__SStructuresResultRevision || 0) + 1;
-      target.SStructuresResultSelection?.set?.({ activeCaseId: null, activeResultId: null, modeOrStep: null }, 'design-input-changed');
-      target.SStructuresPhase13Workspace?.refresh?.();
-      target.SStructuresAnalysisCenter?.refresh?.();
-      target.draw?.();
-      const status = target.document?.getElementById?.('statusTxt');
-      if (status) status.textContent = '설계 입력 변경 · 해석 재실행 필요';
-      const notice = target.document?.getElementById?.('ssDesignInputStale');
-      if (notice) notice.hidden = false;
-      target.SStructuresWebMcp?.render?.();
-    },
+    onCommitted: receipt => invalidateInputResults(receipt, receipt.version === GEOMETRY_PATCH_VERSION ? 'geometry' : 'input'),
+  };
+  function invalidateInputResults(receipt, source) {
+    resourceBudget.release('native-last-analysis');
+    lastResult = null;
+    lastResultIdentity = null;
+    designInputResultsStale = true;
+    nativeCanvasResult.clear();
+    target.__SStructuresResultRevision = (target.__SStructuresResultRevision || 0) + 1;
+    target.SStructuresSelection?.refreshModel(receipt, source);
+    target.SStructuresResultSelection?.set?.({ activeCaseId: null, activeResultId: null, selectedComboId: null, inputHash: null, modeOrStep: null }, 'design-input-changed');
+    target.SStructuresElasticResultPopup?.refresh?.();
+    target.SStructuresResultsPanel?.render?.();
+    target.SStructuresResultVisuals?.render?.();
+    target.SStructuresPhase13Workspace?.refresh?.();
+    target.SStructuresAnalysisCenter?.refresh?.();
+    target.draw?.();
+    const status = target.document?.getElementById?.('statusTxt');
+    if (status) status.textContent = source === 'analysis-case' ? '해석 케이스 변경 · 해석 재실행 필요' : '설계 입력 변경 · 해석 재실행 필요';
+    const notice = target.document?.getElementById?.('ssDesignInputStale');
+    if (notice) notice.hidden = false;
+    target.SStructuresWebMcp?.render?.();
+  }
+  const designInputs = createDesignInputService(inputOptions);
+  const geometry = createGeometryPatchService({
+    ...inputOptions,
+    showPreview: preview => bridge.nativeLayers?.showLayer({
+      owner:'geometry', id:'preview', draftId:preview.id, sessionId:preview.sessionId, modelId:preview.modelId,
+      inputHash:preview.sourceIdentity.inputHash, geometry:preview.geometry,
+    }),
+    retireDraft: id => bridge.nativeLayers?.retireDraft(id),
   });
+  bridge.matchesGeometryDraft = geometry.matchesDraft;
+  bridge.previewGeometryPatch = geometry.preview;
+  bridge.applyGeometryPatch = geometry.apply;
+  bridge.undoGeometryPatch = geometry.undo;
+  bridge.discardGeometryPatch = geometry.discard;
   bridge.getDesignInputContext = designInputs.getContext;
   bridge.previewDesignInputChanges = designInputs.preview;
   bridge.applyDesignInputChanges = designInputs.apply;
@@ -936,7 +1010,7 @@ export function installIndexEngineBridge(target = globalThis) {
     async restoreWorkflowCheckpoint({projectId}={}) {
       assertCheckpointProject(projectId);
       if(checkpointBusy)throw Object.assign(new Error('CHECKPOINT_BUSY'),{code:'CHECKPOINT_BUSY'});
-      if(workflowResults.getResourceState().analyses||workflowResults.getResourceState().designs||designInputs.hasRetainedState()||practicalWorkflow.hasRetainedState()||rcServiceWorkflow.hasRetainedState()||rcSpliceExecution.hasRetainedState()||analysisProductService?.listJobs().some(row=>['running','queued'].includes(row.status)))throw Object.assign(new Error('CHECKPOINT_RESTORE_REQUIRES_EMPTY_RUNTIME'),{code:'CHECKPOINT_RESTORE_REQUIRES_EMPTY_RUNTIME'});
+      if(workflowResults.getResourceState().analyses||workflowResults.getResourceState().designs||designInputs.hasRetainedState()||geometry.hasRetainedState()||practicalWorkflow.hasRetainedState()||rcServiceWorkflow.hasRetainedState()||rcSpliceExecution.hasRetainedState()||analysisProductService?.listJobs().some(row=>['running','queued'].includes(row.status)))throw Object.assign(new Error('CHECKPOINT_RESTORE_REQUIRES_EMPTY_RUNTIME'),{code:'CHECKPOINT_RESTORE_REQUIRES_EMPTY_RUNTIME'});
       checkpointBusy=true;
       const current=bridge.getCurrentModel(),previous=structuredClone(current);
       try {
@@ -951,6 +1025,7 @@ export function installIndexEngineBridge(target = globalThis) {
         checkpoints.releaseRead();
         workflowResults.restoreState(bundle.catalog,{shareImmutable:true});
         sharedPracticalCache.clear();rcServiceWorkflow.restoreState(bundle.rcService);rcSpliceExecution.restoreState(bundle.rcSplice);practicalWorkflow.restoreState(bundle.practical);drawingExporter.resume();
+        target.SStructuresSelection?.replaceModel({restored:true});
         designInputs.restoreState(bundle.inputHistory);
         elasticReview.restoreState(bundle.reports,{shareImmutable:true});
         for(const row of bundle.catalog.analyses) {
@@ -988,6 +1063,8 @@ export function installIndexEngineBridge(target = globalThis) {
       target.__SStructuresAnalysisResults={};target.__SStructuresAnalysisLatestAttempts={};delete target.__SStructuresAnalysisRunStore;
       lastResult=null;lastResultIdentity=null;designInputResultsStale=true;
       nativeCanvasResult.dispose();
+      geometry.dispose();
+      bridge.nativeLayers?.dispose();
       resourceBudget.release('native-last-analysis');resourceBudget.release('legacy-run-catalog');resourceBudget.release('live-model');
       target.SStructuresResultSelection?.reset?.();
       return resourceBudget.snapshot();
@@ -1009,11 +1086,14 @@ export function installIndexEngineBridge(target = globalThis) {
 
   if (target.document) {
     bridge.runtimeAdapter = installIndexRuntimeAdapter(target, { bridge });
+    if (target.SStructuresNativeRuntime?.getViewport) bridge.nativeLayers = installNativeLayers(target, bridge);
     bridge.nativeRibbon = installIndexNativeRibbon(target, { bridge });
     bridge.nativeResultControls = installIndexNativeResultControls(target, { bridge });
     bridge.nativeModeler = installIndexNativeModeler(target, { bridge });
     bridge.nativePersistence = installIndexNativePersistence(target, { bridge });
-    bridge.nativeAgentControls = installIndexNativeAgentControls(target, { bridge });
+    bridge.nativeAgentControls = installIndexNativeAgentControls(target, {
+      bridge, getNativeAnalysis: hash => lastResultIdentity === hash ? lastResult : null,
+    });
     bridge.nativeAdvancedAnalysis = installIndexNativeAdvancedAnalysis(target, { bridge });
     bridge.analysisCenter = installIndexAnalysisCenter(target, { bridge });
     bridge.elasticSetupWorkflow = installElasticSetupWorkflow(target, { bridge });

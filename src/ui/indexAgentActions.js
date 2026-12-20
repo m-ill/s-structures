@@ -158,9 +158,12 @@ function executeModelingActionCore(model, state, action, payload) {
 }
 
 export function summarizeAgentModelState(model, state) {
+  // Snapshot reads must not add collections or invalidate an approved preview.
+  model = {...model};
   ensureCollections(model);
   return {
     selection: summarizeSelection(model, state?.selection),
+    selectionItems: structuredClone(state?.selectionItems || []),
     entities: {
       nodeIds: model.nodes.map((node) => node.id),
       memberIds: model.members.map((member) => member.id),
@@ -934,6 +937,7 @@ function findEntity(model, type, id) {
     loadCase: model.loadCases,
     loadCombination: model.loadCombinations,
     constraint: model.constraints || [],
+    wall: model.walls, plate: model.plates, slab: model.slabs, shell: model.shells, panel: model.slabPanels,
   }[type];
   return collection?.find((item) => item.id === id) || null;
 }

@@ -168,11 +168,13 @@ function replaceLiveModel(target, bridge, nextModel) {
   const previous = cloneJson(current);
   try {
     replaceObject(current, migrated);
+    target.SStructuresSelection?.replaceModel();
     const analysis = typeof target?.reanalyze === 'function' ? target.reanalyze(true) : null;
     if (analysis?.ok === false) throw new Error('Reanalysis rejected the restored model.');
     return current;
   } catch (cause) {
     replaceObject(current, previous);
+    target.SStructuresSelection?.replaceModel();
     const error = new Error(`Native persistence commit failed; live model was restored. ${cause?.message || ''}`.trim());
     error.code = 'NATIVE_PERSISTENCE_ROLLBACK';
     error.cause = cause;

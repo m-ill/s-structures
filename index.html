@@ -108,8 +108,8 @@ button{cursor:pointer;}
 #canvasWrap{flex:1; position:relative; overflow:hidden; background:#eef3f9;}
 canvas{position:absolute; left:0; top:0; touch-action:none;}
 /* ---------- properties panel ---------- */
-#propPanel{position:absolute; right:14px; top:14px; width:242px; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 4px 16px rgba(0,30,60,.15); padding:12px; display:none; font-size:12px;}
-#propPanel h3{font-size:13px; color:var(--dku); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;}
+#propPanel{position:absolute; overflow:auto; max-height:calc(100% - 24px); overscroll-behavior:contain; right:14px; top:14px; width:242px; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 4px 16px rgba(0,30,60,.15); padding:12px; display:none; font-size:12px;}
+#propPanel h3{position:sticky; top:-12px; background:#fff; z-index:1; padding:5px 0; overflow-wrap:anywhere; font-size:13px; color:var(--dku); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;}
 #propPanel h3 button{border:none; background:none; font-size:14px; color:#999;}
 .prop-row{display:flex; align-items:center; margin-bottom:6px; gap:6px;}
 .prop-row label{width:78px; color:#567; font-size:11.5px;}
@@ -464,15 +464,55 @@ document.addEventListener('contextmenu',function(e){e.preventDefault();});docume
   var nativeReanalyze=reanalyze;
   var nativeActiveResult=activeResult;
   var nativeDraw=draw;
+  // Preserve the editor's handle, load, node and frame priority. Only an
+  // otherwise empty pick can resolve a wall or plate at the same location.
+  var pendingPick=null;
+  function withAreaPick(pick){
+    return function(x,y){
+      var point={x:x,y:y};
+      pendingPick=point;
+      try {return pick.apply(this,arguments)||!!point.hit;}
+      finally {pendingPick=null;}
+    };
+  }
+  if(typeof tapSelect==='function')window.tapSelect=withAreaPick(tapSelect);
+  if(typeof startSelectDrag==='function')window.startSelectDrag=withAreaPick(startSelectDrag);
   window.SStructuresNativeRuntime={
     model:function(){return nativeModel();},
-    reanalyze:function(force){return nativeReanalyze(force);},
+    reanalyze:function(force){
+      window.SStructuresSelection?.checkProject();
+      var result=nativeReanalyze(force);
+      if(ST.result?.comboId && !window.SStructuresResultSelection?.getState()?.activeCaseId)
+        ST.activeCombo=ST.result.comboId;
+      window.SStructuresSelection?.afterAnalysis();
+      return result;
+    },
     activeResult:function(){return nativeActiveResult();},
-    draw:function(){return nativeDraw();},
+    activeComboId:function(){return ST.activeCombo;},
+    displayedResult:function(){return ST.result;},
+    getViewport:function(){
+      return {width:CW,height:CH,dpr:devicePixelRatio,camera:ST.cam,focal:FOCAL,
+        basis:camBasis(),project:project,clip:projClip,comboId:ST.activeCombo};
+    },
+    draw:function(){
+      window.SStructuresSelection?.observe(ST.sel,ST.multi,pendingPick);
+      nativeDraw();
+      window.SStructuresViewerLayers?.render();
+      window.SStructuresSelection?.drawExtras();
+    },
+    setSelection:function(single,multi){
+      ST.sel=single;
+      ST.multi=multi;
+      if(single)showProps();
+      else if(multi)showMultiPanel();
+      else hideProps();
+    },
     clearAnalysisView:function(){ST.analysis=null;ST.result=null;ST.design=null;},
     publishAnalysisView:function(analysis,result,comboId){
       ST.analysis=analysis;ST.result=result;ST.design=null;ST.activeCombo=comboId;
-      updateComboSel();
+      if(window.SStructuresNativeAgentControls?.renderCombinationOptions)
+        window.SStructuresNativeAgentControls.renderCombinationOptions(analysis,comboId);
+      else updateComboSel();
     }
   };
   window.model=window.SStructuresNativeRuntime.model;

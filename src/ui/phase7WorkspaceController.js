@@ -16,7 +16,7 @@ import {
 export const PHASE7_WORKSPACE_CONTROLLER_VERSION = 'p7-m3-workspace-controller-v1';
 
 export const PHASE7_DEFAULT_PANEL_DEFINITIONS = Object.freeze([
-  panelDefinition('properties', 'propPanel', 'h3', { defaultWidth: 280, defaultHeight: 320, minWidth: 220, minHeight: 150, maxWidth: 480, maxHeight: 720 }),
+  panelDefinition('properties', 'propPanel', 'h3', { defaultWidth: 280, defaultHeight: 680, minWidth: 220, minHeight: 150, maxWidth: 480, maxHeight: 720 }),
   panelDefinition('analysis-center', 'ssAnalysisCenter', '.ss-ac-header', { defaultWidth: 380, defaultHeight: 520, minWidth: 300, minHeight: 240, maxWidth: 620, maxHeight: 720, allowPanelHandle: false }),
   panelDefinition('results', 'engineResultsDock', '.sse-head', { defaultWidth: 400, defaultHeight: 520, minWidth: 300, minHeight: 220, maxWidth: 720, maxHeight: 760 }),
   panelDefinition('pushover', 'enginePushoverPanel', '.sse-head', { defaultWidth: 400, defaultHeight: 520, minWidth: 300, minHeight: 220, maxWidth: 720, maxHeight: 760 }),
@@ -60,6 +60,12 @@ export function createPhase7WorkspaceController(target = globalThis, options = {
       const existing = registry.get(id);
       const definition = { ...(existing?.definition || {}), ...panelOptions, id };
       const boundsElement = definition.boundsElement || doc.getElementById?.('main') || null;
+      // The hidden form has a zero DOM rect until the first selection. Seed it
+      // opposite the editing palette, without overriding a saved placement.
+      if (id === 'properties' && !existing && !element.style.left && !workspace.panels?.[id]?.rect) {
+        const width = boundsElement?.getBoundingClientRect?.().width;
+        if (width > definition.defaultWidth) element.style.left = (width - definition.defaultWidth - 8) + 'px';
+      }
       const floating = installFloatingPanel(target, element, {
         allowPanelHandle: definition.allowPanelHandle !== false,
         boundsElement,

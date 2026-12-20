@@ -41,6 +41,7 @@ export function createAnalysisProductService(options = {}) {
     exportTelemetry,
     subscribe,
     wait,
+    resetProject,
     dispose,
     createCase(input = {}) {
       return requireNonlinearTool('createCase')({ ...input, model: resolveModel(input) });
@@ -337,20 +338,29 @@ export function createAnalysisProductService(options = {}) {
 
   async function wait(jobId) {
     const id = String(jobId);
-    if (delegated.has(id) && nonlinear?.wait) await nonlinear.wait(id);
-    else {
-      const job = requireInternalJob(id);
-      if (job.promise) await job.promise;
-    }
+    const owner = delegated.has(id) ? delegated : jobs;
+    const job = owner === delegated ? delegated.get(id) : requireInternalJob(id);
+    if (owner === delegated) await nonlinear?.wait?.(id);
+    else if (job.promise) await job.promise;
+    if (owner.get(id) !== job) throw productError('PRODUCT_ANALYSIS_JOB_NOT_FOUND', 'The analysis project changed.');
     return getStatus(id);
+  }
+
+  function resetProject() {
+    // Keep the UI subscriptions and worker queue, but retire previous jobs.
+    for (const job of jobs.values()) {
+      job.status = 'cancelled';
+      job.controller?.abort();
+    }
+    jobs.clear();
+    delegated.clear();
   }
 
   function dispose() {
     disposed = true;
     unsubscribeNonlinear();
-    for (const job of jobs.values()) job.controller?.abort();
     subscribers.clear();
-    jobs.clear();delegated.clear();
+    resetProject();
   }
 
   async function executeInternal(job) {
@@ -393,7 +403,7 @@ export function createAnalysisProductService(options = {}) {
         if(publication?.result && publication?.catalogOwnsResult){job.result=publication.result;job.resultOwnedByCatalog=true;}
         job.publication = {runRecordId:publication?.record?.id||publication?.result?.runRecordId||null};
       }
-      emit(snapshotInternal(job), job.status);
+      if (jobs.get(job.id) === job) emit(snapshotInternal(job), job.status);
     } catch (error) {
       if (disposed || job.status === 'cancelled' || job.controller.signal.aborted) return;
       job.status = 'failed';
@@ -410,7 +420,7 @@ export function createAnalysisProductService(options = {}) {
       emit(snapshotInternal(job), 'failed');
     } finally {
       if(job.status==='completed'){job.model=null;job.input={};}
-      if(!disposed&&jobs.has(job.id))jobs.refresh(job.id);
+      if (!disposed && jobs.get(job.id) === job) jobs.refresh(job.id);
     }
   }
 

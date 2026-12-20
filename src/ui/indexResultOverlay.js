@@ -1,3 +1,4 @@
+import { resolveNativeVisualContext } from './nativeCombo.js';
 import { buildIndexResultVisuals } from './indexResultVisuals.js';
 
 export const INDEX_RESULT_OVERLAY_VERSION = 'm18-result-overlay';
@@ -137,7 +138,8 @@ export function installIndexResultOverlay(target, bridge, options = {}) {
     },
     render(analysis = bridge?.getLastResult?.(), model = bridge?.getCurrentModel?.()) {
       resizeOverlayCanvas(canvas, host);
-      const visuals = model ? buildIndexResultVisuals(model, analysis || bridge?.analyzeModel?.(model), state) : null;
+      const context = resolveNativeVisualContext(target, analysis, state);
+      const visuals = model ? buildIndexResultVisuals(model, context.analysis, context.options) : null;
       overlay.scene = buildIndexOverlayScene(visuals, state, {
         width: canvas.width / (target.devicePixelRatio || 1),
         height: canvas.height / (target.devicePixelRatio || 1),

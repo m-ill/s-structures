@@ -2,6 +2,7 @@ import {
   executeModelingAction,
   ensureAgentState,
   summarizeAgentModelState,
+  summarizeSelection,
 } from './indexAgentActions.js';
 import {
   commitModelTransaction,
@@ -208,7 +209,7 @@ function runNativeModelerAction(target, bridge, state, action, payload) {
   const tool = action === 'nativeSetSupport'
     ? supportTool(payload.support || payload.value)
     : TOOL_FOR_ACTION[action];
-  if (tool) state.lastTool = selectNativeTool(target, tool);
+  if (tool && !(action === 'nativeSelectMember' && target.SStructuresNativeRuntime)) state.lastTool = selectNativeTool(target, tool);
 
   let result;
   if (action === 'nativeClearPage') result = clearNativePage(model, target);
@@ -238,6 +239,7 @@ function runPhase7NativeModelerCommand(target, bridge, state, command, payload =
   const model = getCurrentModel(target, bridge);
   if (!model) throw new Error('Current UI model is not available.');
   const options = payload && typeof payload === 'object' ? { ...payload, ...(payload.options || {}) } : {};
+  options.session = target.SStructuresSelection?.session();
   const libraryKind = phase7LibraryKind(payload);
   const definition = phase7DefinitionPayload(payload);
   let result;
@@ -248,7 +250,7 @@ function runPhase7NativeModelerCommand(target, bridge, state, command, payload =
     rememberPhase7Preview(state, command, result);
   } else if (command === 'createLibraryDefinition') {
     result = createPhase7LibraryDefinition(model, libraryKind, definition, options);
-    result = commitPhase7Transaction(target, bridge, state, result);
+    result = commitPhase7Transaction(target, bridge, state, result, command);
   } else if (command === 'cloneLibraryDefinition') {
     result = clonePhase7LibraryDefinition(
       model,
@@ -257,12 +259,12 @@ function runPhase7NativeModelerCommand(target, bridge, state, command, payload =
       definition,
       options,
     );
-    result = commitPhase7Transaction(target, bridge, state, result);
+    result = commitPhase7Transaction(target, bridge, state, result, command);
   } else if (command === 'getLibraryUsage') result = buildPhase7LibraryUsage(model);
   else if (command === 'validateLibraryReferences') result = validatePhase7LibraryReferences(model, options);
   else if (command === 'assignLibraryToMembers') {
     result = assignPhase7LibraryToMembers(model, options);
-    result = commitPhase7Transaction(target, bridge, state, result);
+    result = commitPhase7Transaction(target, bridge, state, result, command);
   } else if (command === 'exportLibrary') result = exportPhase7Library(model, options);
   else if (command === 'previewLibraryImport') {
     const input = phase7ImportPayload(payload);
@@ -272,7 +274,7 @@ function runPhase7NativeModelerCommand(target, bridge, state, command, payload =
     const supplied = phase7ImportPayload(payload);
     const input = payload.preview || supplied || phase7PreviewFor(state, 'previewLibraryImport');
     result = applyPhase7LibraryImport(model, input, options);
-    result = commitPhase7Transaction(target, bridge, state, result);
+    result = commitPhase7Transaction(target, bridge, state, result, command);
   } else if (command === 'previewGridStory') {
     result = previewPhase7GridStory(model, payload.input || payload.gridStory || payload, options);
     rememberPhase7Preview(state, command, result);
@@ -280,14 +282,14 @@ function runPhase7NativeModelerCommand(target, bridge, state, command, payload =
     const supplied = payload.input || payload.gridStory || (!phase7PayloadIsEmpty(payload) ? payload : null);
     const input = payload.preview || supplied || phase7PreviewFor(state, 'previewGridStory');
     result = applyPhase7GridStory(model, input, options);
-    result = commitPhase7Transaction(target, bridge, state, result);
+    result = commitPhase7Transaction(target, bridge, state, result, command);
   } else if (command === 'previewCopyStory') {
     result = previewPhase7CopyStory(model, options);
     rememberPhase7Preview(state, command, result);
   } else if (command === 'applyCopyStory') {
     const input = payload.preview || (!phase7PayloadIsEmpty(payload) ? options : null) || phase7PreviewFor(state, 'previewCopyStory');
     result = applyPhase7CopyStory(model, input, options);
-    result = commitPhase7Transaction(target, bridge, state, result);
+    result = commitPhase7Transaction(target, bridge, state, result, command);
   } else if (command === 'selectMembersByFilter') {
     result = selectPhase7ModelEntities(model, { ...options, type: 'member' });
     syncPhase7Selection(target, state, result);
@@ -301,29 +303,30 @@ function runPhase7NativeModelerCommand(target, bridge, state, command, payload =
   } else if (command === 'applyModelRepairs') {
     const input = payload.preview || (!phase7PayloadIsEmpty(payload) ? options : null) || phase7PreviewFor(state, 'previewModelRepairs');
     result = applyPhase7ModelRepairs(model, input, options);
-    result = commitPhase7Transaction(target, bridge, state, result);
+    result = commitPhase7Transaction(target, bridge, state, result, command);
   } else if (command === 'upsertFoundationProperty') {
     result = upsertFoundationPropertyTransaction(model, payload.property || payload, options);
-    result = commitPhase7Transaction(target, bridge, state, result);
+    result = commitPhase7Transaction(target, bridge, state, result, command);
   } else if (command === 'assignMemberFoundation') {
     result = assignFoundationTransaction(model, payload, options);
-    result = commitPhase7Transaction(target, bridge, state, result);
+    result = commitPhase7Transaction(target, bridge, state, result, command);
   } else if (command === 'removeMemberFoundation') {
     result = removeFoundationTransaction(model, payload, options);
-    result = commitPhase7Transaction(target, bridge, state, result);
+    result = commitPhase7Transaction(target, bridge, state, result, command);
   } else if (command === 'deleteFoundationProperty') {
     result = deleteFoundationPropertyTransaction(model, payload, options);
-    result = commitPhase7Transaction(target, bridge, state, result);
-  } else if (command === 'undoModelChange') result = undoPhase7Transaction(target, bridge, state, model);
+    result = commitPhase7Transaction(target, bridge, state, result, command);
+  } else if (command === 'undoModelChange') result = undoPhase7Transaction(target, bridge, state, model, payload);
   else throw new Error(`Unsupported Phase 7 native modeler command: ${command}`);
 
   return result;
 }
 
-function commitPhase7Transaction(target, bridge, state, result) {
+function commitPhase7Transaction(target, bridge, state, result, command) {
   if (!result?.ok || !result.changed) return result;
   const model = getCurrentModel(target, bridge);
-  if (!commitModelTransaction(model, result)) {
+  if (result.transaction) result.transaction.command = command;
+  if (!commitModelTransaction(model, result, {session:target.SStructuresSelection?.session()})) {
     return { ok: false, changed: false, model, errors: ['model-transaction-commit-failed'] };
   }
   state.transactionHistory.push(result.transaction);
@@ -334,11 +337,15 @@ function commitPhase7Transaction(target, bridge, state, result) {
   return { ...result, model, committed: true, undoDepth: state.transactionHistory.length };
 }
 
-function undoPhase7Transaction(target, bridge, state, model) {
+function undoPhase7Transaction(target, bridge, state, model, payload) {
   const transaction = state.transactionHistory[state.transactionHistory.length - 1];
   if (!transaction) return { ok: false, changed: false, model, errors: ['undo-history-empty'] };
-  const result = undoModelTransaction(model, transaction);
-  if (!result.ok || !commitModelTransaction(model, result)) return result;
+  const session = target.SStructuresSelection?.session();
+  const result = undoModelTransaction(model, transaction, {
+    session, expectedCommand:payload.expectedCommand, expectedTransactionId:payload.expectedTransactionId,
+  });
+  if (!result.ok) return result;
+  if (!commitModelTransaction(model, result, {session})) return {ok:false, changed:false, errors:['model-transaction-commit-failed']};
   state.transactionHistory.pop();
   bridge?.markAnalysisCasesStale?.('phase7-model-transaction-undo');
   runUiAnalysis(target);
@@ -353,6 +360,10 @@ function undoPhase7Transaction(target, bridge, state, model) {
 }
 
 function syncPhase7Selection(target, state, result) {
+  if (target.SStructuresSelection) {
+    target.SStructuresSelection.selectByIds({kind:result.type, ids:result.ids, source:'native-modeler'});
+    return;
+  }
   const key = result.type === 'node' ? 'nodeIds' : 'memberIds';
   state.selection[key] = [...result.ids];
   const otherKey = result.type === 'node' ? 'memberIds' : 'nodeIds';
@@ -605,6 +616,10 @@ function moveNativeNode(model, target, payload) {
 function selectNativeMember(model, target, payload) {
   const id = payload.memberId || payload.id;
   const state = ensureAgentState(target);
+  if (target.SStructuresSelection) {
+    target.SStructuresSelection.selectByIds({...payload, items:[{kind:'frame', id}], source:'native-modeler'});
+    return {changed:false, tool:'smove', selection:summarizeSelection(model, state.selection)};
+  }
   const result = executeModelingAction(model, state, 'selectEntity', { type: 'member', id });
   target.SStructuresNativeResultControls?.showMemberResult?.(id);
   return { ...result, changed: false, tool: 'smove' };
@@ -967,6 +982,7 @@ function readSpringInputs(doc) {
 
 function runUiAnalysis(target) {
   if (typeof target?.reanalyze === 'function') target.reanalyze(true);
+  if (!target.SStructuresNativeRuntime?.setSelection) target.SStructuresSelection?.refreshModel();
 }
 
 function getCurrentModel(target, bridge = target?.SStructuresEngine || null) {

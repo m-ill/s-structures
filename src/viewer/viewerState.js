@@ -15,8 +15,23 @@ export function getViewerState(host = {}) {
   return clone(state);
 }
 
+export function setViewerSelection(host, selection) {
+  const state = ensureViewerState(host);
+  state.selection = selection ? clone(selection) : null;
+  state.updatedAt = new Date().toISOString();
+}
+
 export function setViewerSlice(host = {}, payload = {}) {
   const state = ensureViewerState(host);
+  const hidden = {};
+  for (const key of ['hiddenNodeIds','hiddenMemberIds']) {
+    if (!(key in payload)) continue;
+    if (!Array.isArray(payload[key]) || !payload[key].every(id => typeof id === 'string' && id.length > 0)) {
+      throw new TypeError('Expected an array of IDs for ' + key);
+    }
+    hidden[key] = [...new Set(payload[key])];
+  }
+  Object.assign(state, hidden);
   state.slice = normalizeSlice({ ...state.slice, ...payload });
   state.updatedAt = payload.updatedAt || new Date().toISOString();
   return clone(state);

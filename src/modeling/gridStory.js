@@ -1,4 +1,5 @@
 import { applyModelChangeSet } from './transaction.js';
+import { changeIds, coincidentNodes } from './geometryImpact.js';
 
 export const GRID_STORY_MODEL_VERSION = 'p7-m3-grid-story-v1';
 
@@ -90,7 +91,12 @@ export function planGridStoryModel(input = {}) {
 
 export function gridStoryChangeSet(model, plan, options = {}) {
   if (!plan?.ok) return { ok: false, errors: plan?.errors || ['invalid-plan'], changes: [] };
+  if (options.mode !== undefined && !['append', 'replace'].includes(options.mode)) {
+    return { ok: false, errors: [{ code: 'INVALID_GRID_MODE' }], changes: [] };
+  }
   const replace = options.mode !== 'append';
+  const conflicts = coincidentNodes(replace ? [] : model.nodes || [], plan.nodes);
+  if (conflicts.length) return { ok: false, errors: conflicts, changes: [] };
   const changes = [];
   if (replace) {
     const nodeIds = new Set((model.nodes || []).map((item) => item.id));
@@ -111,6 +117,8 @@ export function gridStoryChangeSet(model, plan, options = {}) {
     ok: true,
     id: options.id || 'grid-story-apply',
     name: options.name || 'Apply grid and stories',
+    mode: replace ? 'replace' : 'append',
+    deleted: changeIds(changes, 'remove'),
     changes,
     preview: summarizePreview(changes),
   };
@@ -132,6 +140,9 @@ export function planCopyStory(model, options = {}) {
   }
   const sourceElevation = storyElevation(source);
   const sourceNodes = (model.nodes || []).filter((node) => Math.abs(Number(node.z) - sourceElevation) <= 1e-9);
+  if (!Number.isFinite(sourceElevation) || !sourceNodes.length) {
+    return { ok: false, errors: [{ code: 'SOURCE_STORY_NODES_REQUIRED' }], changes: [] };
+  }
   const sourceNodeIds = new Set(sourceNodes.map((node) => node.id));
   const map = new Map(sourceNodes.map((node) => [node.id, `${node.id}@${safe(targetId)}`]));
   const changes = sourceNodes.map((node) => ({
@@ -139,6 +150,8 @@ export function planCopyStory(model, options = {}) {
       ...node, id: map.get(node.id), z: targetElevation, support: null, storyId: targetId, origin: 'story-copy',
     },
   }));
+  const conflicts = coincidentNodes(model.nodes || [], changes.map((change) => change.value));
+  if (conflicts.length) return { ok: false, errors: conflicts, changes: [] };
   const copiedMemberIds = new Map();
   if (options.includeMembers !== false) {
     for (const row of model.members || []) {
@@ -162,6 +175,8 @@ export function planCopyStory(model, options = {}) {
     }
   }
   const story = { ...source, id: targetId, name: options.targetName || targetId, elevation: targetElevation, z: targetElevation, height: targetElevation - sourceElevation };
+  if (source.nodeIds) story.nodeIds = [...map.values()];
+  if (source.topZ != null) Object.assign(story, { topZ: targetElevation, baseZ: sourceElevation });
   changes.push({ op: 'add', collection: 'stories', id: targetId, value: story });
   return { ok: true, id: `copy-story:${sourceId}:${targetId}`, name: `Copy story ${sourceId} to ${targetId}`, changes, preview: summarizePreview(changes) };
 }
@@ -169,13 +184,13 @@ export function planCopyStory(model, options = {}) {
 function normalizeAxes(values, prefix) {
   return (Array.isArray(values) ? values : []).map((item, index) => typeof item === 'number'
     ? { label: `${prefix}${index + 1}`, coordinate: item }
-    : { label: String(item.label || `${prefix}${index + 1}`), coordinate: Number(item.coordinate ?? item.position) });
+    : { label: String(item?.label || `${prefix}${index + 1}`), coordinate: Number(item?.coordinate ?? item?.position ?? NaN) });
 }
 
 function normalizeLevels(values) {
   return (Array.isArray(values) ? values : []).map((item, index) => typeof item === 'number'
     ? { id: `L${index}`, name: `L${index}`, elevation: item, support: index === 0 ? 'fixed' : null }
-    : { ...item, id: String(item.id || `L${index}`), elevation: Number(item.elevation ?? item.z), support: item.support ?? (index === 0 ? 'fixed' : null) });
+    : { ...item, id: String(item?.id || `L${index}`), elevation: Number(item?.elevation ?? item?.z ?? NaN), support: item?.support ?? (index === 0 ? 'fixed' : null) });
 }
 
 function normalizeRoleDefaults(input = {}) {
@@ -203,6 +218,6 @@ function summarizePreview(changes) {
   }, {});
 }
 
-function storyElevation(story) { return Number(story.elevation ?? story.z); }
+function storyElevation(story) { return Number(story.elevation ?? story.z ?? story.topZ); }
 function safe(value) { return String(value).trim().replace(/[^A-Za-z0-9_.:-]+/g, '_'); }
 function strictlyIncreasing(values) { return values.every((value, index) => Number.isFinite(value) && (!index || value > values[index - 1])); }

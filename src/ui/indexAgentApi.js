@@ -28,6 +28,8 @@ import { buildPhase3PracticeValidationReview } from '../platform/phase3PracticeV
 import { buildPhase3PointCloudValidationReview } from '../platform/phase3PointCloudValidationReview.js';
 import { getLibraryItem as getCoreLibraryItem, listLibrary as listCoreLibrary, upsertMaterial as upsertCoreMaterial, upsertSection as upsertCoreSection } from '../materials/libraryEdit.js';
 import { buildLibraryAudit } from '../materials/registry.js';
+import { installIndexSelection } from './indexSelection.js';
+import { resolveNativeVisualContext } from './nativeCombo.js';
 import { getViewerState as getCoreViewerState, setViewerSlice as setCoreViewerSlice } from '../viewer/viewerState.js';
 import { buildPhase10ProductIntegrationContract, buildPhase10ReleaseGate } from '../platform/phase10ReleaseReadiness.js';
 import { analyzeLegacyUiSnapshot, runLegacyUiPushover } from '../compute/product/legacyUiCompatibility.js';
@@ -156,8 +158,25 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
     }
     return reportExport;
   };
+  const selection = installIndexSelection(target, () => api.getWorkflowInputIdentity().inputHash);
+  const layerAction = (name, input) => target.SStructuresViewerLayers?.[name]?.(input) || {ok:false, code:'VIEWER_UNAVAILABLE'};
   const api = {
     version: bridgeVersion,
+    getSelection: selection.getSelection,
+    selectByIds: selection.selectByIds,
+    clearSelection(input = {}) { return selection.selectByIds({...input,items:[]}); },
+    getDisplayedResult() { return target.SStructuresNativeAgentControls?.getDisplayedResult?.() || null; },
+    getMemberForces(input) { return bridge?.getMemberForces?.(input) || {ok:false,code:'RESULT_REQUIRED',designTransferAllowed:false}; },
+    getLayerState(input) { return layerAction('getLayerState', input); },
+    showLayer(input) { return layerAction('showLayer', input); },
+    clearLayer(input) { return layerAction('clearLayer', input); },
+    fitToModel(input) { return layerAction('fitToModel', input); },
+    fitToSelection(input) { return layerAction('fitToSelection', input); },
+    setModelOnlyMode(input) { return layerAction('setModelOnlyMode', input); },
+    previewGeometryPatch(input) { return bridge?.previewGeometryPatch?.(input) || {ok:false,code:'GEOMETRY_UNAVAILABLE'}; },
+    applyGeometryPatch(input) { return bridge?.applyGeometryPatch?.(input) || {ok:false,code:'GEOMETRY_UNAVAILABLE'}; },
+    undoGeometryPatch(input) { return bridge?.undoGeometryPatch?.(input) || {ok:false,code:'GEOMETRY_UNAVAILABLE'}; },
+    discardGeometryPatch(input) { return bridge?.discardGeometryPatch?.(input) || {ok:false,code:'GEOMETRY_UNAVAILABLE'}; },
     planElasticWorkflow(input) { return bridge.planElasticWorkflow(input); },
     runElasticWorkflow(input) { return bridge.runElasticWorkflow(input); },
     planDesignReview(input) { return bridge.planDesignReview(input); },
@@ -188,14 +207,17 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
       const current = getCurrentModel(target);
       if (!current) throw new Error('Current UI model is not available.');
       replaceObject(current, migrateToV3(nextModel));
+      standaloneResult = standaloneIdentity = null;
+      selection.replaceModel();
       runUiAnalysis(target);
       return api.getSnapshot();
     },
     getSnapshot() {
       const model = getCurrentModel(target);
       const analysis = model ? readAnalysis() : null;
-      const resultView = buildIndexResultViewModel(model, analysis, target.SStructuresResultsPanel?.state || {});
-      const resultVisuals = model ? buildIndexResultVisuals(model, analysis, target.SStructuresResultVisuals?.state || {}) : null;
+      const visual = resolveNativeVisualContext(target, analysis, target.SStructuresResultVisuals?.state || {});
+      const resultView = buildIndexResultViewModel(model, visual.analysis, {...target.SStructuresResultsPanel?.state, resultId:visual.options.resultId});
+      const resultVisuals = model ? buildIndexResultVisuals(model, visual.analysis, visual.options) : null;
       const agentState = ensureAgentState(target);
       return buildAgentSnapshot(target, {
         version: bridgeVersion,
@@ -210,6 +232,7 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
       return cloneJson(buildAgentScreenState(target));
     },
     getViewerState() {
+      selection.checkProject();
       return cloneJson(getCoreViewerState(target));
     },
     getResults() {
@@ -218,16 +241,16 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
     },
     getResultView() {
       const model = getCurrentModel(target);
-      return cloneJson(buildIndexResultViewModel(
-        model,
-        model ? getAnalysis(model) : null,
-        target.SStructuresResultsPanel?.state || {},
-      ));
+      const visual = resolveNativeVisualContext(target, readAnalysis(), target.SStructuresResultsPanel?.state || {});
+      if (!visual.analysis) throw Object.assign(new Error('Current analysis result required.'), {code:'RESULT_REQUIRED'});
+      return cloneJson(buildIndexResultViewModel(model, visual.analysis, visual.options));
     },
     getResultVisuals(options = {}) {
       const model = getCurrentModel(target);
       if (!model) return null;
-      return cloneJson(buildIndexResultVisuals(model, getAnalysis(model), options));
+      const visual = resolveNativeVisualContext(target, readAnalysis(), options);
+      if (!visual.analysis) throw Object.assign(new Error('Current analysis result required.'), {code:'RESULT_REQUIRED'});
+      return cloneJson(buildIndexResultVisuals(model, visual.analysis, visual.options));
     },
     getReport(options = {}) { return resultBuilders.getReport(options); },
     getDetailedReport(options = {}) { return resultBuilders.getDetailedReport(options); },
@@ -436,7 +459,9 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
       return cloneJson(result);
     },
     setViewerSlice(payload = {}) {
-      return cloneJson(setCoreViewerSlice(target, payload));
+      const state = setCoreViewerSlice(target, payload);
+      target.draw?.();
+      return cloneJson(state);
     },
     getElasticExpansionTrace(options = {}) { return resultBuilders.getElasticExpansionTrace(options); },
     getWallSlabEquivalentTrace(options = {}) { return resultBuilders.getWallSlabEquivalentTrace(options); },
@@ -499,8 +524,10 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
       const model = getCurrentModel(target);
       if (!model) throw new Error('Current UI model is not available.');
       model.analysisCases ||= [];
+      if (bridge?.addAnalysisCase) return cloneJson(bridge.addAnalysisCase(input));
       const analysisCase = createAnalysisCase(input, model.analysisCases);
       model.analysisCases.push(analysisCase);
+      selection.refreshModel({},'analysis-case');
       return cloneJson(analysisCase);
     },
     updateAnalysisCase(id, patch = {}) {
@@ -509,7 +536,9 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
       model.analysisCases ||= [];
       const index = model.analysisCases.findIndex((item) => item.id === id);
       if (index < 0) throw new Error(`Analysis case not found: ${id}`);
+      if (bridge?.updateAnalysisCase) return cloneJson(bridge.updateAnalysisCase(id, patch));
       model.analysisCases[index] = normalizeAnalysisCase({ ...model.analysisCases[index], ...patch }, index);
+      selection.refreshModel({},'analysis-case');
       return cloneJson(model.analysisCases[index]);
     },
     deleteAnalysisCase(id) {
@@ -518,8 +547,10 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
       model.analysisCases ||= [];
       const index = model.analysisCases.findIndex((item) => item.id === id);
       if (index < 0) throw new Error(`Analysis case not found: ${id}`);
+      if (bridge?.deleteAnalysisCase) return cloneJson(bridge.deleteAnalysisCase(id));
       const [removed] = model.analysisCases.splice(index, 1);
       if (target.__SStructuresAnalysisResults) delete target.__SStructuresAnalysisResults[id];
+      selection.refreshModel({},'analysis-case');
       target.SStructuresAnalysisCenter?.refresh?.();
       return cloneJson(removed);
     },
@@ -701,6 +732,27 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
     },
     execute(action, payload = {}) {
       switch (action) {
+        case 'getSelection':
+        case 'selectByIds':
+        case 'getDisplayedResult':
+        case 'getMemberForces':
+        case 'getLayerState':
+        case 'showLayer':
+        case 'clearLayer':
+        case 'fitToModel':
+        case 'fitToSelection':
+        case 'setModelOnlyMode':
+        case 'previewGeometryPatch':
+        case 'applyGeometryPatch':
+        case 'undoGeometryPatch':
+        case 'discardGeometryPatch':
+          return api[action](payload);
+        case 'selectEntity':
+        case 'clearSelection': {
+          selection.selectByIds({...payload, items:action === 'clearSelection' ? [] : [payload]});
+          const snapshot = api.getSnapshot();
+          return {...snapshot, actionResult:{changed:false, selection:snapshot.agent.selection}};
+        }
         case 'runAnalysis':
           return api.runAnalysis();
         case 'setModel':
@@ -1202,10 +1254,8 @@ function focusEntity(target, payload, api) {
   const model = getCurrentModel(target);
   const entity = getEntity(model, type, id);
   if (!entity) throw new Error(`Cannot focus missing ${type}: ${id}`);
-  const state = ensureAgentState(target);
-  state.selection = { type, id };
+  api.selectByIds({...payload, items:[{type,id}]});
   target.SStructuresResultVisuals?.focusEntity?.(type, id);
-  if (type === 'member') target.SStructuresNativeResultControls?.showMemberResult?.(id);
   return api.getSnapshot();
 }
 
@@ -1318,6 +1368,7 @@ function runUiAnalysis(target) {
   target.SStructuresAnalysisCenter?.refresh?.();
   target.SStructuresPhase13Workspace?.refresh?.();
   if (typeof target?.reanalyze === 'function') target.reanalyze(true);
+  if (!target.SStructuresNativeRuntime?.setSelection) target.SStructuresSelection?.afterAnalysis();
 }
 
 function getCurrentModel(target) {
@@ -1423,6 +1474,8 @@ function uniqueCombinationId(baseId, usedIds) {
 function getEntity(model, type, id) {
   const collection = {
     node: model?.nodes,
+    frame: model?.members, wall: model?.walls, plate: model?.plates, slab: model?.slabs,
+    panel: model?.slabPanels, shell: model?.shells,
     member: model?.members,
     load: model?.loads,
     loadCase: model?.loadCases,

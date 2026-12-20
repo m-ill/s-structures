@@ -29,10 +29,18 @@ snapshot = target.SStructuresAgent.execute('setNativeResultToggle', { id: 'M', o
 assert.equal(snapshot.nativeControlResult.on, false);
 assert.equal(document.querySelector('[data-res="M"]').classList.contains('on'), false);
 
+const solvesBefore = counters.reanalyze;
 snapshot = target.SStructuresAgent.execute('setNativeCombo', { comboId: 'SLS1' });
 assert.equal(snapshot.nativeControlResult.comboId, 'SLS1');
 assert.equal(snapshot.runtime.activeCombination.value, 'SLS1');
-assert.ok(counters.reanalyze >= 2);
+assert.equal(snapshot.nativeControlResult.inputHash, bridge.getWorkflowInputIdentity().inputHash);
+assert.equal(snapshot.nativeControlResult.resultId, 'SLS1');
+assert.equal(snapshot.nativeControlResult.referenceOnly, true);
+assert.equal(snapshot.nativeControlResult.designTransferAllowed, false);
+assert.equal(counters.reanalyze, solvesBefore, 'switching results is not a solver operation');
+assert.throws(() => target.SStructuresAgent.execute('setNativeCombo', { comboId: 'missing' }),
+  { code: 'COMBINATION_NOT_FOUND' });
+assert.equal(document.getElementById('comboSel').value, 'SLS1');
 
 snapshot = target.SStructuresAgent.execute('openNativeLoadCombinations');
 assert.equal(snapshot.nativeControlResult.controlId, 'mLoadCombos');

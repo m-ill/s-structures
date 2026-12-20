@@ -31,6 +31,8 @@ export function installElasticResultPopup(target = globalThis, options = {}) {
     open: false,
     selectedCaseId: initialSelection.activeCaseId || null,
     selectedMemberId: initialSelection.selectedEntity?.type === 'member' ? initialSelection.selectedEntity.id : null,
+    memberSelectionExplicit: !!initialSelection.selectedEntity,
+    missingMember: false,
     selectedComboId: null,
     direction: initialSelection.response || null,
     component: initialSelection.component || 'Mz',
@@ -90,8 +92,19 @@ export function installElasticResultPopup(target = globalThis, options = {}) {
       renderPopup(target, bridge, selectionStore, state, root, api);
       return api.getState();
     },
+    clearMember() {
+      if (state.memberSelectionExplicit && !state.selectedMemberId && !state.missingMember) return;
+      state.memberSelectionExplicit = true;
+      state.selectedMemberId = null;
+      state.missingMember = false;
+      renderPopup(target, bridge, selectionStore, state, root, api);
+    },
     selectMember(memberId, input = {}) {
-      state.selectedMemberId = String(memberId || '').trim() || null;
+      const requested = String(memberId ?? '').trim();
+      const member = bridge.getCurrentModel?.()?.members?.find(row => row.id === requested);
+      state.memberSelectionExplicit = true;
+      state.missingMember = !!requested && !member;
+      state.selectedMemberId = member?.id || null;
       if (input.syncSelection !== false) {
         selectionStore?.selectEntity?.('member', state.selectedMemberId, 'elastic-result-popup');
       }
@@ -116,7 +129,10 @@ export function installElasticResultPopup(target = globalThis, options = {}) {
         selectedCaseId: context.analysisCase?.id || null,
         selectedResultId: context.result?.runRecordId || null,
         selectedMemberId: state.selectedMemberId,
-        selectedComboId: state.selectedComboId,
+        displayedMemberId: state.latestView?.displayedMemberId || null,
+        ok: !state.missingMember && !state.latestView?.memberError,
+        code: state.missingMember ? 'MEMBER_NOT_FOUND' : state.latestView?.memberError || null,
+        selectedComboId: state.selectedComboId || state.latestView?.selection?.comboId || null,
         direction: state.direction,
         component: state.component,
         staticResponse: state.staticResponse,
@@ -141,8 +157,12 @@ export function installElasticResultPopup(target = globalThis, options = {}) {
     if (next.modeOrStep != null) state.modeOrStep = Math.max(0, Math.trunc(Number(next.modeOrStep) || 0));
     if (next.response) state.direction = next.response;
     if (next.component) state.component = next.component;
+    if (next.selectedEntity || _previous?.selectedEntity) {
+      state.memberSelectionExplicit = true;
+      state.missingMember = false;
+      state.selectedMemberId = next.selectedEntity?.type === 'member' ? next.selectedEntity.id : null;
+    }
     if (next.selectedEntity?.type === 'member') {
-      state.selectedMemberId = next.selectedEntity.id;
       if (currentViewKey(target, bridge, state) === 'pdelta') {
         state.viewByKind.pdelta = 'member';
         if (['native-modeler', 'native-member-selection'].includes(source)) state.open = true;
@@ -175,13 +195,19 @@ function renderPopup(target, bridge, selectionStore, state, root, api) {
   const selection = selectionStore?.getState?.() || {};
   const view = buildElasticResultViewModel(context.model, context.analysisCase, context.result, {
     view: state.viewByKind[viewKey],
-    selectedMemberId: state.selectedMemberId || (selection.selectedEntity?.type === 'member' ? selection.selectedEntity.id : null),
+    selectedMemberId: state.selectedMemberId,
+    memberSelectionExplicit: state.memberSelectionExplicit,
+    missingMember: state.missingMember,
     selectedComboId: state.selectedComboId,
     direction: state.direction || selection.response,
     component: state.component || selection.component,
     staticResponse: state.staticResponse,
     modeOrStep: state.modeOrStep,
   });
+  if (view.memberError === 'MEMBER_NOT_FOUND') {
+    state.selectedMemberId = null;
+    state.missingMember = true;
+  }
   state.latestView = view;
   clearChildren(root);
   root.classList?.toggle?.('is-open', state.open);

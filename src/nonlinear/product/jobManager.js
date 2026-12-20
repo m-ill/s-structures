@@ -294,8 +294,7 @@ export function createNonlinearProductService(options = {}) {
       if (job.promise) await job.promise;
       return snapshot(job);
     },
-    dispose() {
-      disposed = true;
+    resetProject() {
       for (const job of jobs.values()) {
         if (ACTIVE_STATUSES.has(job.status)) {
           api.cancel(job.id);
@@ -304,14 +303,19 @@ export function createNonlinearProductService(options = {}) {
         }
         job.runtimeDispose?.();
       }
-      subscribers.clear();jobs.clear();
+      jobs.clear();
+    },
+    dispose() {
+      disposed = true;
+      api.resetProject();
+      subscribers.clear();
     },
   };
 
   return api;
 
   async function executeJob(job, model, input) {
-    if (job.status === 'paused' || job.status === 'cancelled') return;
+    if (disposed || jobs.get(job.id) !== job || job.status === 'paused' || job.status === 'cancelled') return;
     job.status = 'running';
     job.startedAt = iso(now(options));
     job.progress = 0;
@@ -430,7 +434,7 @@ export function createNonlinearProductService(options = {}) {
   }
 
   async function finishWithResult(job, model, resultInput) {
-    if (disposed) return;
+    if (disposed || jobs.get(job.id) !== job) return;
     const result = resultInput?.payload ? clone(resultInput) : wrapResult(job, resultInput);
     Object.assign(result, resolveProductQualification({engineId:job.analysisCase.engineId,ok:result.ok===true,
       modelHash:job.modelHash,settingsHash:job.settingsHash,buildIdentity:job.buildIdentity}));
@@ -475,11 +479,11 @@ export function createNonlinearProductService(options = {}) {
         job.publication = { ok: false, code: error?.code || 'NONLINEAR_RESULT_PUBLICATION_FAILED', message: error?.message || String(error) };
       }
     }
-    emit(job, job.status);
+    if (!disposed && jobs.get(job.id) === job) emit(job, job.status);
   }
 
   function finishWithError(job, error) {
-    if(disposed)return;
+    if (disposed || jobs.get(job.id) !== job) return;
     if(error?.code?.includes('BUDGET')){job.result=null;job.latestCheckpoint=null;jobs.refresh(job.id);}
     if (job.timeout) error = serviceError('NONLINEAR_TIME_BUDGET_EXCEEDED', 'Analysis exceeded its execution time budget.');
     if (job.desiredAction === 'pause' || error instanceof WorkerRunCancelledError && job.desiredAction === 'pause') {
@@ -506,7 +510,7 @@ export function createNonlinearProductService(options = {}) {
   }
 
   function handleProgress(job, progress = {}) {
-    if (disposed || !progress || typeof progress !== 'object') return;
+    if (disposed || jobs.get(job.id) !== job || !progress || typeof progress !== 'object') return;
     if (progress.type === 'checkpoint' && progress.checkpoint) {
       job.latestCheckpoint = clone(progress.checkpoint);
       job.latestCheckpointMeta = checkpointMeta(progress.checkpoint);
