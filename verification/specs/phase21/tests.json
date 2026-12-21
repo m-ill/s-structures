@@ -1,5 +1,5 @@
 {
-  "version": "p21-m6-tests-v8",
+  "version": "p21-m6-tests-v9",
   "scope": "Phase21 M0-M6 contract and inherited regression; actual browser and release gates separately evidenced",
   "tests": [
     "tests/p21-m5-resource-recovery.mjs",
@@ -131,7 +131,16 @@
     "tests/p21-current-progress.mjs",
     "tests/p21-current-progress-worker.mjs",
     "tests/p21-current-publication.mjs",
-    "tests/p21-current-checkpoint.mjs"
+    "tests/p21-current-checkpoint.mjs",
+    "tests/p21-current-review-admission.mjs",
+    "tests/p25-m9-checkpoint-failure-history.mjs",
+    "tests/p21-current-medium-browser.mjs",
+    "tests/p21-current-pilot.mjs",
+    "tests/p22-focused.mjs",
+    "tests/p25-m6-coupled-candidate-checkpoint.mjs",
+    "tests/p25-m7-rc-policy-checkpoint.mjs",
+    "tests/p25-m7-rc-splice-checkpoint.mjs",
+    "tests/p25-m7-review-worker.mjs"
   ],
   "testTimeoutMs": {
     "tests/p8-m5-production-pushover.mjs": 900000,

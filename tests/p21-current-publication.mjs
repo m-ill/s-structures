@@ -6,7 +6,7 @@ import {createWorkflowResultStore} from '../src/compute/product/workflowResults.
 import {PRACTICAL_DESIGN_LIMITS, reviewFitsBudget} from '../src/metadata/practicalDesignLimits.js';
 import {createResourceBudget} from '../src/core/resourceBudget.js';
 import {recordPhase7AnalysisAttempt} from '../src/ui/phase7AnalysisRecords.js';
-import {reviewPdfPreflight} from '../src/report/phase22/browserReviewPdf.js';
+import {reviewPdfLines, reviewPdfPreflight} from '../src/report/phase22/browserReviewPdf.js';
 import {p9M1CantileverModel} from './helpers/p9M1Fixture.mjs';
 
 const shared = {label:'한글😀'.repeat(1030), n:1.25, empty:NaN, optional:undefined};
@@ -70,6 +70,17 @@ assert.equal(reviewFitsBudget(39, 20, [1]), false);
 assert.equal(reviewFitsBudget(39, 1, [-1]), false);
 const report = n => ({snapshot:{designReview:{checks:new Array(n)}}});
 assert.equal(reviewPdfPreflight(report(1)).ready, true);
+assert.equal(reviewPdfPreflight(report(4796)).ready, true);
+assert.equal(reviewPdfPreflight(report(4797)).code, 'PDF_PAGE_LIMIT');
 assert.equal(reviewPdfPreflight(report(4801)).code, 'PDF_PAGE_LIMIT');
-assert.deepEqual(reviewPdfPreflight(report(15984)), {ready:false, minimumPages:1332, maxPages:400, code:'PDF_PAGE_LIMIT'});
+const nearLimit = report(4796);
+Object.assign(nearLimit.snapshot, {project:{id:'example'},analysis:{}});
+Object.assign(nearLimit.snapshot.designReview, {summary:{practical:{}}, inputIdentity:{},
+  sourceAnalysisRunIds:['S'], messages:[{code:'I'}], limitations:['L'], ruleSources:[{}]});
+const headings = structuredClone(nearLimit);
+headings.snapshot.designReview.checks = [];
+assert.equal([...reviewPdfLines(headings)].length, 18);
+assert.equal(reviewPdfPreflight(nearLimit).minimumPages, 401);
+assert.equal(reviewPdfPreflight(nearLimit).ready, false);
+assert.deepEqual(reviewPdfPreflight(report(15984)), {ready:false, minimumPages:1333, maxPages:400, code:'PDF_PAGE_LIMIT'});
 console.log('PASS publication integrity, abort, catalog rollback, 20-source bounds and oversized PDF preflight');

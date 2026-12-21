@@ -12,9 +12,14 @@ const FIRST_LINE = 80, LAST_LINE = 785, LEADING = 15;
 // This lower bound can reject impossible exports before allocating fonts and
 // page commands. Actual pagination and the file size cap remain authoritative.
 export function reviewPdfPreflight(report) {
-  const count = report.snapshot?.designReview?.checks?.length || 0;
+  const review = report.snapshot?.designReview || {};
+  // The fixed titles, source identifiers and notes also consume at least one
+  // line each. Keep this count in sync with reviewPdfLines (covered by tests).
+  const lines = 13 + (review.summary?.practical ? 1 : 0) + 4 * (review.checks?.length || 0)
+    + (review.sourceAnalysisRunIds?.length || 0) + (review.messages?.length || 0)
+    + (review.limitations?.length || 0) + (review.ruleSources?.length || 0);
   const linesPerPage = Math.floor((LAST_LINE - FIRST_LINE) / LEADING) + 1;
-  const minimumPages = Math.ceil(count * 4 / linesPerPage);
+  const minimumPages = Math.ceil(lines / linesPerPage);
   return {ready: minimumPages <= MAX_REVIEW_PAGES, minimumPages, maxPages: MAX_REVIEW_PAGES,
     code: minimumPages > MAX_REVIEW_PAGES ? 'PDF_PAGE_LIMIT' : null};
 }

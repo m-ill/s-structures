@@ -26,7 +26,12 @@ export function checkpointStagingBytes(bundle) {
 
 // Count serialized characters before allocating the JSON string. Aliases count
 // each time they occur in JSON; only ancestor cycles are rejected.
-export function checkpointJsonLength(value,stack=new Set(),arrayItem=false) {
+export function checkpointJsonLength(value, stack = new Set(), arrayItem = false, decoded = null) {
+  // A JSON round trip expands shared references. Estimate the decoded tree
+  // during this walk, before allocating the encoded string or parsing a copy.
+  if (decoded && (value === null || typeof value !== 'object')) {
+    decoded.bytes += retainedBytes(value, stack);
+  }
   if(value===null)return 4;
   const type=typeof value;
   if(type==='string') {
@@ -45,11 +50,27 @@ export function checkpointJsonLength(value,stack=new Set(),arrayItem=false) {
   if(type==='boolean')return value?4:5;
   if(['undefined','function','symbol'].includes(type))return arrayItem?4:undefined;
   if(type==='bigint')throw failure('CHECKPOINT_JSON_INVALID');
-  if(typeof value.toJSON==='function')return checkpointJsonLength(value.toJSON(),stack,arrayItem);
   if(stack.has(value))throw failure('CHECKPOINT_JSON_CYCLE');
+  if (typeof value.toJSON === 'function') {
+    stack.add(value);
+    const size = checkpointJsonLength(value.toJSON(), stack, arrayItem, decoded);
+    stack.delete(value);
+    return size;
+  }
+  if (decoded) decoded.bytes += 64;
   stack.add(value);let n=2,count=0;
-  if(Array.isArray(value))for(let i=0;i<value.length;i++){n+=checkpointJsonLength(value[i],stack,true)+(count++?1:0);}
-  else for(const key of Object.keys(value)){const size=checkpointJsonLength(value[key],stack);if(size!==undefined)n+=checkpointJsonLength(key)+1+size+(count++?1:0);}
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      if (decoded) decoded.bytes += retainedBytes(String(i), stack);
+      n += checkpointJsonLength(value[i], stack, true, decoded) + (count++ ? 1 : 0);
+    }
+  } else for (const key of Object.keys(value)) {
+    const size = checkpointJsonLength(value[key], stack, false, decoded);
+    if (size !== undefined) {
+      if (decoded) decoded.bytes += retainedBytes(key, stack);
+      n += checkpointJsonLength(key) + 1 + size + (count++ ? 1 : 0);
+    }
+  }
   stack.delete(value);return n;
 }
 function segmentsFor(bundle) {
@@ -91,7 +112,20 @@ function partitionRows(rows) {
           let size = 2;
           while (to < value.length) {
             const n = checkpointJsonLength(value[to], new Set(), true);
-            if (to !== from && size + n + 1 > PART_CHARS) break;
+            if (n + 2 > PART_CHARS) {
+              // A single entry cannot be an oversized "part". Switch this
+              // array to indexed paths and recursively partition that entry.
+              result.length = first;
+              if (path.length >= MAX_PATH || first + value.length > MAX_SEGMENTS) {
+                throw failure('CHECKPOINT_SEGMENT_LIMIT');
+              }
+              for (let i = 0; i < value.length; i++) {
+                const child = value[i], length = checkpointJsonLength(child);
+                split([...path, i], length === undefined ? null : child, length ?? 4);
+              }
+              return;
+            }
+            if (size + n + (to > from ? 1 : 0) > PART_CHARS) break;
             size += n + (to > from ? 1 : 0);
             to++;
           }
@@ -120,13 +154,20 @@ function validateSegments(manifest) {
   const invalid = () => { throw failure('CHECKPOINT_MANIFEST_INVALID'); };
   if (!Array.isArray(manifest.segments) || manifest.segments.length > MAX_SEGMENTS) invalid();
   const paths = new Set(), keys = new Set();
-  let pending = null;
+  let pending = null, generation;
   for (const s of manifest.segments) {
     if (typeof s?.key !== 'string' || !s.key.startsWith('p21:segment:') || keys.has(s.key)
       || !Array.isArray(s.path) || !s.path.length || s.path.length > (v3 ? MAX_PATH : 5)
       || s.path.some(p => UNSAFE_KEYS.has(p) || !(typeof p === 'string' || Number.isSafeInteger(p) && p >= 0))
       || !Number.isSafeInteger(s.characters) || s.characters < 0
       || !Number.isSafeInteger(s.retainedBytes) || s.retainedBytes < 0) invalid();
+    if (v3 && s.characters > PART_CHARS) invalid();
+    let ref;
+    try { ref = JSON.parse(s.key.slice('p21:segment:'.length)); } catch { invalid(); }
+    if (!Array.isArray(ref) || ref.length !== 3 || ref[0] !== manifest.projectId ||
+        typeof ref[1] !== 'string' || !ref[1] || ref[2] !== keys.size) invalid();
+    generation ??= ref[1];
+    if (ref[1] !== generation) invalid();
     keys.add(s.key);
     const path = JSON.stringify(s.path);
     if (!pending && paths.has(path)) invalid();
@@ -184,14 +225,26 @@ export function createWorkflowCheckpointRepository({indexedDB=globalThis.indexed
       tx.onerror=tx.onabort=()=>reject(failure('CHECKPOINT_STORAGE_TRANSACTION_FAILED'));
     });}finally{db.close();}
   }
-  async function header(projectId){
-    const saved=await get(projectId);
+  function decodeHeader(saved, projectId) {
     if(!saved)throw failure('CHECKPOINT_NOT_FOUND');
     if(!(saved.version===LEGACY||segmented(saved.version))||typeof saved.content!=='string'||sha256(saved.content)!==saved.sha256)throw failure('CHECKPOINT_HASH_MISMATCH');
     const manifest=JSON.parse(saved.content);
     if(manifest.version!==saved.version||manifest.projectId!==projectId)throw failure('CHECKPOINT_IDENTITY_MISMATCH');
     if (segmented(saved.version)) validateSegments(manifest);
     return {saved,manifest};
+  }
+  async function header(projectId) {
+    return decodeHeader(await get(projectId), projectId);
+  }
+  function previousSegments(previous, projectId) {
+    if (!segmented(previous?.version)) return [];
+    // A fresh save can recover from a broken header hash. Never trust that
+    // header to name deletion targets outside this project's generation.
+    let manifest;
+    try { manifest = JSON.parse(previous.content); } catch { return []; }
+    if (manifest?.projectId !== projectId || manifest.version !== previous.version) return [];
+    validateSegments(manifest);
+    return manifest.segments;
   }
   async function segment(s,parse=false){
     reserve(s.characters*12+s.retainedBytes+4096);
@@ -212,23 +265,33 @@ export function createWorkflowCheckpointRepository({indexedDB=globalThis.indexed
     const bundle={version:WORKFLOW_CHECKPOINT_VERSION,projectId,catalog:{version:manifest.catalogVersion,analyses:[],designs:[]},reports:[]};let retained=4096;
     try{
       for(const s of manifest.segments){
-        retained+=s.retainedBytes;budget?.reserve(readOwner,retained);
-        const value=await segment(s,true);
-        attachSegment(bundle,s,value);
+        budget?.reserve(readOwner, retained + s.retainedBytes);
+        const value = await segment(s, true);
+        // Older v2 writers counted shared objects just once. Reconcile each
+        // parsed segment before loading the next, and count the final wrappers.
+        retained += Math.max(s.retainedBytes, retainedBytes(value));
+        budget?.reserve(readOwner, retained);
+        attachSegment(bundle, s, value);
       }
+      budget?.reserve(readOwner, Math.max(retained, retainedBytes(bundle)));
       return {bundle,sha256:saved.sha256,byteLength:manifest.byteLength,savedAt:saved.savedAt};
     }catch(error){budget?.release(readOwner);throw error;}
   }
   async function save(projectId,bundle){
     if(typeof projectId!=='string'||!projectId.trim())throw failure('PROJECT_ID_REQUIRED');
+    if (projectId.startsWith('p21:segment:[')) throw failure('CHECKPOINT_PROJECT_ID_RESERVED');
     const generation=globalThis.crypto?.randomUUID?.()||sha256(JSON.stringify({time:Date.now(),random:Math.random()})),savedAt=new Date().toISOString();
     const {rows, partitioned} = partitionRows(segmentsFor(bundle));
     const version = partitioned ? PARTITIONED_CHECKPOINT_VERSION : WORKFLOW_CHECKPOINT_VERSION;
     const manifest={version,projectId,catalogVersion:bundle.catalog.version,segments:[],byteLength:0,designRunIds:bundle.reports.map(([id])=>id),interruptedJobs:bundle.interruptedJobs||[]};
     function encode(row,index){
-      const characters=row.characters ?? checkpointJsonLength(row.value),retained=retainedBytes(row.value);
+      const decoded = {bytes:0};
+      const characters = checkpointJsonLength(row.value, new Set(), false, decoded);
+      if (!Number.isSafeInteger(characters) || characters > PART_CHARS) throw failure('CHECKPOINT_SEGMENT_LIMIT');
+      const retained = decoded.bytes;
       reserve(characters*12+retained+4096);
       const content=JSON.stringify(row.value),key=`p21:segment:${JSON.stringify([projectId,generation,index])}`;
+      if (content.length !== characters) throw failure('CHECKPOINT_JSON_INVALID');
       const part = row.kind ? {kind:row.kind,part:row.part,parts:row.parts} : {};
       manifest.segments.push({key,path:row.path,sha256:sha256(content),characters,retainedBytes:retained,...part});
       manifest.byteLength+=new TextEncoder().encode(content).byteLength;
@@ -238,7 +301,7 @@ export function createWorkflowCheckpointRepository({indexedDB=globalThis.indexed
     let saved;
     if(storage){
       // Test adapters publish the manifest last. Production uses one atomic IDB transaction.
-      const previous=await storage.get(projectId);
+      const previous=previousSegments(await storage.get(projectId), projectId);
       const staged = [];
       try {
         for (let i = 0; i < rows.length; i++) {
@@ -253,7 +316,7 @@ export function createWorkflowCheckpointRepository({indexedDB=globalThis.indexed
         if (storage.delete) for (const key of staged) await storage.delete(key);
         throw error;
       } finally { release(); }
-      if(segmented(previous?.version)&&storage.delete)for(const s of JSON.parse(previous.content).segments)await storage.delete(s.key);
+      if(storage.delete) for(const s of previous) await storage.delete(s.key);
     }else{
       const db=await database();
       try{await new Promise((resolve,reject)=>{
@@ -261,7 +324,7 @@ export function createWorkflowCheckpointRepository({indexedDB=globalThis.indexed
         tx.oncomplete=resolve;tx.onerror=()=>{};tx.onabort=()=>reject(cause||failure('CHECKPOINT_STORAGE_TRANSACTION_ABORTED'));
         const previous=store.get(projectId);
         previous.onsuccess=()=>{
-          try{if(segmented(previous.result?.version))for(const s of JSON.parse(previous.result.content).segments)store.delete(s.key);next();}
+          try{for(const s of previousSegments(previous.result, projectId))store.delete(s.key);next();}
           catch(error){cause=error;tx.abort();}
         };
         function next(){

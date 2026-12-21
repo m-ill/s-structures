@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createResourceBudget} from '../src/core/resourceBudget.js';
+import {createResourceBudget, retainedBytes} from '../src/core/resourceBudget.js';
 import {sha256} from '../src/core/stableHash.js';
 import {
   createWorkflowCheckpointRepository, PARTITIONED_CHECKPOINT_VERSION, WORKFLOW_CHECKPOINT_VERSION,
@@ -71,4 +71,53 @@ rows.set('case', saved);
 await repo.save('case', small);
 assert.equal(rows.size, before.length);
 assert.equal(budget.snapshot().totalBytes, 0);
-console.log('PASS v2/v3 checkpoint round trip, late-part corruption, staged cleanup, failed overwrite, bounded I/O');
+// One huge array item is split by index and then by key, with holes and
+// adjacent nulls materialized exactly as they would be in JSON.
+const oversized = {text:'가'.repeat(8 * 1024**2 + 1)};
+const nested = {...small, reports:[['D', {items:[null, oversized, {i:3}]}]]};
+await repo.save('case', nested);
+const fragments = JSON.parse(rows.get('case').content).segments;
+assert.ok(fragments.every(s => s.characters <= 8 * 1024**2));
+assert.ok(fragments.some(s => s.kind === 'string' && s.part > 0 && s.path.at(-2) === 1));
+assert.deepEqual((await repo.read('case')).bundle.reports, nested.reports);
+repo.releaseRead();
+assert.equal((await repo.matches('case', nested)).matches, true);
+const immutableKeys = [...rows.keys()];
+await assert.rejects(repo.save('case', {...small, reports:[['D', {items:[oversized,...Array(1024)]}]]}),
+  {code:'CHECKPOINT_SEGMENT_LIMIT'});
+assert.deepEqual([...rows.keys()], immutableKeys);
+assert.equal(budget.snapshot().totalBytes, 0);
+
+// Equal references on the write side become independent objects after JSON
+// decoding. Check both the new reservation and compatibility with an older
+// v2 manifest recording only the size of the original, shared object.
+const shared = {message:'결과'.repeat(8000)};
+const aliases = {...small, reports:[['D', {items:Array(8).fill(shared)}]]};
+await repo.save('case', aliases);
+const stored = rows.get('case'), old = JSON.parse(stored.content);
+assert.equal(stored.version, WORKFLOW_CHECKPOINT_VERSION);
+const list = old.segments.find(s => s.path.at(-1) === 'items');
+const decoded = JSON.parse(rows.get(list.key).content);
+assert.equal(list.retainedBytes, retainedBytes(decoded));
+assert.ok(list.retainedBytes > retainedBytes(aliases.reports[0][1].items));
+const replaceHeader = manifest => {
+  const content = JSON.stringify(manifest);
+  rows.set('case', {...stored, content, sha256:sha256(content)});
+};
+list.retainedBytes = retainedBytes(aliases.reports[0][1].items);
+replaceHeader(old);
+const legacyDecoded = await repo.read('case');
+assert.ok(budget.snapshot().totalBytes >= retainedBytes(legacyDecoded.bundle));
+assert.notEqual(legacyDecoded.bundle.reports[0][1].items[0], legacyDecoded.bundle.reports[0][1].items[1]);
+repo.releaseRead();
+
+// A damaged older manifest cannot remove segments from a different project.
+await repo.save('other', small);
+const otherKey = JSON.parse(rows.get('other').content).segments[0].key;
+old.segments[0].key = otherKey;
+replaceHeader(old);
+await assert.rejects(repo.save('case', small), {code:'CHECKPOINT_MANIFEST_INVALID'});
+await assert.rejects(repo.save(otherKey, small), {code:'CHECKPOINT_PROJECT_ID_RESERVED'});
+assert.equal((await repo.inspect('other')).durable, true);
+assert.equal(budget.snapshot().totalBytes, 0);
+console.log('PASS v2/v3 checkpoint, nested arrays, decoded alias accounting, isolation, rollback and bounded I/O');

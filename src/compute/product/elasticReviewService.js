@@ -6,11 +6,10 @@ import { freezeCheckpointValue } from './workflowResults.js';
 import {ELASTIC_REVIEW_VERSION} from '../../metadata/elasticReviewVersion.js';
 import {calculateReview} from './elasticReviewCalculation.js';
 import {createModuleWorker,runBoundedWorkerTask} from '../../core/boundedWorkerTask.js';
-import {retainedBytes} from '../../core/resourceBudget.js';
 import {PRACTICAL_DESIGN_LIMITS as limits, reviewFitsBudget} from '../../metadata/practicalDesignLimits.js';
 import { validateReportSnapshot } from '../../report/phase11/reportSnapshot.js';
 import {selectDesignCombination} from './designCombinationSource.js';
-import { BudgetMap, createResourceBudget } from '../../core/resourceBudget.js';
+import { BudgetMap, createResourceBudget, retainedBytes } from '../../core/resourceBudget.js';
 import { stableHash, sha256 } from '../../core/stableHash.js';
 import { sameWorkflowInput } from '../../core/workflowIdentity.js';
 import { createDesignReviewReport } from '../../report/phase19/designReviewReport.js';
@@ -28,51 +27,78 @@ export function createElasticReviewService({ bridge, store, reportExportWorkflow
   let busy = false, reviewController=null, reviewGeneration=0;
   const pendingReviews=new Map();
   const identity = () => bridge.getWorkflowInputIdentity();
-  function currentSources(sources,admissionOwner=null) {
-    const currentIdentities = {}, rows = [], combinations = new Set();
-    let admissionBytes=retainedBytes(bridge.getCurrentModel())*3;
+  function readSource(source, meta, planning) {
+    const row = bridge.getWorkflowAnalysisResult(source.analysisRunId);
+    if (!row.ok) reject(row.code);
+    if (row.stale) reject('STALE_INPUT');
+    if (row.kind !== 'static') reject('DESIGN_DEMAND_MAPPING_UNSUPPORTED');
+    if (row.executionStatus !== 'completed') reject('ANALYSIS_NOT_COMPLETED');
+    if (meta.resultHash !== row.resultHash) reject('DESIGN_SOURCE_CHANGED');
+    const payload = row.result.payload;
+    const method = row.legacyRecord.provenance?.analysisCase?.settings?.pDeltaMethod || 'off';
+    if (!['off','direct','legacy'].includes(method)) reject('PDELTA_METHOD_UNSUPPORTED');
+    if (method === 'legacy') reject('PDELTA_COMPARISON_ONLY');
+    // Validate and count only the exact combination, including the converged Direct result.
+    const set = selectDesignCombination(payload,source.comboId,method);
+    if (!set?.ok || !set.anyOk || !set.memberResults || !(set.disp || set.nodeDisplacements)) reject('COMBINATION_RESULT_REQUIRED');
+    if (method === 'direct' && payload.pDeltaMethod !== 'direct') reject('PDELTA_RESULT_MAPPING_REQUIRED');
+    let stations = 0;
+    for (const id in set.memberResults) if (Object.hasOwn(set.memberResults,id)) {
+      const count = set.memberResults[id]?.xs?.length ?? 0;
+      if (!Number.isSafeInteger(count) || count < 0) reject('FOCUSED_DESIGN_SIZE_LIMIT');
+      stations += count;
+    }
+    // Release the full result, its other combinations and legacy record before the next read.
+    const entry = planning ? {method, row:{identity:row.identity}} :
+      {source, set, method, row:{caseId:row.caseId, qualification:row.qualification, identity:row.identity, resultHash:row.resultHash}};
+    return {entry, stations};
+  }
+  function currentSources(model, sources, owner, planning=false) {
+    const members = model.members?.length ?? 0;
+    if (!reviewFitsBudget(members, sources.length)) reject('FOCUSED_DESIGN_SIZE_LIMIT');
+    const currentIdentities = Object.create(null), rows = [], combinations = new Set();
     for (const source of sources) {
       object(source, ['analysisRunId','comboId']);
       if (typeof source.analysisRunId !== 'string' || typeof source.comboId !== 'string') reject('SOURCE_IDS_REQUIRED');
       if (combinations.has(source.comboId)) reject('DUPLICATE_COMBINATION');
       combinations.add(source.comboId);
-      if(admissionOwner){
-        const meta=bridge.getWorkflowAnalysisMetadata(source.analysisRunId);
-        if(!meta.ok)reject(meta.code);
-        if(!Number.isSafeInteger(meta.retainedSizeEstimateBytes)||meta.retainedSizeEstimateBytes<0)reject('SOURCE_MEMORY_ESTIMATE_REQUIRED');
-        admissionBytes+=meta.retainedSizeEstimateBytes*3;budget.reserve(admissionOwner,admissionBytes);
-      }
-      const row = bridge.getWorkflowAnalysisResult(source.analysisRunId);
-      if (!row.ok) reject(row.code);
-      if (row.stale) reject('STALE_INPUT');
-      if (row.kind !== 'static') reject('DESIGN_DEMAND_MAPPING_UNSUPPORTED');
-      if (row.executionStatus !== 'completed') reject('ANALYSIS_NOT_COMPLETED');
-      const payload = row.result.payload;
-      const method = row.legacyRecord.provenance?.analysisCase?.settings?.pDeltaMethod || 'off';
-      if (!['off','direct','legacy'].includes(method)) reject('PDELTA_METHOD_UNSUPPORTED');
-      if (method === 'legacy') reject('PDELTA_COMPARISON_ONLY');
-      // The selected result must belong to this exact combination. Never read a
-      // convenient envelope or fall back to a different analysis method.
-      const set = selectDesignCombination(payload,source.comboId,method);
-      if (!set?.ok || !set.anyOk || !set.memberResults || !(set.disp || set.nodeDisplacements)) reject('COMBINATION_RESULT_REQUIRED');
-      if (method === 'direct' && payload.pDeltaMethod !== 'direct') reject('PDELTA_RESULT_MAPPING_REQUIRED');
-      currentIdentities[source.analysisRunId] = row.identity;
-      rows.push({ source, row, set, method });
+    }
+    const stationCounts = Array(sources.length).fill(0);
+    let bytes = retainedBytes({model,rows}) * 3;
+    budget.reserve(owner, bytes);
+    for (const [i,source] of sources.entries()) {
+      const meta = bridge.getWorkflowAnalysisMetadata(source.analysisRunId);
+      if (!meta.ok) reject(meta.code);
+      if (meta.stale) reject('STALE_INPUT');
+      const estimate = meta.retainedSizeEstimateBytes;
+      if (!Number.isSafeInteger(estimate) || estimate < 0) reject('SOURCE_MEMORY_ESTIMATE_REQUIRED');
+      budget.reserve(owner, bytes + estimate * 3);
+      const {entry, stations} = readSource(source, meta, planning);
+      stationCounts[i] = stations;
+      if (!reviewFitsBudget(members, sources.length, stationCounts)) reject('FOCUSED_DESIGN_SIZE_LIMIT');
+      currentIdentities[source.analysisRunId] = entry.row.identity;
+      rows.push(entry);
+      bytes += retainedBytes([entry]) * 3;
+      budget.reserve(owner, bytes);
     }
     return { currentIdentities, rows };
   }
   function planReview(input = {}) { return guard(() => {
     finiteJson(input);object(input, ['sources']);
-    if (!Array.isArray(input.sources) || !input.sources.length || input.sources.length > 100) reject('RESULT_REQUIRED');
-    const { rows, currentIdentities } = currentSources(input.sources);
-    const demandContract = { kind: rows.some(x=>x.method!=='off') ? 'elastic-pdelta':'elastic-static',
-      units: clone(bridge.getCurrentModel().units), axes:'member-local', signConvention:'solver-native', comboIds:input.sources.map(x=>x.comboId) };
-    const plan = store.planDesign({ sources:input.sources, currentIdentities, demandContract });
-    if (!plan.ok) return plan;
-    const value = { ...plan, version:ELASTIC_REVIEW_VERSION, inputIdentity:identity() };
-    if (reviewPlans.size >= 64) reviewPlans.delete(reviewPlans.keys().next().value);
-    reviewPlans.set(plan.planHash, clone(value));
-    return clone(value);
+    if (!Array.isArray(input.sources) || !input.sources.length) reject('RESULT_REQUIRED');
+    const owner = budget.nextOwner('design-review-transient');
+    try {
+      const model = bridge.getCurrentModel();
+      const {rows,currentIdentities} = currentSources(model,input.sources,owner,true);
+      const demandContract = {kind:rows.some(x=>x.method!=='off') ? 'elastic-pdelta':'elastic-static',
+        units:clone(model.units), axes:'member-local', signConvention:'solver-native', comboIds:input.sources.map(x=>x.comboId)};
+      const plan = store.planDesign({sources:input.sources, currentIdentities, demandContract});
+      if (!plan.ok) return plan;
+      const value = {...plan, version:ELASTIC_REVIEW_VERSION, inputIdentity:identity()};
+      if (reviewPlans.size >= 64) reviewPlans.delete(reviewPlans.keys().next().value);
+      reviewPlans.setCopy(plan.planHash,value);
+      return clone(value);
+    } finally { budget.release(owner); }
   }); }
   function startReview(input = {}) { return guard(() => {
     finiteJson(input);object(input, ['plan','requestId']);
@@ -83,24 +109,37 @@ export function createElasticReviewService({ bridge, store, reportExportWorkflow
     const key = `review:${requestId}`, hash = stableHash(plan);
     if (requests.has(key)) { const prior=requests.get(key);if(prior.hash!==hash) reject('REQUEST_ID_CONFLICT');return getReview(prior.id); }
     if (requests.size >= 128) reject('SESSION_REQUEST_LIMIT');
-    const model = clone(bridge.getCurrentModel()), {rows,currentIdentities} = currentSources(plan.sources);
-    const result = calculateReview(model, rows,sharedPracticalCache?.get(practicalResultCacheKey(plan.inputIdentity.inputHash,rows)));
-    if (!sameWorkflowInput(plan.inputIdentity, identity())) reject('STALE_INPUT');
-    requireCurrentDesignSources(bridge,rows);
-    const { version, inputIdentity, ...storePlan } = plan;
-    const recorded = store.recordDesign({identity:inputIdentity,plan:storePlan,currentIdentities,result});
-    requests.set(key, {hash,id:recorded.designRunId});
-    return recorded;
+    const owner = budget.nextOwner('design-review-transient');
+    try {
+      const model = bridge.getCurrentModel();
+      const {rows} = currentSources(model,issued.sources,owner);
+      const result = calculateReview(clone(model),rows,sharedPracticalCache?.get(practicalResultCacheKey(issued.inputIdentity.inputHash,rows)));
+      if (!sameWorkflowInput(issued.inputIdentity,identity())) reject('STALE_INPUT');
+      budget.reserve(owner,retainedBytes({model,rows})*2 + retainedBytes(result)*2);
+      return recordReview(key,hash,issued,rows,result);
+    } finally { budget.release(owner); }
   }); }
+  function recordReview(key, hash, plan, rows, result) {
+    const {currentIdentities} = requireCurrentDesignSources(bridge,rows);
+    const {version,inputIdentity,...storePlan} = plan;
+    requests.set(key,{hash,id:null});
+    try {
+      const recorded = store.recordDesign({identity:inputIdentity,plan:storePlan,currentIdentities,result});
+      if (!recorded.ok) { requests.delete(key); return recorded; }
+      requests.get(key).id = recorded.designRunId;
+      requests.refresh(key);
+      return recorded;
+    } catch (error) { requests.delete(key); throw error; }
+  }
   function startReviewAsync(input={}) {
-    let hash,key;
+    let hash,key,issued;
     try{
       finiteJson(input);object(input,['plan','requestId']);requestKey(input.requestId);
       key=`review:${input.requestId}`;hash=stableHash(input.plan);
       const pending=pendingReviews.get(key);
       if(pending){if(pending.hash!==hash)reject('REQUEST_ID_CONFLICT');return pending.promise;}
       if(reviewController)reject('DESIGN_REVIEW_BUSY');
-      const issued=reviewPlans.get(input.plan?.planHash);
+      issued=reviewPlans.get(input.plan?.planHash);
       if(!issued||stableHash(issued)!==hash)reject('DESIGN_PLAN_INVALID');
       if(!sameWorkflowInput(input.plan.inputIdentity,identity()))reject('STALE_INPUT');
       if(requests.has(key)){const prior=requests.get(key);if(prior.hash!==hash)reject('REQUEST_ID_CONFLICT');return Promise.resolve(getReview(prior.id));}
@@ -113,37 +152,22 @@ export function createElasticReviewService({ bridge, store, reportExportWorkflow
     const promise=(async()=>{
       try{
         const model=bridge.getCurrentModel();
-        const memberCount = model.members?.length || 0;
-        if (!reviewFitsBudget(memberCount, input.plan.sources.length)) reject('FOCUSED_DESIGN_SIZE_LIMIT');
-        budget.reserve(owner,retainedBytes(model)*3);
-        const {rows}=currentSources(input.plan.sources,owner);
-        const stations = rows.map(({set}) => Object.values(set.memberResults || {})
-          .reduce((n, r) => n + (r.xs?.length || 0), 0));
-        if (!reviewFitsBudget(memberCount, rows.length, stations)) reject('FOCUSED_DESIGN_SIZE_LIMIT');
-        const compactRows=rows.map(({source,set,method,row})=>({source,set,method,row:{caseId:row.caseId,qualification:row.qualification,identity:row.identity,resultHash:row.resultHash}}));
-        budget.reserve(owner,retainedBytes({model,rows:compactRows})*3);
-        const sharedKey=practicalResultCacheKey(input.plan.inputIdentity.inputHash,rows);
+        const {rows}=currentSources(model,issued.sources,owner);
+        const sharedKey=practicalResultCacheKey(issued.inputIdentity.inputHash,rows);
         let prepared=sharedPracticalCache?.get(sharedKey),freshPractical=null;
-        if(!prepared&&sharedPracticalCache){freshPractical=await sharedPracticalCache.compute(sharedKey,signal=>runCandidateEvaluation({budget,workerReservationBytes:budget.snapshot().owners[owner],model,sets:compactRows,timeoutMs:limits.maxEvaluationMillis,signal}),controller.signal);prepared=freshPractical;}
+        if(!prepared&&sharedPracticalCache){freshPractical=await sharedPracticalCache.compute(sharedKey,signal=>runCandidateEvaluation({budget,workerReservationBytes:budget.snapshot().owners[owner],model,sets:rows,timeoutMs:limits.maxEvaluationMillis,signal}),controller.signal);prepared=freshPractical;}
         if(controller.signal.aborted||generation!==reviewGeneration)reject('CANCELLED');
         const remaining=limits.maxEvaluationMillis-(performance.now()-reviewStarted);if(remaining<=0)reject('TASK_TIMEOUT');
-        if(prepared)budget.reserve(owner,retainedBytes({model,rows:compactRows,prepared})*3);
-        const computed=await runBoundedWorkerTask({...workerBudgetObservers(budget,owner),payload:{model,rows:compactRows,prepared},timeoutMs:remaining,signal:controller.signal,workerFactory:()=>createModuleWorker(new URL('./elasticReviewWorker.js',import.meta.url))});
+        if(prepared)budget.reserve(owner,retainedBytes({model,rows,prepared})*3);
+        const computed=await runBoundedWorkerTask({...workerBudgetObservers(budget,owner),payload:{model,rows,prepared},timeoutMs:remaining,signal:controller.signal,workerFactory:()=>createModuleWorker(new URL('./elasticReviewWorker.js',import.meta.url))});
         const result=computed.review;
         if(controller.signal.aborted||generation!==reviewGeneration)reject('CANCELLED');
-        if(!sameWorkflowInput(input.plan.inputIdentity,identity()))reject('STALE_INPUT');
-        const current=requireCurrentDesignSources(bridge,rows);
+        if(!sameWorkflowInput(issued.inputIdentity,identity()))reject('STALE_INPUT');
         // Account for returned data and the immutable result-store copy before publication.
-        budget.reserve(owner,retainedBytes({model,rows:compactRows})*2+retainedBytes({computed,freshPractical})*2);
-        const {version,inputIdentity,...storePlan}=input.plan;
-        requests.set(key,{hash,id:null});
-        try{
-          const recorded=store.recordDesign({identity:inputIdentity,plan:storePlan,currentIdentities:current.currentIdentities,result});
-          if(!recorded.ok){requests.delete(key);return recorded;}
-          requests.get(key).id=recorded.designRunId;requests.refresh(key);
-          if(freshPractical||computed.practical)sharedPracticalCache?.put(sharedKey,freshPractical||computed.practical);
-          return recorded;
-        }catch(error){requests.delete(key);throw error;}
+        budget.reserve(owner,retainedBytes({model,rows})*2+retainedBytes({computed,freshPractical})*2);
+        const recorded=recordReview(key,hash,issued,rows,result);
+        if(recorded.ok&&(freshPractical||computed.practical))sharedPracticalCache?.put(sharedKey,freshPractical||computed.practical);
+        return recorded;
       }catch(e){return problem(reviewTimedOut?'TASK_TIMEOUT':e.code||e.message,e.details);}
       finally{clearTimeout(reviewTimer);budget.release(owner);if(reviewController===controller)reviewController=null;pendingReviews.delete(key);}
     })();
@@ -156,17 +180,20 @@ export function createElasticReviewService({ bridge, store, reportExportWorkflow
   function getReviewExecution(){return {mode:'module-worker',active:!!reviewController,compatibilityMode:'synchronous',timeoutMs:limits.maxEvaluationMillis};}
   function getReview(id) { return guard(() => store.getDesign(id, identity())); }
   function createReport(id) { return guard(() => {
+    if (reports.has(id)) return readReport(id,true);
     const record = getReview(id);
     if (!record.ok) return record;
     if (record.stale) return problem('STALE_INPUT');
-    if (!reports.has(id)) reports.set(id, createDesignReviewReport(clone(bridge.getCurrentModel()), record, getPdfContext(id)));
-    return getReport(id);
+    reports.set(id, createDesignReviewReport(clone(bridge.getCurrentModel()), record, getPdfContext(id)));
+    return readReport(id,true);
   }); }
-  function getReport(id) { return guard(() => {
+  function readReport(id, requireCurrent) {
     const value = reports.get(id);if (!value) return problem('RESULT_REQUIRED');
     const record = store.getDesignMetadata(id, identity());if (!record.ok) return record;
+    if (requireCurrent && record.stale) return problem('STALE_INPUT');
     return {ok:true,...clone(value),stale:record.stale};
-  }); }
+  }
+  function getReport(id) { return guard(() => readReport(id,false)); }
   function getArtifact(id, {format,offset=0} = {}) { return guard(() => {
     const report=reports.get(id);if(!report)return problem('RESULT_REQUIRED');
     if(!['html','json','csv'].includes(format))return problem('ARTIFACT_FORMAT_INVALID');
