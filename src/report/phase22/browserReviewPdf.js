@@ -5,6 +5,19 @@ import {REPORT_CONTRACT} from '../reportContract.js';
 import { sha256Bytes,stableHash } from '../../core/stableHash.js';
 
 const encode=text=>new TextEncoder().encode(text);
+const MAX_REVIEW_PAGES = 400;
+const FIRST_LINE = 80, LAST_LINE = 785, LEADING = 15;
+
+// Each check from reviewPdfLines has four paragraphs before glyph wrapping.
+// This lower bound can reject impossible exports before allocating fonts and
+// page commands. Actual pagination and the file size cap remain authoritative.
+export function reviewPdfPreflight(report) {
+  const count = report.snapshot?.designReview?.checks?.length || 0;
+  const linesPerPage = Math.floor((LAST_LINE - FIRST_LINE) / LEADING) + 1;
+  const minimumPages = Math.ceil(count * 4 / linesPerPage);
+  return {ready: minimumPages <= MAX_REVIEW_PAGES, minimumPages, maxPages: MAX_REVIEW_PAGES,
+    code: minimumPages > MAX_REVIEW_PAGES ? 'PDF_PAGE_LIMIT' : null};
+}
 const fail=code=>{throw Object.assign(new Error(code),{code});};
 // Raster pages embed browser-rendered Korean glyphs without shipping local fonts.
 // Original searchable data remains in the matching JSON/HTML/CSV artifacts.
@@ -58,11 +71,13 @@ export function createBrowserReviewPdfExporter(target,budget,{loadFont=loadBundl
   const supported=()=>!disposed&&!!(target.document?.createElement&&target.Blob&&target.URL?.createObjectURL);
   const releaseUrl=url=>{target.URL.revokeObjectURL(url);budget.release(urls.get(url));urls.delete(url);};
   return {
-    supported,
+    supported, preflight:reviewPdfPreflight,
     dispose(){disposed=true;controller?.abort();for(const timer of timers)target.clearTimeout(timer);timers.clear();for(const url of urls.keys())releaseUrl(url);},
     async export(report,{assertCurrent=()=>{},download=true}={}) {
       if(disposed)fail('PDF_EXPORT_DISPOSED');if(!supported())fail('PDF_BROWSER_UNAVAILABLE');if(busy)fail('PDF_EXPORT_BUSY');
       if(!/^[a-f0-9]{64}$/.test(report.reportSnapshotHash)||report.snapshot?.reportSnapshotHash!==report.reportSnapshotHash)fail('PDF_SNAPSHOT_INVALID');
+      const preflight = reviewPdfPreflight(report);
+      if (!preflight.ready) fail(preflight.code);
       const {reportSnapshotHash,verdict,...core}=report.snapshot;
       if(stableHash(core)!==reportSnapshotHash)fail('PDF_SNAPSHOT_HASH_MISMATCH');
       busy=true;controller=new AbortController();
@@ -75,11 +90,11 @@ export function createBrowserReviewPdfExporter(target,budget,{loadFont=loadBundl
         if(!(fontBytes instanceof Uint8Array)||fontBytes.length>8*1024*1024)fail('PDF_FONT_INVALID');
         const font=readTrueType(fontBytes),width=ch=>Math.round(font.width(font.glyph(ch.codePointAt(0)))*1000/font.units)/1000*10;
         let page,y,processed=0;
-        const begin=()=>{if(pages.length>=400)fail('PDF_PAGE_LIMIT');page={width:595.28,height:841.89,commands:[]};pages.push(page);y=80;
+        const begin=()=>{if(pages.length>=MAX_REVIEW_PAGES)fail('PDF_PAGE_LIMIT');page={width:595.28,height:841.89,commands:[]};pages.push(page);y=FIRST_LINE;
           page.commands.push({kind:'text',x:32,y:35,size:12,text:'S-STRUCTURES | 일반구조설계 검토 보고서'},
           {kind:'text',x:32,y:53,size:9,text:'예비 검토 · 최종 구조설계 승인 아님'},
           {kind:'line',x1:32,y1:62,x2:563,y2:62});};
-        const line=text=>{if(y>785)begin();page.commands.push({kind:'text',x:32,y,size:10,text:text||' '});y+=15;};
+        const line=text=>{if(y>LAST_LINE)begin();page.commands.push({kind:'text',x:32,y,size:10,text:text||' '});y+=LEADING;};
         begin();
         for(const text of reviewPdfLines(report)){
           if(String(text).length>64000)fail('PDF_LINE_LIMIT');
@@ -91,12 +106,12 @@ export function createBrowserReviewPdfExporter(target,budget,{loadFont=loadBundl
             }
             wrapped.push(buffer);
           }
-          if(wrapped.length<=47&&y+(wrapped.length-1)*15>785)begin();
+          if(wrapped.length<=47&&y+(wrapped.length-1)*LEADING>LAST_LINE)begin();
           for(const textLine of wrapped)line(textLine);
           if(++processed%100===0){await new Promise(resolve=>target.setTimeout(resolve,0));guard();}
         }
         pages.forEach((page,i)=>page.commands.push({kind:'text',x:32,y:818,size:9,text:`${REPORT_CONTRACT.templateVersion} · ${i+1} / ${pages.length}`}));
-        guard();const data=buildVectorDetailPdf(pages,fontBytes,{maxPages:400});guard();
+        guard();const data=buildVectorDetailPdf(pages,fontBytes,{maxPages:MAX_REVIEW_PAGES});guard();
         const result={ok:true,format:'pdf',scope:REPORT_CONTRACT.scope,pages:pages.length,byteLength:data.length,sha256:sha256Bytes(data),reportSnapshotHash:report.reportSnapshotHash,inputHash:report.snapshot.designReview.inputIdentity.inputHash,resultHash:report.snapshot.designReview.resultHash,fontSha256:sha256Bytes(fontBytes),templateVersion:REPORT_CONTRACT.templateVersion,rendererVersion:REPORT_CONTRACT.rendererVersion,designTransferAllowed:false,textSearchable:true};
         if(download){
           const downloadOwner=budget.nextOwner('pdf-download');budget.reserve(downloadOwner,data.length);let url,a;

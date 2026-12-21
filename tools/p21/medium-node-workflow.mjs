@@ -1,0 +1,158 @@
+import { Worker } from 'node:worker_threads';
+import { setTimeout as delay } from 'node:timers/promises';
+import { sha256 } from './medium-node-source.mjs';
+
+export const caseIds = ['M-FIRST', 'M-DIRECT'];
+export const omittedTimings = ['durationMs', 'totalFactorizationMs', 'totalSolveMs', 'solveMs', 'totalMs'];
+
+function inspectCase(bridge, caseId, elasticPhysicalParityHash) {
+  const entry = bridge.getAnalysisCaseResult(caseId);
+  const payload = entry?.payload;
+  if (!payload) throw Error('Missing published case: ' + caseId);
+  const model = { ...payload.model, analysisCases: payload.model.analysisCases.map(row => {
+    if (!row.lastRun) return row;
+    const { at, resultKey, resultRef, ...lastRun } = row.lastRun;
+    return { ...row, lastRun };
+  }) };
+  // Compare the entire serialized payload, including solver diagnostics and
+  // eligibility, in addition to the product's own physical parity projection.
+  const normalized = { ...payload, model };
+  const serialized = JSON.stringify(normalized, (key, value) => omittedTimings.includes(key) ? undefined : value);
+  const run = payload.pDelta?.byCombo?.DW;
+  return {
+    caseId, status: entry.status, ok: entry.ok === true && payload.ok === true,
+    audit: payload.audit?.ok, complete: payload.combinationCompleteness?.allComplete,
+    static: entry.kind === 'static' && !payload.dynamics, method: payload.pDeltaMethod,
+    route: entry.productProvenance?.operationRoute, designEligibility: payload.designEligibility,
+    convergence: run?.convergence, criticalLoadFactor: run?.stability?.critical?.criticalLoadFactor,
+    stable: run?.stability?.stable, recovery: run?.result?.recovery?.qualified,
+    combos: Object.keys(payload.byCombo || {}), resultBytes: Buffer.byteLength(JSON.stringify(entry)),
+    payloadSha256: sha256(serialized), parityHash: elasticPhysicalParityHash(normalized),
+  };
+}
+
+export async function createMeasurement(base) {
+  const load = path => import(new URL(path, base));
+  const { createP21MediumFixture } = await load('tests/fixtures/p21-medium.js');
+  const { installIndexEngineBridge } = await load('src/ui/indexBridge.js');
+  const { elasticPhysicalParityHash, describeProductionElasticAdapter } =
+    await load('src/compute/adapters/elasticProductionAdapter.js');
+  const { estimateElasticWorkingBytes } = await load('src/compute/product/elasticAnalysisService.js');
+
+  function open() {
+    const progress = [], worker = [];
+    const model = createP21MediumFixture();
+    const bridge = installIndexEngineBridge({ model: () => model, location: { search: '' } });
+    const service = bridge.getProductAnalysisService();
+    const started = performance.now();
+    const elapsed = () => performance.now() - started;
+    // Observe actual native Worker terminal messages, independently of the
+    // product's immediate cancellation acknowledgement. Never retain a payload.
+    globalThis.Worker = class ObservedWorker extends Worker {
+      constructor(...args) {
+        super(...args);
+        const threadId = this.threadId;
+        this.on('message', message => {
+          if (message.type === 'PROGRESS') return;
+          const execution = message.result?.execution;
+          worker.push({
+            elapsedMs: elapsed(), threadId, type: message.type, runId: message.runId,
+            accepted: message.accepted, discardedUncommitted: message.discardedUncommitted,
+            target: execution?.target, fallbackUsed: execution?.fallbackUsed,
+            precision: execution?.precisionMode, balanced: execution?.resourceBalanced,
+          });
+        });
+        this.on('exit', code => worker.push({ elapsedMs: elapsed(), threadId, type: 'EXIT', code }));
+      }
+    };
+    const unsubscribe = service.subscribe((row, event) => {
+      const detail = event === 'progress' ? row.progressEvents?.at(-1) : null;
+      const { phase, evaluation, scale, step, stepCount, iteration, processedBytes, comboId } = detail || {};
+      progress.push({
+        elapsedMs: elapsed(), event, caseId: row.caseId, stage: row.stage, value: row.progress,
+        phase, evaluation, scale, step, stepCount, iteration, processedBytes, comboId,
+      });
+    });
+    async function close(row) {
+      unsubscribe();
+      row.ledger = bridge.getResourceState();
+      const t = performance.now();
+      await bridge.disposeRuntime();
+      row.disposeMs = performance.now() - t;
+      row.disposeUsedBytes = bridge.getResourceState().totalBytes;
+      row.maxRSSBytes = process.resourceUsage().maxRSS * 1024;
+      globalThis.Worker = Worker;
+    }
+    return { bridge, service, progress, worker, elapsed, close };
+  }
+
+  async function cycle(index, warmup) {
+    const { bridge, progress, worker, elapsed, close } = open();
+    const row = { index, warmup, progress, worker };
+    try {
+      const plan = bridge.planElasticWorkflow({ caseIds, computeTarget: 'cpu' });
+      row.planMs = elapsed();
+      if (!plan.ok) throw Error('Workflow plan failed: ' + plan.code);
+      const result = await bridge.runElasticWorkflow({ plan, requestId: 'M-' + index });
+      row.elapsedMs = elapsed();
+      if (!result.ok) throw Error('Workflow failed: ' + JSON.stringify(result.steps));
+      row.steps = caseIds.map(id => inspectCase(bridge, id, elasticPhysicalParityHash));
+      row.resultBytes = row.steps.reduce((sum, step) => sum + step.resultBytes, 0);
+      return row;
+    } finally {
+      await close(row);
+    }
+  }
+
+  async function cancel(targetStage) {
+    const { bridge, service, worker, progress, elapsed, close } = open();
+    const row = { targetStage, worker, progress };
+    let timer, unsubscribe;
+    try {
+      const stage = new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(Error('Stage timeout: ' + targetStage)), 60_000);
+        unsubscribe = service.subscribe((job, event) => {
+          if (event === 'progress' && job.stage === targetStage) resolve(elapsed());
+          if (['failed', 'blocked', 'completed'].includes(event)) reject(Error('Stage missed: ' + targetStage));
+        });
+      });
+      const job = bridge.startAnalysisRun({ caseId: 'M-DIRECT', computeTarget: 'cpu' });
+      row.observedMs = await stage;
+      unsubscribe();
+      clearTimeout(timer);
+      await delay(100);
+      const before = service.getStatus(job.id);
+      row.before = { status: before.status, stage: before.stage };
+      row.sentMs = elapsed();
+      row.ack = bridge.cancelAnalysisRun(job.id).status;
+      row.ackMs = elapsed() - row.sentMs;
+      const terminal = await service.wait(job.id);
+      row.settleMs = elapsed() - row.sentMs;
+      row.terminal = terminal.status;
+      row.resultAvailable = terminal.resultAvailable;
+      row.published = Boolean(bridge.getAnalysisCaseResult('M-DIRECT'));
+      const ack = worker.find(event => event.type === 'CANCEL_ACKNOWLEDGED');
+      const stopped = worker.find(event => event.type === 'CANCELLED');
+      row.workerAckMs = ack ? ack.elapsedMs - row.sentMs : null;
+      row.workerStoppedMs = stopped ? stopped.elapsedMs - row.sentMs : null;
+      const recovery = bridge.startAnalysisRun({ caseId: 'M-FIRST', computeTarget: 'cpu' });
+      row.recovery = (await service.wait(recovery.id)).status;
+      row.recoveredResult = inspectCase(bridge, 'M-FIRST', elasticPhysicalParityHash);
+      row.publishedAfterRecovery = Boolean(bridge.getAnalysisCaseResult('M-DIRECT'));
+      return row;
+    } finally {
+      clearTimeout(timer);
+      unsubscribe?.();
+      await close(row);
+    }
+  }
+  const model = createP21MediumFixture();
+  return {
+    cycle, cancel, backend: describeProductionElasticAdapter(),
+    fixture: {
+      nodes: model.nodes.length, members: model.members.length, fullDofs: model.nodes.length * 6,
+      diaphragms: model.diaphragms.length, combinations: model.loadCombinations.map(combo => combo.id),
+      estimatedWorkerBytes: estimateElasticWorkingBytes(model),
+    },
+  };
+}

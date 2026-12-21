@@ -64,7 +64,7 @@ export function createElasticAnalysisService(options = {}) {
       }],
       settings: runOptions.settings || {},
     });
-    return client.start(plan, 'elastic-static', {
+    const pending = client.start(plan, 'elastic-static', {
       model,
       settings: runOptions.settings || {},
       contractOptions: runOptions.contractOptions,
@@ -79,6 +79,15 @@ export function createElasticAnalysisService(options = {}) {
       onProgress: runOptions.onProgress,
       requestId: runOptions.requestId,
     });
+    // Preserve the async progress contract. A listener may cancel via the
+    // promise returned below, and a rejected duplicate never owns this run.
+    const onProgress = runOptions.onProgress;
+    if (pending.runId === runId && typeof onProgress === 'function') queueMicrotask(() => {
+      if (client.activeRunId === runId) {
+        onProgress({ stage: 'elastic-plan-dispatched', value: 0.025, caseId, message: '해석 계획 전송 완료' });
+      }
+    });
+    return pending;
   }
 
   function runCombination(model, comboId, runOptions = {}) {

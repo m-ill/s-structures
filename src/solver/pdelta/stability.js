@@ -80,6 +80,18 @@ export function evaluateConstrainedTangentStability(K = [], freeDofs = [], optio
 }
 
 export function bracketCriticalLoadScale(matrixAtScale, freeDofs = [], options = {}) {
+  const search = criticalLoadScaleSteps(matrixAtScale, freeDofs, options);
+  let state = search.next();
+  while (!state.done) {
+    options.onProgress?.(state.value.progress);
+    state = search.next();
+  }
+  return state.value;
+}
+
+// Keep one search for synchronous callers and the cooperative Worker. A
+// checkpoint follows an actual stability evaluation at the reported scale.
+export function* criticalLoadScaleSteps(matrixAtScale, freeDofs = [], options = {}) {
   const referenceCompression = Math.max(0, Number(options.referenceCompression) || 0);
   const tolerance = positive(options.tolerance, 1e-9);
   if (!(referenceCompression > 0)) {
@@ -107,24 +119,28 @@ export function bracketCriticalLoadScale(matrixAtScale, freeDofs = [], options =
     };
   }
 
-  const evaluate = (scale) => {
+  let evaluation = 0;
+  function* evaluate(scale, phase) {
     const built = matrixAtScale(scale);
-    if (!built || built.ok === false || !Array.isArray(built.Kt || built)) {
-      return {
+    const result = !built || built.ok === false || !Array.isArray(built.Kt || built)
+      ? {
         stable: false,
         status: 'failed',
         reason: built?.reason || 'TANGENT_BUILD_FAILED',
         lowestStabilityIndicator: null,
-      };
-    }
-    return evaluateConstrainedTangentStability(built.constrainedKt || built.Kt || built, freeDofs, {
-      tolerance,
-      referenceMatrix: options.referenceMatrix,
-      dofKinds: options.dofKinds,
-    });
-  };
+      }
+      : evaluateConstrainedTangentStability(built.constrainedKt || built.Kt || built, freeDofs, {
+        tolerance,
+        referenceMatrix: options.referenceMatrix,
+        dofKinds: options.dofKinds,
+      });
+    yield { progress: {
+      stage: 'direct-pdelta-stability', phase, evaluation: ++evaluation, scale, status: result.status,
+    } };
+    return result;
+  }
 
-  const zero = evaluate(0);
+  const zero = yield* evaluate(0, 'reference');
   if (!zero.stable) {
     return {
       version: PDELTA_STABILITY_VERSION,
@@ -143,12 +159,12 @@ export function bracketCriticalLoadScale(matrixAtScale, freeDofs = [], options =
   let stableScale = 0;
   let stableEvaluation = zero;
   let unstableScale = positive(options.initialScale, 1);
-  let unstableEvaluation = evaluate(unstableScale);
+  let unstableEvaluation = yield* evaluate(unstableScale, 'bracket');
   while (unstableEvaluation.stable && unstableScale < maximumScale) {
     stableScale = unstableScale;
     stableEvaluation = unstableEvaluation;
     unstableScale = Math.min(maximumScale, unstableScale * 2);
-    unstableEvaluation = evaluate(unstableScale);
+    unstableEvaluation = yield* evaluate(unstableScale, 'bracket');
   }
   if (unstableEvaluation.stable) {
     return {
@@ -176,7 +192,7 @@ export function bracketCriticalLoadScale(matrixAtScale, freeDofs = [], options =
     const width = unstableScale - stableScale;
     if (width <= relativeTolerance * Math.max(1, unstableScale)) break;
     const trialScale = 0.5 * (stableScale + unstableScale);
-    const trial = evaluate(trialScale);
+    const trial = yield* evaluate(trialScale, 'bisection');
     if (trial.stable) {
       stableScale = trialScale;
       stableEvaluation = trial;

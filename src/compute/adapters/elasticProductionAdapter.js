@@ -1,9 +1,9 @@
-import { stableHash } from '../../core/stableHash.js';
+import { cooperativeStableHash, stableHash } from '../../core/stableHash.js';
 import { buildDirectPDeltaAnalysis } from '../../solver/pdelta/combinations.js';
 import { finalizeElasticAnalysis } from '../product/elasticAnalysisWorkflow.js';
 import { prepareElasticAnalysis } from '../../solver/elastic/stages.js';
 import { solveElasticCombination } from '../../solver/elastic/stages.js';
-import { runSecondOrderPDeltaAsync } from '../../solver/pdelta/secondOrder.js';
+import { runCooperativeCpuPDelta, runSecondOrderPDeltaAsync } from '../../solver/pdelta/secondOrder.js';
 import { directMemoryAdmission } from '../../solver/pdelta/constraintContext.js';
 import { createEnvelopeAccumulator } from '../../solver/linear3dPost.js';
 import { prepareAnalysisContracts } from './analysisAdapters.js';
@@ -32,13 +32,25 @@ const PHYSICAL_OMIT_FIELDS = new Set([
   'validation',
 ]);
 
+function directProgressMessage(comboId, progress) {
+  if (progress.evaluation) return `${comboId} · 안정성 평가 ${progress.evaluation}회 · 하중 계수 ${progress.scale}`;
+  if (progress.step) return `${comboId} · 하중 단계 ${progress.step}/${progress.stepCount} · 반복 ${progress.iteration}`;
+  if (progress.stage === 'direct-pdelta-domain') return `${comboId} · Direct 해석 모델 준비 완료`;
+  return `${comboId} · 1차 해석 기준값 준비 완료`;
+}
+
 export async function executeProductionElastic(payload = {}, context = {}) {
+  const controls = {
+    yieldControl: context.yieldControl?.bind(context),
+    throwIfCancelled: context.throwIfCancelled?.bind(context),
+  };
   const inputModel = payload.model || {};
   const sourceModel = applyElasticSettings(inputModel, payload.settings || payload.analysisCase || {});
   if (sourceModel.analysisSettings?.pDeltaMethod === 'direct') {
     const admission = directMemoryAdmission(sourceModel);
     if (!admission.ok) throw elasticAdapterError('DIRECT_PDELTA_MEMORY_BUDGET', 'Direct P-Delta exceeds its dense working-set budget.', admission);
   }
+  context.reportProgress?.({ value: 0.027, stage: 'elastic-input-received', message: '해석 입력 수신 완료' });
   const contracts = prepareAnalysisContracts(inputModel, payload.contractOptions);
   if (payload.expectedDomainHash && payload.expectedDomainHash !== contracts.domain.domainHash) {
     throw elasticAdapterError('ANALYSIS_DOMAIN_HASH_MISMATCH', 'Worker model does not match the execution-plan domain hash.');
@@ -47,6 +59,7 @@ export async function executeProductionElastic(payload = {}, context = {}) {
   context.reportProgress?.({ value: 0.03, stage: 'contract-ready' });
 
   const prepared = prepareElasticAnalysis(sourceModel);
+  context.reportProgress?.({ value: 0.04, stage: 'elastic-domain-prepared', message: '해석 모델 준비 완료' });
   const factorPlan = classifyElasticFactorGroups(prepared.model, prepared.combos, {
     pDeltaMethod: prepared.pDeltaMethod,
   });
@@ -145,6 +158,7 @@ export async function executeProductionElastic(payload = {}, context = {}) {
           pDeltaMethod: 'direct',
           linear: linearSeeds[combo.id],
           tangentSolver: pDeltaTangentSolver.solve,
+          ...controls,
           onProgress: progress => context.reportProgress?.({ ...progress, comboId: combo.id, value: 0.82 }),
         });
         run.provenance = {
@@ -166,8 +180,33 @@ export async function executeProductionElastic(payload = {}, context = {}) {
     context.reportProgress?.({ value: 0.85, stage: 'recovery-envelope-design-audit' });
     await context.yieldControl?.();
     context.throwIfCancelled?.();
+    if (!prepared.terminal && route.target === 'cpu' && prepared.pDeltaMethod === 'direct') {
+      const runs = {};
+      const count = prepared.combos.length;
+      for (const [index, combo] of prepared.combos.entries()) {
+        const run = await runCooperativeCpuPDelta(prepared.model, combo.factors, {
+          ...prepared.model.analysisSettings,
+          pDeltaMethod: 'direct',
+          ...controls,
+          onProgress(progress) {
+            const completedSteps = progress.step ? (progress.step - 1) / progress.stepCount : 0;
+            context.reportProgress?.({
+              ...progress, comboId: combo.id, value: 0.85 + 0.09 * (index + completedSteps) / count,
+              message: directProgressMessage(combo.id, progress),
+            });
+          },
+        });
+        runs[combo.id] = run;
+        context.reportProgress?.({
+          stage: 'direct-pdelta-recovered', comboId: combo.id, status: run.status,
+          value: 0.85 + 0.09 * (index + 1) / count, message: `${combo.id} · Direct ${run.status}`,
+        });
+        await context.yieldControl?.();
+        context.throwIfCancelled?.();
+      }
+      pDeltaOverride = buildDirectPDeltaAnalysis(prepared.model, prepared.combos, runs, { pDeltaMethod: 'direct' });
+    }
     result = finalizeElasticAnalysis(prepared, byCombo, {
-      onPDeltaProgress:progress=>context.reportProgress?.({...progress,value:0.85}),
       envelopeOverride: envelopeAccumulator?.finalize(),
       pDeltaOverride,
       pDeltaScreeningByCombo,
@@ -197,8 +236,7 @@ export async function executeProductionElastic(payload = {}, context = {}) {
   }
 
   context.throwIfCancelled?.();
-  context.commitBoundary?.({ stage: 'elastic-analysis-complete' });
-  context.reportProgress?.({ value: 1, stage: 'complete' });
+  context.reportProgress?.({ value: 0.95, stage: 'elastic-audit-complete', message: '해석 결과 검토 완료' });
   const rigidGpu = route.target === 'gpu' && prepared.model.diaphragms?.some(group => group.type === 'rigid');
   if (rigidGpu) result = { ...result, gpuCapability: RIGID_GPU_CAPABILITY,
     routing: { ...(result.routing || {}), executedTarget: 'gpu', fallbackUsed: false,
@@ -208,11 +246,27 @@ export async function executeProductionElastic(payload = {}, context = {}) {
     designEligibility: { ...(result.designEligibility || {}), eligible: false, status: 'blocked', reason: 'RIGID_GPU_RELEASE_QUALIFICATION_PENDING' },
     executionProvenance: { ...(result.executionProvenance || {}), executedTarget: 'gpu',
       precisionMode: 'mixed-f32-f64-audited', fallbackUsed: false, gpuCapability: RIGID_GPU_CAPABILITY } };
+  let reportedBytes = 0;
+  const resultHash = await cooperativeStableHash(physicalResult(result), {
+    ...controls,
+    onBytes(processedBytes) {
+      if (processedBytes - reportedBytes < 2 * 1024 ** 2) return;
+      reportedBytes = processedBytes;
+      context.reportProgress?.({
+        value: 0.96, stage: 'elastic-result-hash', processedBytes,
+        message: `해석 결과 검증 · ${Math.floor(processedBytes / 1024 ** 2)} MiB`,
+      });
+    },
+  });
+  await context.yieldControl?.();
+  context.throwIfCancelled?.();
+  context.commitBoundary?.({ stage: 'elastic-analysis-complete' });
+  context.reportProgress?.({ value: 1, stage: 'complete', message: '해석 결과 검증 완료' });
   return Object.freeze({
     version: PRODUCTION_ELASTIC_ADAPTER_VERSION,
     operation: PRODUCTION_ELASTIC_OPERATION,
     result,
-    resultHash: elasticPhysicalParityHash(result),
+    resultHash,
     domainHash: contracts.domain.domainHash,
     patternHash: contracts.sparsePattern.patternHash,
     contractHash: contracts.contractHash,

@@ -374,24 +374,42 @@ export function createAnalysisProductService(options = {}) {
     try {
       const runner = options.caseRunner;
       if (typeof runner !== 'function') throw productError('PRODUCT_ANALYSIS_RUNNER_UNAVAILABLE', 'Product analysis runner is unavailable.');
+      const onProgress = (progress = {}) => {
+        if (disposed || job.status === 'cancelled') return;
+        job.progress = Math.max(job.progress, Math.min(0.98, Number(progress.value ?? progress.progress ?? job.progress)));
+        job.stage = progress.stage || job.stage;
+        job.progressMessage = progress.message || job.progressMessage;
+        const {resultSlice: omittedSlice,...progressMetadata}=progress;
+        retain(job.progressEvents, { at: nowIso(options), ...clone(progressMetadata) }, 200);
+        emit(snapshotInternal(job), 'progress');
+      };
       const result = await runner(job.model, job.analysisCase, {
         ...(job.input.options || {}),
         computeTarget: job.plan.executedTarget,
         plan: job.plan,
         signal: job.controller.signal,
-        onProgress(progress = {}) {
-          if (disposed || job.status === 'cancelled') return;
-          job.progress = Math.max(job.progress, Math.min(0.98, Number(progress.value ?? progress.progress ?? job.progress)));
-          job.stage = progress.stage || job.stage;
-          job.progressMessage = progress.message || job.progressMessage;
-          const {resultSlice: omittedSlice,...progressMetadata}=progress;
-          retain(job.progressEvents, { at: nowIso(options), ...clone(progressMetadata) }, 200);
-          emit(snapshotInternal(job), 'progress');
-        },
+        onProgress,
       });
       if (disposed || job.status === 'cancelled') return;
-      job.result = decorateResult(result, job.plan);
-      jobs.refresh(job.id);
+      const decorated = decorateResult(result, job.plan);
+      let prepared;
+      if (options.preparePublication && job.kind === 'static' && job.inputIdentity) {
+        // Count pending results but do not expose them in getResult or mark
+        // the job completed until the integrity checks finish.
+        job.pendingResult = decorated;
+        try {
+          jobs.refresh(job.id);
+          prepared = await options.preparePublication({
+            model: job.model, analysisCase: job.analysisCase, result: decorated,
+            inputIdentity: clone(job.inputIdentity), signal: job.controller.signal, onProgress,
+          });
+        } finally {
+          delete job.pendingResult;
+        }
+        if (disposed || job.status === 'cancelled' || jobs.get(job.id) !== job) return;
+      }
+      job.result = decorated;
+      if (!prepared) jobs.refresh(job.id);
       job.resultSummary = clone(result?.summary || null);
       job.status = result?.status === 'failed' ? 'failed' : ['blocked', 'unsupported'].includes(result?.status) ? 'blocked' : 'completed';
       job.stage = 'results';
@@ -399,7 +417,7 @@ export function createAnalysisProductService(options = {}) {
       job.progressMessage = job.status === 'completed' ? 'Analysis completed.' : result?.message || 'Analysis requires review.';
       job.completedAt = nowIso(options);
       if (typeof options.onPublishResult === 'function') {
-        const publication = await options.onPublishResult({ job: snapshotInternal(job), model: job.model, analysisCase: job.analysisCase, result: job.result, inputIdentity: clone(job.inputIdentity) });
+        const publication = await options.onPublishResult({ prepared, job: snapshotInternal(job), model: job.model, analysisCase: job.analysisCase, result: job.result, inputIdentity: clone(job.inputIdentity) });
         if(publication?.result && publication?.catalogOwnsResult){job.result=publication.result;job.resultOwnedByCatalog=true;}
         job.publication = {runRecordId:publication?.record?.id||publication?.result?.runRecordId||null};
       }

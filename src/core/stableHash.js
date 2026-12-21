@@ -1,7 +1,41 @@
-export function stableHash(value) {
+export function stableHash(value, options = {}) {
   const normalized = canonicalValue(value);
   if (isOmitted(normalized)) throw new TypeError('Stable hash input must be JSON-serializable.');
-  return hashByteChunks(canonicalUtf8(canonicalTokens(normalized, new Set())));
+  const {push, finish} = createByteHasher();
+  const writer = writeCanonicalUtf8(normalized, push, options?.onBytes);
+  writer.next(); // synchronous mode has no yield points
+  return finish();
+}
+
+// Use the same canonical bytes and digest as stableHash. Long UI publications
+// can yield between blocks without copying or retaining a second JSON document.
+export function cooperativeStableHash(value, options = {}) {
+  return hashInTurns(value, options);
+}
+
+async function hashInTurns(value, {signal, onBytes, yieldControl, throwIfCancelled}) {
+  signal?.throwIfAborted();
+  throwIfCancelled?.();
+  const normalized = canonicalValue(value);
+  if (isOmitted(normalized)) throw new TypeError('Stable hash input must be JSON-serializable.');
+  const {push, finish} = createByteHasher();
+  const writer = writeCanonicalUtf8(normalized, push, onBytes, 128 * 1024);
+  let lastYield = performance.now();
+  for (const bytes of writer) {
+    if (performance.now() - lastYield >= 9) {
+      if (yieldControl) await yieldControl(bytes);
+      // A boosted scheduler.yield continuation can repeatedly outrank
+      // animation frames in Chromium. Use a normal task on the UI thread.
+      else if (typeof document === 'undefined' && globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+      else await new Promise(resolve => setTimeout(resolve, 0));
+      lastYield = performance.now();
+    }
+    signal?.throwIfAborted();
+    throwIfCancelled?.();
+  }
+  signal?.throwIfAborted();
+  throwIfCancelled?.();
+  return finish();
 }
 
 function canonicalValue(value) {
@@ -19,65 +53,77 @@ function isOmitted(value) {
   return ['undefined', 'function', 'symbol'].includes(typeof value);
 }
 
-function* quotedTokens(value) {
-  yield '"';
-  for (let start = 0; start < value.length;) {
-    let end = Math.min(start + 4096, value.length);
-    const last = value.charCodeAt(end - 1), next = value.charCodeAt(end);
-    if (end < value.length && last >= 0xd800 && last <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) end--;
-    yield JSON.stringify(value.slice(start, end)).slice(1, -1);
-    start = end;
-  }
-  yield '"';
-}
-
-function* canonicalTokens(value, stack) {
-  if (value === null) { yield 'null'; return; }
-  const type = typeof value;
-  if (type === 'string') { yield* quotedTokens(value); return; }
-  if (type === 'number' || type === 'boolean') { yield JSON.stringify(value); return; }
-  if (type === 'bigint') throw new TypeError('Stable hash input must not contain BigInt values.');
-  if (stack.has(value)) throw new TypeError('Stable hash input must not contain circular references.');
-  stack.add(value);
-  if (Array.isArray(value)) {
-    yield '[';
-    let first = true;
-    for (const item of value) {
-      if (!first) yield ',';
-      first = false;
-      const normalized = canonicalValue(item);
-      yield* canonicalTokens(isOmitted(normalized) ? null : normalized, stack);
-    }
-    yield ']';
-  } else {
-    yield '{';
-    let first = true;
-    for (const key of Object.keys(value).sort()) {
-      const normalized = canonicalValue(value[key]);
-      if (isOmitted(normalized)) continue;
-      if (!first) yield ',';
-      first = false;
-      yield* quotedTokens(key); yield ':';
-      yield* canonicalTokens(normalized, stack);
-    }
-    yield '}';
-  }
-  stack.delete(value);
-}
-
-function* canonicalUtf8(tokens) {
+// A single bounded writer avoids resuming every ancestor generator for each
+// punctuation token in a deeply nested analysis result.
+function* writeCanonicalUtf8(root, push, onBytes, quantum = Infinity) {
+  let nextBoundary = quantum;
+  const stack = new Set();
   let pending = '';
-  for (const token of tokens) {
+  let processed = 0;
+  function flush(end) {
+    const chunk = utf8Bytes(pending.slice(0, end));
+    push(chunk);
+    pending = pending.slice(end);
+    processed += chunk.length;
+    onBytes?.(processed);
+  }
+  function append(token) {
     pending += token;
     while (pending.length >= 4096) {
       let end = 4096;
       const last = pending.charCodeAt(end - 1), next = pending.charCodeAt(end);
       if (last >= 0xd800 && last <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) end--;
-      yield utf8Bytes(pending.slice(0, end));
-      pending = pending.slice(end);
+      flush(end);
     }
   }
-  if (pending) yield utf8Bytes(pending);
+  function quoted(value) {
+    if (value.length <= 4096) return append(JSON.stringify(value));
+    append('"');
+    for (let start = 0; start < value.length;) {
+      let end = Math.min(start + 4096, value.length);
+      const last = value.charCodeAt(end - 1), next = value.charCodeAt(end);
+      if (end < value.length && last >= 0xd800 && last <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) end--;
+      append(JSON.stringify(value.slice(start, end)).slice(1, -1));
+      start = end;
+    }
+    append('"');
+  }
+  // Only nested containers need a traversal frame. Yield at real work
+  // boundaries, not at every JSON token in large arrays of numeric results.
+  function writeScalar(value) {
+    if (value === null) { append('null'); return true; }
+    const type = typeof value;
+    if (type === 'string') { quoted(value); return true; }
+    if (type === 'number' || type === 'boolean') { append(JSON.stringify(value)); return true; }
+    if (type === 'bigint') throw new TypeError('Stable hash input must not contain BigInt values.');
+    return false;
+  }
+  function* visit(value) {
+    if (stack.has(value)) throw new TypeError('Stable hash input must not contain circular references.');
+    stack.add(value);
+    let first = true;
+    const array = Array.isArray(value);
+    append(array ? '[' : '{');
+    for (const entry of array ? value : Object.keys(value).sort()) {
+      let item = canonicalValue(array ? entry : value[entry]);
+      if (isOmitted(item)) {
+        if (!array) continue;
+        item = null;
+      }
+      if (!first) append(',');
+      first = false;
+      if (!array) { quoted(entry); append(':'); }
+      if (!writeScalar(item)) yield* visit(item);
+      if (processed >= nextBoundary) {
+        nextBoundary = processed + quantum;
+        yield processed;
+      }
+    }
+    append(array ? ']' : '}');
+    stack.delete(value);
+  }
+  if (!writeScalar(root)) yield* visit(root);
+  if (pending) flush(pending.length);
 }
 
 export function stableStringify(value) {
@@ -128,6 +174,12 @@ export function sha256Bytes(value) {
 }
 
 function hashByteChunks(chunks) {
+  const {push, finish} = createByteHasher();
+  for (const bytes of chunks) push(bytes);
+  return finish();
+}
+
+function createByteHasher() {
   const state = new Uint32Array([
     0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
     0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
@@ -177,7 +229,7 @@ function hashByteChunks(chunks) {
   const carry = new Uint8Array(64);
   const carryView = new DataView(carry.buffer);
   let used = 0, length = 0;
-  for (const bytes of chunks) {
+  function push(bytes) {
     length += bytes.length;
     let offset = 0;
     if (used) {
@@ -193,15 +245,18 @@ function hashByteChunks(chunks) {
       used += bytes.length - offset;
     }
   }
-  // Only carry and final padding are retained, independent of input size.
-  const tail = new Uint8Array(used < 56 ? 64 : 128);
-  tail.set(carry.subarray(0, used)); tail[used] = 0x80;
-  const tailView = new DataView(tail.buffer), bitLength = length * 8;
-  tailView.setUint32(tail.length - 8, Math.floor(bitLength / 0x100000000), false);
-  tailView.setUint32(tail.length - 4, bitLength >>> 0, false);
-  for (let offset = 0; offset < tail.length; offset += 64) compress(tailView, offset);
+  return {push, finish};
+  function finish() {
+    // Only carry and final padding are retained, independent of input size.
+    const tail = new Uint8Array(used < 56 ? 64 : 128);
+    tail.set(carry.subarray(0, used)); tail[used] = 0x80;
+    const tailView = new DataView(tail.buffer), bitLength = length * 8;
+    tailView.setUint32(tail.length - 8, Math.floor(bitLength / 0x100000000), false);
+    tailView.setUint32(tail.length - 4, bitLength >>> 0, false);
+    for (let offset = 0; offset < tail.length; offset += 64) compress(tailView, offset);
 
-  return [...state].map((word) => word.toString(16).padStart(8, '0')).join('');
+    return [...state].map((word) => word.toString(16).padStart(8, '0')).join('');
+  }
 }
 
 function rotateRight(value, count) {

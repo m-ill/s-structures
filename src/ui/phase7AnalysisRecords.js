@@ -3,6 +3,7 @@ import {
   analysisRunCanTransferToDesign,
   appendAnalysisRun,
   createAnalysisRunRecord,
+  createAnalysisRunRecordAsync,
   createAnalysisRunStore,
 } from '../core/analysisRunRecord.js';
 import { resolveMaterialRecord, resolveSectionRecord } from '../materials/registry.js';
@@ -27,7 +28,7 @@ export function ensurePhase7AnalysisState(target = globalThis, initialSelection 
   };
 }
 
-export function recordPhase7AnalysisAttempt(target, model, analysisCase, result, options = {}) {
+function attemptInput(target, model, analysisCase, result, options) {
   ensurePhase7AnalysisState(target);
   const caseId = String(result?.caseId || analysisCase?.id || 'UNSPECIFIED');
   const normalizedResult = normalizeAttemptResult(result);
@@ -36,14 +37,17 @@ export function recordPhase7AnalysisAttempt(target, model, analysisCase, result,
   const attemptId = options.attemptId
     || result?.attemptId
     || `${caseId}:${result?.completedAt || options.finishedAt || 'unspecified'}:${sequence}`;
-  const mutableRecord = createAnalysisRunRecord({
+  return {
     model: analysisModelSnapshot(model),
     analysisCase,
     result: normalizedResult,
     attemptId,
     startedAt: result?.startedAt || options.startedAt || null,
     finishedAt: result?.completedAt || options.finishedAt || null,
-  });
+  };
+}
+
+function finishRecord(mutableRecord, model, result) {
   mutableRecord.provenance = {
     ...mutableRecord.provenance,
     ...referencedLibraryProvenance(model),
@@ -53,17 +57,74 @@ export function recordPhase7AnalysisAttempt(target, model, analysisCase, result,
       requestedValue: result?.qualification || null,
     },
   };
-  const record = deepFreeze(mutableRecord);
-  target.__SStructuresResultRevision = (target.__SStructuresResultRevision || 0) + 1;
-  if (target.SStructuresWorkflowResults && target.SStructuresEngine?.getWorkflowInputIdentity) {
-    const persistedCase = (model.analysisCases || []).find(row => row.id === caseId) || analysisCase;
-    target.SStructuresWorkflowResults.recordAnalysis(record,
-      options.workflowInputIdentity || target.SStructuresEngine.getWorkflowInputIdentity({ model, analysisCase: persistedCase }), {shareImmutable:true,model});
+  return deepFreeze(mutableRecord);
+}
+
+export function recordPhase7AnalysisAttempt(target, model, analysisCase, result, options = {}) {
+  const input = attemptInput(target, model, analysisCase, result, options);
+  const record = finishRecord(createAnalysisRunRecord(input), model, result);
+  const {caseId} = record;
+  return publishAttempt(target, record, options, () => {
+    if (target.SStructuresWorkflowResults && target.SStructuresEngine?.getWorkflowInputIdentity) {
+      const persistedCase = (model.analysisCases || []).find(row => row.id === caseId) || analysisCase;
+      const identity = options.workflowInputIdentity || target.SStructuresEngine.getWorkflowInputIdentity({model, analysisCase:persistedCase});
+      target.SStructuresWorkflowResults.recordAnalysis(record, identity, {shareImmutable:true,model});
+    }
+  });
+}
+
+// UI and WebMCP must never see a partial result. Check cancellation and the
+// active project again before the synchronous catalog/selection handoff.
+export async function preparePhase7AnalysisAttempt(target, model, analysisCase, result, options) {
+  const {signal, onProgress, workflowInputIdentity} = options;
+  const labels = {
+    'analysis-integrity': '해석 기록 확인',
+    'analysis-result': '원본 결과 확인',
+    'analysis-projection': '비교용 결과 확인',
+  };
+  let previous = '', lastBytes = 0;
+  function progress(stage, bytes) {
+    if (stage !== previous || bytes - lastBytes >= 2 * 1024 * 1024) {
+      previous = stage;
+      lastBytes = bytes;
+      const amount = bytes >= 1024 ** 2 ? ' · ' + Math.floor(bytes / 1024 ** 2) + ' MiB' : '';
+      onProgress({stage, bytes, message: labels[stage] + amount});
+      signal.throwIfAborted();
+    }
   }
+  const input = attemptInput(target, model, analysisCase, result, options);
+  const mutable = await createAnalysisRunRecordAsync(input, {
+    signal, onBytes: bytes => progress('analysis-integrity', bytes),
+  });
+  const record = finishRecord(mutable, model, result);
+  const commit = await target.SStructuresWorkflowResults.prepareAnalysis(
+    record, workflowInputIdentity, {model, signal, progress});
+  return () => {
+    signal.throwIfAborted();
+    return publishAttempt(target, record, options, commit);
+  };
+}
+
+function publishAttempt(target, record, options, commit) {
+  const {caseId} = record;
   const previousSuccessful = target.__SStructuresAnalysisRunStore.lastSuccessful?.[caseId] || null;
   const previousPublished = target.__SStructuresAnalysisResults[caseId] || null;
   const nextStore = deepFreeze(appendAnalysisRun(target.__SStructuresAnalysisRunStore, record, {immutableInputs:true}));
-  target.SStructuresResourceBudget?.reserve('legacy-run-catalog',retainedBytes(Object.fromEntries(Object.entries(nextStore.attempts).map(([id,rows])=>[id,rows.map(({result,...metadata})=>metadata)]))));
+  // Reserve the legacy metadata before publishing either catalog. If the
+  // second reservation fails, neither a new revision nor a ghost run remains.
+  const owner = 'legacy-run-catalog', budget = target.SStructuresResourceBudget;
+  const previousBytes = budget?.snapshot().owners[owner];
+  if (budget) {
+    const metadata = Object.entries(nextStore.attempts).map(([id, rows]) =>
+      [id, rows.map(({result, ...rest}) => rest)]);
+    budget.reserve(owner, retainedBytes(Object.fromEntries(metadata)));
+  }
+  try { commit(); } catch (error) {
+    if (previousBytes != null) budget.reserve(owner, previousBytes);
+    else budget?.release(owner);
+    throw error;
+  }
+  target.__SStructuresResultRevision = (target.__SStructuresResultRevision || 0) + 1;
   target.__SStructuresAnalysisRunStore = nextStore;
   const publishedResult = deepFreeze({
     ...record.result,
@@ -182,7 +243,7 @@ function normalizeAttemptResult(result = {}) {
           ? 'preliminary'
           : status || 'ok';
   const normalized = {
-    ...clone(result),
+    ...result, // createAnalysisRunRecord takes an isolated snapshot.
     status: publishedStatus,
     ok,
     designBlocked,

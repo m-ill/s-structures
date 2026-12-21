@@ -295,12 +295,22 @@ function denseToSparseRows(matrix, tolerance) {
 function multiply(a, b) {
   if (!a.length) return [];
   const columns = b[0]?.length || 0;
-  const inner = b.length;
-  return a.map((row) => Array.from({ length: columns }, (_value, column) => {
-    let sum = 0;
-    for (let index = 0; index < inner; index += 1) sum += Number(row[index] || 0) * Number(b[index][column] || 0);
-    return sum;
-  }));
+  // The transform and assembled stiffness contain many exact zeros. Traverse
+  // in the original inner-index order for every entry of Tᵀ(KT). Using the
+  // tolerance-pruned constraint.rows here would discard small coefficients.
+  const finiteRows = b.map(row => row.every(Number.isFinite));
+  return a.map(row => {
+    const product = new Array(columns).fill(0);
+    for (let index = 0; index < b.length; index += 1) {
+      const coefficient = Number(row[index] || 0);
+      if (coefficient === 0 && finiteRows[index]) continue;
+      const right = b[index];
+      for (let column = 0; column < columns; column += 1) {
+        product[column] += coefficient * Number(right[column] || 0);
+      }
+    }
+    return product;
+  });
 }
 
 function matrixVector(matrix, vector) {

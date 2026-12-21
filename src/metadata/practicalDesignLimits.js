@@ -18,3 +18,18 @@ export const PRACTICAL_DESIGN_LIMITS=Object.freeze({
  maxGlobalIterations:6,maxGlobalIterationsHardCap:12,
  maxEvaluationEntries:8,maxPlanEntries:16,maxJobEntries:16,maxApplicationEntries:64,maxPdfPages:60,
 });
+
+// The preliminary report can combine a larger number of already-computed
+// sources for small models. Preserve the focused evaluator's aggregate bounds
+// and the original limit for candidate search, iteration and practical design.
+export const MAX_REVIEW_SOURCES = 20;
+
+export function reviewFitsBudget(members, sources, stationCounts = []) {
+  const {maxMembers, maxSources, maxStationsPerSet} = PRACTICAL_DESIGN_LIMITS;
+  return Number.isSafeInteger(members) && members >= 0 && members <= maxMembers
+    && Number.isSafeInteger(sources) && sources > 0 && sources <= MAX_REVIEW_SOURCES
+    && members * sources <= maxMembers * maxSources
+    && (!stationCounts.length || stationCounts.length === sources)
+    && stationCounts.every(n => Number.isSafeInteger(n) && n >= 0 && n <= maxStationsPerSet)
+    && stationCounts.reduce((total, n) => total + n, 0) <= maxStationsPerSet * maxSources;
+}

@@ -7,7 +7,7 @@ import {ELASTIC_REVIEW_VERSION} from '../../metadata/elasticReviewVersion.js';
 import {calculateReview} from './elasticReviewCalculation.js';
 import {createModuleWorker,runBoundedWorkerTask} from '../../core/boundedWorkerTask.js';
 import {retainedBytes} from '../../core/resourceBudget.js';
-import {PRACTICAL_DESIGN_LIMITS as limits} from '../../metadata/practicalDesignLimits.js';
+import {PRACTICAL_DESIGN_LIMITS as limits, reviewFitsBudget} from '../../metadata/practicalDesignLimits.js';
 import { validateReportSnapshot } from '../../report/phase11/reportSnapshot.js';
 import {selectDesignCombination} from './designCombinationSource.js';
 import { BudgetMap, createResourceBudget } from '../../core/resourceBudget.js';
@@ -113,10 +113,13 @@ export function createElasticReviewService({ bridge, store, reportExportWorkflow
     const promise=(async()=>{
       try{
         const model=bridge.getCurrentModel();
-        if((model.members||[]).length>limits.maxMembers||input.plan.sources.length>limits.maxSources)reject('FOCUSED_DESIGN_SIZE_LIMIT');
+        const memberCount = model.members?.length || 0;
+        if (!reviewFitsBudget(memberCount, input.plan.sources.length)) reject('FOCUSED_DESIGN_SIZE_LIMIT');
         budget.reserve(owner,retainedBytes(model)*3);
         const {rows}=currentSources(input.plan.sources,owner);
-        if(rows.some(x=>Object.values(x.set.memberResults||{}).reduce((n,r)=>n+(r.xs?.length||0),0)>limits.maxStationsPerSet))reject('FOCUSED_DESIGN_SIZE_LIMIT');
+        const stations = rows.map(({set}) => Object.values(set.memberResults || {})
+          .reduce((n, r) => n + (r.xs?.length || 0), 0));
+        if (!reviewFitsBudget(memberCount, rows.length, stations)) reject('FOCUSED_DESIGN_SIZE_LIMIT');
         const compactRows=rows.map(({source,set,method,row})=>({source,set,method,row:{caseId:row.caseId,qualification:row.qualification,identity:row.identity,resultHash:row.resultHash}}));
         budget.reserve(owner,retainedBytes({model,rows:compactRows})*3);
         const sharedKey=practicalResultCacheKey(input.plan.inputIdentity.inputHash,rows);
@@ -161,7 +164,7 @@ export function createElasticReviewService({ bridge, store, reportExportWorkflow
   }); }
   function getReport(id) { return guard(() => {
     const value = reports.get(id);if (!value) return problem('RESULT_REQUIRED');
-    const record = getReview(id);if (!record.ok) return record;
+    const record = store.getDesignMetadata(id, identity());if (!record.ok) return record;
     return {ok:true,...clone(value),stale:record.stale};
   }); }
   function getArtifact(id, {format,offset=0} = {}) { return guard(() => {
@@ -183,7 +186,11 @@ export function createElasticReviewService({ bridge, store, reportExportWorkflow
     if(browserPdfExporter?.supported()){
       const record=store.getDesignMetadata(id,identity());if(!record.ok)return record;
       if(!reports.has(id))return problem('RESULT_REQUIRED');
-      return {ok:true,formats:['html','json','csv','pdf'],automaticPdf:!record.stale,automaticFinalPdf:false,scope:'preliminary-review-record',textSearchable:true,designTransferAllowed:false,stale:record.stale};
+      const pdf = browserPdfExporter.preflight?.(reports.get(id)) || {ready:true};
+      const automaticPdf = !record.stale && pdf.ready;
+      return {ok:true, formats:automaticPdf ? ['html','json','csv','pdf'] : ['html','json','csv'],
+        automaticPdf, pdf, manualPrint:true, automaticFinalPdf:false, scope:'preliminary-review-record',
+        textSearchable:true, designTransferAllowed:false, stale:record.stale};
     }
     const input = exportContext(id), pdf = reportExportWorkflow.preflight(input);
     return {ok:true,formats:['html','json','csv'],manualPrint:true,automaticPdf:pdf.ready,pdf};
@@ -249,7 +256,11 @@ export function createElasticReviewService({ bridge, store, reportExportWorkflow
           const finished=await bridge.getProductAnalysisService().wait(job.id);
           result.currentJobId=null;
           const published=bridge.getAnalysisCaseResult(step.caseId,{latestAttempt:true});
-          const row=published?.runRecordId?bridge.getWorkflowAnalysisResult(published.runRecordId):null;
+          // The scheduling decision needs provenance and status only. Reading the
+          // complete result here duplicates every station of a large model.
+          const row = published?.runRecordId
+            ? (bridge.getWorkflowAnalysisMetadata?.(published.runRecordId) ?? bridge.getWorkflowAnalysisResult(published.runRecordId))
+            : null;
           const ok=finished.status==='completed'&&published?.runRecordId!==previousId&&!!row?.ok&&!row.stale&&row.executionStatus==='completed';
           result.steps.push({...step,ok,jobId:job.id,analysisRunId:row?.analysisRunId||null,code:ok?null:row?.stale?'STALE_INPUT':finished.error?.code||'ANALYSIS_NOT_COMPLETED',
             ...(!ok&&finished.error?{error:clone(finished.error)}:{})});

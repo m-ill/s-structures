@@ -2,7 +2,7 @@ import {clearReusedDesignArtifacts} from './reusedAnalysisArtifacts.js';
 import { BudgetMap, createResourceBudget } from '../../core/resourceBudget.js';
 import { boundedResultSlice } from '../../core/boundedResultSlice.js';
 import { memberForceStations } from '../../core/memberForceStations.js';
-import { stableHash } from '../../core/stableHash.js';
+import { stableHash, cooperativeStableHash } from '../../core/stableHash.js';
 import { sameWorkflowInput, validIdentity } from '../../core/workflowIdentity.js';
 import { analysisRunCanTransferToDesign } from '../../core/analysisRunRecord.js';
 import { workflowResultProjection, WORKFLOW_RESULT_PROJECTION_VERSION } from '../../core/workflowResultProjection.js';
@@ -34,6 +34,26 @@ export function createWorkflowResultStore({budget=createResourceBudget()} = {}) 
     const stale = !sameWorkflowInput(record.identity, identity)||(map===designs&&designSourcesStale(record));
     return { ok: true, ...copy(record), stale, designTransferAllowed: !stale && record.designTransferAllowed };
   }
+  function validateAnalysis(record, identity) {
+    if (!validIdentity(identity)) throw new TypeError('INPUT_IDENTITY_INVALID');
+    if (!record?.id || record.result == null) throw new TypeError('ANALYSIS_RECORD_REQUIRED');
+  }
+  function commitAnalysis(record, identity, model, shareImmutable, resultHash, canonicalResultHash) {
+    const value = { version: WORKFLOW_RESULT_VERSION, analysisRunId: record.id,
+      identity: copy(identity), caseId: record.caseId, kind: record.kind,
+      executionStatus: ['cancelled', 'blocked', 'unsupported'].includes(record.result?.status)
+        ? record.result.status : record.runStatus === 'ok' ? 'completed' : 'failed',
+      qualification: record.qualification, designReviewStatus: 'not-run',
+      designTransferAllowed: identity.buildBound && identity.rulePackBound && analysisRunCanTransferToDesign(record),
+      resultHash, canonicalResultHash,
+      resultProjectionVersion: WORKFLOW_RESULT_PROJECTION_VERSION,
+      result: record.result, legacyRecord: record,
+      ...(model?{dependencyIdentity:{...createDesignDependencyIdentity(model,identity),runtimeSession:reuseRuntimeSession}}:{}) };
+    if (analyses.has(record.id)) {
+      if (stableHash(analyses.get(record.id)) !== stableHash(value)) throw new Error('RUN_ID_CONFLICT');
+    } else if(shareImmutable && Object.isFrozen(record) && Object.isFrozen(record.result))analyses.set(record.id,value);
+    else analyses.setCopy(record.id,value);
+  }
   return Object.freeze({
     dispose(){analyses.clear();designs.clear();plans.clear();},
     getResourceState:()=>({analyses:analyses.size,designs:designs.size,plans:plans.size,budget:budget.snapshot()}),
@@ -55,24 +75,23 @@ export function createWorkflowResultStore({budget=createResourceBudget()} = {}) 
       return {ok:true,analysisCount:a.length,designCount:d.length,designTransferAllowed:false};
     },
     recordAnalysis(record, identity, {shareImmutable=false,model=null}={}) {
-      if (!validIdentity(identity)) throw new TypeError('INPUT_IDENTITY_INVALID');
-      if (!record?.id || record.result == null) throw new TypeError('ANALYSIS_RECORD_REQUIRED');
-      const value = { version: WORKFLOW_RESULT_VERSION, analysisRunId: record.id,
-        identity: copy(identity), caseId: record.caseId, kind: record.kind,
-        executionStatus: ['cancelled', 'blocked', 'unsupported'].includes(record.result?.status)
-          ? record.result.status : record.runStatus === 'ok' ? 'completed' : 'failed',
-        qualification: record.qualification, designReviewStatus: 'not-run',
-        designTransferAllowed: identity.buildBound && identity.rulePackBound && analysisRunCanTransferToDesign(record),
-        resultHash: stableHash(record.result),
-        canonicalResultHash: stableHash(workflowResultProjection(record.result)),
-        resultProjectionVersion: WORKFLOW_RESULT_PROJECTION_VERSION,
-        result: record.result, legacyRecord: record,
-        ...(model?{dependencyIdentity:{...createDesignDependencyIdentity(model,identity),runtimeSession:reuseRuntimeSession}}:{}) };
-      if (analyses.has(record.id)) {
-        if (stableHash(analyses.get(record.id)) !== stableHash(value)) throw new Error('RUN_ID_CONFLICT');
-      } else if(shareImmutable && Object.isFrozen(record) && Object.isFrozen(record.result))analyses.set(record.id,value);
-      else analyses.setCopy(record.id,value);
+      validateAnalysis(record, identity);
+      commitAnalysis(record, identity, model, shareImmutable,
+        stableHash(record.result), stableHash(workflowResultProjection(record.result)));
       return read(analyses, record.id, identity);
+    },
+    async prepareAnalysis(record, identity, {model, signal, progress}={}) {
+      validateAnalysis(record, identity);
+      if (!Object.isFrozen(record) || !Object.isFrozen(record.result)) throw new TypeError('IMMUTABLE_RECORD_REQUIRED');
+      // No catalog mutation or full-result return copy during asynchronous preparation.
+      const source = copy(identity);
+      const digest = (value, stage) => cooperativeStableHash(value, {signal, onBytes: bytes => progress?.(stage, bytes)});
+      const raw = await digest(record.result, 'analysis-result');
+      const canonical = await digest(workflowResultProjection(record.result), 'analysis-projection');
+      return () => {
+        signal?.throwIfAborted();
+        commitAnalysis(record, source, model, true, raw, canonical);
+      };
     },
     reuseAnalysis(sourceId,identity,model) {
       const source=analyses.get(sourceId);

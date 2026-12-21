@@ -72,16 +72,26 @@ export function installIndexDesignReview(target, bridge) {
     if(busy||!reviewId)return;const artifactReviewId=reviewId;
     const report=bridge.createDesignReviewReport(artifactReviewId);show(report);if(!report.ok)return;clear(output);
     const capability=bridge.getDesignReviewExportCapability(reviewId);
-    output.appendChild(el('p',`Snapshot: ${report.reportSnapshotHash} · PDF 자동 저장: ${capability.automaticPdf?'사용 가능':'사용 불가 — HTML을 열어 브라우저에서 인쇄하세요.'}`));
+    const blocked = capability.pdf?.code === 'PDF_PAGE_LIMIT'
+      ? '최소 ' + capability.pdf.minimumPages + '쪽으로 자동 저장 한도 ' + capability.pdf.maxPages + '쪽을 넘습니다. HTML을 저장해 브라우저에서 인쇄하세요.'
+      : '사용 불가. HTML을 저장해 브라우저에서 인쇄하세요.';
+    output.appendChild(el('p', 'Snapshot ' + report.reportSnapshotHash + ' · PDF 자동 저장 ' +
+      (capability.automaticPdf ? '사용 가능' : blocked)));
     for(const [name,type,content] of [['HTML','text/html',report.reports['ko-KR'].html],['JSON','application/json',report.json],['CSV','text/csv',report.csv]]) {
       output.appendChild(button(`${name} 저장`,()=>{
         if(busy||reviewId!==artifactReviewId){show({ok:false,code:'STALE_REPORT_SELECTION'});return;}
-        const current=bridge.getDesignReviewReport(artifactReviewId);if(!current.ok||current.stale){show({ok:false,code:'STALE_INPUT'});return;}
+        const current=bridge.getDesignReviewMetadata?.(artifactReviewId) ?? bridge.getDesignReviewReport(artifactReviewId);if(!current.ok||current.stale){show({ok:false,code:'STALE_INPUT'});return;}
         const url=target.URL.createObjectURL(new target.Blob([content],{type:`${type};charset=utf-8`}));
         const a=el('a');a.href=url;a.download=`${artifactReviewId}.${name.toLowerCase()}`;doc.body.appendChild(a);a.click();doc.body.removeChild(a);target.setTimeout(()=>target.URL.revokeObjectURL(url),1000);
       }));
     }
-    output.appendChild(button('예비 검토 PDF 자동 저장',async()=>{if(busy||reviewId!==artifactReviewId)return;show(await bridge.exportDesignReviewPdf(artifactReviewId));}));
+    const pdfButton = button('예비 검토 PDF 자동 저장', async () => {
+      if (busy || reviewId !== artifactReviewId || !capability.automaticPdf) return;
+      show(await bridge.exportDesignReviewPdf(artifactReviewId));
+    });
+    pdfButton.disabled = !capability.automaticPdf;
+    if (pdfButton.disabled) pdfButton.title = capability.pdf?.code ? blocked + ' (' + capability.pdf.code + ')' : blocked;
+    output.appendChild(pdfButton);
   });panel.appendChild(reportButton);syncButtons();
   installPracticalDesignControls({target,bridge,panel,getSources:()=>selection.filter(x=>x.input.checked).map(x=>x.source),refreshSources});
   panel.appendChild(button('닫기',()=>{panel.hidden=true;}));panel.appendChild(status);panel.appendChild(canonicalSummary);panel.appendChild(detail);panel.appendChild(output);doc.body.appendChild(panel);

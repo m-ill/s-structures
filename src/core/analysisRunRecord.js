@@ -1,4 +1,4 @@
-import { stableHash } from './stableHash.js';
+import { stableHash, cooperativeStableHash } from './stableHash.js';
 import {
   buildAnalysisEvidenceSubject,
   validateAnalysisEvidenceAcceptance,
@@ -10,7 +10,20 @@ import { buildAnalysisDomainHashes } from './analysisDomainHashes.js';
 
 export const ANALYSIS_RUN_RECORD_VERSION = 'p8-m0-analysis-run-record-v2';
 
-export function createAnalysisRunRecord({
+export function createAnalysisRunRecord(input) {
+  const record = buildRunRecord(input);
+  return { ...record, integrityHash: analysisRunRecordIntegrityHash(record) };
+}
+
+// Keep the private result snapshot isolated while the UI handles other events.
+// Do not accept a caller-supplied digest or publish an unfinished record.
+export async function createAnalysisRunRecordAsync(input, options) {
+  const record = buildRunRecord(input);
+  const integrityHash = await cooperativeStableHash(integritySubject(record), options);
+  return { ...record, integrityHash };
+}
+
+function buildRunRecord({
   model,
   analysisCase = {},
   result = null,
@@ -56,7 +69,7 @@ export function createAnalysisRunRecord({
     failure: runStatus === 'failed' ? normalizeFailure(result) : null,
     result: result == null ? null : clone(result),
   };
-  return { ...record, integrityHash: analysisRunRecordIntegrityHash(record) };
+  return record;
 }
 
 export function createAnalysisRunStore(input = {}) {
@@ -115,7 +128,11 @@ export function analysisRunCanTransferToDesign(record, current = null) {
 }
 
 export function analysisRunRecordIntegrityHash(record = {}) {
-  return stableHash({
+  return stableHash(integritySubject(record));
+}
+
+function integritySubject(record) {
+  return {
     version: record.version ?? null,
     id: record.id ?? null,
     caseId: record.caseId ?? null,
@@ -135,7 +152,7 @@ export function analysisRunRecordIntegrityHash(record = {}) {
     warnings: record.warnings ?? [],
     failure: record.failure ?? null,
     result: record.result ?? null,
-  });
+  };
 }
 
 function resultQualification(result, expectedModelHash, context = {}) {

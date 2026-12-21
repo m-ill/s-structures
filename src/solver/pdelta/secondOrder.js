@@ -22,7 +22,7 @@ import { buildExpandedAnalysisDomain } from './analysisDomain.js';
 import { buildPDeltaSplitTrace } from './split.js';
 import {
   PDELTA_STABILITY_VERSION,
-  bracketCriticalLoadScale,
+  criticalLoadScaleSteps,
   evaluateConstrainedTangentStability,
 } from './stability.js';
 import { buildPDeltaTangentStiffness } from './tangentStiffness.js';
@@ -49,18 +49,14 @@ export function runSecondOrderPDelta(model = {}, factors = null, options = {}) {
   let state = machine.next();
   while (!state.done) {
     const request = state.value;
-    state = machine.next(solvePartitionedTangent(
-      request.K,
-      request.F,
-      request.Dc,
-      request.free,
-      request.fixedDofs,
-      request.model,
-      request.constraint,
-      request.lambda,
-    ));
+    if (request.progress) options.onProgress?.(request.progress);
+    state = machine.next(request.progress ? undefined : solveCpuTangent(request));
   }
   return state.value;
+}
+
+export function runCooperativeCpuPDelta(model, factors, options = {}) {
+  return runSecondOrderPDeltaAsync(model, factors, { ...options, tangentSolver: solveCpuTangent });
 }
 
 export async function runSecondOrderPDeltaAsync(model = {}, factors = null, options = {}) {
@@ -68,8 +64,20 @@ export async function runSecondOrderPDeltaAsync(model = {}, factors = null, opti
     throw Object.assign(new Error('An async Direct P-Delta tangent solver is required.'), { code: 'PDELTA_ASYNC_TANGENT_SOLVER_REQUIRED' });
   }
   const machine = runSecondOrderPDeltaMachine(model, factors, options);
+  options.throwIfCancelled?.();
   let state = machine.next();
-  while (!state.done) state = machine.next(await options.tangentSolver(state.value));
+  while (!state.done) {
+    const request = state.value;
+    let response;
+    if (request.progress) {
+      options.onProgress?.(request.progress);
+      await options.yieldControl?.();
+    } else {
+      response = await options.tangentSolver(request);
+    }
+    options.throwIfCancelled?.();
+    state = machine.next(response);
+  }
   return state.value;
 }
 
@@ -86,6 +94,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
   });
   const compatibility = directCompatibility(model, domain);
   if (!compatibility.supported) return blockedDirectResult(compatibility, domain);
+  yield { progress: { stage: 'direct-pdelta-domain' } };
 
   const linear = resolvePDeltaFirstOrderSeed(model, factors, options);
   if (!linear.ok) {
@@ -96,6 +105,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
       message: 'The first-order seed analysis failed.',
     });
   }
+  yield { progress: { stage: 'direct-pdelta-seed' } };
 
   const directModel = { ...domain.solverModel, members: domain.members };
   const constraint = domain.constraint?.diaphragmCount || domain.constraint?.generalConstraintCount ? domain.constraint : null;
@@ -139,7 +149,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
   const characteristicLength = modelCharacteristicLength(domain);
   const linearD = displacementVector(domain.nodes, linear, assembly);
   const referenceAxialForces = axialForcesFromDisplacements(assembly, linearD);
-  const critical = estimateCriticalStability(
+  const critical = yield* estimateCriticalStability(
     directModel,
     assembly,
     referenceAxialForces,
@@ -167,6 +177,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
   let currentD = new Array(linearD.length).fill(0);
   let currentAxial = {};
   let finalTangent = seedTangent;
+  let finalStability = initialStability;
   let finalDiagnostics = null;
   let finalF = new Array(loadState.F.length).fill(0);
   let finalLoadFactor = 0;
@@ -183,17 +194,21 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
     const iterations = [];
 
     for (let iteration = 1; iteration <= criteria.maxIter; iteration += 1) {
-      options.onProgress?.({stage:'direct-pdelta-iteration',step,stepCount:loadStepCount,iteration,maxIterations:criteria.maxIter});
+      yield { progress: { stage: 'direct-pdelta-iteration', step, stepCount: loadStepCount,
+        iteration, maxIterations: criteria.maxIter } };
       const axialForces = iteration === 1 && !Object.keys(currentAxial).length
         ? scaleAxialForces(referenceAxialForces, lambda)
         : currentAxial;
-      const tangent = buildPDeltaTangentStiffness(directModel, {
+      // An accepted update is the next trial at the same axial forces. This
+      // reuse is local to the current solve and never crosses combinations.
+      const reuseUpdated = axialForces === finalTangent.axialForces;
+      const tangent = reuseUpdated ? finalTangent : buildPDeltaTangentStiffness(directModel, {
         assembly,
         constraint,
         axialForces,
         includeTensionKg: criteria.includeTensionKg,
       });
-      const trialStability = evaluateConstrainedTangentStability(tangentMatrix(tangent), tangentFreeDofs(tangent, assembly), {
+      const trialStability = reuseUpdated ? finalStability : evaluateConstrainedTangentStability(tangentMatrix(tangent), tangentFreeDofs(tangent, assembly), {
         tolerance: criteria.stabilityTolerance,
         referenceMatrix: tangentMatrix(seedTangent),
         dofKinds: constraint ? constraintCoordinateKinds(constraint) : null,
@@ -216,6 +231,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
 
       const solved = yield {
         K: tangent.Kt,
+        constrainedKt: tangent.constrainedKt,
         F: targetF,
         Dc: targetDc,
         free: assembly.free,
@@ -301,6 +317,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
       currentD = nextD;
       currentAxial = nextAxial;
       finalTangent = updatedTangent;
+      finalStability = updatedStability;
       finalDiagnostics = solved.diagnostics;
       finalF = targetF;
       finalLoadFactor = lambda;
@@ -459,12 +476,12 @@ function directCriteria(model, options) {
   };
 }
 
-function estimateCriticalStability(model, assembly, referenceAxialForces, tolerance, referenceMatrix, constraint) {
+function* estimateCriticalStability(model, assembly, referenceAxialForces, tolerance, referenceMatrix, constraint) {
   const compressionByMember = Object.fromEntries(Object.entries(referenceAxialForces)
     .filter(([, value]) => Number(value) < 0)
     .map(([memberId, value]) => [memberId, -Number(value)]));
   const referenceCompression = Math.max(0, ...Object.values(compressionByMember));
-  const critical = bracketCriticalLoadScale((scale) => buildPDeltaTangentStiffness(model, {
+  const critical = yield* criticalLoadScaleSteps((scale) => buildPDeltaTangentStiffness(model, {
     assembly,
     constraint,
     axialForces: scaleAxialForces(referenceAxialForces, scale),
@@ -596,8 +613,8 @@ function buildPrescribedDisplacementState(nodes, assembly) {
   };
 }
 
-function solvePartitionedTangent(K, F, Dc, free, fixedDofs, model, constraint = null, lambda = 1) {
-  const system = buildPartitionedTangentSystem(K, F, Dc, free, fixedDofs, constraint, lambda);
+function solveCpuTangent({ K, F, Dc, free, fixedDofs, model, constraint, lambda, constrainedKt }) {
+  const system = partitionedSystem(K, F, Dc, free, fixedDofs, constraint, lambda, constrainedKt);
   if (!system.free.length) return assemblePartitionedTangentSolution(system, [], null);
   const settings = model.analysisSettings || {};
   const solved = solveLinearDetailed(system.Kff, system.Ff, {
@@ -612,11 +629,15 @@ function solvePartitionedTangent(K, F, Dc, free, fixedDofs, model, constraint = 
 }
 
 export function buildPartitionedTangentSystem(K, F, Dc, free, fixedDofs, constraint = null, lambda = 1) {
+  return partitionedSystem(K, F, Dc, free, fixedDofs, constraint, lambda);
+}
+
+function partitionedSystem(K, F, Dc, free, fixedDofs, constraint, lambda, constrainedKt) {
   if (constraint) {
     const staged = { ...constraint, prescribed: constraint.prescribed.map(value => value * lambda) };
     const offset = matVec(K, staged.prescribed);
     return Object.freeze({
-      Kff: reduceConstraintMatrix(constraint, K),
+      Kff: constrainedKt || reduceConstraintMatrix(constraint, K),
       Ff: reduceConstraintVector(constraint, F.map((value, i) => value - offset[i])),
       free: Array.from({ length: constraint.reducedDofCount }, (_, i) => i),
       Dc: staged.prescribed, constraint: staged,

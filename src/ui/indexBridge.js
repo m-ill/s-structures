@@ -9,7 +9,7 @@ import {createRcSpliceExecution} from '../compute/product/rcSpliceExecution.js';
 import {evaluateSpliceElasticTransfer} from '../compute/product/spliceTransferService.js';
 import {createRcServiceWorkflow} from '../compute/product/rcServiceWorkflow.js';
 import {createPracticalResultCache} from '../compute/product/practicalResultCache.js';
-import { createWorkflowCheckpointRepository } from '../compute/product/workflowCheckpoint.js';
+import { checkpointStagingBytes, createWorkflowCheckpointRepository } from '../compute/product/workflowCheckpoint.js';
 import { getDesignModules } from '../metadata/designModuleCapabilities.js';
 import { getDesignRuleCatalog } from '../metadata/designRuleCatalog.js';
 import { getDesignInputSchema, getDesignRecords } from '../modeling/practicalDesignInputs.js';
@@ -49,7 +49,7 @@ import { createElasticAnalysisService } from '../compute/product/elasticAnalysis
 import { createEigenAnalysisService } from '../compute/product/eigenAnalysisService.js';
 import { createNonlinearProductService } from '../nonlinear/product/jobManager.js';
 import { nonlinearProductModelHash } from '../nonlinear/product/preflight.js';
-import { ensurePhase7AnalysisState, findPhase7AnalysisRun, getPhase7AnalysisRunStore, getPhase7LatestAttempts, phase7DesignTransferDecision, phase7ModelHash, recordPhase7AnalysisAttempt } from './phase7AnalysisRecords.js';
+import { ensurePhase7AnalysisState, findPhase7AnalysisRun, getPhase7AnalysisRunStore, getPhase7LatestAttempts, phase7DesignTransferDecision, phase7ModelHash, preparePhase7AnalysisAttempt, recordPhase7AnalysisAttempt } from './phase7AnalysisRecords.js';
 import { installIndexResultsPanel } from './indexResultsPanel.js';
 import { installIndexPushoverPanel } from './indexPushoverPanel.js';
 import { buildIndexResultVisuals } from './indexResultVisuals.js';
@@ -549,7 +549,12 @@ export function installIndexEngineBridge(target = globalThis) {
             }
             return runCoreAnalysisCaseAsync(model, analysisCase, { bridge, ...executionOptions });
           },
-          async onPublishResult({ model, analysisCase, result, inputIdentity }) {
+          preparePublication({ model, analysisCase, result, inputIdentity, signal, onProgress }) {
+            return preparePhase7AnalysisAttempt(target, model, analysisCase, result, {
+              workflowInputIdentity: inputIdentity, signal, onProgress,
+            });
+          },
+          async onPublishResult({ model, analysisCase, result, inputIdentity, prepared }) {
             const currentModel = bridge.getCurrentModel() || model;
             const currentIdentity = bridge.getWorkflowInputIdentity({ model: currentModel, caseId: analysisCase.id });
             const current = currentIdentity.inputHash === inputIdentity?.inputHash;
@@ -558,7 +563,7 @@ export function installIndexEngineBridge(target = globalThis) {
               if (row) { row.status = 'stale'; row.staleReason = 'input-changed-during-run'; }
             }
             const stored = storeAnalysisResult(target, model, analysisCase, result, {
-              workflowInputIdentity: inputIdentity, stateModel: current ? currentModel : model,
+              prepared, workflowInputIdentity: inputIdentity, stateModel: current ? currentModel : model,
             });
             if(current && stored.ok && analysisCase.kind==='static') {
               lastResult=stored.payload;
@@ -991,7 +996,7 @@ export function installIndexEngineBridge(target = globalThis) {
         assertCheckpointProject(key);
         const bundle={inputModel:structuredClone(model),modelBook:createProductBook(model),inputIdentity:bridge.getWorkflowInputIdentity(),inputHistory:designInputs.exportState(),catalog:workflowResults.exportState({shareImmutable:true}),reports:elasticReview.exportState({shareImmutable:true}),practical:practicalWorkflow.exportState(),rcService:rcServiceWorkflow.exportState(),rcSplice:rcSpliceExecution.exportState(),
           interruptedJobs:analysisProductService?analysisProductService.listJobs().filter(job=>['running','queued'].includes(job.status)).map(job=>({id:job.id,caseId:job.caseId,status:'interrupted',resume:'rerun-required'})):[]};
-        resourceBudget.reserve('checkpoint-staging',retainedBytes(bundle)*2+65536);
+        resourceBudget.reserve('checkpoint-staging',checkpointStagingBytes(bundle));
         return await checkpoints.save(key,bundle);
       } finally {checkpointBusy=false;resourceBudget.release('checkpoint-staging');}
     },
@@ -1217,7 +1222,7 @@ const NONLINEAR_PRODUCT_MODEL_COLLECTIONS = Object.freeze([
 ]);
 
 function storeAnalysisResult(target, model, analysisCase, result, options = {}) {
-  const recorded = recordPhase7AnalysisAttempt(target, model, analysisCase, result, options);
+  const recorded = options.prepared ? options.prepared() : recordPhase7AnalysisAttempt(target, model, analysisCase, result, options);
   model = options.stateModel || model;
   const published = recorded.result;
   const row = (model.analysisCases || []).find((item) => item.id === result.caseId);
