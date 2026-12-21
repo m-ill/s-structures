@@ -216,10 +216,43 @@ export function installIndexEngineBridge(target = globalThis) {
     nativeCanvasResult.sync(record,selection.selectedComboId,!!metadata?.ok&&!metadata.stale&&(!designInputResultsStale||record?.restored));
   }
   const checkpoints=createWorkflowCheckpointRepository({indexedDB:target.indexedDB,storage:target.SStructuresCheckpointStorage,budget:resourceBudget});
-  let checkpointBusy=false,runtimeDisposed=false;
+  let checkpointBusy=false,runtimeDisposed=false,checkpointGeneration=0;
   function assertCheckpointProject(projectId) {
     const bound=new URLSearchParams(target.location?.search||'').get('project');
     if(bound&&bound!==projectId)throw Object.assign(new Error('CHECKPOINT_PROJECT_MISMATCH'),{code:'CHECKPOINT_PROJECT_MISMATCH'});
+  }
+  // Storage reads may span a project replacement, an edit, or a complete job.
+  // Recheck the live destination before replacing any part of it.
+  function checkpointTarget(projectId, restoring, before, isCurrent) {
+    const fail = code => { throw Object.assign(new Error(code),{code}); };
+    const changed = restoring ? 'CHECKPOINT_RESTORE_REQUIRES_EMPTY_RUNTIME' : 'UNSAVED_RESULTS';
+    if (runtimeDisposed) fail('RUNTIME_DISPOSED');
+    assertCheckpointProject(projectId);
+    if (isCurrent !== undefined && (typeof isCurrent !== 'function' || isCurrent() !== true)) fail('CHECKPOINT_SESSION_CHANGED');
+    const model = bridge.getCurrentModel();
+    const {sessionId,modelId} = target.SStructuresSelection?.session() || {};
+    if (before && (before.generation !== checkpointGeneration || before.model !== model ||
+        before.sessionId !== sessionId || before.modelId !== modelId)) fail('CHECKPOINT_SESSION_CHANGED');
+    const catalog = workflowResults.getResourceState();
+    const jobs = [...(analysisProductService?.listJobs() || []), ...(nonlinearProductService?.listJobs({model}) || [])];
+    const jobState = JSON.stringify(jobs.map(({id,status})=>[id,status]));
+    if (jobs.some(job=>['running','queued'].includes(job.status))) fail(restoring ? changed : 'ANALYSIS_BUSY');
+    if (restoring && (catalog.analyses || catalog.designs)) fail(changed);
+    if (before && (before.jobState !== jobState || before.analyses !== catalog.analyses || before.designs !== catalog.designs)) fail(changed);
+    if (!restoring) {
+      const selection = target.SStructuresResultSelection?.getState?.();
+      if (selection?.activeCaseId || selection?.activeResultId) fail('PINNED_RESULT');
+    }
+    const inputHash = bridge.getWorkflowInputIdentity({model}).inputHash;
+    const modelHash = stableHash(model);
+    if (before && (before.inputHash !== inputHash || before.modelHash !== modelHash)) fail(restoring ? 'STALE_INPUT' : changed);
+    const revision = target.__SStructuresResultRevision || 0;
+    if (before && before.revision !== revision) fail(changed);
+    if (restoring && (designInputs.hasRetainedState() || geometry.hasRetainedState() ||
+        practicalWorkflow.hasRetainedState() || rcServiceWorkflow.hasRetainedState() ||
+        rcSpliceExecution.hasRetainedState())) fail(changed);
+    return {model,sessionId,modelId,generation:checkpointGeneration,inputHash,modelHash,jobState,revision,
+      analyses:catalog.analyses,designs:catalog.designs};
   }
   target.SStructuresWorkflowResults = workflowResults;
   function requireLastResult() {
@@ -857,6 +890,7 @@ export function installIndexEngineBridge(target = globalThis) {
     }
   });
   bridge.resetModelDisplay = () => {
+    checkpointGeneration++;
     // A different document can have identical input hashes, entity IDs and case IDs.
     // Retire the previous page's runs, including pending worker publications.
     elasticReview.dispose();
@@ -1001,30 +1035,38 @@ export function installIndexEngineBridge(target = globalThis) {
       } finally {checkpointBusy=false;resourceBudget.release('checkpoint-staging');}
     },
     async releaseCheckpointedResults({projectId}={}) {
-      assertCheckpointProject(projectId);
-      const selection=target.SStructuresResultSelection?.getState?.();
-      if(selection?.activeCaseId||selection?.activeResultId)throw Object.assign(new Error('PINNED_RESULT'),{code:'PINNED_RESULT'});
-      if(analysisProductService?.listJobs().some(row=>['queued','running'].includes(row.status)))throw Object.assign(new Error('ANALYSIS_BUSY'),{code:'ANALYSIS_BUSY'});
-      const saved=await checkpoints.matches(projectId,{catalog:workflowResults.exportState({shareImmutable:true}),reports:elasticReview.exportState({shareImmutable:true}),practical:practicalWorkflow.exportState(),rcService:rcServiceWorkflow.exportState(),rcSplice:rcSpliceExecution.exportState(),inputHistory:designInputs.exportState()});
-      if(!saved.matches)throw Object.assign(new Error('UNSAVED_RESULTS'),{code:'UNSAVED_RESULTS'});
-      await bridge.disposeRuntime();
-      analysisProductService=null;elasticProductService=null;eigenProductService=null;nonlinearProductService=null;runtimeDisposed=false;
-      return {ok:true,projectId,checkpointSha256:saved.sha256,released:true,restoreRequired:true};
+      if(checkpointBusy)throw Object.assign(new Error('CHECKPOINT_BUSY'),{code:'CHECKPOINT_BUSY'});
+      checkpointBusy=true;
+      try {
+        const before = checkpointTarget(projectId,false);
+        const saved=await checkpoints.matches(projectId,{catalog:workflowResults.exportState({shareImmutable:true}),reports:elasticReview.exportState({shareImmutable:true}),practical:practicalWorkflow.exportState(),rcService:rcServiceWorkflow.exportState(),rcSplice:rcSpliceExecution.exportState(),inputHistory:designInputs.exportState()});
+        if(!saved.matches)throw Object.assign(new Error('UNSAVED_RESULTS'),{code:'UNSAVED_RESULTS'});
+        checkpointTarget(projectId,false,before);
+        await bridge.disposeRuntime();
+        analysisProductService=null;elasticProductService=null;eigenProductService=null;nonlinearProductService=null;runtimeDisposed=false;
+        return {ok:true,projectId,checkpointSha256:saved.sha256,released:true,restoreRequired:true};
+      } finally {checkpointBusy=false;}
     },
     getWorkflowCheckpoint:({projectId})=>{assertCheckpointProject(projectId);return checkpoints.inspect(projectId);},
-    async restoreWorkflowCheckpoint({projectId}={}) {
-      assertCheckpointProject(projectId);
+    async restoreWorkflowCheckpoint({projectId}={}, {isCurrent}={}) {
       if(checkpointBusy)throw Object.assign(new Error('CHECKPOINT_BUSY'),{code:'CHECKPOINT_BUSY'});
-      if(workflowResults.getResourceState().analyses||workflowResults.getResourceState().designs||designInputs.hasRetainedState()||geometry.hasRetainedState()||practicalWorkflow.hasRetainedState()||rcServiceWorkflow.hasRetainedState()||rcSpliceExecution.hasRetainedState()||analysisProductService?.listJobs().some(row=>['running','queued'].includes(row.status)))throw Object.assign(new Error('CHECKPOINT_RESTORE_REQUIRES_EMPTY_RUNTIME'),{code:'CHECKPOINT_RESTORE_REQUIRES_EMPTY_RUNTIME'});
       checkpointBusy=true;
-      const current=bridge.getCurrentModel(),previous=structuredClone(current);
+      let rollback;
       try {
+        const before = checkpointTarget(projectId,true,null,isCurrent);
+        const current = before.model;
+        resourceBudget.reserve('checkpoint-staging',retainedBytes(current)*2+65536);
         const saved=await checkpoints.read(projectId),bundle=saved.bundle;
         let restored=extractProductModel(bundle.modelBook);
         if(bundle.inputModel) {
           if(stableHash(extractProductModel(bundle.inputModel))!==stableHash(restored)||bridge.getWorkflowInputIdentity({model:bundle.inputModel}).modelHash!==bundle.inputIdentity.modelHash)throw Object.assign(new Error('CHECKPOINT_INPUT_MODEL_MISMATCH'),{code:'CHECKPOINT_INPUT_MODEL_MISMATCH'});
           restored=bundle.inputModel;
         }
+        // The replacement clones the incoming fields. Preserve references to
+        // the old fields only for the synchronous apply/rollback interval.
+        checkpointTarget(projectId,true,before,isCurrent);
+        rollback = {current,fields:{...current},results:target.__SStructuresAnalysisResults,
+          attempts:target.__SStructuresAnalysisLatestAttempts,lastResult,lastResultIdentity,designInputResultsStale};
         replaceModelContents(current,restored);
         // Synchronous ownership transfer: restore stores retain these same objects.
         checkpoints.releaseRead();
@@ -1033,6 +1075,8 @@ export function installIndexEngineBridge(target = globalThis) {
         target.SStructuresSelection?.replaceModel({restored:true});
         designInputs.restoreState(bundle.inputHistory);
         elasticReview.restoreState(bundle.reports,{shareImmutable:true});
+        target.__SStructuresAnalysisResults={};
+        target.__SStructuresAnalysisLatestAttempts={};
         for(const row of bundle.catalog.analyses) {
           const stale=!sameWorkflowInput(row.identity,bridge.getWorkflowInputIdentity({caseId:row.caseId}));
           const published=Object.freeze({...row.result,restored:true,runRecordId:row.analysisRunId,designTransferAllowed:false,
@@ -1053,13 +1097,28 @@ export function installIndexEngineBridge(target = globalThis) {
         const status=target.document?.getElementById?.('statusTxt');
         if(status){status.textContent='저장 결과 복원 완료 · 해석 케이스에서 결과를 선택하세요.';status.removeAttribute?.('title');status.removeAttribute?.('aria-label');}
         return {ok:true,projectId,sha256:saved.sha256,designRunIds:bundle.reports.map(([id])=>id),inputIdentity:bridge.getWorkflowInputIdentity(),interruptedJobs:bundle.interruptedJobs||[],designTransferAllowed:false};
-      } catch(error){replaceModelContents(current,previous);workflowResults.dispose();elasticReview.dispose();practicalWorkflow.dispose();rcServiceWorkflow.dispose();rcSpliceExecution.dispose();drawingExporter.dispose();designInputs.dispose();target.__SStructuresAnalysisResults={};target.__SStructuresAnalysisLatestAttempts={};target.SStructuresResultSelection?.reset?.();throw error;}
+      } catch(error){
+        if (!rollback) throw error;
+        for (const key of Object.keys(rollback.current)) delete rollback.current[key];
+        Object.assign(rollback.current,rollback.fields);
+        workflowResults.dispose();elasticReview.dispose();designInputs.dispose();
+        for (const service of [practicalWorkflow,rcServiceWorkflow,rcSpliceExecution,drawingExporter]) {
+          service.dispose();service.resume();
+        }
+        target.__SStructuresAnalysisResults=rollback.results;
+        target.__SStructuresAnalysisLatestAttempts=rollback.attempts;
+        ({lastResult,lastResultIdentity,designInputResultsStale}=rollback);
+        resourceBudget.reserve('live-model',retainedBytes(rollback.current));
+        target.SStructuresResultSelection?.reset?.();
+        throw error;
+      }
       finally {checkpointBusy=false;resourceBudget.release('checkpoint-staging');checkpoints.releaseRead();}
     },
     getResourceBudget:()=>resourceBudget,
     getResourceState:()=>resourceBudget.snapshot(),
     getRuntimeResources:createBrowserMemoryDiagnostics(target,()=>resourceBudget.snapshot()),
     async disposeRuntime() {
+      checkpointGeneration++;
       browserPdfExporter.dispose();
       runtimeDisposed=true;
       analysisProductService?.dispose();

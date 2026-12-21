@@ -57,6 +57,9 @@ export async function openNativeSession(page, counts) {
     const {invokeWith} = descriptors.get(name);
     assert.ok(browserTools.slice(2).includes(invokeWith));
     const output = await invoke(invokeWith, {name,arguments:args});
+    if (name === 'start_workflow_checkpoint' || name === 'get_workflow_checkpoint_job') {
+      counts[name] = (counts[name] || 0) + 1;
+    }
     assert.ok(output && output.ok !== false, name + ': ' + (output?.code || 'no result'));
     return output;
   }
@@ -151,4 +154,30 @@ export async function readNativeArtifact(call, handle, format, manifest, observe
   const bytes = Buffer.from(chunks.join(''));
   checkArtifact(bytes, manifest, format, manifest.reportSnapshotHash);
   return bytes;
+}
+
+// Exercise the bounded native path, including a replay of the start request.
+// Never treat a queued job as confirmation that a checkpoint was committed.
+export async function nativeCheckpoint(call, projectId, operation) {
+  const args = { projectId, operation, requestId: 'pilot-checkpoint-' + operation };
+  const started = await call('start_workflow_checkpoint', args);
+  assert.equal(started.status, 'running');
+  assert.equal(started.operation, operation);
+  assert.equal(started.projectId, projectId);
+  assert.ok(started.handle);
+  assert.deepEqual(await call('start_workflow_checkpoint', args), started);
+  const deadline = Date.now() + 240000;
+  for (;;) {
+    const job = await call('get_workflow_checkpoint_job', {handle: started.handle});
+    assert.equal(job.operation, operation);
+    assert.equal(job.projectId, projectId);
+    if (job.status !== 'running') {
+      assert.equal(job.status, 'completed', job.result?.code);
+      assert.equal(job.result.ok, true);
+      return job.result;
+    }
+    assert.equal(job.result, null);
+    assert.ok(Date.now() < deadline, 'Checkpoint job timeout');
+    await delay(500);
+  }
 }

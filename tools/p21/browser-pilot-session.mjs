@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkArtifact, checkBook, checkSave, checkSolves, formats, isDigest, reviewSources, sha256 } from './browser-pilot-checks.mjs';
-import { openNativeSession, runNativeCases, verifyNativeSources, nativeReview, readNativeArtifact } from './browser-pilot-native.mjs';
+import { nativeCheckpoint, openNativeSession, runNativeCases, verifyNativeSources, nativeReview, readNativeArtifact } from './browser-pilot-native.mjs';
 import { observeProject, observeSolves, observeReview } from './browser-pilot-observations.mjs';
 import { captureLog, pilotUI, reportPath, saveJson } from './browser-pilot-ui.mjs';
 
@@ -161,7 +161,7 @@ export async function runSession({browser, origin, dir, environment, bytes, mode
     assert.deepEqual(await page.evaluate(observeProject),project);
     stage = 'checkpoint-save';
     log(stage);
-    const saved = native ? await native.call('save_workflow_checkpoint',{projectId})
+    const saved = native ? await nativeCheckpoint(native.call,projectId,'save')
       : await page.evaluate(projectId => window.SStructuresEngine.saveWorkflowCheckpoint({projectId}),projectId);
     await saveJson(dir,'checkpoint-save.json',saved);
     assert.equal(saved.durable,true);
@@ -178,7 +178,7 @@ export async function runSession({browser, origin, dir, environment, bytes, mode
     log(stage);
     const inspected = native ? await native.call('get_workflow_checkpoint',{projectId})
       : await page.evaluate(projectId => window.SStructuresEngine.getWorkflowCheckpoint({projectId}),projectId);
-    const restored = native ? await native.call('restore_workflow_checkpoint',{projectId})
+    const restored = native ? await nativeCheckpoint(native.call,projectId,'restore')
       : await page.evaluate(projectId => window.SStructuresEngine.restoreWorkflowCheckpoint({projectId}),projectId);
     await saveJson(dir,'checkpoint-restore.json',{inspected,restored});
     checkSave(saved,inspected,restored,inputHash,designRunId);

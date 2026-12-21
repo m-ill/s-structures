@@ -1,3 +1,4 @@
+import { checkpointJobs } from './checkpointJobs.js';
 import { MAX_REVIEW_SOURCES } from '../../metadata/practicalDesignLimits.js';
 import {REPORT_CONTRACT} from '../../report/reportContract.js';
 import { BudgetMap, createResourceBudget, createBoundedQueue } from '../../core/resourceBudget.js';
@@ -40,6 +41,7 @@ export function createWorkflowTools({agent,bridge,tool,object,context,setView}) 
     });
   }
   const apply=args=>once('apply',args,()=>{const value=good(agent.applyDesignInputChanges(get(args.handle,'changes')));return {ok:true,changed:value.changed,transactionId:value.transactionId,inputRequestId:value.requestId,inputIdentity:value.inputIdentity,changeCount:value.changes.length,warningCount:value.warnings.length};});
+  const checkpoints = checkpointJobs({tool, object, bridge, active: () => active, identity, once, save, get, handles, fail});
   const tools=[
     tool('get_workflow_context','Read current input identity, supported workflow and completed analysis records; never runs a solver.',object(pagination),true,args=>({ok:true,version:'p19-m4-webmcp-v2',...context(),inputIdentity:identity(),sources:page(sourceRows(),args),workflows:[...workflows].map(([handle,w])=>({handle,status:w.status})),designRuns:[...handles.values()].filter(h=>h.kind==='review').map(h=>{const r=agent.getDesignReview(h.value);return {designRunId:h.value,stale:r.stale};}),limits:{inputCharacters:64000,responseCharacters:48000,handles:128,requests:128,pageSize:20},scope:'Elastic preliminary review: static/Direct demands only. Candidate production Pushover/NLTH through common analysis tools; no final design transfer.'})),
     tool('get_design_context','Read a paginated typed model channel and missing input categories without solving.',object({channel:choice('nodes','members','loadCases','loadCombinations','analysisCases','materials','sections','massSources'),...pagination},['channel']),true,args=>{
@@ -71,9 +73,10 @@ export function createWorkflowTools({agent,bridge,tool,object,context,setView}) 
     tool('plan_report_export','Plan report creation from a current design record. Does not create a report or export files.',object({designRunId:id},['designRunId']),true,args=>{const r=good(agent.getDesignReview(args.designRunId));if(r.stale)fail('STALE_INPUT');return {ok:true,handle:save('report-plan',{id:r.designRunId,inputHash:identity().inputHash}),reportContract:REPORT_CONTRACT,formats:['html','json','csv'],automaticPdf:'canonical-vector-review; requires report artifact and bundled font'};}),
     tool('start_report_export','Create immutable HTML/JSON/CSV report artifacts in session; no external publication or automatic PDF.',object({handle:id,requestId:id},['handle','requestId']),false,args=>once('report',args,()=>{const p=get(args.handle,'report-plan');current(p.inputHash);if(handles.size>=128)fail('SESSION_HANDLE_LIMIT');const r=good(agent.createDesignReviewReport(p.id));return {ok:true,handle:save('artifact',p.id),reportSnapshotHash:r.reportSnapshotHash,summary:r.summary,capability:agent.getDesignReviewExportCapability(p.id)};})),
     tool('get_report_artifact','Read a bounded text chunk of an existing HTML/JSON/CSV artifact; no file paths accepted.',object({handle:id,format:choice('html','json','csv'),offset:{type:'integer',minimum:0,maximum:100000000}},['handle','format']),true,args=>artifactReads.run(()=>good(agent.getDesignReviewArtifact(get(args.handle,'artifact'),{format:args.format,offset:args.offset||0})))),
-    tool('save_workflow_checkpoint','Save model, completed run records and original report artifacts transactionally in browser storage; verify read-back.',object({projectId:id},['projectId']),false,args=>bridge.saveWorkflowCheckpoint(args)),
+    ...checkpoints.tools,
+    tool('save_workflow_checkpoint','Prefer start_workflow_checkpoint for large projects. Save model, completed run records and original report artifacts transactionally in browser storage; verify read-back.',object({projectId:id},['projectId']),false,args=>checkpoints.saveNow(args)),
     tool('get_workflow_checkpoint','Inspect a verified browser checkpoint and available design report IDs.',object({projectId:id},['projectId']),true,args=>bridge.getWorkflowCheckpoint(args)),
-    tool('restore_workflow_checkpoint','Restore a checkpoint into an empty result session and replace its model. Interrupted analyses require rerun; old handles are never reused.',object({projectId:id},['projectId']),false,args=>bridge.restoreWorkflowCheckpoint(args)),
+    tool('restore_workflow_checkpoint','Prefer start_workflow_checkpoint for large projects. Restore a checkpoint into an empty result session and replace its model. Interrupted analyses require rerun; old handles are never reused.',object({projectId:id},['projectId']),false,args=>checkpoints.restoreNow(args)),
     tool('open_report_artifact','Issue a fresh session handle for an existing or restored report, allowing export to resume from a known character offset.',object({designRunId:id},['designRunId']),true,args=>{const r=good(agent.getDesignReviewArtifact(args.designRunId,{format:'json',offset:0}));return {ok:true,handle:save('artifact',args.designRunId),reportSnapshotHash:r.reportSnapshotHash,stale:r.stale};}),
     tool('export_report_pdf','Generate and download the canonical general-structural-review-v1 PDF from an existing report. Uses embedded SStructuresSans, deterministic A4 layout and searchable text across operating systems. Preserves NG and unchecked items; does not authorize final design.',object({handle:id,requestId:id},['handle','requestId']),false,args=>once('pdf',args,()=>bridge.exportDesignReviewPdf(get(args.handle,'artifact')))),
     tool('set_workspace_view','Switch the shared workspace view only; does not calculate or edit the model.',object({view:choice('modeling','elastic','nonlinear','design-input','design-review')},['view']),false,args=>setView(args.view)),
@@ -86,7 +89,7 @@ export function createWorkflowTools({agent,bridge,tool,object,context,setView}) 
     }
     return null;
   },dispose(){
-    active=false;artifactReads.dispose();const errors=[];
+    active=false;checkpoints.dispose();artifactReads.dispose();const errors=[];
     for(const w of workflows.values())if(w.status==='running'){
       try{bridge.cancelElasticWorkflow(w.requestId);}catch(error){errors.push({code:error?.code||'CANCEL_FAILED',message:String(error?.message||error)});}
     }

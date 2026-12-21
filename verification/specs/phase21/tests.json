@@ -1,5 +1,5 @@
 {
-  "version": "p21-m6-tests-v10",
+  "version": "p21-m6-tests-v11",
   "scope": "Phase21 M0-M6 contract and inherited regression; actual browser and release gates separately evidenced",
   "tests": [
     "tests/p21-m5-resource-recovery.mjs",
@@ -133,6 +133,8 @@
     "tests/p21-current-worker-disposal.mjs",
     "tests/p21-current-publication.mjs",
     "tests/p21-current-checkpoint.mjs",
+    "tests/p21-current-checkpoint-jobs.mjs",
+    "tests/p21-current-restore-race.mjs",
     "tests/p21-current-review-admission.mjs",
     "tests/p25-m9-checkpoint-failure-history.mjs",
     "tests/p21-current-medium-browser.mjs",

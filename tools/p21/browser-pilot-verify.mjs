@@ -19,7 +19,7 @@ const steps = ['import','basis','loads','combinations','validation','first-order
   ...resultIds,'review','report','product-pdf','save','restore'];
 
 export function verifyBrowserSummary(summary, {candidate, verifiedGitObjects, requiredChannels = [], requireFullChunks = false} = {}) {
-  assert.equal(summary.schema,'p21-browser-pilot-v1');
+  assert.equal(summary.schema,'p21-browser-pilot-v2');
   assert.match(summary.candidate,/^[a-f0-9]{40}$/);
   if (candidate) assert.equal(summary.candidate,candidate);
   if (verifiedGitObjects) assert.deepEqual(summary.verifiedGitObjects,verifiedGitObjects);
@@ -45,7 +45,11 @@ export function verifyBrowserSummary(summary, {candidate, verifiedGitObjects, re
     assert.equal(entry.counts.combinations,20);
     assert.equal(entry.counts.reportFormats,3);
     assert.ok(entry.counts.reviewChecks > 0);
-    if (route === 'native' && summary.fullNativeChunks) assert.ok(isDigest(entry.digests.chunks));
+    if (route === 'native') {
+      if (summary.fullNativeChunks) assert.ok(isDigest(entry.digests.chunks));
+      assert.equal(entry.toolCalls.start_workflow_checkpoint, 4, 'save/restore with idempotent replay');
+      assert.ok(entry.toolCalls.get_workflow_checkpoint_job >= 2, 'poll both jobs to completion');
+    }
     sessions.set(id,{...entry,route,environment});
   }
   for (const channel of requiredChannels) assert.ok(sessions.has(channel + '-ui') && sessions.has(channel + '-native'));

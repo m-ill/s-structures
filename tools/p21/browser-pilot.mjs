@@ -63,6 +63,7 @@ function completeSession(key, result) {
       result.productPdf.code === 'PDF_PAGE_LIMIT')) return false;
   if (result.route === 'ui') return !env.webMCPFlag && Object.keys(result.toolCalls).length === 0;
   return env.host === 'Chromium CDP WebMCP' && result.toolCalls?.list_sstructures_tools >= 2 &&
+    result.toolCalls.start_workflow_checkpoint === 4 && result.toolCalls.get_workflow_checkpoint_job >= 2 &&
     ['describe_sstructures_tool','read_sstructures_tool','execute_sstructures_tool'].every(k => result.toolCalls[k] > 0);
 }
 
@@ -177,7 +178,7 @@ async function main() {
     assert.equal(paritySha256,all[0].paritySha256);
     await saveJson(out,'projection.json',projection);
   }
-  const summary = {schema:'p21-browser-pilot-v1',candidate:before.candidate,
+  const summary = {schema:'p21-browser-pilot-v2',candidate:before.candidate,
     verifiedGitObjects:eligible ? before.verifiedGitObjects : null,inputKind,inputFileSha256,
     inputHash:all.find(r => r.inputHash)?.inputHash || null,paritySha256,
     environments:all.map(({environment:{projectId,...publicFields}}) => publicFields),

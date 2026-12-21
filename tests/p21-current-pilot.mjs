@@ -104,14 +104,15 @@ function session(route) {
     inputHash:digest('book'),paritySha256:digest('projection'),checkpointSha256:digest('checkpoint'),
     counts:{analyses:22,combinations:20,physicalGroups:66,reviewChecks:8,reportFormats:3},
     byteLength:500,captures:19,productPdf:{status:'blocked',code:'PDF_PAGE_LIMIT'},
-    toolCalls:native ? {list_sstructures_tools:2,describe_sstructures_tool:1,read_sstructures_tool:1,execute_sstructures_tool:1} : {},
+    toolCalls:native ? {list_sstructures_tools:2,describe_sstructures_tool:1,read_sstructures_tool:1,execute_sstructures_tool:4,
+      start_workflow_checkpoint:4,get_workflow_checkpoint_job:2} : {},
     digests:Object.fromEntries(['checks','html','json','csv','captures','restored','physical','report','evidence'].map(k => [k,digest(k)]))};
 }
 pair.set('chrome-ui',session('ui'));
 pair.set('chrome-native',session('native'));
 assert.deepEqual(Object.values(assess(pair,true).checks),['PASS','PASS']);
 assert.deepEqual(Object.values(assess(pair,false).checks),['BLOCKED','BLOCKED']);
-const metadata = {schema:'p21-browser-pilot-v1',candidate:'1'.repeat(40),
+const metadata = {schema:'p21-browser-pilot-v2',candidate:'1'.repeat(40),
   verifiedGitObjects:Object.fromEntries(['src','server','index.html','package.json'].map(k => [k,'2'.repeat(40)])),
   inputHash:digest('book'),inputKind:RECONSTRUCTION,inputFileSha256:reconstructionSha256,
   counts:{sessions:2,completed:2,captures:38},codexInternalBrowser:'NOT_RUN',paritySha256:digest('projection'),
@@ -119,6 +120,11 @@ const metadata = {schema:'p21-browser-pilot-v1',candidate:'1'.repeat(40),
 verifyBrowserSummary(metadata);
 assert.throws(() => verifyBrowserSummary(metadata,{requiredChannels:['chrome','msedge']}));
 assert.throws(() => verifyBrowserSummary(metadata,{requireFullChunks:true}));
+for (const field of ['start_workflow_checkpoint', 'get_workflow_checkpoint_job']) {
+  const skipped = structuredClone(metadata);
+  skipped.digests['chrome-native'].toolCalls[field]--;
+  assert.throws(() => verifyBrowserSummary(skipped));
+}
 assert.throws(() => verifyBrowserSummary({...metadata,inputFileSha256:digest('wrong file')}));
 assert.throws(() => verifyBrowserSummary({...metadata,paritySha256:digest('wrong digest')}));
 pair.get('chrome-ui').paritySha256 = digest('wrong projection');
