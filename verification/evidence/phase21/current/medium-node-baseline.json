@@ -1,0 +1,528 @@
+{
+  "schema": "p21-medium-node-v1",
+  "mode": "baseline",
+  "startedAt": "2026-12-21T00:10:22.864Z",
+  "reference": {
+    "candidate": "c66c08e9dc3d026d3851b114831b97e39b3e89f3",
+    "omitted": {
+      "priorRun": [
+        "model.analysisCases[*].lastRun.{at,resultKey,resultRef}"
+      ],
+      "timings": [
+        "durationMs",
+        "totalFactorizationMs",
+        "totalSolveMs",
+        "solveMs",
+        "totalMs"
+      ]
+    },
+    "payloadSha256": {
+      "M-FIRST": "9648dc99a523866ea49d7d3cea1413e209ccf78aea236618980f20268792d25b",
+      "M-DIRECT": "7765d1057772075732f8dfbd88437539165c6a841167fab44a12d91fb0017188"
+    }
+  },
+  "limits": {
+    "progressMs": 1000,
+    "ackMs": 2000,
+    "settleMs": 5000,
+    "planMs": 5000,
+    "managedBytes": 268435456,
+    "workerBytes": 536870912,
+    "maxRSSBytes": 1610612736
+  },
+  "environment": {
+    "node": "24.16.0",
+    "v8": "13.6.233.17-node.49",
+    "platform": "win32",
+    "arch": "x64",
+    "osVersion": "10.0.19045",
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+    "processors": 32,
+    "totalMemoryBytes": 137115975680,
+    "freeMemoryBytes": 81732759552,
+    "flags": []
+  },
+  "protocol": {
+    "workflow": [
+      "M-FIRST",
+      "M-DIRECT"
+    ],
+    "warmupCycles": 0,
+    "measuredCycles": 1,
+    "cancellationDelayMs": 100,
+    "timing": "Monotonic plan start to workflow return, including both public job start and completion events. Verification hashes and disposal follow the timing window.",
+    "rss": "Process high-water mark including native Workers, verification and prior cycles. No browser heap inference."
+  },
+  "toolSha256": {
+    "medium-node.mjs": "521dc4d91910ddde5657da1c15a5030674bd147ae985dfa3d1664c27b7478790",
+    "medium-node-source.mjs": "128e6a22ff95340721d815a4f8f41a1965191157cc124ec01c745a884074bde7",
+    "medium-node-workflow.mjs": "15e3d6bc0eec1984541c5f37a826fa2e65c82a69098fdaf5a3704fce3053e777"
+  },
+  "cycles": [
+    {
+      "index": 0,
+      "warmup": false,
+      "progress": [
+        {
+          "elapsedMs": 116.02570000000014,
+          "event": "created",
+          "caseId": "M-FIRST",
+          "stage": "queued",
+          "value": 0
+        },
+        {
+          "elapsedMs": 116.30659999999989,
+          "event": "started",
+          "caseId": "M-FIRST",
+          "stage": "solve",
+          "value": 0.02
+        },
+        {
+          "elapsedMs": 1228.110200000001,
+          "event": "progress",
+          "caseId": "M-FIRST",
+          "stage": "contract-ready",
+          "value": 0.03
+        },
+        {
+          "elapsedMs": 2138.685300000001,
+          "event": "progress",
+          "caseId": "M-FIRST",
+          "stage": "combination-complete",
+          "value": 0.8,
+          "comboId": "DW"
+        },
+        {
+          "elapsedMs": 2138.8228,
+          "event": "progress",
+          "caseId": "M-FIRST",
+          "stage": "recovery-envelope-design-audit",
+          "value": 0.85
+        },
+        {
+          "elapsedMs": 2251.6351000000013,
+          "event": "progress",
+          "caseId": "M-FIRST",
+          "stage": "complete",
+          "value": 0.98
+        },
+        {
+          "elapsedMs": 6387.030800000002,
+          "event": "completed",
+          "caseId": "M-FIRST",
+          "stage": "results",
+          "value": 1
+        },
+        {
+          "elapsedMs": 6508.1343,
+          "event": "created",
+          "caseId": "M-DIRECT",
+          "stage": "queued",
+          "value": 0
+        },
+        {
+          "elapsedMs": 6508.1939,
+          "event": "started",
+          "caseId": "M-DIRECT",
+          "stage": "solve",
+          "value": 0.02
+        },
+        {
+          "elapsedMs": 6813.704100000001,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "contract-ready",
+          "value": 0.03
+        },
+        {
+          "elapsedMs": 7550.606700000002,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "combination-complete",
+          "value": 0.8,
+          "comboId": "DW"
+        },
+        {
+          "elapsedMs": 7550.671100000001,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "recovery-envelope-design-audit",
+          "value": 0.85
+        },
+        {
+          "elapsedMs": 113006.2595,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "direct-pdelta-iteration",
+          "value": 0.85,
+          "step": 1,
+          "stepCount": 4,
+          "iteration": 1
+        },
+        {
+          "elapsedMs": 121420.92880000001,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "direct-pdelta-iteration",
+          "value": 0.85,
+          "step": 1,
+          "stepCount": 4,
+          "iteration": 2
+        },
+        {
+          "elapsedMs": 130690.97370000002,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "direct-pdelta-iteration",
+          "value": 0.85,
+          "step": 2,
+          "stepCount": 4,
+          "iteration": 1
+        },
+        {
+          "elapsedMs": 139985.92369999998,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "direct-pdelta-iteration",
+          "value": 0.85,
+          "step": 2,
+          "stepCount": 4,
+          "iteration": 2
+        },
+        {
+          "elapsedMs": 148396.517,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "direct-pdelta-iteration",
+          "value": 0.85,
+          "step": 2,
+          "stepCount": 4,
+          "iteration": 3
+        },
+        {
+          "elapsedMs": 157067.51669999998,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "direct-pdelta-iteration",
+          "value": 0.85,
+          "step": 3,
+          "stepCount": 4,
+          "iteration": 1
+        },
+        {
+          "elapsedMs": 166337.4319,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "direct-pdelta-iteration",
+          "value": 0.85,
+          "step": 3,
+          "stepCount": 4,
+          "iteration": 2
+        },
+        {
+          "elapsedMs": 175442.6101,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "direct-pdelta-iteration",
+          "value": 0.85,
+          "step": 3,
+          "stepCount": 4,
+          "iteration": 3
+        },
+        {
+          "elapsedMs": 184475.6303,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "direct-pdelta-iteration",
+          "value": 0.85,
+          "step": 4,
+          "stepCount": 4,
+          "iteration": 1
+        },
+        {
+          "elapsedMs": 193612.3577,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "direct-pdelta-iteration",
+          "value": 0.85,
+          "step": 4,
+          "stepCount": 4,
+          "iteration": 2
+        },
+        {
+          "elapsedMs": 202704.56929999997,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "direct-pdelta-iteration",
+          "value": 0.85,
+          "step": 4,
+          "stepCount": 4,
+          "iteration": 3
+        },
+        {
+          "elapsedMs": 212252.1042,
+          "event": "progress",
+          "caseId": "M-DIRECT",
+          "stage": "complete",
+          "value": 0.98
+        },
+        {
+          "elapsedMs": 221373.12569999998,
+          "event": "completed",
+          "caseId": "M-DIRECT",
+          "stage": "results",
+          "value": 1
+        }
+      ],
+      "worker": [
+        {
+          "elapsedMs": 1034.4902000000002,
+          "threadId": 1,
+          "type": "ACCEPTED",
+          "runId": "analysis-1797811834357-1"
+        },
+        {
+          "elapsedMs": 3209.6005999999998,
+          "threadId": 1,
+          "type": "RESULT",
+          "runId": "analysis-1797811834357-1",
+          "target": "cpu",
+          "fallbackUsed": false,
+          "precision": "f64",
+          "balanced": true
+        },
+        {
+          "elapsedMs": 6667.041900000002,
+          "threadId": 1,
+          "type": "ACCEPTED",
+          "runId": "analysis-1797811840761-2"
+        },
+        {
+          "elapsedMs": 214494.08419999998,
+          "threadId": 1,
+          "type": "RESULT",
+          "runId": "analysis-1797811840761-2",
+          "target": "cpu",
+          "fallbackUsed": false,
+          "precision": "f64",
+          "balanced": true
+        },
+        {
+          "elapsedMs": 224595.90959999998,
+          "threadId": 1,
+          "type": "EXIT",
+          "code": 1
+        }
+      ],
+      "planMs": 24.945200000000114,
+      "elapsedMs": 221517.8791,
+      "steps": [
+        {
+          "caseId": "M-FIRST",
+          "status": "ok",
+          "ok": true,
+          "audit": true,
+          "complete": true,
+          "static": true,
+          "method": "off",
+          "route": {
+            "operation": "elasticStatic",
+            "requestedTarget": "cpu",
+            "executedTarget": "cpu",
+            "backendId": "cpu-f64-linear3d",
+            "precision": "f64",
+            "fallbackPolicy": "forbidden",
+            "fallbackUsed": false,
+            "reason": "Explicit qualified CPU f64 route."
+          },
+          "designEligibility": {
+            "eligible": true,
+            "status": "qualified",
+            "reason": null,
+            "limitationCodes": [],
+            "source": "linear-static-envelope"
+          },
+          "combos": [
+            "DW"
+          ],
+          "resultBytes": 12214995,
+          "payloadSha256": "9648dc99a523866ea49d7d3cea1413e209ccf78aea236618980f20268792d25b",
+          "parityHash": "e487ce4c5257f01284726d518bf25e7346186ed652205365c4bb217366f3dc63"
+        },
+        {
+          "caseId": "M-DIRECT",
+          "status": "ok",
+          "ok": true,
+          "audit": true,
+          "complete": true,
+          "static": true,
+          "method": "direct",
+          "route": {
+            "operation": "elasticStatic",
+            "requestedTarget": "cpu",
+            "executedTarget": "cpu",
+            "backendId": "cpu-f64-linear3d",
+            "precision": "f64",
+            "fallbackPolicy": "forbidden",
+            "fallbackUsed": false,
+            "reason": "Explicit qualified CPU f64 route."
+          },
+          "designEligibility": {
+            "eligible": true,
+            "status": "qualified-with-limitation",
+            "reason": null,
+            "limitationCodes": [
+              "TIMOSHENKO_CONSISTENT_KG_NOT_IMPLEMENTED"
+            ],
+            "source": "direct-pdelta-envelope"
+          },
+          "convergence": {
+            "converged": true,
+            "reason": "CONVERGED",
+            "iterationMethod": "picard-fixed-point-updated-axial-stiffness",
+            "solverClass": "total-displacement-fixed-point",
+            "newtonRaphson": false,
+            "criteria": {
+              "eU": 0.000001,
+              "eR": 0.000001,
+              "translationIncrement": 0.000001,
+              "rotationIncrement": 0.000001,
+              "forceResidual": 0.000001,
+              "momentResidual": 0.000001,
+              "stabilityTolerance": 1e-9,
+              "closureTolerance": 1e-7,
+              "maxIter": 30,
+              "includeTensionKg": true
+            },
+            "loadStepCount": 4,
+            "completedLoadSteps": 4,
+            "iterationCount": 11,
+            "finalLoadFactor": 1,
+            "finalNorms": {
+              "translationIncrement": 2.5929228486571036e-13,
+              "rotationIncrement": 1.1529692424532254e-10,
+              "forceResidual": 7.148543172155997e-15,
+              "momentResidual": 2.1290152720723294e-11,
+              "dimensions": {
+                "translationIncrement": "length/length",
+                "rotationIncrement": "rotation/rotation"
+              }
+            }
+          },
+          "criticalLoadFactor": 673.231689453125,
+          "stable": true,
+          "recovery": true,
+          "combos": [
+            "DW"
+          ],
+          "resultBytes": 26114726,
+          "payloadSha256": "7765d1057772075732f8dfbd88437539165c6a841167fab44a12d91fb0017188",
+          "parityHash": "e8426364a991e697d740defa70142343999598471797e44ee6c36e5c4058fe44"
+        }
+      ],
+      "resultBytes": 38329721,
+      "ledger": {
+        "version": "p25-managed-memory-v2-1gib",
+        "accounting": "conservative-retained-data-estimate",
+        "maxBytes": 1073741824,
+        "totalBytes": 99745642,
+        "peakBytes": 166212786,
+        "owners": {
+          "live-model": 420434,
+          "workflow-plans:20": 4276,
+          "review-requests:21": 3160,
+          "analysis-jobs:25": 62868,
+          "analysis-catalog:1": 98966956,
+          "legacy-run-catalog": 287948
+        },
+        "quarantinedOwners": {}
+      },
+      "disposeMs": 6.803699999989476,
+      "disposeUsedBytes": 0,
+      "maxRSSBytes": 1086599168,
+      "maxProgressGapMs": 105455.5884,
+      "slowest": {
+        "gapMs": 105455.5884,
+        "from": "recovery-envelope-design-audit",
+        "to": "direct-pdelta-iteration",
+        "caseId": "M-DIRECT"
+      }
+    }
+  ],
+  "cancellations": [],
+  "candidate": "c66c08e9dc3d026d3851b114831b97e39b3e89f3",
+  "verifiedGitObjects": {
+    "src": "e4fcea3bbc6efcc0b3a5543b24b33897404850da",
+    "server": "9aa68c3e6a4adce84ade3dab718983ddeeaa9655",
+    "index.html": "ee673ee3e395222e5f899e999b1fc1526a7823a2",
+    "package.json": "488e7a3f183922704cce875dc03cfec85c8fa3af"
+  },
+  "fixtureSha256": "904b820bde6a0d8b0796a1499c5a25fc471f5510bb037f2066b2a77eaa832765",
+  "archiveSha256": "b7ea9b15082cf9a0b99896272075d8f46fa46449cdcbbf630e8068a8470cafce",
+  "fixture": {
+    "nodes": 125,
+    "members": 260,
+    "fullDofs": 750,
+    "diaphragms": 4,
+    "combinations": [
+      "DW"
+    ],
+    "estimatedWorkerBytes": 135000000
+  },
+  "backend": {
+    "version": "p23-production-elastic-adapter-v1",
+    "id": "p9-elastic-cpu-production-v1",
+    "buildHash": "e01126c6d9acdab82b336441b724cc0dfb4b8ba1057f10b85a40b936c70d900e",
+    "family": "cpu",
+    "executionTarget": "cpu",
+    "numericPrecision": "f64",
+    "precisionModes": [
+      "f64"
+    ],
+    "deterministic": true,
+    "deterministicScope": "same-domain-same-combination-order-cpu-f64",
+    "production": true,
+    "qualification": "phase9-m3-elastic-production",
+    "matrixClasses": [
+      "spd"
+    ],
+    "operations": [
+      "elasticStatic"
+    ],
+    "limits": {
+      "execution": "worker-only",
+      "synchronous": false
+    }
+  },
+  "summary": {
+    "warmupCycles": 0,
+    "measuredCycles": 1,
+    "medianMs": 221517.8791,
+    "p95Ms": 221517.8791,
+    "maxProgressGapMs": 105455.5884,
+    "maxPlanMs": 24.945200000000114,
+    "peakManagedBytes": 166212786,
+    "maxRSSBytes": 1086599168,
+    "peakResultBytes": 38329721,
+    "disposeUsedBytes": 0
+  },
+  "checks": {
+    "fixedNode": true,
+    "fixture": true,
+    "sampleCount": true,
+    "results": true,
+    "baselineParity": true,
+    "deterministic": true,
+    "nativeWorker": true,
+    "completeProgress": true,
+    "progressGap": false,
+    "plan": true,
+    "managedBudget": true,
+    "workerAdmission": true,
+    "rss": true,
+    "disposal": true
+  },
+  "ok": false,
+  "qualified": false,
+  "finishedAt": "2026-12-21T00:14:19.160Z"
+}

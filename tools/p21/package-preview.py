@@ -1,0 +1,67 @@
+"""Package a verified Phase 21 preview. Only declared evidence is included."""
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import zipfile
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def metadata(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def main(download, output):
+    # Revalidate before copying. Never copy unlisted files from a workflow artifact.
+    subprocess.run(['node', 'tools/check-p21-release-gate.mjs', '--ci', download], check=True)
+    gate = Path('verification/specs/phase21/release-gate.json')
+    spec = metadata(gate)
+    with TemporaryDirectory(prefix='phase21-preview-') as workspace:
+        stage = Path(workspace)
+        for os in ('ubuntu', 'windows'):
+            folder = download / ('phase21-' + os + '-latest')
+            target = stage if os == 'ubuntu' else stage / 'windows'
+            target.mkdir(exist_ok=True)
+            report = folder / 'validation.json'
+            shutil.copyfile(report, target / report.name)
+            for row in metadata(report)['results']:
+                log = row['log']
+                data = (folder / log).read_bytes()
+                if digest(data) != row['sha256']:
+                    raise ValueError('Invalid log ' + log)
+                (target / log).write_bytes(data)
+        for path in [gate, gate.with_name('tests.json'), Path(spec['history']['path']),
+                     *(Path(spec['evidenceDirectory']) / name for name in spec['sha256'])]:
+            (stage / path.parent).mkdir(exist_ok=True, parents=True)
+            shutil.copyfile(path, stage / path)
+        subprocess.run([sys.executable, 'tools/package-publication.py', output, stage], check=True)
+
+    report = metadata(output / 'publication.json')
+    # Compare every deployed runtime source with the source ZIP. Recheck after
+    # downloading the Actions artifact with sha256sum and the per-ZIP manifests.
+    with zipfile.ZipFile(output / 's-structures-source.zip') as source, \
+            zipfile.ZipFile(output / 's-structures-runtime.zip') as runtime:
+        for name in runtime.namelist():
+            if name != 'PACKAGE-MANIFEST.json' and source.read(name) != runtime.read(name):
+                raise ValueError('Runtime/source mismatch ' + name)
+    for item in report['archives']:
+        if digest((output / item['file']).read_bytes()) != item['sha256']:
+            raise ValueError('Invalid archive ' + item['file'])
+    # Keep all historical qualification conditions and the exact source ID.
+    report['publication'] = 'development-preview-candidate'
+    report['engineeringQualification'] = 'NOT_ESTABLISHED'
+    report['phase21Candidate'] = spec['candidate']
+    report['phase21Evidence'] = {'ubuntu': 'validation.json', 'windows': 'windows/validation.json'}
+    (output / 'publication.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 3:
+        raise SystemExit('Usage: python tools/p21/package-preview.py DOWNLOADED_ARTIFACTS NEW_OUTPUT')
+    main(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())

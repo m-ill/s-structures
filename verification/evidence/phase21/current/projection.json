@@ -1,0 +1,878 @@
+{
+  "inputIdentity": {
+    "inputIdentityVersion": "p25-input-v2-moment-directions",
+    "modelHash": "2f2cd5344985197ed417c7724db608bfddf13195c1f8c15edb444103eabcf289",
+    "analysisCaseHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+    "settingsHash": "5433fca8da4f8323d61ee83ceff0c784e3024ed0ff464fdc66ea9424e49a6808",
+    "designBasisHash": "04ded9b113934ee650c0000af746e17e1119bd2554e40468389e67d218d43e52",
+    "materialsHash": "fbe55dd6ccfac9c212b2d0ffcf1338cc7fedd889b16ced7ebe3ae280dce0407b",
+    "sectionsHash": "8d2dda48cbc4a76c582c17c3406e2b5f002f3902e04f291d839e1208fc156ef4",
+    "rulePackHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+    "buildHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+    "inputHash": "d8ef47ee6dfde9ce9d74286424dc5f30889aca65f14f04719ae8386be1284344",
+    "buildBound": false,
+    "rulePackBound": false
+  },
+  "units": {
+    "length": "m",
+    "force": "kN",
+    "moment": "kN.m",
+    "stress": "N/mm2",
+    "displacement": "mm"
+  },
+  "capabilities": [
+    {
+      "kind": "static",
+      "targets": [
+        {
+          "id": "auto",
+          "label": "Auto",
+          "available": true,
+          "executedTarget": "cpu",
+          "routeReason": "Production auto routing remains on CPU f64 until GPU qualification is complete.",
+          "reason": null,
+          "message": "Automatically selects the qualified CPU f64 route.",
+          "remediation": null
+        },
+        {
+          "id": "cpu",
+          "label": "CPU precise",
+          "available": true,
+          "executedTarget": "cpu",
+          "routeReason": "Explicit qualified CPU f64 route.",
+          "reason": null,
+          "message": "Runs the qualified CPU f64 route.",
+          "remediation": null
+        },
+        {
+          "id": "gpu",
+          "label": "GPU 검토용",
+          "candidate": true,
+          "rigidDiaphragm": {
+            "version": "p23-rigid-gpu-candidate-v1",
+            "status": "hardware-smoke-verified-candidate",
+            "scope": "horizontal-XY-small-rotation-frame-elastic-and-direct-pdelta",
+            "precision": "gpu-f32-cpu-f64-audit",
+            "autoEnabled": false,
+            "productionQualified": false,
+            "designTransferAllowed": false
+          },
+          "available": true,
+          "executedTarget": "gpu",
+          "routeReason": "Explicit rigid-diaphragm GPU candidate; final design transfer blocked.",
+          "reason": null,
+          "message": "강체 다이어프램 GPU 검토 해석 · CPU f64 검산 · 최종 설계 전이 미승인",
+          "remediation": null
+        }
+      ]
+    },
+    {
+      "kind": "modal",
+      "targets": [
+        {
+          "id": "auto",
+          "label": "Auto",
+          "available": true,
+          "executedTarget": "cpu",
+          "routeReason": "Production auto routing remains on CPU f64 until GPU qualification is complete.",
+          "reason": null,
+          "message": "Automatically selects the qualified CPU f64 route.",
+          "remediation": null
+        },
+        {
+          "id": "cpu",
+          "label": "CPU precise",
+          "available": true,
+          "executedTarget": "cpu",
+          "routeReason": "Explicit qualified CPU f64 route.",
+          "reason": null,
+          "message": "Runs the qualified CPU f64 route.",
+          "remediation": null
+        },
+        {
+          "id": "gpu",
+          "label": "GPU accelerated",
+          "candidate": false,
+          "rigidDiaphragm": null,
+          "available": false,
+          "executedTarget": null,
+          "routeReason": "EIGEN_GPU_NOT_QUALIFIED",
+          "reason": "EIGEN_GPU_NOT_QUALIFIED",
+          "message": "Modal, RSA and buckling production routes are qualified only for CPU f64.",
+          "remediation": "Use Auto or CPU precise."
+        }
+      ]
+    },
+    {
+      "kind": "responseSpectrum",
+      "targets": [
+        {
+          "id": "auto",
+          "label": "Auto",
+          "available": true,
+          "executedTarget": "cpu",
+          "routeReason": "Production auto routing remains on CPU f64 until GPU qualification is complete.",
+          "reason": null,
+          "message": "Automatically selects the qualified CPU f64 route.",
+          "remediation": null
+        },
+        {
+          "id": "cpu",
+          "label": "CPU precise",
+          "available": true,
+          "executedTarget": "cpu",
+          "routeReason": "Explicit qualified CPU f64 route.",
+          "reason": null,
+          "message": "Runs the qualified CPU f64 route.",
+          "remediation": null
+        },
+        {
+          "id": "gpu",
+          "label": "GPU accelerated",
+          "candidate": false,
+          "rigidDiaphragm": null,
+          "available": false,
+          "executedTarget": null,
+          "routeReason": "EIGEN_GPU_NOT_QUALIFIED",
+          "reason": "EIGEN_GPU_NOT_QUALIFIED",
+          "message": "Modal, RSA and buckling production routes are qualified only for CPU f64.",
+          "remediation": "Use Auto or CPU precise."
+        }
+      ]
+    },
+    {
+      "kind": "buckling",
+      "targets": [
+        {
+          "id": "auto",
+          "label": "Auto",
+          "available": true,
+          "executedTarget": "cpu",
+          "routeReason": "Production auto routing remains on CPU f64 until GPU qualification is complete.",
+          "reason": null,
+          "message": "Automatically selects the qualified CPU f64 route.",
+          "remediation": null
+        },
+        {
+          "id": "cpu",
+          "label": "CPU precise",
+          "available": true,
+          "executedTarget": "cpu",
+          "routeReason": "Explicit qualified CPU f64 route.",
+          "reason": null,
+          "message": "Runs the qualified CPU f64 route.",
+          "remediation": null
+        },
+        {
+          "id": "gpu",
+          "label": "GPU accelerated",
+          "candidate": false,
+          "rigidDiaphragm": null,
+          "available": false,
+          "executedTarget": null,
+          "routeReason": "EIGEN_GPU_NOT_QUALIFIED",
+          "reason": "EIGEN_GPU_NOT_QUALIFIED",
+          "message": "Modal, RSA and buckling production routes are qualified only for CPU f64.",
+          "remediation": "Use Auto or CPU precise."
+        }
+      ]
+    },
+    {
+      "kind": "linearTha",
+      "targets": [
+        {
+          "id": "auto",
+          "label": "Auto",
+          "available": true,
+          "executedTarget": "cpu",
+          "routeReason": "Production auto routing remains on CPU f64 until GPU qualification is complete.",
+          "reason": null,
+          "message": "Automatically selects the qualified CPU f64 route.",
+          "remediation": null
+        },
+        {
+          "id": "cpu",
+          "label": "CPU precise",
+          "available": true,
+          "executedTarget": "cpu",
+          "routeReason": "Explicit qualified CPU f64 route.",
+          "reason": null,
+          "message": "Runs the qualified CPU f64 route.",
+          "remediation": null
+        },
+        {
+          "id": "gpu",
+          "label": "GPU accelerated",
+          "candidate": false,
+          "rigidDiaphragm": null,
+          "available": false,
+          "executedTarget": null,
+          "routeReason": "LINEAR_THA_GPU_NOT_IMPLEMENTED",
+          "reason": "LINEAR_THA_GPU_NOT_IMPLEMENTED",
+          "message": "Linear time-history GPU execution is not implemented.",
+          "remediation": "Use Auto or CPU precise."
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "caseId": "A-D-ONLY",
+      "comboId": "D-ONLY",
+      "method": "off",
+      "inputHash": "c8e65c549d394634b9655d9c2ebeee67cc54384f8a484b68c77e116f943ff397",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.0013907537738330228,
+      "hashes": {
+        "disp": "f6093b4773c06ac6e610636206e34e2f243580e7ce5720719cb390a4d62e5ad6",
+        "memberResults": "a256fe54f5835c133d049e61aa8a17393d0dfdbfa5571a9916296fd61177f471",
+        "reactions": "82b9874fedc6e0e81f96893138b6b9f953b44599b8b88ad7ff86c51af63bfd34"
+      },
+      "rigidTranslationError": 4.81482486096809e-35,
+      "rigidRotationError": 0,
+      "reactions": [
+        0,
+        9.992007221626409e-16,
+        1220.3279999999995
+      ]
+    },
+    {
+      "caseId": "A-MAX-EX-N",
+      "comboId": "MAX-EX-N",
+      "method": "off",
+      "inputHash": "cfdae909a82507c92000d9f8c4b0cf3fd85fe87f2638ffcaf0e5fbb507cd24ed",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.009425819549008832,
+      "hashes": {
+        "disp": "cf76bef5251612c5f7dc8a61673bc37b80550b956c3e57ed118c7468c175f166",
+        "memberResults": "3385ab704c6f700c8b4568ba3af40d6140ae61b615285f37691c88ff551aeec5",
+        "reactions": "4989e4b6548c3edb45f45e8e2257b9d96c423e5d542e3e030dc76b6253ede3a7"
+      },
+      "rigidTranslationError": 1.2528965724846783e-18,
+      "rigidRotationError": 0,
+      "reactions": [
+        176.8283999999937,
+        1.0658141036401503e-14,
+        1644.393599999999
+      ]
+    },
+    {
+      "caseId": "A-MAX-EX-P",
+      "comboId": "MAX-EX-P",
+      "method": "off",
+      "inputHash": "7d2abd133de9007d2cf4238498723800809ce788d4c972a013c3aa20f61df157",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.009425819549008833,
+      "hashes": {
+        "disp": "18d71eecbf8c11b6efa724a7a605d22a487d0cf164f97854ae48d2c4c2881ad9",
+        "memberResults": "e31be3a47997d0930bddc62b563f772bbd273388a96561ba88b9c8294280aa7a",
+        "reactions": "e075cfddd975797910981a458f1cb07721eb5dd4b1d5f7c9f5fc38228291231e"
+      },
+      "rigidTranslationError": 1.52760029681483e-18,
+      "rigidRotationError": 0,
+      "reactions": [
+        -176.82839999999376,
+        1.021405182655144e-14,
+        1644.3935999999985
+      ]
+    },
+    {
+      "caseId": "A-MAX-EY-N",
+      "comboId": "MAX-EY-N",
+      "method": "off",
+      "inputHash": "33707317fadefc91025f0075a05f55c8dcb25b20bbd7ef840e0238f8f8c70d44",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.007689735242797098,
+      "hashes": {
+        "disp": "aa5052636ccc48016cb243710e552dcfbda74e516fe353753db6851ee717fcf4",
+        "memberResults": "9d723b2d6eb6798a4955690b112c2e9d6ef9568a2520f9f8adf476b6aaff3f2d",
+        "reactions": "ba14d81506aceed3ccf9b5d6f0d9afef62baa07b670366bd25799ae436e51ea3"
+      },
+      "rigidTranslationError": 8.260143263534029e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        -4.440892098500626e-15,
+        176.82840000000385,
+        1644.3935999999992
+      ]
+    },
+    {
+      "caseId": "A-MAX-EY-P",
+      "comboId": "MAX-EY-P",
+      "method": "off",
+      "inputHash": "13fcb6589a92eeef1e956a64bb921a0655c828aae2d28533ff164bb68f8fae69",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.007641699397392067,
+      "hashes": {
+        "disp": "94c5c4b2067e7e6fdb117b436705677ff4a063e3d86cd02d23309ebce3a23ed4",
+        "memberResults": "ba6b35afe1776f57900647229f550ca45d1a889dcad768cb4b28b97a1fb00e17",
+        "reactions": "235211d13b595f89cb13a6dca703c45a3fb7276515db2fa44d671d3fdec469b3"
+      },
+      "rigidTranslationError": 7.97669947590851e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        2.6645352591003757e-15,
+        -176.82840000000382,
+        1644.393599999999
+      ]
+    },
+    {
+      "caseId": "A-MAX-WX-N",
+      "comboId": "MAX-WX-N",
+      "method": "off",
+      "inputHash": "1aec7cf8dbe0b8c2f41a64b5fc389f8dc297be017a34ee7aafbb34914b84ec63",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.00365349486393655,
+      "hashes": {
+        "disp": "7954ff78e604790e4179d81f2e76a605eb791cf84f16ec64e56df86eb1282ba6",
+        "memberResults": "c22fe5bd10bd18cd11d6b0330722f57bde13d952ea9552c659905eaecc74877e",
+        "reactions": "14aa0cf63ee275af34fa7f649808421ccd8d7e0dd3c0387c9d6dd28b843815fd"
+      },
+      "rigidTranslationError": 4.2359192229434647e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        69.11999999999782,
+        9.547918011776346e-15,
+        1662.3935999999987
+      ]
+    },
+    {
+      "caseId": "A-MAX-WX-P",
+      "comboId": "MAX-WX-P",
+      "method": "off",
+      "inputHash": "24e4b57edcc6667df4f51d20bccc73f5838ef56a3223986e061557aa23abbd75",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.003653494863936549,
+      "hashes": {
+        "disp": "3555681a37d05fc91b899d21dd69d6a5fde5a87e80303b1b6543a81971fee9dc",
+        "memberResults": "41ff32fc9ed77c0ca085d30ecf2a167a98bc8a2d0f41383d22d57dd0b6568db1",
+        "reactions": "f41253ecbbbf5b3430d515ef5a7f906f431b6374f51aed9fc74f23888514180d"
+      },
+      "rigidTranslationError": 3.4886276177754753e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        -69.11999999999779,
+        9.658940314238862e-15,
+        1662.3935999999987
+      ]
+    },
+    {
+      "caseId": "A-MAX-WY-N",
+      "comboId": "MAX-WY-N",
+      "method": "off",
+      "inputHash": "b514fca048b3af969107b8ab21647fecc34bad798b29b2770a99e6d771b6105c",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.0025486486298203757,
+      "hashes": {
+        "disp": "8f64e5d8596e8ae3ab29c9baaddfdc8d8c5d151658db79351d7bc4b5ff205ccc",
+        "memberResults": "912a33f1a7fe11528a11fdcfd22e6c1bd41146594f66ab3f8720c9fc50b5cd7c",
+        "reactions": "61517ec14929f4bc889f52692cde2cd54303d312b38306123dedb79f9d50bb85"
+      },
+      "rigidTranslationError": 1.4852626608955032e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        2.6645352591003757e-15,
+        48.00000000000099,
+        1662.3935999999992
+      ]
+    },
+    {
+      "caseId": "A-MAX-WY-P",
+      "comboId": "MAX-WY-P",
+      "method": "off",
+      "inputHash": "06a543ac4d1daa4afc6a5bd19e9e701fbf73c43e85286b57a5c0a7736394a0c9",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.002513644437568358,
+      "hashes": {
+        "disp": "84b918c086901d42ce1f890a719097284c7d1bda7fff0118ca72636f470294ab",
+        "memberResults": "efd4ec8f0e3818a801ff964fda156089af497faf67bf9087b43dc566423f5a2d",
+        "reactions": "0c5b016f3661e2eb327e03427a0127366ea199784a338446cc4208dcde7db9ad"
+      },
+      "rigidTranslationError": 5.473027957535796e-20,
+      "rigidRotationError": 0,
+      "reactions": [
+        4.440892098500626e-15,
+        -48.00000000000094,
+        1662.393599999999
+      ]
+    },
+    {
+      "caseId": "A-MIN-EX-N",
+      "comboId": "MIN-EX-N",
+      "method": "off",
+      "inputHash": "9eaa03cefb21ccc644fd844306f1ecdcb81a6e733456e35f09946b28b4e73577",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.009357466928477266,
+      "hashes": {
+        "disp": "89f30f011356a5102b3fe20fda40080b236246fe8170d7463708ef66badc5218",
+        "memberResults": "5c5c419ee6a5dd0a99f0b71396d98fc2b871ee56a3c86edd0d4670e577aa7472",
+        "reactions": "ad3ba53e4db0f7fff06922cd027d6e4ff73f492f14627b100f113b1faa848792"
+      },
+      "rigidTranslationError": 2.8510418557585453e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        176.8283999999937,
+        -2.220446049250313e-16,
+        1098.2951999999996
+      ]
+    },
+    {
+      "caseId": "A-MIN-EX-P",
+      "comboId": "MIN-EX-P",
+      "method": "off",
+      "inputHash": "ae721f98101457c6ec06334e0c04c28e2a14673aa27151a843bbbf519514a52c",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.009357466928477266,
+      "hashes": {
+        "disp": "a0e6aef9f845b032d366f0613a1ae1bbb0a995623c8a3f69490a791481ef7b42",
+        "memberResults": "1bc51dd329115f287436a780e258c0183900afe46d7e65be8d17d7c4a01f7eb3",
+        "reactions": "07e6ef0b9b157f8420fcb8887a431bafd9520235cca9760be30662033e643257"
+      },
+      "rigidTranslationError": 1.7133242497293938e-18,
+      "rigidRotationError": 0,
+      "reactions": [
+        -176.82839999999362,
+        -4.440892098500626e-16,
+        1098.2951999999993
+      ]
+    },
+    {
+      "caseId": "A-MIN-EY-N",
+      "comboId": "MIN-EY-N",
+      "method": "off",
+      "inputHash": "fd583b11eb8e122f6513a6aa57f9baefbf78020332e77957a0f03f7b1ddc0cfb",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.0075810773795276,
+      "hashes": {
+        "disp": "53b29a240ef710c2fb30f56c56cf791ce1e3e761e223cf83b9a5209177db13dc",
+        "memberResults": "df1a92b501dfabdcc55c649e756d0adbbb4ab6390d7f2404e523dde51537414d",
+        "reactions": "332204eb5b9ecbe1a732dcb994cb0b3e93aa0a30b71e0a5fd9321c98f118d0fb"
+      },
+      "rigidTranslationError": 4.791180664996798e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        1.7763568394002505e-15,
+        176.82840000000385,
+        1098.2951999999993
+      ]
+    },
+    {
+      "caseId": "A-MIN-EY-P",
+      "comboId": "MIN-EY-P",
+      "method": "off",
+      "inputHash": "43a6bdc5be82f38ece5530af9dd8f6f7bdd183922a30c01c8f8837c9c552d966",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.007581077379527597,
+      "hashes": {
+        "disp": "4d6677ff5768d337b5c713461b2b206d42f29be8ce10a8ef1b470a5324873347",
+        "memberResults": "ec82be88740db9406f2eeb3c7476ad3062b219fef15ca041930efb6fb3f2483c",
+        "reactions": "fecd820294661988dffe4d4109e0613932286ff5e963a168440b48871f5e6fff"
+      },
+      "rigidTranslationError": 5.892289848584062e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        -3.1086244689504383e-15,
+        -176.8284000000038,
+        1098.2951999999993
+      ]
+    },
+    {
+      "caseId": "A-MIN-WX-N",
+      "comboId": "MIN-WX-N",
+      "method": "off",
+      "inputHash": "eeaa904e48ef01c8de1a3a274dd88eaa02a7202675650f0cc834bd13e3fb0189",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.003427006448398435,
+      "hashes": {
+        "disp": "0fbe2e30a86746e4ea8209779626cbef956f21bc61b7c77fe91875513b93e0e5",
+        "memberResults": "5683bac53e4520495fbc33061618e96a66e4cbf2132dcf7e84893aaa4ac9f9a4",
+        "reactions": "52fe08aec172fb7c41a67bbbcf028a0ff1b3223df5a31c281e80dce41fa9bc4e"
+      },
+      "rigidTranslationError": 4.094914548826485e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        69.11999999999777,
+        1.1102230246251565e-16,
+        1098.2951999999996
+      ]
+    },
+    {
+      "caseId": "A-MIN-WX-P",
+      "comboId": "MIN-WX-P",
+      "method": "off",
+      "inputHash": "aa1c4211137a3ffa7162290a7bc99e319f2c4fe060760502c98dea09a965ad83",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.003427006448398436,
+      "hashes": {
+        "disp": "fc6d33ff60171fe3122af17277c30b0d26158765d5309b7ddbcdd1be3a086fd9",
+        "memberResults": "15f258fc114bd2d644d03ed8a2f284fc4b3871290800fff112aa63c705c57fa6",
+        "reactions": "c59e979c7dc4df1f7510b191bb8a57487fefc4d94266b5451414ce15fe4585c9"
+      },
+      "rigidTranslationError": 3.100812235732181e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        -69.11999999999782,
+        3.3306690738754696e-16,
+        1098.2951999999996
+      ]
+    },
+    {
+      "caseId": "A-MIN-WY-N",
+      "comboId": "MIN-WY-N",
+      "method": "off",
+      "inputHash": "d1e1b402647dfd874a7eb1a630045318bd18ae008e02a913a9500672ee03ae7c",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.002191656354211473,
+      "hashes": {
+        "disp": "87c8936ddab1b737451a097bb1b3c614fa573f2e0b5b7d921dfb8d6160e9d9cf",
+        "memberResults": "adeaef23605650ba3fd3d574c73f0a606ee464eb1025fb6b372bd5602ea31ae4",
+        "reactions": "1b2355cf3753d06d87f299e97d1c3f463ce58e4b0dac7c9dc467c402195d659f"
+      },
+      "rigidTranslationError": 2.1333046863881467e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        2.220446049250313e-15,
+        48.00000000000097,
+        1098.2951999999993
+      ]
+    },
+    {
+      "caseId": "A-MIN-WY-P",
+      "comboId": "MIN-WY-P",
+      "method": "off",
+      "inputHash": "45d97f63b738e6fb426567072390999a53cbc9d5cbb82a1fbb717bdc97abd977",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.0021916563542114737,
+      "hashes": {
+        "disp": "6ab63a86812312adc718ba4a47e03e2bfea5068fa30a6278eac2245592603e40",
+        "memberResults": "ac16b91ff89dc3c159da552946504b3e3381ba9c0b90121f64a5b3f3c07e036b",
+        "reactions": "0ff57e0afea96b557911546f7752b34234334c6ef17d61ad133022b0fe309a87"
+      },
+      "rigidTranslationError": 2.1178841789485637e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        3.1086244689504383e-15,
+        -48.000000000000966,
+        1098.2951999999996
+      ]
+    },
+    {
+      "caseId": "A-SLS-G",
+      "comboId": "SLS-G",
+      "method": "off",
+      "inputHash": "d5a5ae37c1cd7b292cba192dcebe15f27614a156055db02821b9e41843e557e9",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.001592481873686135,
+      "hashes": {
+        "disp": "1ae1f9b8bf6cb6dca6f8be04ec0809dcc08d28f1fcb061adbe0b682462b96556",
+        "memberResults": "c70327a25285c911f09553f41f015da16e3487471b2b27c3711accfb01c85609",
+        "reactions": "0ea22115007476052043c41a2f77a4c3a21bfcc3d15736cabbf8505e362f32b7"
+      },
+      "rigidTranslationError": 1.51419187772828e-21,
+      "rigidRotationError": 0,
+      "reactions": [
+        2.6645352591003757e-15,
+        1.0547118733938987e-14,
+        1436.327999999999
+      ]
+    },
+    {
+      "caseId": "A-ULS-G1",
+      "comboId": "ULS-G1",
+      "method": "off",
+      "inputHash": "aefd60ea930c743dfe2445dde188eda89fe2107b5fc9d8381bec7d5a3df7a4f3",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.001947055283366233,
+      "hashes": {
+        "disp": "b0b0ffb26114bbf82e4dd0b9cc60d883d956dd9286e223fd1da7732be9d1f8dd",
+        "memberResults": "17cb3ba0ce345cf526239ec7d27ebd8ec8d55f0d74319eb4daedf16231cf856b",
+        "reactions": "16668880f9d6d9dea0b5318a99c87efeac12b60a096e5916daea00292a1d5d3c"
+      },
+      "rigidTranslationError": 2.407412430484045e-35,
+      "rigidRotationError": 0,
+      "reactions": [
+        -1.7763568394002505e-15,
+        -5.551115123125783e-16,
+        1708.4591999999989
+      ]
+    },
+    {
+      "caseId": "A-ULS-G2",
+      "comboId": "ULS-G2",
+      "method": "off",
+      "inputHash": "5296e97423ea2421e237f9a6324c9c33f216a41af58c4f67d2df6ad6d2c350ff",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": null,
+      "amplification": null,
+      "dmax": 0.002003885788028486,
+      "hashes": {
+        "disp": "21fbb0c23d4bee4f5cf9950355c86c5d63099774bf0f35074aa5c9a243c2dfe3",
+        "memberResults": "bd905f9cfdad56fbfa556a9b08358603b3168a94e82b6a4517fb84798a271f3c",
+        "reactions": "bc11d8dcee05b5cfa61f49e6cc8b73a8b41fd54e1091763dcd39de20d31cfdc0"
+      },
+      "rigidTranslationError": 4.982974225675998e-21,
+      "rigidRotationError": 0,
+      "reactions": [
+        -6.217248937900877e-15,
+        1.7319479184152442e-14,
+        1770.3935999999992
+      ]
+    },
+    {
+      "caseId": "A-DIRECT-X",
+      "comboId": "MAX-EX-P",
+      "method": "direct",
+      "inputHash": "1f8dc7758c781bdfb1c3d9625dd20440091424c73efa789b9829c58365f53b79",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": true,
+      "amplification": 1.1161032938205828,
+      "dmax": 0.009505956274493002,
+      "hashes": {
+        "disp": "8127b23abd2026524ef58e5c238e376f69fc884fd98e1c9f7d86aa8d58db8a7d",
+        "memberResults": "5cf8402ea6ac2f2345531b20a9299e1538d45cd0746c9057a823d6b9c7b6cd82",
+        "reactions": "8a60314610d6cd1bf1b830294edc7e830f2d3175631d8ca4afc1c761d9a43233"
+      },
+      "rigidTranslationError": 5.85088008315908e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        -176.82840000119245,
+        -4.641731443655317e-12,
+        1644.3935999999997
+      ]
+    },
+    {
+      "caseId": "A-DIRECT-Y",
+      "comboId": "MAX-EY-P",
+      "method": "direct",
+      "inputHash": "b6cce85886fea5cea6a0ea32c4e67b6865239f6838bbf8a8ed09fc9c62a2b0fe",
+      "executionStatus": "completed",
+      "designTransferAllowed": false,
+      "stale": false,
+      "qualification": "candidate",
+      "status": "ok",
+      "executedTarget": "cpu",
+      "converged": true,
+      "amplification": 1.0094740255734194,
+      "dmax": 0.0076961286764331985,
+      "hashes": {
+        "disp": "f6f0dc998cde1bdbafff740b4bb7f5794a37c3481a132f34d225d077db61a11c",
+        "memberResults": "e2665d3bfb61da6bae636e0f3c5ba9473ef56ff8feb4ab77a9369a6f804f935b",
+        "reactions": "1334a6bff7596861bb1adc4528fb4e0d38cf55891de01a0c194f5eef645a07cb"
+      },
+      "rigidTranslationError": 5.01122676152212e-19,
+      "rigidRotationError": 0,
+      "reactions": [
+        0,
+        -176.82839999984594,
+        1644.3936
+      ]
+    }
+  ],
+  "review": {
+    "checks": "4222adb8576178b3465f7763107f00fa1991ac3c9cff986ea0d6197d342fa251",
+    "summary": {
+      "status": "NOT_CHECKED",
+      "checkCount": 15984,
+      "counts": {
+        "OK": 6,
+        "WARN": 0,
+        "NG": 0,
+        "NOT_CHECKED": 13332,
+        "N_A": 2646,
+        "FAILED": 0
+      },
+      "messageCount": 102,
+      "failedMemberCount": 0,
+      "failedEntityCount": 0,
+      "incompleteCheckCount": 13332,
+      "uncheckedEntityCount": 63,
+      "maxUtilization": 0.0007300441589709935,
+      "practicalComplete": false,
+      "governing": {
+        "caseId": "A-SLS-G",
+        "comboId": "SLS-G",
+        "memberId": "story-3",
+        "checkId": "story-drift",
+        "category": "serviceability",
+        "demand": 0.0000036502207948549676,
+        "capacity": 0.005,
+        "ratio": 0.0007300441589709935,
+        "unit": "-"
+      }
+    },
+    "qualification": "preliminary",
+    "designTransferAllowed": false,
+    "executionStatus": "completed",
+    "units": {
+      "length": "m",
+      "force": "kN",
+      "moment": "kN.m",
+      "stress": "N/mm2",
+      "displacement": "mm"
+    },
+    "capability": {
+      "ok": true,
+      "formats": [
+        "html",
+        "json",
+        "csv"
+      ],
+      "automaticPdf": false,
+      "pdf": {
+        "ready": false,
+        "minimumPages": 1336,
+        "maxPages": 400,
+        "code": "PDF_PAGE_LIMIT"
+      },
+      "manualPrint": true,
+      "automaticFinalPdf": false,
+      "scope": "preliminary-review-record",
+      "textSearchable": true,
+      "designTransferAllowed": false,
+      "stale": false
+    }
+  }
+}

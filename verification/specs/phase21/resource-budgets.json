@@ -21,5 +21,5 @@
     "recordCodeMetadata": true,
     "initialProtocolFailure": "../../evidence/phase21/m5/exploratory/early-gc-observation.json"
   },
-  "browserAndMTier": "M6 pending; not granted by Node or ledger tests"
+  "browserAndMTier": "See release-gate.json and tools/p21/medium-browser-protocol.mjs for the fixed M browser scope. Node or ledger checks alone are insufficient."
 }

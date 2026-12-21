@@ -2,7 +2,13 @@
 
 소스 공개는 기존 `LICENSE.txt`의 독점적 라이선스를 변경하지 않는다. 이 저장소를 오픈소스 라이선스 프로젝트로 표시하지 않는다.
 
-## 버전 기준선
+## Phase 21 개발판 다운로드와 검증
+
+[개발판 배포 실행](https://github.com/m-ill/s-structures/actions/workflows/pages.yml)에서 대상 커밋의 성공한 실행을 열고 `phase21-development-preview`를 내려받는다. 다운로드에는 GitHub 로그인이 필요할 수 있다. 기본 보관 기간은 30일이다. 소스와 실행본, 검증 자료의 세 ZIP과 `SHA256SUMS.txt`, `publication.json`이 들어 있다.
+
+같은 커밋의 깨끗한 Git 체크아웃에서 바깥 압축만 푼 경로를 `python tools/p21/verify-publication.py <폴더>`에 전달한다. 소스와 Git의 바이트 일치, 파일 목록, Windows와 Ubuntu의 개별 로그 및 실행 결과를 검사한다. 측정한 코드와 배포물의 관계, 시험 환경, 미검토 범위는 [Phase 21 검증 기록](releases/PHASE21_VALIDATION.md)에서 확인한다. 배포 채널과 설계 자격은 [개발판 정책](releases/DEVELOPMENT_PREVIEW.md)을 따른다.
+
+## 기존 버전 기준선
 
 기존 로컬 HEAD `a44eb98601e4fbcd2913bbb34a809d126452f793` 이후 작업을 `a18fcee`에 보존한 뒤 WebMCP를 구현했다. 개발 브랜치는 `work/webmcp-publication-20260905`다. 원래 작업 폴더와 전체 Git 이력은 Vault의 별도 비공개 백업에 보존했다. 공개 패키지는 Git 이력을 포함하지 않는다.
 

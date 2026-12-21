@@ -22,6 +22,8 @@ const checks = [
   'tests/p19-m3-design-workflow.mjs',
   'tests/p25-m9-attachment-ui.mjs',
   'tests/p25-expanded-capacity.mjs',
+  'tests/p21-current-node-evidence.mjs',
+  'tests/p21-current-gate.mjs',
 ];
 for (const check of checks) {
   console.log(`\nPreview check: ${check}`);

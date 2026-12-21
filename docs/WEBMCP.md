@@ -1,8 +1,8 @@
 # WebMCP — 일반구조설계·보고서·비선형 연결
 
-## 브라우저 연결 도구 (2026-09-15)
+## 브라우저 연결 도구 (2026-12-21)
 
-현재 브라우저 등록은 4개, 조회 가능한 기능은 94개입니다. 처음에는 `get_agent_start_context`의 명세를 읽고 호출해 작업 절차·현재 입력·도구 선택·공통 보고서 계약을 확인합니다. 자세한 변경과 제한은 [보고서·에이전트 일관성](ux/REPORT_AGENT_PORTABILITY_20260915.md)을 참고합니다.
+브라우저에 등록한 도구 4개로 카탈로그의 기능 96개를 조회할 수 있습니다. Phase 21에서 저장·복원 작업 시작과 진행 조회 기능을 추가했습니다. 처음에는 `get_agent_start_context`의 명세를 읽고 호출해 작업 절차·현재 입력·도구 선택·공통 보고서 계약을 확인합니다. 자세한 변경과 제한은 [보고서·에이전트 일관성](ux/REPORT_AGENT_PORTABILITY_20260915.md)을 참고합니다.
 
 브라우저에는 `list_sstructures_tools`, `describe_sstructures_tool`, `read_sstructures_tool`, `execute_sstructures_tool` 4개만 등록합니다. 전체 기능은 검색·페이지 조회로 탐색하고 명세를 읽은 뒤 `invokeWith`에 표시된 도구에 `{name, arguments}`를 전달합니다. 아래 문서의 기존 기능 이름은 `name` 값이며 기능 삭제나 API 변경을 뜻하지 않습니다. 입력 해시·미리보기·승인·세션 검증은 그대로 적용됩니다.
 
@@ -48,12 +48,19 @@ Node.js 24에서 `node server/main.mjs 5173` 실행 후 지원 브라우저로 `
 
 ## Phase 19 비선형 개발 후보
 
-현재 개발 브랜치는 36개 도구를 제공한다. 기존 27개 탄성 workflow에 비선형 케이스·힌지 preview/apply·페이지 조회·이력·실패 진단·pause/resume 9개를 추가했다. 공통 분석 도구로 production Pushover/NLTH를 실행한다. [호출 순서·지원 범위·잔여 자격](archive/phase19/M5_M10_CANDIDATE.md)을 확인한다. 성공한 비선형 결과도 candidate이며 최종설계 전달은 차단된다.
+Phase 19 개발 당시에는 36개 도구를 제공했다. 기존 27개 탄성 workflow에 비선형 케이스·힌지 preview/apply·페이지 조회·이력·실패 진단·pause/resume 9개를 추가했다. 공통 분석 도구로 production Pushover/NLTH를 실행한다. [호출 순서·지원 범위·잔여 자격](archive/phase19/M5_M10_CANDIDATE.md)을 확인한다. 성공한 비선형 결과도 candidate이며 최종설계 전달은 차단된다.
 
 
-## Phase21 로컬 후보 — 40개 도구와 원본 단위
+## Phase 21 저장·복원과 원본 단위
 
-아직 main/Pages 배포 완료가 아니다. 40개 도구에는 완료 결과·보고서의 체크포인트 저장/검사/복원 및 새 report handle 발급이 추가된다. 실행·배포 상태는 phase21/IMPLEMENTATION_STATUS.md를 따른다.
+현재 도구는 브라우저의 `list_sstructures_tools`에서 조회한다. 이전 단계의 도구 개수는 해당 시점 기록이다. 아래 절차는 [Phase 21 검증 기록](releases/PHASE21_VALIDATION.md)의 대용량 모델에도 적용한다.
+
+1. `start_workflow_checkpoint({operation: "save", projectId, requestId})`를 호출해 작업 핸들을 받는다. 같은 문서에서 동일한 요청을 재전송하면 기존 핸들을 돌려준다. 같은 requestId로 다른 요청을 보낼 수 없다.
+2. `get_workflow_checkpoint_job({handle})`으로 상태를 조회한다. `running`이면 편집하거나 문서를 닫지 않는다. `completed`, `result.ok`, `result.durable`을 확인하고 SHA-256과 바이트 길이를 기록한다. `failed`이면 `result.code`를 확인하고 기존 저장본부터 검사한다.
+3. 새 문서에서 도구를 다시 조회한다. `get_workflow_checkpoint({projectId})`로 기존 저장본과 해시를 확인한다. 복원은 빈 결과 세션에서 현재 모델을 교체한다. `operation: "restore"`와 새 requestId로 시작하고 작업이 완료되면 저장 해시, 입력 식별값, 중단 작업 목록을 대조한다.
+4. 기존 핸들은 재사용할 수 없다. `open_analysis_result`와 `open_report_artifact`로 새 핸들을 발급받아 결과를 읽는다. 중단된 해석은 다시 실행해야 한다.
+
+기존 `save_workflow_checkpoint`와 `restore_workflow_checkpoint`도 지원한다. 응답 시간이 제한된 호스트에서는 위의 분리된 호출을 우선한다. 저장 호출이 시간 초과되면 같은 프로젝트의 저장 여부부터 확인한다.
 
 `get_result_slice`는 원본 숫자를 변환하지 않는다. 정적/Direct 결과의 `dmax`, `dmaxM`, 절점 병진변위는 **m**이고 화면은 mm로 표시할 수 있다. 예: 원본0.009505956 m = 화면9.505956 mm. 응답의 `units`/`rawResultUnits`/`solverUnitPolicy`는 원본 단위를, `displayUnits`는 모델 표시 단위를 설명한다.
 

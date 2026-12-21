@@ -1,0 +1,78 @@
+"""Compare a trusted local Pages build to the public preview after deployment.
+
+Usage: python tools/p21/verify-pages.py NEWLY_BUILT_SITE
+The complete manifests must match. Then check the files needed for the
+Phase 21 browser workflow, including served JS, CSS dependencies, WASM and font.
+"""
+import hashlib
+import json
+from pathlib import Path
+import sys
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+
+BASE = 'https://m-ill.github.io/s-structures/'
+CRITICAL = [
+    'SOURCE-IDENTITY.json', 'RELEASE-STATUS.json', 'index.html',
+    'docs/releases/DEVELOPMENT_PREVIEW.md', 'docs/releases/PHASE21_VALIDATION.md',
+    'src/compute/adapters/elasticProductionAdapter.js',
+    'src/compute/runtime/workerClient.js', 'src/compute/runtime/analysisWorker.js',
+    'src/compute/product/analysisProductService.js',
+    'src/compute/product/elasticAnalysisService.js',
+    'src/compute/product/elasticReviewService.js',
+    'src/compute/product/workflowCheckpoint.js',
+    'src/compute/product/workflowResults.js',
+    'src/core/analysisRunRecord.js', 'src/core/stableHash.js',
+    'src/metadata/practicalDesignLimits.js', 'src/report/phase22/browserReviewPdf.js',
+    'src/solver/domain/constraintSystem.js', 'src/solver/pdelta/secondOrder.js',
+    'src/solver/pdelta/stability.js', 'src/ui/indexBridge.js',
+    'src/ui/indexDesignReview.js', 'src/ui/phase7AnalysisRecords.js',
+    'src/ui/webmcp/checkpointJobs.js', 'src/ui/webmcp/workflowTools.js', 'src/ui/webmcp/register.js', 'src/ui/m3.css',
+    'src/nonlinear/equilibrium/backends/phase8_solver.wasm',
+    'assets/fonts/phase24/SStructuresSans.ttf',
+]
+
+
+def fetch(path, commit, bound):
+    url = BASE + quote(path) + '?verify=' + commit
+    request = Request(url, headers={'Cache-Control': 'no-cache', 'Accept-Encoding': 'identity'})
+    with urlopen(request, timeout=45) as response:
+        if response.geturl() != url or response.status != 200:
+            raise ValueError('Unexpected response for ' + path)
+        return response.read(bound + 1)
+
+
+def verify(site):
+    manifest = (site / 'PACKAGE-MANIFEST.json').read_bytes()
+    expected = json.loads(manifest)
+    identity = expected['source']
+    commit = identity['commit']
+    if identity['trackedChanges'] or fetch('PACKAGE-MANIFEST.json', commit, len(manifest)) != manifest:
+        raise ValueError('Deployed manifest does not match this clean build')
+    by_path = {row['path']: row for row in expected['files']}
+    checked = {}
+    for path in CRITICAL:
+        row = by_path[path]
+        data = fetch(path, commit, row['bytes'])
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != row['sha256'] or len(data) != row['bytes'] or data != (site / path).read_bytes():
+            raise ValueError('Wrong content or size for ' + path)
+        if path == 'SOURCE-IDENTITY.json' and json.loads(data) != identity:
+            raise ValueError('Deployed source is different')
+        if path == 'RELEASE-STATUS.json':
+            status = json.loads(data)
+            if (status['source'] != identity or status['channel'] != 'development-preview'
+                    or status['engineeringQualification'] != 'NOT_ESTABLISHED'
+                    or status['qualificationGrantedByDeployment'] is not False):
+                raise ValueError('Wrong preview qualification')
+        checked[path] = digest
+    return {'url': BASE, 'source': identity, 'filesInManifest': len(expected['files']),
+            'manifestSha256': hashlib.sha256(manifest).hexdigest(),
+            'downloadedFiles': len(checked), 'sha256': checked}
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        raise SystemExit('Usage: python tools/p21/verify-pages.py NEWLY_BUILT_SITE')
+    print(json.dumps(verify(Path(sys.argv[1])), indent=2))
