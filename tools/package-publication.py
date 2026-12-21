@@ -1,5 +1,5 @@
 """Build new, immutable publication candidates from a committed source tree.
-Usage: python tools/package-publication.py OUTPUT_DIRECTORY [EVIDENCE_DIRECTORY]
+Usage: python tools/package-publication.py OUTPUT_DIRECTORY [EVIDENCE_DIRECTORY] [--phase21-preview]
 No .git history, runtime state, third-party source documents or old report exports.
 """
 import hashlib
@@ -13,7 +13,13 @@ import zipfile
 from datetime import datetime, timezone
 
 root = pathlib.Path.cwd()
-out = pathlib.Path(sys.argv[1]).resolve()
+args = sys.argv[1:]
+preview = bool(args) and args[-1] == '--phase21-preview'
+if preview:
+    args = args[:-1]
+if len(args) not in (1, 2):
+    raise SystemExit(__doc__)
+out = pathlib.Path(args[0]).resolve()
 out.mkdir(parents=True, exist_ok=False)
 def git(*args):
     return subprocess.check_output(['git', '-c', 'safe.directory=' + root.as_posix(), *args], cwd=root)
@@ -23,7 +29,14 @@ if git('status', '--porcelain', '--untracked-files=no').strip():
     raise SystemExit('Commit tracked changes before packaging.')
 identity = {'commit': git('rev-parse', 'HEAD').decode().strip(), 'tree': git('rev-parse', 'HEAD^{tree}').decode().strip(), 'trackedChanges': ''}
 files = git('ls-files', '-z').decode().split('\0')
-with tarfile.open(fileobj=io.BytesIO(git('-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--format=tar', 'HEAD'))) as tree:
+# Exclude reports at the Git boundary before archive can try to download
+# unrelated LFS objects. Their paths still appear in the exclusion inventory.
+pathspec = ['.', ':(exclude)reports', ':(exclude)output']
+if preview:
+    pathspec.append(':(exclude)verification/evidence/phase25')
+with tarfile.open(fileobj=io.BytesIO(git(
+        '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--worktree-attributes',
+        '--format=tar', 'HEAD', '--', *pathspec))) as tree:
     committed = {p.name: tree.extractfile(p).read() for p in tree.getmembers() if p.isfile()}
 allowed = {'src', 'server', 'desktop', 'native', 'tests', 'tools', 'docs', 'verification', 'samples', '.github', 'assets'}
 extensions = {'.js', '.mjs', '.cjs', '.json', '.md', '.txt', '.html', '.css', '.wasm', '.csv', '.yml', '.yaml', '.py', '.ps1', '.bat', '.svg', '.toml', '.rs', '.c', '.h', '.cpp'}
@@ -32,11 +45,12 @@ source = {}
 for name in sorted(filter(None, files)):
     p = pathlib.PurePosixPath(name)
     reason = None
-    if len(p.parts) > 1 and p.parts[0] not in allowed: reason = 'not-in-source-allowlist'
+    if preview and name.startswith('verification/evidence/phase25/'): reason = 'other-phase-archive'
+    elif len(p.parts) > 1 and p.parts[0] not in allowed: reason = 'not-in-source-allowlist'
     elif any(x in p.parts for x in ('.git', 'node_modules', '__pycache__', 'data', 'secrets', 'tmp')): reason = 'runtime-or-private'
     elif '/references/' in name and p.suffix not in {'.json', '.md'}: reason = 'third-party-source'
     elif p.suffix.lower() not in extensions and name not in {
-        '.gitignore', '.gitattributes', 'assets/fonts/phase24/SStructuresSans.ttf',
+        '.gitignore', '.gitattributes', '.lfsconfig', 'assets/fonts/phase24/SStructuresSans.ttf',
         # One reviewed synthetic capture report required by the Phase 21 gate.
         'verification/evidence/phase21/current/pilot-report.pdf',
     }: reason = 'binary-or-unreviewed-format'
@@ -63,8 +77,8 @@ def archive(label, content):
             assert digest(z.read(record['path'])) == record['sha256']
     return {'file': target.name, 'bytes': target.stat().st_size, 'sha256': digest(target.read_bytes()), 'fileCount': len(content)}
 archives = [archive('source', source), archive('runtime', runtime)]
-if len(sys.argv) > 2:
-    evidence_root = pathlib.Path(sys.argv[2]).resolve()
+if len(args) == 2:
+    evidence_root = pathlib.Path(args[1]).resolve()
     evidence = {p.relative_to(evidence_root).as_posix(): p.read_bytes() for p in evidence_root.rglob('*') if p.is_file()}
     validation = json.loads(evidence['validation.json'])
     if validation['source'] != identity or validation['failed']:

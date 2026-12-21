@@ -41,9 +41,12 @@ review_assets = {
     ('run.py', 'frame_cases.py', 'membrane_cases.py', 'plate-inputs.json', 'results.json')
 }
 files = {}
+# Retain the published OpenSees review. Exclude LFS calculation packages
+# before git archive materializes any of their files.
 with tarfile.open(fileobj=io.BytesIO(git(
         '-c', 'core.autocrlf=false', '-c', 'core.eol=lf',
-        'archive', '--format=tar', 'HEAD'))) as archive:
+        'archive', '--worktree-attributes', '--format=tar', 'HEAD', '--', *sorted(roots), 'src', 'docs/user-manual',
+        'assets/fonts/phase24', 'reports/opensees', 'verification/opensees'))) as archive:
     for item in archive.getmembers():
         path = PurePosixPath(item.name)
         allowed = item.name in roots or item.name in font_assets or item.name.startswith(('src/', 'docs/user-manual/'))

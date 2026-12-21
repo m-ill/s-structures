@@ -2,12 +2,12 @@
 
 Run from the repository root with Python 3.12. No code from a ZIP is executed.
 """
+import argparse
 from datetime import datetime
 from hashlib import new as new_hash, sha256
 import json
 from pathlib import Path, PurePosixPath
 import subprocess
-import sys
 from zipfile import ZipFile
 
 
@@ -43,7 +43,7 @@ def verify_regression(report, platform, source, spec, prefix, index):
     return paths
 
 
-def verify(folder):
+def verify(folder, preview_only=False):
     def git(*args):
         return subprocess.check_output(['git', *args], text=True, encoding='utf-8').strip()
 
@@ -72,11 +72,16 @@ def verify(folder):
     archives = published['archives']
     require([row['file'] for row in archives] == [f's-structures-{p}.zip' for p in profiles], 'Archive list')
     sums = (folder / 'SHA256SUMS.txt').read_text(encoding='utf-8').splitlines()
+    require(published['sourceArtifact'] == 'phase21-preview-source', 'Missing separate source identity')
+    require(len(sums) == len(profiles), 'Unexpected checksum file')
     counts = {}
     digests = {}
     for i, (profile, archive) in enumerate(zip(profiles, archives, strict=True)):
         name = archive['file']
         path = folder / name
+        require(sums[i] == f"{archive['sha256']}  {name}", 'Inconsistent checksum manifest')
+        if profile == 'source' and preview_only:
+            continue
         require(path.stat().st_size == archive['bytes'], 'Archive size ' + name)
         checksum = sha256(path.read_bytes()).hexdigest()
         require(checksum == archive['sha256'] and sums[i] == f'{checksum}  {name}', 'Checksum ' + name)
@@ -99,7 +104,7 @@ def verify(folder):
                 content = z.read(member)
                 digest = sha256(content).hexdigest()
                 require(row['bytes'] == len(content) and row['sha256'] == digest, 'File hash ' + member)
-                if profile == 'source' and member != 'SOURCE-IDENTITY.json':
+                if profile in ('source', 'runtime') and member != 'SOURCE-IDENTITY.json':
                     h = new_hash(blob_format, usedforsecurity=False)
                     h.update(f'blob {len(content)}\0'.encode('ascii'))
                     h.update(content)
@@ -123,7 +128,17 @@ def verify(folder):
                 require(set(index) == expected, 'Unexpected or missing evidence files')
             counts[profile] = len(index)
             digests[profile] = index
-    require(len(sums) == len(profiles), 'Unexpected checksum file')
+    for name in blobs:
+        if name.startswith(('src/', 'server/')) and not name.endswith('/.gitkeep'):
+            require(name in digests['runtime'], 'Runtime omitted ' + name)
+    for name in ('index.html', 'server/main.mjs', 'package.json', 'src/compute/runtime/analysisWorker.js',
+                 'src/compute/runtime/workerClient.js', 'assets/fonts/phase24/SStructuresSans.ttf'):
+        require(name in digests['runtime'], 'Missing runtime file ' + name)
+    result = {'source': source, 'verifiedFiles': counts,
+              'sha256': {r['file']: r['sha256'] for profile, r in zip(profiles, archives, strict=True)
+                         if profile in digests}}
+    if preview_only:
+        return result
     for key in ('runtime', 'evidence'):
         for name, digest in digests[key].items():
             if key == 'runtime' or name.startswith('verification/'):
@@ -137,19 +152,20 @@ def verify(folder):
                      'tools/check-p21-release-gate.mjs', 'tools/check-pages-preview.mjs',
                      'tests/p21-current-gate.mjs', 'tests/p21-current-node-evidence.mjs',
                      'docs/releases/PHASE21_VALIDATION.md', '.github/workflows/pages.yml'})
+    required.update({'.lfsconfig', 'tests/p21-download-regression.py', 'tests/p21-windows-qualification.mjs'})
+    require(not any(name.startswith(('verification/evidence/phase25/', 'reports/', 'output/'))
+                    for name in listed), 'Unrelated archive in preview source')
     for name in blobs:
-        if name.startswith(('src/', 'server/')) and not name.endswith('/.gitkeep'):
-            require(name in digests['runtime'], 'Runtime omitted ' + name)
         if name.startswith('tools/p21/') and name.endswith(('.mjs', '.py')):
             required.add(name)
     require(required <= listed, 'Verification inputs missing ' + str(sorted(required - listed)))
-    for name in ('index.html', 'server/main.mjs', 'package.json', 'src/compute/runtime/analysisWorker.js',
-                 'src/compute/runtime/workerClient.js', 'assets/fonts/phase24/SStructuresSans.ttf'):
-        require(name in digests['runtime'], 'Missing runtime file ' + name)
-    return {'source': source, 'verifiedFiles': counts, 'sha256': {r['file']: r['sha256'] for r in archives}}
+    return result
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        raise SystemExit('Usage: python tools/p21/verify-publication.py PREVIEW_DIRECTORY')
-    print(json.dumps(verify(Path(sys.argv[1])), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--preview-only', action='store_true',
+                        help='Verify the runtime and both OS evidence sets without downloading source')
+    parser.add_argument('preview_directory', type=Path)
+    args = parser.parse_args()
+    print(json.dumps(verify(args.preview_directory, args.preview_only), indent=2))

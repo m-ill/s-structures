@@ -10,7 +10,7 @@ const cancellations = ['contract-ready', 'recovery-envelope-design-audit', 'elas
 const runner = {
   'medium-node.mjs': '79c8a7409ea8b0d1f5871a560682e4aa60352b08d0989c94add44d5e346326ae',
   'medium-node-source.mjs': '128e6a22ff95340721d815a4f8f41a1965191157cc124ec01c745a884074bde7',
-  'medium-node-workflow.mjs': '18276d271dbf08875fd0cb14f0077693781dc27a744eda101db279817195d26c',
+  'medium-node-workflow.mjs': '98d4650dd7047fa12f3e3a10ed3941f11a6999b2686091e9eac392473a705ff6',
 };
 const reference = {
   candidate: 'c66c08e9dc3d026d3851b114831b97e39b3e89f3',

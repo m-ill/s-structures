@@ -17,7 +17,10 @@ function inspectCase(bridge, caseId, elasticPhysicalParityHash) {
   // Compare the entire serialized payload, including solver diagnostics and
   // eligibility, in addition to the product's own physical parity projection.
   const normalized = { ...payload, model };
-  const serialized = JSON.stringify(normalized, (key, value) => omittedTimings.includes(key) ? undefined : value);
+  // Do not hold the whole normalized serialization while measuring the
+  // original entry. Both encodings and the numerical comparison are unchanged.
+  const payloadSha256 = sha256(JSON.stringify(normalized,
+    (key, value) => omittedTimings.includes(key) ? undefined : value));
   const run = payload.pDelta?.byCombo?.DW;
   return {
     caseId, status: entry.status, ok: entry.ok === true && payload.ok === true,
@@ -27,7 +30,7 @@ function inspectCase(bridge, caseId, elasticPhysicalParityHash) {
     convergence: run?.convergence, criticalLoadFactor: run?.stability?.critical?.criticalLoadFactor,
     stable: run?.stability?.stable, recovery: run?.result?.recovery?.qualified,
     combos: Object.keys(payload.byCombo || {}), resultBytes: Buffer.byteLength(JSON.stringify(entry)),
-    payloadSha256: sha256(serialized), parityHash: elasticPhysicalParityHash(normalized),
+    payloadSha256, parityHash: elasticPhysicalParityHash(normalized),
   };
 }
 
@@ -48,24 +51,25 @@ export async function createMeasurement(base) {
     const elapsed = () => performance.now() - started;
     // Observe actual native Worker terminal messages, independently of the
     // product's immediate cancellation acknowledgement. Never retain a payload.
-    globalThis.Worker = class ObservedWorker extends Worker {
-      constructor(...args) {
-        super(...args);
-        const threadId = this.threadId;
-        this.on('message', message => {
-          if (message.type === 'PROGRESS') return;
-          const execution = message.result?.execution;
-          worker.push({
-            elapsedMs: elapsed(), threadId, type: message.type, runId: message.runId,
-            requestId: message.requestId, activeRunCancelled: message.activeRunCancelled,
-            accepted: message.accepted, discardedUncommitted: message.discardedUncommitted,
-            target: execution?.target, fallbackUsed: execution?.fallbackUsed,
-            precision: execution?.precisionMode, balanced: execution?.resourceBalanced,
-          });
+    // The process event sees the actual native instance at construction.
+    // Avoid swapping in a new subclass with each repetition.
+    globalThis.Worker = Worker;
+    const observe = instance => {
+      const threadId = instance.threadId;
+      instance.on('message', message => {
+        if (message.type === 'PROGRESS') return;
+        const execution = message.result?.execution;
+        worker.push({
+          elapsedMs: elapsed(), threadId, type: message.type, runId: message.runId,
+          requestId: message.requestId, activeRunCancelled: message.activeRunCancelled,
+          accepted: message.accepted, discardedUncommitted: message.discardedUncommitted,
+          target: execution?.target, fallbackUsed: execution?.fallbackUsed,
+          precision: execution?.precisionMode, balanced: execution?.resourceBalanced,
         });
-        this.on('exit', code => worker.push({ elapsedMs: elapsed(), threadId, type: 'EXIT', code }));
-      }
+      });
+      instance.on('exit', code => worker.push({ elapsedMs: elapsed(), threadId, type: 'EXIT', code }));
     };
+    process.on('worker', observe);
     const unsubscribe = service.subscribe((row, event) => {
       const detail = event === 'progress' ? row.progressEvents?.at(-1) : null;
       const { phase, evaluation, scale, step, stepCount, iteration, processedBytes, comboId } = detail || {};
@@ -78,11 +82,14 @@ export async function createMeasurement(base) {
       unsubscribe();
       row.ledger = bridge.getResourceState();
       const t = performance.now();
-      await bridge.disposeRuntime();
-      row.disposeMs = performance.now() - t;
-      row.disposeUsedBytes = bridge.getResourceState().totalBytes;
-      row.maxRSSBytes = process.resourceUsage().maxRSS * 1024;
-      globalThis.Worker = Worker;
+      try {
+        await bridge.disposeRuntime();
+        row.disposeMs = performance.now() - t;
+        row.disposeUsedBytes = bridge.getResourceState().totalBytes;
+        row.maxRSSBytes = process.resourceUsage().maxRSS * 1024;
+      } finally {
+        process.off('worker', observe);
+      }
     }
     return { bridge, service, progress, worker, elapsed, close };
   }

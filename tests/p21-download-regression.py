@@ -1,0 +1,211 @@
+"""Offline checks for the Phase 21 GitHub artifact installer."""
+from copy import deepcopy
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import stat
+import tempfile
+import unittest
+from unittest.mock import patch
+import warnings
+import zipfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('download_regression', ROOT / 'tools/p21/download-regression.py')
+installer = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(installer)
+MANIFEST = (ROOT / installer.MANIFEST).read_bytes()
+FILES = installer.allowed_files(json.loads(MANIFEST))
+REPO = 'example/s-structures'
+SHA = 'a' * 40
+RUN = {'id': 123, 'event': 'push', 'name': 'Public validation', 'path': '.github/workflows/verify.yml',
+       'head_branch': 'main', 'head_sha': SHA, 'status': 'completed', 'conclusion': 'success',
+       'repository': {'id': 432, 'full_name': REPO}, 'head_repository': {'id': 432, 'full_name': REPO}}
+SOURCE = {'id': 123, 'repository_id': 432, 'head_repository_id': 432, 'head_branch': 'main', 'head_sha': SHA}
+
+
+def make_zip(names, data=b'example', mode=None):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, 'w') as archive, warnings.catch_warnings():
+        warnings.simplefilter('ignore', UserWarning)  # Deliberate duplicate path.
+        for name in names:
+            entry = zipfile.ZipInfo(name)
+            if mode is not None:
+                entry.external_attr = mode << 16
+            archive.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED)
+    return out.getvalue()
+
+
+def metadata(raw):
+    return {'size_in_bytes': len(raw), 'digest': 'sha256:' + hashlib.sha256(raw).hexdigest()}
+
+
+RAW = make_zip(sorted(FILES))
+
+
+class RegressionDownloads(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.out = Path(temp.name) / 'p21'
+        self.run = deepcopy(RUN)
+        self.items = [dict(name=name, id=i, expired=False, workflow_run=deepcopy(SOURCE), **metadata(RAW))
+                      for i, name in enumerate(installer.ARTIFACTS, 1)]
+        self.response = {'total_count': 2, 'artifacts': self.items}
+        self.archives = {1: RAW, 2: RAW}
+        self.requested = []
+
+    def request(self, endpoint, limit=None):
+        self.requested.append(endpoint)
+        if endpoint == f'repos/{REPO}/actions/runs/123':
+            return json.dumps(self.run).encode()
+        if endpoint == f'repos/{REPO}/actions/runs/123/artifacts?per_page=100':
+            return json.dumps(self.response).encode()
+        for i, raw in self.archives.items():
+            if endpoint == f'repos/{REPO}/actions/artifacts/{i}/zip':
+                self.assertEqual(limit, self.items[i-1]['size_in_bytes'])
+                return raw
+        self.fail('Unexpected API request')
+
+    def download(self, run_id='123', sha=SHA, token='test'):
+        env = {'GH_TOKEN': token, 'GITHUB_REPOSITORY': REPO, 'GITHUB_SHA': sha}
+        with patch.dict(os.environ, env), patch.object(installer, 'api', self.request), \
+                patch.object(installer, 'git', side_effect=[SHA.encode(), MANIFEST]):
+            return installer.download(run_id, self.out)
+
+    def test_exact_files_for_push_and_manual(self):
+        for event in ('push', 'workflow_dispatch'):
+            with self.subTest(event=event):
+                self.run['event'] = event
+                self.out = self.out.with_name(event)
+                self.items[0]['archive_download_url'] = 'https://invalid.example/not-used'
+                self.assertEqual(set(self.download()), set(installer.ARTIFACTS))
+                self.assertEqual({p.name for p in self.out.iterdir()}, set(installer.ARTIFACTS))
+                for folder in self.out.iterdir():
+                    self.assertEqual({p.name for p in folder.iterdir()}, FILES)
+                    self.assertTrue(all(p.read_bytes() == b'example' for p in folder.iterdir()))
+
+    def test_workflow_metadata(self):
+        for key, value in [('id', 124), ('status', 'queued'), ('conclusion', 'failure'),
+                           ('event', 'pull_request'), ('head_branch', 'work-branch'), ('head_sha', 'b'*40),
+                           ('name', 'Another workflow'), ('path', '.github/workflows/phase21.yml'),
+                           ('head_repository', {'id': 432, 'full_name': 'other/repo'}),
+                           ('head_repository', {'id': 1234, 'full_name': REPO}),
+                           ('repository', {'id': 432, 'full_name': 'other/repo'})]:
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                installer.validation_run({**RUN, key: value}, REPO, SHA, 123)
+
+    def test_artifact_identity_and_limits(self):
+        changes = [('id', -1), ('id', 2), ('id', True), ('expired', True), ('name', installer.ARTIFACTS[1]),
+                   ('name', 'phase21-ubuntu-OLD'), ('size_in_bytes', 0), ('size_in_bytes', installer.ZIP_LIMIT+1),
+                   ('digest', 'sha256:not-a-digest'), ('digest', 'sha1:' + '0'*40)]
+        for key in SOURCE:
+            changes.append(('workflow_run', {**SOURCE, key: 'invalid'}))
+        for key, value in changes:
+            response = deepcopy(self.response)
+            response['artifacts'][0][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                installer.select_artifacts(response, SOURCE)
+
+    def test_complete_listing(self):
+        with self.assertRaises(ValueError):
+            installer.select_artifacts({'total_count': 3, 'artifacts': self.items}, SOURCE)
+        with self.assertRaises(ValueError):
+            installer.select_artifacts({'total_count': 1, 'artifacts': self.items[:1]}, SOURCE)
+        self.items.append({'id': 5, 'name': 'phase19-ubuntu-latest'})
+        self.response['total_count'] = 3
+        self.assertEqual(set(installer.select_artifacts(self.response, SOURCE)), set(installer.ARTIFACTS))
+
+    def test_no_partial_result_after_bad_second_download(self):
+        for raw in (RAW[:-1], RAW[:-1] + b'1'):
+            self.archives[2] = raw
+            with self.assertRaisesRegex(ValueError, 'ZIP (length|digest) mismatch'):
+                self.download()
+            self.assertEqual(list(self.out.parent.iterdir()), [])
+        self.archives[2] = make_zip(sorted(FILES) + ['unexpected.log'])
+        self.items[1].update(metadata(self.archives[2]))
+        with self.assertRaisesRegex(ValueError, 'ZIP path'):
+            self.download()
+        self.assertEqual(list(self.out.parent.iterdir()), [])
+
+    def test_reject_paths_and_special_files(self):
+        names = {'validation.json', '01-test.mjs.log'}
+        invalid = [make_zip(['validation.json', name]) for name in
+                   ['validation.json', '../file.log', '/file.log', 'C:/file.log', r'dir\file.log',
+                    'subdir/', '01-test.mjs.log:stream', '01-TEST.mjs.log', '.hidden']]
+        invalid.extend([make_zip(names, mode=mode | 0o755)
+                        for mode in (stat.S_IFLNK, stat.S_IFDIR, stat.S_IFIFO)])
+        invalid.extend([make_zip(names, data=b''), make_zip(names) + b'extra', b'prefix' + make_zip(names)])
+        for i, raw in enumerate(invalid):
+            with self.subTest(index=i), self.assertRaises(ValueError):
+                installer.install_zip(raw, metadata(raw), names, self.out)
+            self.assertFalse(self.out.exists())
+
+    def test_expanded_size(self):
+        names = {'validation.json', '01-test.mjs.log', '02-test.mjs.log'}
+        raw = make_zip(names, data=b'x' * (3 * installer.MIB))
+        self.assertLess(len(raw), installer.ZIP_LIMIT)
+        self.assertEqual(installer.EXPANDED_LIMIT, 8 * installer.MIB)
+        with self.assertRaisesRegex(ValueError, 'expanded'):
+            installer.install_zip(raw, metadata(raw), names, self.out)
+        self.assertFalse(self.out.exists())
+
+    def test_large_second_artifact_rejected_before_either_zip(self):
+        self.assertEqual(installer.ZIP_LIMIT, 1024 * 1024)
+        self.items[1]['size_in_bytes'] = installer.ZIP_LIMIT + 1
+        with self.assertRaisesRegex(ValueError, 'artifact size'):
+            self.download()
+        self.assertEqual(len(self.requested), 2)
+        self.assertFalse(any(endpoint.endswith('/zip') for endpoint in self.requested))
+        self.assertFalse(self.out.exists())
+
+    def test_response_stream_stops_after_first_excess_byte(self):
+        for limit in (61568, installer.ZIP_LIMIT, 2 * installer.MIB):
+            with self.subTest(limit=limit), patch.object(installer.subprocess, 'Popen') as popen:
+                process = popen.return_value.__enter__.return_value
+                process.stdout = io.BytesIO(b'A' * (limit + 8192))
+                process.poll.return_value = None
+                with self.assertRaisesRegex(ValueError, 'response length'):
+                    installer.api('example', limit)
+                self.assertEqual(process.stdout.tell(), limit + 1)
+                process.kill.assert_called_once()
+                process.wait.assert_not_called()
+
+    def test_exact_stream_and_failed_gh(self):
+        with patch.object(installer.subprocess, 'Popen') as popen:
+            process = popen.return_value.__enter__.return_value
+            process.stdout = io.BytesIO(RAW)
+            process.wait.return_value = 0
+            self.assertEqual(installer.api('example', len(RAW)), RAW)
+            process.stdout.seek(0)
+            process.wait.return_value = 1
+            with self.assertRaisesRegex(ValueError, 'API request failed'):
+                installer.api('example', len(RAW))
+
+    def test_refuse_reuse(self):
+        self.out.mkdir()
+        existing = self.out / 'keep'
+        existing.write_bytes(b'intact')
+        with self.assertRaisesRegex(ValueError, 'must be new'):
+            self.download()
+        self.assertEqual(existing.read_bytes(), b'intact')
+
+    def test_checkout_and_inputs(self):
+        for kwargs in ({'run_id': '123/other'}, {'run_id': '0'}, {'sha': 'b'*40}, {'token': ''}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                self.download(**kwargs)
+        self.assertFalse(self.out.exists())
+
+    def test_manifest_binding(self):
+        tests = json.loads(MANIFEST)['tests']
+        for values in (tests[:141], tests + tests[:1], tests + ['tests/../other.mjs']):
+            with self.assertRaises(ValueError):
+                installer.allowed_files({'tests': values})
+
+
+if __name__ == '__main__':
+    unittest.main()

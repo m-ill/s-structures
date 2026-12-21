@@ -23,6 +23,7 @@ const checks = [
   'tests/p25-m9-attachment-ui.mjs',
   'tests/p25-expanded-capacity.mjs',
   'tests/p21-current-node-evidence.mjs',
+  'tests/p21-windows-qualification.mjs',
   'tests/p21-current-gate.mjs',
 ];
 for (const check of checks) {

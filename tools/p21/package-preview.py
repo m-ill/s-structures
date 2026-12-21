@@ -40,7 +40,7 @@ def main(download, output):
                      *(Path(spec['evidenceDirectory']) / name for name in spec['sha256'])]:
             (stage / path.parent).mkdir(exist_ok=True, parents=True)
             shutil.copyfile(path, stage / path)
-        subprocess.run([sys.executable, 'tools/package-publication.py', output, stage], check=True)
+        subprocess.run([sys.executable, 'tools/package-publication.py', output, stage, '--phase21-preview'], check=True)
 
     report = metadata(output / 'publication.json')
     # Compare every deployed runtime source with the source ZIP. Recheck after
@@ -57,8 +57,15 @@ def main(download, output):
     report['publication'] = 'development-preview-candidate'
     report['engineeringQualification'] = 'NOT_ESTABLISHED'
     report['phase21Candidate'] = spec['candidate']
+    report['sourceArtifact'] = 'phase21-preview-source'
     report['phase21Evidence'] = {'ubuntu': 'validation.json', 'windows': 'windows/validation.json'}
-    (output / 'publication.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    (output / 'publication.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8', newline='\n')
+    # The user-facing ZIP contains runtime, evidence and checksums. The source
+    # archive remains separately available and is never fetched by the app.
+    source_name = 's-structures-source.zip'
+    runtime_bundle = sum(p.stat().st_size for p in output.iterdir() if p.name != source_name)
+    if runtime_bundle > 8 * 1024**2 - 8192 or (output / source_name).stat().st_size > 24 * 1024**2 - 8192:
+        raise ValueError('Preview exceeds the download size budget')
 
 
 if __name__ == '__main__':

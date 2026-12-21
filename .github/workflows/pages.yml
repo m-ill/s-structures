@@ -7,6 +7,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
 jobs:
   preview-checks:
     # Accept only successful same-repository main runs at the current commit.
@@ -26,6 +28,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/output/
+            !/reports/representative-building-calculation-packages/
+            !/verification/evidence/phase25/
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.16.0'
@@ -51,22 +60,34 @@ jobs:
           fi
           [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "A successful main validation is required"; exit 1; }
           echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"
-      - name: Fetch Windows and Ubuntu Phase 21 evidence
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ steps.candidate.outputs.id }}
-          pattern: phase21-*
-          path: ${{ runner.temp }}/p21
+      - name: Test the artifact verifier
+        run: python tests/p21-download-regression.py
+      - name: Fetch and verify Windows and Ubuntu Phase 21 evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.candidate.outputs.id }}
+        run: python tools/p21/download-regression.py "$RUN_ID" "$RUNNER_TEMP/p21"
       - name: Verify both current regression reports and package the checked preview
         run: python tools/p21/package-preview.py "$RUNNER_TEMP/p21" "$RUNNER_TEMP/publication"
       - name: Verify individual files and checksums in the three archives
-        run: python tools/p21/verify-publication.py "$RUNNER_TEMP/publication"
-      - name: Upload verified preview source, runtime and evidence
+        run: |
+          python tools/p21/verify-publication.py "$RUNNER_TEMP/publication"
+          python tools/p21/verify-publication.py --preview-only "$RUNNER_TEMP/publication"
+      - name: Upload the verified runtime and evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: phase21-development-preview
-          path: ${{ runner.temp }}/publication/
+          path: |
+            ${{ runner.temp }}/publication/*
+            !${{ runner.temp }}/publication/s-structures-source.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - name: Keep the verified source in a separate optional download
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phase21-preview-source
+          path: ${{ runner.temp }}/publication/s-structures-source.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
@@ -84,6 +105,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/output/
+            !/reports/representative-building-calculation-packages/
+            !/verification/evidence/phase25/
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'

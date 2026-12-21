@@ -65,11 +65,12 @@
 4. **설계요약**을 열고 각 부재의 **ⓘ**를 펼쳐 적용식·소요량·내력·검토비 근거를 확인합니다.
 
 ### 방법 2. 내 PC에서 로컬 서버 실행하기 (npm install 불필요)
-Node.js 24만 있으면 바로 실행됩니다.
+Node.js 24에서 실행됩니다. 아래 명령은 실행에 필요한 폴더만 가져옵니다. Git LFS에 보관한 과거 계산서 원본 10개는 기본 다운로드에서 제외합니다. [실행본 ZIP과 검증 자료](docs/PUBLICATION.md)도 받을 수 있습니다.
 
 ```sh
-git clone https://github.com/m-ill/s-structures.git
+git clone --depth 1 --filter=blob:none --sparse https://github.com/m-ill/s-structures.git
 cd s-structures
+git sparse-checkout set src server assets docs/user-manual
 node server/main.mjs 5173
 ```
 

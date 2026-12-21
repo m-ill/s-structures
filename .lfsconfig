@@ -1,0 +1,2 @@
+[lfs]
+    fetchexclude = reports/representative-building-calculation-packages/**/calculation-package.json
