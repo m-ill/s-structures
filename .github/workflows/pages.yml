@@ -64,6 +64,8 @@ jobs:
           echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"
       - name: Test the artifact verifier
         run: python tests/p21-download-regression.py
+      - name: Test Pages deployment without network access
+        run: python tests/p21-pages-deployment.py
       - name: Fetch and verify Windows and Ubuntu Phase 21 evidence
         env:
           GIT_NO_LAZY_FETCH: '1'
@@ -104,6 +106,9 @@ jobs:
           echo "Development preview only. Engineering qualification remains NOT_ESTABLISHED." >> "$GITHUB_STEP_SUMMARY"
   build:
     needs: preview-checks
+    outputs:
+      artifact_id: ${{ steps.site.outputs.artifact_id }}
+      page_url: ${{ steps.configure.outputs.base_url }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -123,10 +128,12 @@ jobs:
         with:
           python-version: '3.12'
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        id: configure
       - run: python tools/build-pages.py _site
         env:
           GIT_NO_LAZY_FETCH: '1'
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        id: site
         with:
           path: _site
   deploy:
@@ -142,7 +149,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ needs.build.outputs.page_url }}
     steps:
       - name: Check main after waiting for the deployment slot
         env:
@@ -152,5 +159,105 @@ jobs:
           current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           [[ "$current" == "$GITHUB_SHA" ]] || { echo "main advanced, refusing stale deployment"; exit 1; }
       - name: Deploy checked development preview
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        shell: python3 -I {0}
+        run: |
+          # No checkout in the job with Pages write access. Pass the
+          # artifact ID from this run without fetching the site again.
+          from http.client import HTTPSConnection, HTTPException
+          import json, os, re, signal, time
+          from urllib.parse import urlsplit
+
+          env = os.environ
+          repo, sha = env['GITHUB_REPOSITORY'], env['GITHUB_SHA']
+          artifact = env['PAGES_ARTIFACT_ID']
+          if (env['GITHUB_REF'] != 'refs/heads/main' or env['GITHUB_API_URL'] != 'https://api.github.com'
+                  or not re.fullmatch(r'[A-Za-z0-9-]+/[A-Za-z0-9_.-]+', repo) or repo.split('/')[1] in ('.', '..')
+                  or any(not env.get(k, '').strip() for k in ('GH_TOKEN', 'ACTIONS_ID_TOKEN_REQUEST_TOKEN'))
+                  or not re.fullmatch(r'[0-9a-f]{40}', sha) or not re.fullmatch(r'[1-9][0-9]*', artifact)):
+              raise SystemExit('Invalid Pages deployment inputs')
+          endpoint = f'https://api.github.com/repos/{repo}/pages/deployments'
+
+          def request(url, method='GET', payload=None, *, identity=False):
+              # No redirects. Never log URLs, response bodies or credentials.
+              target = urlsplit(url)
+              if target.scheme != 'https' or not target.hostname or target.username or target.password or target.fragment:
+                  raise SystemExit('Invalid deployment endpoint')
+              token = env['ACTIONS_ID_TOKEN_REQUEST_TOKEN' if identity else 'GH_TOKEN']
+              headers = {'User-Agent': 'S-Structures-Pages', 'Authorization': 'Bearer ' + token,
+                         'Accept': 'application/json' if identity else 'application/vnd.github+json'}
+              if not identity:
+                  headers['X-GitHub-Api-Version'] = '2026-03-10'
+              body = None
+              if payload is not None:
+                  body = json.dumps(payload).encode()
+                  headers['Content-Type'] = 'application/json'
+              conn = HTTPSConnection(target.hostname, timeout=20)
+              try:
+                  path = target.path + ('?' + target.query if target.query else '')
+                  conn.request(method, path, body=body, headers=headers)
+                  response = conn.getresponse()
+                  if response.status != 200:
+                      return response.status, {}
+                  raw = response.read(65537)
+                  if len(raw) <= 65536:
+                      data = json.loads(raw)
+                      if isinstance(data, dict):
+                          return 200, data
+              except (HTTPException, OSError, ValueError):
+                  pass
+              finally:
+                  conn.close()
+              return 0, {}
+
+          code, identity = request(env['ACTIONS_ID_TOKEN_REQUEST_URL'], identity=True)
+          if code != 200 or not isinstance(identity.get('value'), str) or not identity['value'].strip():
+              raise SystemExit(f'GitHub Actions identity request failed ({code})')
+          # Submit once. Replaying an ambiguous POST could create a second deployment.
+          code, created = request(endpoint, 'POST', {
+              'artifact_id': int(artifact), 'pages_build_version': sha,
+              'oidc_token': identity['value'], 'environment': 'github-pages',
+          })
+          deployment_id = str(created.get('id', ''))
+          if code != 200 or not re.fullmatch(r'[0-9a-f]{40}|[1-9][0-9]*', deployment_id):
+              raise SystemExit(f'GitHub Pages did not confirm creation ({code})')
+          status_url = endpoint + '/' + deployment_id
+
+          def interrupt(*_):
+              raise SystemExit('Deployment interrupted')
+
+          done, errors, delay = False, 0, 5
+          deadline = time.monotonic() + 600
+          try:
+              signal.signal(signal.SIGTERM, interrupt)
+              signal.signal(signal.SIGINT, interrupt)
+              while time.monotonic() < deadline:
+                  time.sleep(min(delay, max(0, deadline - time.monotonic())))
+                  if time.monotonic() >= deadline:
+                      raise SystemExit('Pages deployment timed out')
+                  code, result = request(status_url)
+                  if time.monotonic() >= deadline:
+                      raise SystemExit('Pages status arrived after timeout')
+                  status = result.get('status')
+                  if code == 200 and status == 'succeed':
+                      done = True
+                      print('Pages deployed', sha, 'artifact', artifact)
+                      break
+                  if status in ('deployment_failed', 'deployment_content_failed', 'deployment_cancelled', 'deployment_lost'):
+                      done = True
+                      raise SystemExit('Pages reported ' + status)
+                  if code not in (0, 200, 404, 408, 429) and code < 500:
+                      raise SystemExit(f'Pages status request refused ({code})')
+                  if code != 200 or not status or status in ('unknown_status', 'not_found', 'deployment_attempt_error'):
+                      errors += 1
+                      if errors >= 10:
+                          raise SystemExit('Pages status error limit reached')
+                  delay = min(30, delay * 1.5)
+              else:
+                  raise SystemExit('Pages deployment timed out')
+          finally:
+              if not done:
+                  code, _ = request(status_url + '/cancel', 'POST')
+                  print('Requested cancellation of this deployment', code)

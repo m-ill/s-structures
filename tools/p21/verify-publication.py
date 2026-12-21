@@ -158,7 +158,8 @@ def verify(folder, preview_only=False):
                      'tools/check-p21-release-gate.mjs', 'tools/check-pages-preview.mjs',
                      'tests/p21-current-gate.mjs', 'tests/p21-current-node-evidence.mjs',
                      'docs/releases/PHASE21_VALIDATION.md', '.github/workflows/pages.yml'})
-    required.update({'.lfsconfig', 'tests/p21-download-regression.py', 'tests/p21-windows-qualification.mjs'})
+    required.update({'.lfsconfig', 'tests/p21-download-regression.py', 'tests/p21-pages-deployment.py',
+                     'tests/p21-windows-qualification.mjs'})
     require(not any(name.startswith(('verification/evidence/phase25/', 'reports/', 'output/'))
                     for name in listed), 'Unrelated archive in preview source')
     for name in blobs:
