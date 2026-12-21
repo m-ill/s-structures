@@ -20,7 +20,16 @@ service.dispose();await execute();assert.throws(()=>service.getStatus(first.id),
 const target={model:()=>model,location:{search:''}},bridge=installIndexEngineBridge(target);
 const tools=createWebMcpTools({agent:target.SStructuresAgent,bridge});
 const call=(name,args={})=>tools.find(t=>t.name===name).execute(args);
-assert.equal(tools.length,94);
+// Phase 21 adds two job controls while keeping the existing 94 tools.
+const catalog = new Map(tools.map(t => [t.name, t.annotations.readOnlyHint]));
+assert.equal(catalog.size, tools.length, 'Tool names must be unique');
+assert.equal(catalog.size, 96);
+for (const [name, readOnly] of [
+  ['start_workflow_checkpoint', false], ['get_workflow_checkpoint_job', true],
+  ['save_workflow_checkpoint', false], ['get_workflow_checkpoint', true],
+  ['restore_workflow_checkpoint', false], ['get_nonlinear_history', true],
+  ['preview_nonlinear_case', true], ['apply_nonlinear_case', false],
+]) assert.equal(catalog.get(name), readOnly, name);
 const context=await call('get_project_context');
 const preview=await call('preview_nonlinear_case',{modelHash:context.modelHash,case:{id:'M5-PUSH',mode:'pushover',gravityCombinationId:'GRAV',controlNodeId:'T',direction:'+x',settings:{steps:4,targetDisplacement:0.01,fiberPmm:false}}});
 assert.equal(model.analysisCases.length,0);
