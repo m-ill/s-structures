@@ -9,6 +9,7 @@ import {
 } from './protocol.js';
 
 export const COMPUTE_WORKER_CLIENT_VERSION = 'p9-compute-worker-client-v1';
+const NODE_IDLE_DISPOSE_MS = 1000;
 
 export class ComputeJobError extends Error {
   constructor(code, message, detail = {}) {
@@ -86,6 +87,7 @@ export class ComputeWorkerClient {
 
   cancel(runId = this.activeRunId, options = {}) {
     if (!runId) return Promise.reject(new ComputeJobError('COMPUTE_RUN_MISSING', 'No active run is available.'));
+    if (this._disposed) return Promise.reject(new ComputeJobError('COMPUTE_CLIENT_DISPOSED', 'Compute client is disposed.'));
     const requestId = options.requestId || this._nextId('cancel');
     const deferred = createDeferred();
     this._cancelRequests.set(requestId, deferred);
@@ -94,11 +96,22 @@ export class ComputeWorkerClient {
   }
 
   dispose() {
-    if (this._disposed) return;
+    if (this._disposed) return this._disposal;
     this._disposed = true;
     const requestId = this._nextId('dispose');
+    const request = createComputeDisposeRequest({ requestId, runId: this.activeRunId });
+    const NodeWorker = globalThis.process?.getBuiltinModule?.('node:worker_threads')?.Worker;
+    if (!this._active && !this._cancelRequests.size && !this._failed
+        && NodeWorker && this._worker instanceof NodeWorker && this._worker.threadId > 0) {
+      this._disposal = disposeIdleNodeWorker(this._worker, request).finally(() => {
+        this._detach?.();
+        this._detach = null;
+      });
+      return this._disposal;
+    }
+    // Browsers and active or failed workers retain immediate containment.
     try {
-      this._post(createComputeDisposeRequest({ requestId, runId: this.activeRunId }), false);
+      this._post(request, false);
     } catch {
       // Worker termination below is the final containment path.
     }
@@ -109,7 +122,8 @@ export class ComputeWorkerClient {
     this._cancelRequests.clear();
     this._detach?.();
     this._detach = null;
-    return this._worker.terminate?.();
+    this._disposal = this._worker.terminate?.();
+    return this._disposal;
   }
 
   _post(message, transferOption) {
@@ -181,6 +195,7 @@ export class ComputeWorkerClient {
   }
 
   _onFailure(error) {
+    this._failed = true;
     const converted = runtimeError(error, this._active || {});
     if (this._active) this._finish('reject', converted);
     for (const deferred of this._cancelRequests.values()) deferred.reject(converted);
@@ -192,6 +207,56 @@ export class ComputeWorkerClient {
     this._counter += 1;
     return prefix + '-' + this._counter;
   }
+}
+
+function disposeIdleNodeWorker(worker, request) {
+  const { promise, resolve, reject } = createDeferred();
+  let acknowledged = false;
+  let terminating = false;
+  function terminate(error) {
+    if (terminating) return;
+    terminating = true;
+    try {
+      Promise.resolve(worker.terminate()).then(code => error ? reject(error) : resolve(code), reject);
+    } catch (failure) {
+      reject(failure);
+    }
+  }
+  function onMessage(message) {
+    if (message?.protocolVersion !== COMPUTE_WORKER_PROTOCOL_VERSION || message.requestId !== request.requestId) return;
+    if (message.type === COMPUTE_JOB_EVENT_TYPES.error) terminate(errorFromMessage(message));
+    if (message.type === COMPUTE_JOB_EVENT_TYPES.disposed) {
+      acknowledged = message.runId === null && message.activeRunCancelled === false;
+    }
+  }
+  function onFailure(error) {
+    terminate(runtimeError(error, request));
+  }
+  function onExit(code) {
+    if (terminating) return;
+    if (code !== 0) reject(new ComputeJobError('COMPUTE_WORKER_EXIT_FAILED', 'Worker exited with code ' + code, request));
+    else if (!acknowledged) reject(new ComputeJobError('COMPUTE_DISPOSE_NOT_ACKNOWLEDGED', 'Missing idle disposal acknowledgement.', request));
+    else resolve(code);
+  }
+  // The deadline covers both the acknowledgement and native exit. A stalled
+  // port or a remaining timer must not leave a Worker alive indefinitely.
+  const timer = setTimeout(terminate, NODE_IDLE_DISPOSE_MS);
+  worker.on('message', onMessage);
+  worker.on('error', onFailure);
+  worker.on('messageerror', onFailure);
+  worker.on('exit', onExit);
+  try {
+    worker.postMessage(request);
+  } catch (error) {
+    onFailure(error);
+  }
+  return promise.finally(() => {
+    clearTimeout(timer);
+    worker.off('message', onMessage);
+    worker.off('error', onFailure);
+    worker.off('messageerror', onFailure);
+    worker.off('exit', onExit);
+  });
 }
 
 export function createComputeWorkerClient(options = {}) {

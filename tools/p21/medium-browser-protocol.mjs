@@ -206,7 +206,7 @@ export function summarizeCycle(row, settings, reference) {
       workerStoppedMs >= workerAckMs && workerStoppedMs <= settleMs;
     checks.workerResults = workerResults(recovery.messages, 1) &&
       recovery.messages[0].runId !== accepted?.runId;
-    checks.active = cancelled.before.status === 'running' && delayMs >= settings.cancelDelayMs - 1 &&
+    checks.active = cancelled.before.status === 'running' && delayMs >= settings.cancelDelayMs &&
       cancelled.events.some(e => e.event === 'progress' && e.stage === targetStage && e.at <= cancelled.sent);
     checks.cancel = cancelled.ack === 'cancelled' && bounded(ackMs, limits.ackMs) &&
       cancelled.terminal === 'cancelled' && bounded(settleMs, limits.settleMs) &&

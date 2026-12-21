@@ -63,7 +63,8 @@ function validResult(step, index) {
 function cancellationValid(row) {
   const ack = row.worker.find(e => e.type === 'CANCEL_ACKNOWLEDGED');
   const stop = row.worker.find(e => e.type === 'CANCELLED');
-  return row.before.status === 'running' && row.ack === 'cancelled' && row.terminal === 'cancelled'
+  return row.sentMs - row.observedMs >= 100
+    && row.before.status === 'running' && row.ack === 'cancelled' && row.terminal === 'cancelled'
     && row.ackMs <= limits.ackMs && row.settleMs <= limits.settleMs
     && ack?.accepted === true && stop?.discardedUncommitted === true && ack.runId === stop.runId
     && row.workerAckMs >= 0 && row.workerAckMs <= limits.ackMs
@@ -109,7 +110,9 @@ function summarize(report) {
     managedBudget: summary.peakManagedBytes <= limits.managedBytes,
     workerAdmission: report.fixture.estimatedWorkerBytes <= limits.workerBytes,
     rss: summary.maxRSSBytes <= limits.maxRSSBytes,
-    disposal: rows.every(row => row.disposeUsedBytes === 0 && row.worker.some(e => e.type === 'EXIT')),
+    disposal: rows.every(row => row.disposeUsedBytes === 0 && row.worker.at(-1)?.type === 'EXIT'
+      && (mode === 'baseline' || (row.worker.at(-2)?.type === 'DISPOSED'
+        && row.worker.at(-2).activeRunCancelled === false && row.worker.at(-1).code === 0))),
   };
   if (mode !== 'baseline') Object.assign(report.checks, {
     realWork: cycles.every(row => {

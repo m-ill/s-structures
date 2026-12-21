@@ -171,7 +171,9 @@ export async function bootMeasurementPage() {
     let observed;
     try { observed = await ready; }
     finally { clearTimeout(timer); off(); }
-    await delay(100);
+    do {
+      await delay(Math.max(1, Math.ceil(100 - (now() - observed))));
+    } while (now() - observed < 100);
     const before = service.getStatus(job.id);
     const sent = now();
     const ack = bridge.cancelAnalysisRun(job.id);

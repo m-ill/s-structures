@@ -57,6 +57,7 @@ export async function createMeasurement(base) {
           const execution = message.result?.execution;
           worker.push({
             elapsedMs: elapsed(), threadId, type: message.type, runId: message.runId,
+            requestId: message.requestId, activeRunCancelled: message.activeRunCancelled,
             accepted: message.accepted, discardedUncommitted: message.discardedUncommitted,
             target: execution?.target, fallbackUsed: execution?.fallbackUsed,
             precision: execution?.precisionMode, balanced: execution?.resourceBalanced,
@@ -107,6 +108,8 @@ export async function createMeasurement(base) {
   async function cancel(targetStage) {
     const { bridge, service, worker, progress, elapsed, close } = open();
     const row = { targetStage, worker, progress };
+    const trace = phase => console.error('[M]', targetStage, phase, elapsed().toFixed(1), 'ms');
+    trace('opened');
     let timer, unsubscribe;
     try {
       const stage = new Promise((resolve, reject) => {
@@ -120,7 +123,13 @@ export async function createMeasurement(base) {
       row.observedMs = await stage;
       unsubscribe();
       clearTimeout(timer);
-      await delay(100);
+      // A Windows timer can wake slightly early. Recheck the monotonic
+      // clock instead of weakening the 100 ms condition on the evidence.
+      const due = row.observedMs + 100;
+      do {
+        await delay(Math.max(1, Math.ceil(due - elapsed())));
+      } while (elapsed() < due);
+      trace('before-cancel');
       const before = service.getStatus(job.id);
       row.before = { status: before.status, stage: before.stage };
       row.sentMs = elapsed();
@@ -128,6 +137,7 @@ export async function createMeasurement(base) {
       row.ackMs = elapsed() - row.sentMs;
       const terminal = await service.wait(job.id);
       row.settleMs = elapsed() - row.sentMs;
+      trace('terminal-' + terminal.status);
       row.terminal = terminal.status;
       row.resultAvailable = terminal.resultAvailable;
       row.published = Boolean(bridge.getAnalysisCaseResult('M-DIRECT'));
@@ -137,13 +147,16 @@ export async function createMeasurement(base) {
       row.workerStoppedMs = stopped ? stopped.elapsedMs - row.sentMs : null;
       const recovery = bridge.startAnalysisRun({ caseId: 'M-FIRST', computeTarget: 'cpu' });
       row.recovery = (await service.wait(recovery.id)).status;
+      trace('recovery-' + row.recovery);
       row.recoveredResult = inspectCase(bridge, 'M-FIRST', elasticPhysicalParityHash);
       row.publishedAfterRecovery = Boolean(bridge.getAnalysisCaseResult('M-DIRECT'));
       return row;
     } finally {
       clearTimeout(timer);
       unsubscribe?.();
+      trace('closing');
       await close(row);
+      trace('closed');
     }
   }
   const model = createP21MediumFixture();

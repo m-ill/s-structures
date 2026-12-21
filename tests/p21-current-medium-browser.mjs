@@ -114,6 +114,7 @@ const stop = {
 const cancellation = row => summarizeCycle(row, settings, reference);
 assert.equal(cancellation(stop).ok, true);
 for (const mutate of [
+  r => { r.cancelled.delayMs = 99.99; },
   r => r.cancelled.messages.pop(),
   r => { r.cancelled.messages[1].accepted = false; },
   r => { r.cancelled.messages[2].type = 'RESULT'; },
