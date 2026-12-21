@@ -43,6 +43,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Required preview checks
+        env:
+          GIT_NO_LAZY_FETCH: '1'
         run: node tools/check-pages-preview.mjs
       - name: Identify the successful validation of this exact commit
         id: candidate
@@ -64,12 +66,17 @@ jobs:
         run: python tests/p21-download-regression.py
       - name: Fetch and verify Windows and Ubuntu Phase 21 evidence
         env:
+          GIT_NO_LAZY_FETCH: '1'
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ steps.candidate.outputs.id }}
         run: python tools/p21/download-regression.py "$RUN_ID" "$RUNNER_TEMP/p21"
       - name: Verify both current regression reports and package the checked preview
+        env:
+          GIT_NO_LAZY_FETCH: '1'
         run: python tools/p21/package-preview.py "$RUNNER_TEMP/p21" "$RUNNER_TEMP/publication"
       - name: Verify individual files and checksums in the three archives
+        env:
+          GIT_NO_LAZY_FETCH: '1'
         run: |
           python tools/p21/verify-publication.py "$RUNNER_TEMP/publication"
           python tools/p21/verify-publication.py --preview-only "$RUNNER_TEMP/publication"
@@ -117,6 +124,8 @@ jobs:
           python-version: '3.12'
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - run: python tools/build-pages.py _site
+        env:
+          GIT_NO_LAZY_FETCH: '1'
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

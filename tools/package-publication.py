@@ -5,6 +5,7 @@ No .git history, runtime state, third-party source documents or old report expor
 import hashlib
 import io
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -20,9 +21,9 @@ if preview:
 if len(args) not in (1, 2):
     raise SystemExit(__doc__)
 out = pathlib.Path(args[0]).resolve()
-out.mkdir(parents=True, exist_ok=False)
 def git(*args):
-    return subprocess.check_output(['git', '-c', 'safe.directory=' + root.as_posix(), *args], cwd=root)
+    return subprocess.check_output(['git', '-c', 'safe.directory=' + root.as_posix(), *args], cwd=root,
+        env={**os.environ, 'GIT_LFS_SKIP_SMUDGE': '1', 'GIT_NO_LAZY_FETCH': '1'})
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 if git('status', '--porcelain', '--untracked-files=no').strip():
@@ -34,6 +35,9 @@ files = git('ls-files', '-z').decode().split('\0')
 pathspec = ['.', ':(exclude)reports', ':(exclude)output']
 if preview:
     pathspec.append(':(exclude)verification/evidence/phase25')
+elif any(row.startswith(b'S ') for row in git('ls-files', '-t', '-z', '--', 'verification/evidence/phase25').split(b'\0')):
+    raise SystemExit('Historical evidence is absent in this sparse checkout. Use --phase21-preview to omit it.')
+out.mkdir(parents=True, exist_ok=False)
 with tarfile.open(fileobj=io.BytesIO(git(
         '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--worktree-attributes',
         '--format=tar', 'HEAD', '--', *pathspec))) as tree:

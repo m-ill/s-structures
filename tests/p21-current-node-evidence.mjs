@@ -1,11 +1,32 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { verifyMediumNode } from '../tools/p21/verify-medium-node.mjs';
+import { verifyWindowsProcesses } from '../tools/p21/verify-windows-processes.mjs';
 import { nodeFiles, defaultNodeFiles, verifyNodeSeries, verifyReference } from '../tools/p21/release-evidence.mjs';
 const nodes = nodeFiles.map(file => JSON.parse(readFileSync(
   new URL('../verification/evidence/phase21/current/' + file, import.meta.url))));
 const defaults = defaultNodeFiles.map(file => JSON.parse(readFileSync(
   new URL('../verification/evidence/phase21/current/' + file, import.meta.url))));
+const processes = JSON.parse(readFileSync(
+  new URL('../verification/evidence/phase21/current/windows-series.json', import.meta.url)));
+assert.deepEqual(verifyWindowsProcesses(processes, nodes, defaults), { verifiedProcessExits: 6, failed: 0 });
+const processDefects = [
+  d => { d.controlled.summary.attempts[0].exitCode = -1073741819; },
+  d => { d.controlled.summary.attempts.pop(); },
+  d => { d.controlled.logs[2] += 'unexpected'; },
+  d => { d.default.summary.attempts[2].logSha256 = d.default.summary.attempts[1].logSha256; },
+  d => { d.default.summary.controllerSha256 = '0'.repeat(64); },
+  d => { d.default.summary.attempts[0].signal = 'SIGTERM'; },
+  d => { d.default.summary.flags = ['--no-maglev']; },
+  d => { d.default.summary.attempts[0].reportSha256 = '0'.repeat(64); },
+  d => { d.default.summary.attempts[1].lastCompletedCycle = 3; },
+];
+for (const change of processDefects) {
+  const copy = structuredClone(processes);
+  change(copy);
+  assert.throws(() => verifyWindowsProcesses(copy, nodes, defaults));
+}
+console.log('PASS Windows supervision, rejected', processDefects.length, 'invalid process records');
 const [report] = nodes;
 const inputs = { fixtureSha256: report.fixtureSha256 };
 const baseline = JSON.parse(readFileSync(

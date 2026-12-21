@@ -104,7 +104,10 @@ def verify(folder, preview_only=False):
                 content = z.read(member)
                 digest = sha256(content).hexdigest()
                 require(row['bytes'] == len(content) and row['sha256'] == digest, 'File hash ' + member)
-                if profile in ('source', 'runtime') and member != 'SOURCE-IDENTITY.json':
+                # A partial checkout can verify tracked evidence from tree IDs
+                # without fetching the historical files or the source archive.
+                if ((profile in ('source', 'runtime') and member != 'SOURCE-IDENTITY.json')
+                        or (profile == 'evidence' and member.startswith('verification/'))):
                     h = new_hash(blob_format, usedforsecurity=False)
                     h.update(f'blob {len(content)}\0'.encode('ascii'))
                     h.update(content)
@@ -114,9 +117,12 @@ def verify(folder, preview_only=False):
                 require(json.loads(z.read('SOURCE-IDENTITY.json')) == source, 'Wrong source ' + name)
             else:
                 tests = spec.with_name('tests.json')
-                expected = {spec.as_posix(), tests.as_posix(), gate['history']['path']}
+                expected = {spec.as_posix(), tests.as_posix()}
                 for member in expected:
                     require(z.read(member) == Path(member).read_bytes(), 'Different specification ' + member)
+                history = gate['history']
+                require(index[history['path']] == history['sha256'], 'Historical gate differs')
+                expected.add(history['path'])
                 for file, digest in gate['sha256'].items():
                     member = gate['evidenceDirectory'] + file
                     require(index[member] == digest, 'Different evidence ' + file)

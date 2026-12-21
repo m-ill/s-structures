@@ -77,6 +77,8 @@ node server/main.mjs 5173
 브라우저에서 `http://127.0.0.1:5173/index.html`을 엽니다.
 
 ### 방법 3. 로컬 AI 에이전트(Claude Code · Codex · Antigravity)에 MCP로 연결하기
+방법 2로 복제한 뒤 MCP나 CLI도 사용할 때만 저장소 폴더에서 `git sparse-checkout add tools`를 실행합니다. 서버 실행에는 이 단계가 필요 없습니다.
+
 MCP 설정 파일에 아래 서버를 추가하면 AI 에이전트가 S-Structures의 Rust/WASM 엔진을 직접 도구로 사용할 수 있습니다.
 
 ```json

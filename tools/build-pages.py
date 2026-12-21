@@ -6,6 +6,7 @@ The Node server and project persistence require the downloadable local runtime.
 import hashlib
 import io
 import json
+import os
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
@@ -17,7 +18,8 @@ root = Path.cwd()
 
 def git(*args):
     return subprocess.check_output(
-        ['git', '-c', 'safe.directory=' + root.as_posix(), *args], cwd=root)
+        ['git', '-c', 'safe.directory=' + root.as_posix(), *args], cwd=root,
+        env={**os.environ, 'GIT_LFS_SKIP_SMUDGE': '1', 'GIT_NO_LAZY_FETCH': '1'})
 
 
 if git('status', '--porcelain', '--untracked-files=no').strip():

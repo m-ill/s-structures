@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -199,6 +201,43 @@ class RegressionDownloads(unittest.TestCase):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 self.download(**kwargs)
         self.assertFalse(self.out.exists())
+
+    def test_sparse_packaging_omits_history(self):
+        # A tiny local Git repository, with no remote and no large fixtures.
+        repo = self.out.parent / 'fixture'
+        repo.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith('GIT_')}
+        env.update(GIT_ALLOW_PROTOCOL='', GIT_CONFIG_NOSYSTEM='1',
+                   GIT_CONFIG_GLOBAL=str(self.out.parent / 'no-global-config'))
+
+        def git(*args):
+            return subprocess.check_output(['git', *args], cwd=repo, env=env)
+
+        git('init', '-q')
+        omitted = ['verification/evidence/phase25/old.json', 'output/old.json',
+                   'reports/representative-building-calculation-packages/example/calculation-package.json']
+        paths = ['src/main.js', *omitted]
+        for name in paths:
+            target = repo / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b'{}')
+        git('add', '--', *paths)
+        git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'Fixture')
+        git('sparse-checkout', 'set', 'src')
+        self.assertTrue(all(not (repo / name).exists() for name in omitted))
+        cmd = [sys.executable, str(ROOT / 'tools/package-publication.py'), str(self.out)]
+        result = subprocess.run(cmd, cwd=repo, env=env, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b'--phase21-preview', result.stderr)
+        self.assertFalse(self.out.exists())
+        subprocess.check_output([*cmd, '--phase21-preview'], cwd=repo, env=env)
+        index = json.loads((self.out / 'publication.json').read_bytes())
+        self.assertEqual({r['path'] for r in index['excluded']}, set(omitted))
+        for kind in ('source', 'runtime'):
+            with zipfile.ZipFile(self.out / f's-structures-{kind}.zip') as z:
+                self.assertEqual(set(z.namelist()), {'src/main.js', 'PACKAGE-MANIFEST.json', 'SOURCE-IDENTITY.json'})
+                self.assertEqual(z.read('src/main.js'), b'{}')
+        self.assertTrue(all(not (repo / name).exists() for name in omitted))
 
     def test_manifest_binding(self):
         tests = json.loads(MANIFEST)['tests']

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { manifestPath, readRegular, sha256, verifyDownloaded, verifyRegression } from './regression-evidence.mjs';
 import { verifyMediumNode } from './verify-medium-node.mjs';
+import { verifyWindowsProcesses } from './verify-windows-processes.mjs';
 import { verifyMediumBrowser, verifyPilot } from './verify-browser-evidence.mjs';
 
 export const archive = 'verification/evidence/phase21/m6/release-gate-931dce1.json';
@@ -16,7 +17,7 @@ export const nodeFiles = ['medium-node.json', 'medium-node-repeat2.json', 'mediu
 export const defaultNodeFiles = nodeFiles.map(file => file.replace('medium-node', 'medium-node-default'));
 export const evidenceFiles = [
   'ci-artifacts.json', 'validation-ubuntu.json', 'validation-windows.json',
-  ...nodeFiles, ...defaultNodeFiles, 'medium-node-baseline.json', 'medium-chrome.json', 'medium-edge.json',
+  ...nodeFiles, ...defaultNodeFiles, 'windows-series.json', 'medium-node-baseline.json', 'medium-chrome.json', 'medium-edge.json',
   'pilot-summary.json', 'node-pilot.json', 'projection.json', 'native-iab.json', 'rollback.json', 'capture-qa.json', 'pilot-report.pdf',
 ];
 const keys = ['src', 'server', 'index.html', 'package.json'];
@@ -360,6 +361,7 @@ export function verifyReleaseEvidence(gate, ciFolder) {
   }
   const nodeSeries = verifyNodeSeries(nodes, gate.inputs);
   const defaultSeries = verifyNodeSeries(defaults, gate.inputs, true);
+  const supervision = verifyWindowsProcesses(read('windows-series.json'), nodes, defaults);
   assert.equal(defaults[0].environment.cpu, nodes[0].environment.cpu);
   assert.equal(defaults[0].archiveSha256, nodes[0].archiveSha256);
   assert.ok(Date.parse(nodes.at(-1).finishedAt) <= Date.parse(defaults[0].startedAt));
@@ -383,5 +385,5 @@ export function verifyReleaseEvidence(gate, ciFolder) {
   const live = ciFolder ? verifyDownloaded(ciFolder, current.source, manifest) : null;
   return { ok: true, scope, engineeringQualification: gate.engineeringQualification,
     measured: gate.candidate, checkout: current.source, regression, currentRegression: live,
-    cycles, nodeSeries, defaultSeries, nodePilot, native, rollback, pilot: pilotChecks, reportPages, requiredChecks: gate.requiredChecks };
+    cycles, nodeSeries, defaultSeries, supervision, nodePilot, native, rollback, pilot: pilotChecks, reportPages, requiredChecks: gate.requiredChecks };
 }

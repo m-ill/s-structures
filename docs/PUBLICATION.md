@@ -4,9 +4,35 @@
 
 ## Phase 21 개발판 다운로드와 검증
 
-[개발판 배포 실행](https://github.com/m-ill/s-structures/actions/workflows/pages.yml)에서 대상 커밋의 성공한 실행을 열고 `phase21-development-preview`를 내려받는다. 다운로드에는 GitHub 로그인이 필요할 수 있다. 기본 보관 기간은 30일이다. 소스와 실행본, 검증 자료의 세 ZIP과 `SHA256SUMS.txt`, `publication.json`이 들어 있다.
+[개발판 배포 실행](https://github.com/m-ill/s-structures/actions/workflows/pages.yml)에서 사용할 커밋의 성공한 실행을 연다. 다운로드에는 GitHub 로그인이 필요할 수 있다. 두 묶음의 보관 기간은 30일이다.
 
-같은 커밋의 깨끗한 Git 체크아웃에서 바깥 압축만 푼 경로를 `python tools/p21/verify-publication.py <폴더>`에 전달한다. 소스와 Git의 바이트 일치, 파일 목록, Windows와 Ubuntu의 개별 로그 및 실행 결과를 검사한다. 측정한 코드와 배포물의 관계, 시험 환경, 미검토 범위는 [Phase 21 검증 기록](releases/PHASE21_VALIDATION.md)에서 확인한다. 배포 채널과 설계 자격은 [개발판 정책](releases/DEVELOPMENT_PREVIEW.md)을 따른다.
+| 파일 묶음 | 구성 | 다운로드 상한 |
+| --- | --- | ---: |
+| `phase21-development-preview` | 로컬 실행본, Windows·Ubuntu 검증 자료, `SHA256SUMS.txt`, `publication.json` | 8 MiB |
+| `phase21-preview-source` | 소스 ZIP 한 개. 소스 검토가 필요한 경우에만 받는다. | 24 MiB |
+
+앱을 실행하려면 첫 번째 묶음의 `s-structures-runtime.zip`만 새 폴더에 풀고 그 폴더에서 `node server/main.mjs 5173`으로 실행한다. Git이나 npm 패키지 설치, 과거 보고서 다운로드가 필요 없다. 브라우저에서 [로컬 서버](http://127.0.0.1:5173/index.html)를 연다.
+
+내려받은 파일까지 직접 검증하려면 배포 커밋과 같은 깨끗한 Git 체크아웃이 필요하다. [README의 로컬 서버 절차](../README.md)로 부분 복제했다면 다음 명령으로 검사 도구와 시험 명세만 추가한다. 과거 근거 파일은 내려받지 않고 Git 트리에 있는 식별자와 대조한다.
+
+```sh
+git sparse-checkout add tools/p21 verification/specs/phase21
+```
+
+아래 `PREVIEW_DIRECTORY`는 묶음의 바깥 압축만 푼 폴더다. 첫 번째 명령은 실행본과 검증 파일을 대조한다. 별도 소스 ZIP까지 같은 폴더에 두면 두 번째 명령으로 세 ZIP 전체를 검사할 수 있다. GitHub 배포는 두 검사를 모두 실행한다.
+
+```sh
+python tools/p21/verify-publication.py --preview-only PREVIEW_DIRECTORY
+python tools/p21/verify-publication.py PREVIEW_DIRECTORY
+```
+
+[Phase 21 검증 기록](releases/PHASE21_VALIDATION.md)에는 측정한 코드와 배포물의 관계가 있다. [개발판 정책](releases/DEVELOPMENT_PREVIEW.md)에서 검증 범위와 한계를 확인한다.
+
+### 다운로드 범위
+
+- Git LFS에 보관한 대표 건물 계산서 원본 10개는 `.lfsconfig`와 `.gitattributes`에서 기본 내려받기와 내보내기 대상에서 제외한다. 원본은 저장소에 보존한다. 개발자가 직접 설정한 로컬 Git 옵션이 저장소 설정에 우선할 수 있다.
+- GitHub 검증과 배포에서는 Git LFS를 끄고 부분 복제를 사용한다. 기존 `output/`, 대형 계산서 폴더, 과거 `verification/evidence/phase25/`는 받지 않는다. Phase 25의 코드와 시험 및 공개 OpenSees 검토 자료는 계속 포함한다. Phase 21 소스 ZIP에서 제외한 경로는 `publication.json`에 기록한다.
+- 배포 검증은 같은 커밋에서 성공한 Windows·Ubuntu Phase 21 로그 ZIP 두 개만 받는다. 둘 중 하나라도 압축 크기가 1 MiB를 넘으면 다운로드를 시작하지 않는다. 각 ZIP의 압축 해제 한도는 8 MiB다. 서버에 게시된 SHA-256, 파일 목록, 실행 결과와 개별 로그를 대조한다.
 
 ## 기존 버전 기준선
 
@@ -18,10 +44,12 @@ Node.js 24, Python 3의 표준 라이브러리를 사용한다. 루트 npm 의�
 
 ```sh
 node tools/run-public-validation.mjs ../validation-new-run
-python tools/package-publication.py ../publication-new-run ../validation-new-run
+python tools/package-publication.py ../publication-new-run ../validation-new-run --phase21-preview
 ```
 
 검증은 별도 checkout에서 실행한다. 첫 명령은 WebMCP·브리지·공개 API·P17 프레임워크·P18/P18A 수치 회귀의 13개 실행 단위를 기록한다. 전체 역사적 회귀는 추가로 `npm test`를 실행해 별도 로그와 종료코드를 보관한다. 13개 실행 단위 수는 공인 벤치마크 합격 수가 아니다. 과거 고정 경로 증거를 생성하는 명령은 원본 저장소에서 실행하지 않는다.
+
+위 명령의 `--phase21-preview` 옵션은 과거 Phase 25 검증 보관 자료를 제외한다. 부분 복제본에서 이 자료가 빠져 있고 옵션을 생략하면 추가 다운로드 없이 중단한다. 이 절차는 기본 13개 시험의 로컬 패키지를 재현한다. 현재 개발판의 전체 근거는 위의 GitHub 배포 실행에서 확인한다.
 
 두 번째 명령은 추적 파일 변경이 없는 커밋만 허용하고 기존 출력 폴더를 덮어쓰지 않는다. 세 ZIP은 각각 소스, Node 실행용 웹앱, 해당 커밋의 검증 증거다. 각 ZIP 내부 `PACKAGE-MANIFEST.json`과 외부 `SHA256SUMS.txt`로 바이트를 확인한다. 원본 STRIX 문서, 사용자 데이터, 비밀키, 기존 output/reports 및 전체 Git 이력을 제외한다. `publication.json`에 제외 경로를 기록한다.
 
