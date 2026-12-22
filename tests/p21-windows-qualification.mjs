@@ -9,6 +9,19 @@ const report = read(gate.evidenceDirectory + 'medium-node.json');
 const expected = gate.candidate.commit;
 const log = Array.from({ length: 8 }, (_, i) => 'M cycle ' + i + ' elapsed ms 10400\n').join('') +
   'M cancellation stage worker stopped ms 1\n'.repeat(3);
+// On Windows the native exit code may be unsigned. In this failed series all
+// eight pairs had completed, but only the first cancellation had recovered.
+const rejected = read('verification/evidence/phase21/diagnostics/windows-e862645d.json');
+assert.equal(rejected.summary.status, 'FAIL');
+assert.deepEqual(rejected.summary.flags, []);
+const failed = rejected.summary.attempts.at(-1);
+const recoveredExit = recordExit({ status: failed.exitCode }, rejected.failedProcessLog);
+assert.equal(recoveredExit.exitHex, '0xC0000005');
+assert.equal(recoveredExit.logSha256, failed.logSha256);
+assert.equal(recoveredExit.completedCycles, 8);
+assert.equal(recoveredExit.completedCancellations, 1);
+assert.throws(() => checkAttempt(recoveredExit, undefined, expected, gate, []), /0xC0000005/);
+
 const pass = recordExit({ status: 0 }, log);
 assert.equal(pass.exitHex, '0x00000000');
 checkAttempt(pass, report, expected, gate, profile);

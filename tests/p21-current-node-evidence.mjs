@@ -89,6 +89,9 @@ for (const stop of report.cancellations) {
 }
 
 const mutations = {
+  'inspection before exit': d => { d.cycles[0].inspectionStartedMs = 0; },
+  'missing inspection interval': d => { delete d.cycles[2].inspectionFinishedMs; },
+  'peak excludes inspection': d => { d.cancellations[2].preInspectionRSSBytes = d.cancellations[2].maxRSSBytes + 1; },
   'unqualified observation': d => { d.mode = 'diagnostic'; },
   'invalid source object': d => { d.verifiedGitObjects.src = 'HEAD'; },
   'different fixture': d => { d.fixtureSha256 = 'f'.repeat(64); },

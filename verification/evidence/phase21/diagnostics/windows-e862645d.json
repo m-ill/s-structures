@@ -1,0 +1,61 @@
+{
+  "purpose": "Rejected Windows default-profile series. Never use as a qualification sample. The native cause was not established.",
+  "summary": {
+    "schema": "p21-windows-series-v1",
+    "candidate": "e862645ddd37bc73c2721334427fc505d6c2f0c7",
+    "startedAt": "2026-12-22T09:44:53.946Z",
+    "node": "v24.16.0",
+    "v8": "13.6.233.17-node.49",
+    "flags": [],
+    "runtimeSha256": "b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3",
+    "controllerSha256": "716e0938171c07c76b6271487bca25071850bd825a9134a123edcc50959e54df",
+    "toolSha256": "8861bde018653c664cc8f756ffa08b7e574de07e467cae1f2fab77252902f01d",
+    "attempts": [
+      {
+        "index": 1,
+        "startedAt": "2026-12-22T09:44:54.010Z",
+        "status": "PASS",
+        "exitCode": 0,
+        "exitHex": "0x00000000",
+        "errorCode": null,
+        "signal": null,
+        "lastCompletedCycle": 7,
+        "completedCycles": 8,
+        "completedCancellations": 3,
+        "logSha256": "e1cddc7ae9aafabf4b66eb01b3f0356825f5b8c34bc7602bd8bac1277f4794c8",
+        "reportSha256": "bbb0531bea48a4e37f1e4670a721d7ad484ed17b9defe8a55ca58985ab75805d",
+        "summary": {
+          "warmupCycles": 3,
+          "measuredCycles": 5,
+          "medianMs": 11254.104399999997,
+          "p95Ms": 11378.071999999986,
+          "maxProgressGapMs": 481.92269999999917,
+          "maxPlanMs": 17.051899999999478,
+          "peakManagedBytes": 166486872,
+          "maxRSSBytes": 1395761152,
+          "peakResultBytes": 38424716,
+          "disposeUsedBytes": 0
+        },
+        "finishedAt": "2026-12-22T09:46:56.488Z"
+      },
+      {
+        "index": 2,
+        "startedAt": "2026-12-22T09:46:56.488Z",
+        "status": "FAIL",
+        "exitCode": 3221225477,
+        "exitHex": "0xC0000005",
+        "errorCode": null,
+        "signal": null,
+        "lastCompletedCycle": 7,
+        "completedCycles": 8,
+        "completedCancellations": 1,
+        "logSha256": "7e8f84cffe502c568727b0eddf2a9b0693346d6ec51924e06774c476849c627e",
+        "finishedAt": "2026-12-22T09:48:48.335Z"
+      }
+    ],
+    "status": "FAIL",
+    "failure": "M process failed: 0xC0000005\n\n3221225477 !== 0\n",
+    "finishedAt": "2026-12-22T09:48:48.335Z"
+  },
+  "failedProcessLog": "M cycle 0 elapsed ms 11353.182500000003 largest gap ms 434.6125000000002\nM cycle 1 elapsed ms 11336.8083 largest gap ms 466.3722000000016\nM cycle 2 elapsed ms 11234.890799999997 largest gap ms 463.3324999999968\nM cycle 3 elapsed ms 11202.397100000002 largest gap ms 462.1304999999993\nM cycle 4 elapsed ms 11038.182599999993 largest gap ms 461.0054999999993\nM cycle 5 elapsed ms 11278.570900000006 largest gap ms 459.92660000000615\nM cycle 6 elapsed ms 10841.889599999995 largest gap ms 449.63730000000214\nM cycle 7 elapsed ms 11091.989300000001 largest gap ms 466.7813999999926\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 480.1 ms\n[M] contract-ready terminal-cancelled 571.7 ms\n[M] contract-ready recovery-completed 3189.4 ms\n[M] contract-ready closing 3614.3 ms\n[M] contract-ready closed 3618.3 ms\nM cancellation contract-ready worker stopped ms 90.7896999999939\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 809.2 ms\n[M] recovery-envelope-design-audit terminal-cancelled 891.3 ms\n"
+}

@@ -10,7 +10,8 @@ import { createRequire } from 'node:module';
 import { extname } from 'node:path';
 import { reconstructionBook } from './browser-pilot-input.mjs';
 import { reconstructionSha256 } from './browser-pilot-checks.mjs';
-import { referenceCommit } from './medium-node-source.mjs';
+// Roll back across the checkpoint format boundary, independent of the numerical reference.
+import { originalCommit as referenceCommit } from './medium-node-source.mjs';
 
 const [candidate, output] = process.argv.slice(2);
 assert.ok(/^[a-f0-9]{40}$/.test(candidate) && candidate !== referenceCommit && output && !existsSync(output));
@@ -20,12 +21,12 @@ const book = JSON.stringify(reconstructionBook());
 assert.equal(sha(book), reconstructionSha256);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
   '.mjs': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm',
-  '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
+  '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
 
 function snapshot(ref) {
   const paths = ['src', 'server', 'index.html', 'package.json', 'assets'];
   const objects = Object.fromEntries(paths.map(path => [path, git('rev-parse', ref + ':' + path)]));
-  const rows = git('ls-tree', '-rz', ref, '--', 'index.html', 'src', 'assets/fonts/phase24')
+  const rows = git('ls-tree', '-rz', ref, '--', 'index.html', 'src', 'assets/fonts/phase24', 'assets/fonts/danb')
     .split('\0').filter(Boolean).map(entry => entry.split('\t'))
     .filter(([meta, name]) => meta.startsWith('100') && Object.hasOwn(types, extname(name)));
   const input = rows.map(([meta]) => meta.split(' ')[2] + '\n').join('');

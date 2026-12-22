@@ -298,7 +298,7 @@ export function verifyRollback(report, pilot, assets) {
 export function verifyReference(reference, measured, audit) {
   assert.equal(reference.mode, 'baseline');
   assert.equal(reference.candidate, 'c66c08e9dc3d026d3851b114831b97e39b3e89f3');
-  assert.equal(measured.reference.candidate, '1fbb7f48b0c0981cb76b2fa072e369629bba9c05');
+  assert.equal(measured.reference.candidate, '5126b93ff1142ea5940e5f7f917fd2c059184885');
   assert.equal(reference.fixtureSha256, measured.fixtureSha256);
   assert.equal(reference.environment.node, measured.environment.node);
   assert.equal(reference.environment.cpu, measured.environment.cpu);
@@ -318,7 +318,7 @@ export function verifyReference(reference, measured, audit) {
   assert.equal(audit.independent.originalFinalExactMatch, true);
   // A future numerical rebaseline must explicitly review this sealed comparison,
   // including the independent frame calculation, sample counts and tolerances.
-  assert.equal(sha256(JSON.stringify(audit)), '85301fc3e93ebc8b7cb844d1eaddf91a524c0cd770745c2cdd729fda041592f6', 'Unreviewed numerical comparison');
+  assert.equal(sha256(JSON.stringify(audit)), '8bd166e0a266db3c7de6d0d9ff86a9179b9fd2690317212243144556bb0005e3', 'Unreviewed numerical comparison');
   for (const [source, summary, commit] of [
     [reference, audit.original, reference.candidate], [measured, audit.revised, measured.reference.candidate],
   ]) {

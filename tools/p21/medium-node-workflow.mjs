@@ -5,8 +5,7 @@ import { sha256 } from './medium-node-source.mjs';
 export const caseIds = ['M-FIRST', 'M-DIRECT'];
 export const omittedTimings = ['durationMs', 'totalFactorizationMs', 'totalSolveMs', 'solveMs', 'totalMs'];
 
-function inspectCase(bridge, caseId, elasticPhysicalParityHash, observe) {
-  const entry = bridge.getAnalysisCaseResult(caseId);
+function inspectCase(entry, caseId, elasticPhysicalParityHash, observe) {
   const payload = entry?.payload;
   if (!payload) throw Error('Missing published case: ' + caseId);
   const model = { ...payload.model, analysisCases: payload.model.analysisCases.map(row => {
@@ -36,7 +35,7 @@ function inspectCase(bridge, caseId, elasticPhysicalParityHash, observe) {
   };
 }
 
-export async function createMeasurement(base, observe) {
+export async function createMeasurement(base, capture) {
   const load = path => import(new URL(path, base));
   const { createP21MediumFixture } = await load('tests/fixtures/p21-medium.js');
   const { installIndexEngineBridge } = await load('src/ui/indexBridge.js');
@@ -88,17 +87,28 @@ export async function createMeasurement(base, observe) {
         await bridge.disposeRuntime();
         row.disposeMs = performance.now() - t;
         row.disposeUsedBytes = bridge.getResourceState().totalBytes;
-        row.maxRSSBytes = process.resourceUsage().maxRSS * 1024;
+        row.preInspectionRSSBytes = process.resourceUsage().maxRSS * 1024;
       } finally {
         process.off('worker', observe);
       }
     }
-    return { bridge, service, progress, worker, elapsed, close };
+    // Capture the published entries in the live API, then release the bridge
+    // and native Worker before allocating the full verification encodings.
+    // Keep the entire process high-water mark, including both hash passes.
+    function inspect(row, entries, ids) {
+      row.inspectionStartedMs = elapsed();
+      const results = entries.map((entry, i) => inspectCase(entry, ids[i], elasticPhysicalParityHash, capture));
+      row.inspectionFinishedMs = elapsed();
+      row.maxRSSBytes = process.resourceUsage().maxRSS * 1024;
+      return results;
+    }
+    return { bridge, service, progress, worker, elapsed, close, inspect };
   }
 
   async function cycle(index, warmup) {
-    const { bridge, progress, worker, elapsed, close } = open();
+    const { bridge, progress, worker, elapsed, close, inspect } = open();
     const row = { index, warmup, progress, worker };
+    let entries;
     try {
       const plan = bridge.planElasticWorkflow({ caseIds, computeTarget: 'cpu' });
       row.planMs = elapsed();
@@ -106,20 +116,21 @@ export async function createMeasurement(base, observe) {
       const result = await bridge.runElasticWorkflow({ plan, requestId: 'M-' + index });
       row.elapsedMs = elapsed();
       if (!result.ok) throw Error('Workflow failed: ' + JSON.stringify(result.steps));
-      row.steps = caseIds.map(id => inspectCase(bridge, id, elasticPhysicalParityHash, observe));
-      row.resultBytes = row.steps.reduce((sum, step) => sum + step.resultBytes, 0);
-      return row;
+      entries = caseIds.map(id => bridge.getAnalysisCaseResult(id));
     } finally {
       await close(row);
     }
+    row.steps = inspect(row, entries, caseIds);
+    row.resultBytes = row.steps.reduce((sum, step) => sum + step.resultBytes, 0);
+    return row;
   }
 
   async function cancel(targetStage) {
-    const { bridge, service, worker, progress, elapsed, close } = open();
+    const { bridge, service, worker, progress, elapsed, close, inspect } = open();
     const row = { targetStage, worker, progress };
     const trace = phase => console.error('[M]', targetStage, phase, elapsed().toFixed(1), 'ms');
     trace('opened');
-    let timer, unsubscribe;
+    let timer, unsubscribe, recovered;
     try {
       const stage = new Promise((resolve, reject) => {
         timer = setTimeout(() => reject(Error('Stage timeout: ' + targetStage)), 60_000);
@@ -157,9 +168,8 @@ export async function createMeasurement(base, observe) {
       const recovery = bridge.startAnalysisRun({ caseId: 'M-FIRST', computeTarget: 'cpu' });
       row.recovery = (await service.wait(recovery.id)).status;
       trace('recovery-' + row.recovery);
-      row.recoveredResult = inspectCase(bridge, 'M-FIRST', elasticPhysicalParityHash);
+      recovered = bridge.getAnalysisCaseResult('M-FIRST');
       row.publishedAfterRecovery = Boolean(bridge.getAnalysisCaseResult('M-DIRECT'));
-      return row;
     } finally {
       clearTimeout(timer);
       unsubscribe?.();
@@ -167,6 +177,8 @@ export async function createMeasurement(base, observe) {
       await close(row);
       trace('closed');
     }
+    [row.recoveredResult] = inspect(row, [recovered], ['M-FIRST']);
+    return row;
   }
   const model = createP21MediumFixture();
   return {

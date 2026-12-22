@@ -113,7 +113,11 @@ function summarize(report) {
     plan: summary.maxPlanMs <= limits.planMs,
     managedBudget: summary.peakManagedBytes <= limits.managedBytes,
     workerAdmission: report.fixture.estimatedWorkerBytes <= limits.workerBytes,
-    rss: summary.maxRSSBytes <= limits.maxRSSBytes,
+    rss: summary.maxRSSBytes <= limits.maxRSSBytes && rows.every((row, i) =>
+      row.preInspectionRSSBytes >= (rows[i - 1]?.maxRSSBytes ?? 1)
+      && row.preInspectionRSSBytes <= row.maxRSSBytes
+      && row.inspectionStartedMs >= row.worker.at(-1)?.elapsedMs
+      && row.inspectionFinishedMs > row.inspectionStartedMs),
     disposal: rows.every(row => row.disposeUsedBytes === 0 && row.worker.at(-1)?.type === 'EXIT'
       && (mode === 'baseline' || (row.worker.at(-2)?.type === 'DISPOSED'
         && row.worker.at(-2).activeRunCancelled === false && row.worker.at(-1).code === 0))),
@@ -133,7 +137,7 @@ function summarize(report) {
 
 mkdirSync(dirname(output), { recursive: true });
 const report = {
-  schema: 'p21-medium-node-v1', mode, startedAt: new Date().toISOString(), reference, limits,
+  schema: 'p21-medium-node-v2', mode, startedAt: new Date().toISOString(), reference, limits,
   environment: {
     node: process.versions.node, v8: process.versions.v8, platform: process.platform, arch: process.arch,
     osVersion: os.release(), cpu: os.cpus()[0]?.model, processors: os.cpus().length,
@@ -141,7 +145,7 @@ const report = {
   },
   protocol: {
     workflow: caseIds, warmupCycles, measuredCycles, cancellationDelayMs: 100,
-    timing: 'Monotonic plan start to workflow return, including both public job start and completion events. Verification hashes and disposal follow the timing window.',
+    timing: 'Monotonic plan start to workflow return, including both public job start and completion events. Read published entries, dispose the Worker, then verify both hashes outside the timing window.',
     rss: 'Process high-water mark including native Workers, verification and prior cycles. No browser heap inference.',
   },
   toolSha256: Object.fromEntries(['medium-node.mjs', 'medium-node-source.mjs', 'medium-node-workflow.mjs'].map(

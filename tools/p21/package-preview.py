@@ -59,7 +59,10 @@ def main(download, output):
     report['phase21Candidate'] = spec['candidate']
     report['sourceArtifact'] = 'phase21-preview-source'
     report['phase21Evidence'] = {'ubuntu': 'validation.json', 'windows': 'windows/validation.json'}
-    (output / 'publication.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8', newline='\n')
+    # Keep every exclusion and checksum. The path inventory alone can exceed
+    # 6,000 entries, so omit pretty-print whitespace in the download.
+    compact = json.dumps(report, ensure_ascii=False, separators=(',', ':'))
+    (output / 'publication.json').write_text(compact + '\n', encoding='utf-8', newline='\n')
     # The user-facing ZIP contains runtime, evidence and checksums. The source
     # archive remains separately available and is never fetched by the app.
     source_name = 's-structures-source.zip'

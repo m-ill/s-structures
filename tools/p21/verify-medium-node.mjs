@@ -8,12 +8,12 @@ const MiB = 1024 ** 2;
 const cases = ['M-FIRST', 'M-DIRECT'];
 const cancellations = ['contract-ready', 'recovery-envelope-design-audit', 'elastic-result-hash'];
 const runner = {
-  'medium-node.mjs': '8861bde018653c664cc8f756ffa08b7e574de07e467cae1f2fab77252902f01d',
-  'medium-node-source.mjs': '0b93c35f216f79896d5a34b75dc2509f21b0d7e3e8e82f033587fd0692c63c86',
-  'medium-node-workflow.mjs': '05a622591536e74d619aa5a353599e1ad6ec013738888f0fa5a254893650bee5',
+  'medium-node.mjs': '8fffe941ca97b5c2e3284ce59b5aaedd8590afb8ab4a2b53e1fd9f74f31263d3',
+  'medium-node-source.mjs': '852a3e57047d14cb864ef7b655cc83234872cf9e4cdc8bc5ee45aed96b43aaa3',
+  'medium-node-workflow.mjs': '2a61e66f7c608ea98d4732fb8d5e5e47ca632105ae6747cee31ac48b08c148f4',
 };
 const reference = {
-  candidate: '1fbb7f48b0c0981cb76b2fa072e369629bba9c05',
+  candidate: '5126b93ff1142ea5940e5f7f917fd2c059184885',
   omitted: {
     priorRun: ['model.analysisCases[*].lastRun.{at,resultKey,resultRef}'],
     timings: ['durationMs', 'totalFactorizationMs', 'totalSolveMs', 'solveMs', 'totalMs'],
@@ -38,7 +38,7 @@ const duration = ms => Number.isFinite(ms) && ms >= 0;
 const ordered = events => events.every((e, i) => duration(e.elapsedMs) && (!i || e.elapsedMs >= events[i - 1].elapsedMs));
 
 function verifyIdentity(r) {
-  assert.equal(r.schema, 'p21-medium-node-v1');
+  assert.equal(r.schema, 'p21-medium-node-v2');
   assert.equal(r.mode, 'qualification');
   assert.match(r.candidate, /^[a-f0-9]{40}$/);
   assert.notEqual(r.candidate, reference.candidate);
@@ -272,7 +272,11 @@ export function verifyMediumNode(report) {
     verifyJob(second, cases[cancelling ? 0 : 1], false);
     verifyWorker(row, first, second, cancelling);
     workers.add(row.worker[0].threadId);
-    accountedMs += row.worker.at(-1).elapsedMs;
+    assert.ok(duration(row.inspectionStartedMs) && row.inspectionStartedMs >= row.worker.at(-1).elapsedMs);
+    assert.ok(duration(row.inspectionFinishedMs) && row.inspectionFinishedMs > row.inspectionStartedMs);
+    assert.ok(bytes(row.preInspectionRSSBytes) && row.preInspectionRSSBytes <= row.maxRSSBytes
+      && row.preInspectionRSSBytes >= (all[i - 1]?.maxRSSBytes ?? 0));
+    accountedMs += row.inspectionFinishedMs;
     if (cancelling) verifyCancellation(row, first, second, cancellations[i - cycles.length], limits);
     else verifyCycle(row, i, limits);
     const ledger = row.ledger;
