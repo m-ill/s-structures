@@ -16,9 +16,15 @@ const DANB_REPORT_ASSETS = ['regular.woff2', 'bold.woff2', 'extra-bold.woff2', '
 const PUBLIC_ASSETS = ['index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'src', 'assets/fonts/phase24', 'assets/fonts/danb'];
 const RUNTIME_ASSETS = [
   'package.json', 'README.md', 'LICENSE.txt', 'CHANGELOG.md', 'config.sample.json',
-  'src', 'server', 'desktop', 'docs/user-manual', 'assets/fonts/phase24', 'assets/fonts/danb',
+  'src', 'server', 'desktop', 'docs/user-manual', 'docs/elastic', 'docs/WEBMCP.md', 'assets/fonts/phase24', 'assets/fonts/danb',
 ];
-const OPERATION_TOOLS = ['tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs'];
+// Agent commands belong in the local runtime only. Validation scripts, test
+// fixtures and Playwright stay outside both the runtime and the public web root.
+const {agentRuntimeFiles}=JSON.parse(await readFile(join(ROOT,'package.json'),'utf8'));
+if (!agentRuntimeFiles?.length || !agentRuntimeFiles.every(p=>/^tools\/(?:elastic\/)?[A-Za-z0-9-]+\.mjs$/.test(p))) {
+  throw new Error('Invalid agent runtime file list');
+}
+const OPERATION_TOOLS = ['tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs', ...agentRuntimeFiles];
 const FORBIDDEN_PATTERNS = [
   /(^|\/)\.git(\/|$)/i,
   /(^|\/)(data|secrets)(\/|$)/i,
@@ -47,7 +53,7 @@ for (const item of RUNTIME_ASSETS) {
   if (!copied.includes(item)) copied.push(item);
 }
 for (const item of OPERATION_TOOLS) {
-  if (!await copyIfExists(join(ROOT, item), join(OUT, item))) continue;
+  if (!await copyIfExists(join(ROOT, item), join(OUT, item))) throw new Error('Missing runtime tool '+item);
   copied.push(item);
 }
 

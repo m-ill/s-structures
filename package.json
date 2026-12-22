@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "agentRuntimeFiles": [
+    "tools/sstructures-agent.mjs",
+    "tools/sstructures-mcp.mjs",
+    "tools/publishProposal.mjs",
+    "tools/elastic/headless.mjs",
+    "tools/elastic/portableResult.mjs",
+    "tools/elastic/eigenResult.mjs"
+  ],
   "scripts": {
     "dev": "node server/main.mjs 5173",
     "test:elastic": "node tools/elastic/run-tests.mjs",

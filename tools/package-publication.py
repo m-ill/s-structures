@@ -64,7 +64,10 @@ for name in sorted(filter(None, files)):
     else:
         source[name] = committed[name]
 source['SOURCE-IDENTITY.json'] = (json.dumps(identity, indent=2) + '\n').encode()
-runtime = {k: v for k, v in source.items() if k.startswith(('src/', 'server/', 'docs/user-manual/', 'assets/fonts/phase24/', 'assets/fonts/danb/')) or k in {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'package.json', 'README.md', 'LICENSE.txt', 'config.sample.json', 'SOURCE-IDENTITY.json', 'docs/WEBMCP.md', 'docs/PUBLICATION.md', 'docs/releases/PHASE21_VALIDATION.md', 'docs/releases/DEVELOPMENT_PREVIEW.md', 'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs'}}
+agent_files = set(json.loads(source['package.json'])['agentRuntimeFiles'])
+if not agent_files or not agent_files.issubset(source):
+    raise SystemExit('Missing local agent runtime tools')
+runtime = {k: v for k, v in source.items() if k in agent_files or k.startswith(('src/', 'server/', 'docs/user-manual/', 'docs/elastic/', 'assets/fonts/phase24/', 'assets/fonts/danb/')) or k in {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'package.json', 'README.md', 'LICENSE.txt', 'config.sample.json', 'SOURCE-IDENTITY.json', 'docs/WEBMCP.md', 'docs/PUBLICATION.md', 'docs/releases/PHASE21_VALIDATION.md', 'docs/releases/DEVELOPMENT_PREVIEW.md', 'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs'}}
 def archive(label, content):
     manifest = {'schema': 'sstructures-package-v1', 'source': identity, 'profile': label, 'files': [{'path': p, 'bytes': len(b), 'sha256': digest(b)} for p, b in sorted(content.items())]}
     content = dict(content)

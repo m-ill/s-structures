@@ -15,6 +15,28 @@ const manifest = JSON.parse(await readFile(`${result.out}/release-manifest.json`
 assert.ok(manifest.copied.includes('index.html'));
 assert.ok(manifest.copied.includes('server'));
 assert.ok(manifest.excluded.includes('tests'));
+const {agentRuntimeFiles}=JSON.parse(await readFile('package.json','utf8'));
+for (const file of agentRuntimeFiles) {
+  const bytes=await readFile(file);
+  assert.equal(manifest.files.find(row=>row.path===file)?.sha256,createHash('sha256').update(bytes).digest('hex'),file);
+}
+assert.ok(manifest.files.some(row=>row.path==='docs/elastic/README.md'));
+assert.ok(!manifest.files.some(row=>row.path.startsWith('public/tools/') || row.path.startsWith('tools/elastic/verify-')));
+const invoke=(args,input='')=>execFileSync(process.execPath,args,{cwd:result.out,input,encoding:'utf8',timeout:30000,windowsHide:true});
+const capabilities=JSON.parse(invoke(['tools/sstructures-agent.mjs','capabilities']));
+assert.ok(capabilities && !capabilities.error);
+const reply=JSON.parse(invoke(['tools/sstructures-mcp.mjs'],JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})+'\n'));
+for (const name of ['sstructures_elastic_result','sstructures_elastic_response']) {
+  assert.ok(reply.result.tools.some(t=>t.name===name),name);
+}
+const exported=JSON.parse(invoke(['--input-type=module','-e',`
+  import { createCantileverTipLoad } from './src/index.js';
+  import { buildElasticFile } from './tools/elastic/headless.mjs';
+  const {model}=createCantileverTipLoad();
+  const report=await buildElasticFile(model,{method:'off',comboId:model.loadCombinations[0].id,channel:'report'});
+  console.log(JSON.stringify({ok:report.ok,template:report.template,embedded:report.html?.includes('data:font/woff2;base64,')}));
+`]));
+assert.deepEqual(exported,{ok:true,template:'danb-structure-1.8.0-rep3',embedded:true});
 const web = JSON.parse(await readFile(`${result.out}/public/web-asset-manifest.json`, 'utf8'));
 for (const name of ['regular.woff2', 'bold.woff2', 'extra-bold.woff2', 'OFL.txt']) {
   const path = 'assets/fonts/danb/' + name;

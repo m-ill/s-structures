@@ -7,6 +7,7 @@ No runtime user data or secrets are copied. Node.js is required on the host.
 import hashlib
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -16,9 +17,13 @@ target = pathlib.Path(sys.argv[1]).resolve()
 if target == root or root in target.parents:
     raise SystemExit('Choose a new directory outside the source repository.')
 target.mkdir(parents=True, exist_ok=False)
-roots = ['src', 'server', 'assets/fonts/phase24', 'assets/fonts/danb', 'docs/user-manual']
+package = json.loads((root / 'package.json').read_text(encoding='utf8'))
+agent_files = package['agentRuntimeFiles']
+if not agent_files or not all(re.fullmatch(r'tools/(?:elastic/)?[A-Za-z0-9-]+\.mjs', name) for name in agent_files):
+    raise SystemExit('Invalid agent runtime file list')
+roots = ['src', 'server', 'assets/fonts/phase24', 'assets/fonts/danb', 'docs/user-manual', 'docs/elastic']
 files = ['index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'LICENSE.txt',
-         'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs']
+         'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs', 'docs/WEBMCP.md', *agent_files]
 for name in roots:
     files.extend(p.relative_to(root).as_posix() for p in (root / name).rglob('*') if p.is_file())
 records = []
@@ -31,14 +36,15 @@ for name in sorted(files):
     if (root / name).is_symlink():
         raise SystemExit('Unexpected symlink: ' + name)
     write(name, (root / name).read_bytes())
-package = json.loads((root / 'package.json').read_text(encoding='utf8'))
 package['scripts'] = {'start': 'node server/main.mjs 5173', 'dev': 'node server/main.mjs 5173'}
 write('package.json', (json.dumps(package, indent=2) + '\n').encode())
 write('Start-S-Structures.cmd', b'@echo off\r\ncd /d "%~dp0"\r\nwhere node >nul 2>nul\r\nif errorlevel 1 (echo Node.js is required. & pause & exit /b 1)\r\necho Open http://127.0.0.1:5173/ in your browser.\r\nnode server/main.mjs 5173\r\npause\r\n')
 write('README.md', '''# S-Structures 실행 폴더
 
 Node.js가 설치된 컴퓨터에서 `Start-S-Structures.cmd`를 실행하거나 이 폴더에서 `npm start`를 실행합니다.
-브라우저 주소: http://127.0.0.1:5173/
+브라우저에서 http://127.0.0.1:5173/index.html 을 엽니다.
+로컬 AI 도구는 별도로 설치하지 않고 `node tools/sstructures-agent.mjs capabilities`로 확인할 수 있습니다.
+실행 예시와 해석 적용 범위는 [탄성해석 안내서](docs/elastic/README.md)에 있습니다.
 배포 사이트: https://m-ill.github.io/s-structures/
 
 이 폴더 전체를 복사해 사용할 수 있습니다. 개발 이력·테스트·과거 보고서·사용자 데이터는 포함하지 않습니다.
