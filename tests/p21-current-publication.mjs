@@ -96,6 +96,40 @@ store.dispose();
   } finally { release.resolve(); service.dispose(); }
 }
 
+// Custom publication hooks can annotate their own result. They must not
+// turn a rejected analysis into a success or rewrite the service's result.
+for (const prepare of [true, false]) {
+  const privateModel = {...model,analysisCases:[{id:'A',kind:'static',settings:{pDeltaMethod:'off'}}]};
+  const raw = {caseId:'A',kind:'static',ok:false,status:'failed',message:'solver rejected',
+    summary:{count:3},payload:{failures:new Set(['A'])}};
+  let preparedResult, publishedResult;
+  function annotate(result) {
+    result.ok = true; result.status = 'ok'; result.message = 'edited';
+    result.summary.count = 0; result.payload.failures.clear();
+  }
+  const service = createAnalysisProductService({
+    getModel:()=>privateModel, environment:{workerSupported:true},
+    captureInputIdentity:()=>({caseId:'A'}),caseRunner:async()=>raw,
+    preparePublication:prepare ? async ({result})=>{preparedResult=result; annotate(result);} : undefined,
+    onPublishResult({result}) {publishedResult=result; annotate(result);},
+  });
+  try {
+    const job = service.start({caseId:'A',computeTarget:'cpu'});
+    const done = await service.wait(job.id);
+    assert.equal(done.status,'failed');
+    assert.equal(done.progressMessage,'solver rejected');
+    assert.deepEqual(done.resultSummary,{count:3});
+    if (prepare) assert.equal(preparedResult,publishedResult);
+    publishedResult.payload.failures.add('B');
+    const saved = service.getResult(job.id);
+    assert.equal(saved.status,'failed');
+    assert.equal(saved.ok,false);
+    assert.deepEqual(saved.summary,{count:3});
+    assert.deepEqual([...saved.payload.failures],['A']);
+    assert.deepEqual([...raw.payload.failures],['A']);
+  } finally {service.dispose();}
+}
+
 // The built-in path captures before its first yield, including mutable Set
 // entries. A late mutation cannot change job state or either catalog.
 {

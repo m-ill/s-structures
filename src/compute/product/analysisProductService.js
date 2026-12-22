@@ -399,6 +399,12 @@ export function createAnalysisProductService(options = {}) {
       let decorated = publisherOwnsSnapshot
         ? resultWithProvenance(result, job.plan) : decorateResult(result, job.plan);
       result = null;
+      // Custom hooks may annotate their shared copy, but must never alter
+      // the service's status, summary or payload. Only the built-in publisher
+      // hands the service an isolated catalog snapshot of its own.
+      let hookResult;
+      const resultForPublication = () => publisherOwnsSnapshot
+        ? decorated : (hookResult ??= clone(decorated));
       let prepared;
       if (prepare) {
         // Charge pending results without exposing a partially verified run.
@@ -406,7 +412,7 @@ export function createAnalysisProductService(options = {}) {
         try {
           jobs.refresh(job.id);
           const publication = await prepare.call(options, {
-            model: job.model, analysisCase: job.analysisCase, result: decorated,
+            model: job.model, analysisCase: job.analysisCase, result: resultForPublication(),
             inputIdentity: clone(job.inputIdentity), signal: job.controller.signal, onProgress,
           });
           if (publisherOwnsSnapshot) {
@@ -427,7 +433,10 @@ export function createAnalysisProductService(options = {}) {
       job.progressMessage = job.status === 'completed' ? 'Analysis completed.' : decorated?.message || 'Analysis requires review.';
       job.completedAt = nowIso(options);
       if (typeof options.onPublishResult === 'function') {
-        const publication = await options.onPublishResult({ prepared, job: snapshotInternal(job), model: job.model, analysisCase: job.analysisCase, result: job.result, inputIdentity: clone(job.inputIdentity) });
+        const publication = await options.onPublishResult({
+          prepared, job: snapshotInternal(job), model: job.model, analysisCase: job.analysisCase,
+          result: resultForPublication(), inputIdentity: clone(job.inputIdentity),
+        });
         if(publication?.result && publication?.catalogOwnsResult){job.result=publication.result;job.resultOwnedByCatalog=true;}
         job.publication = {runRecordId:publication?.record?.id||publication?.result?.runRecordId||null};
       }
