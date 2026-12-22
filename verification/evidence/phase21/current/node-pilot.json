@@ -21,8 +21,8 @@
       "caseId": "A-D-ONLY",
       "comboId": "D-ONLY",
       "method": "off",
-      "elapsedMs": 1218.1965,
-      "analysisRunId": "A-D-ONLY:2026-12-22T13:03:49.805Z:1",
+      "elapsedMs": 688.167,
+      "analysisRunId": "A-D-ONLY:2026-12-22T19:03:03.494Z:1",
       "status": "ok",
       "ok": true,
       "dmax": 0.0013907537738330224,
@@ -50,14 +50,14 @@
         "summary",
         "combo"
       ],
-      "managed": 10511496
+      "managed": 10511518
     },
     {
       "caseId": "A-MAX-EX-N",
       "comboId": "MAX-EX-N",
       "method": "off",
-      "elapsedMs": 895.5224999999998,
-      "analysisRunId": "A-MAX-EX-N:2026-12-22T13:03:50.765Z:2",
+      "elapsedMs": 375.21609999999987,
+      "analysisRunId": "A-MAX-EX-N:2026-12-22T19:03:03.903Z:2",
       "status": "ok",
       "ok": true,
       "dmax": 0.009425819549008832,
@@ -85,14 +85,14 @@
         "summary",
         "combo"
       ],
-      "managed": 20733928
+      "managed": 20733972
     },
     {
       "caseId": "A-MAX-EX-P",
       "comboId": "MAX-EX-P",
       "method": "off",
-      "elapsedMs": 847.4133999999999,
-      "analysisRunId": "A-MAX-EX-P:2026-12-22T13:03:51.629Z:3",
+      "elapsedMs": 411.2537000000002,
+      "analysisRunId": "A-MAX-EX-P:2026-12-22T19:03:04.328Z:3",
       "status": "ok",
       "ok": true,
       "dmax": 0.009425819549008833,
@@ -120,14 +120,14 @@
         "summary",
         "combo"
       ],
-      "managed": 30959724
+      "managed": 30959790
     },
     {
       "caseId": "A-MAX-EY-N",
       "comboId": "MAX-EY-N",
       "method": "off",
-      "elapsedMs": 874.6781000000001,
-      "analysisRunId": "A-MAX-EY-N:2026-12-22T13:03:52.524Z:4",
+      "elapsedMs": 372.59720000000016,
+      "analysisRunId": "A-MAX-EY-N:2026-12-22T19:03:04.736Z:4",
       "status": "ok",
       "ok": true,
       "dmax": 0.007689735242797098,
@@ -155,14 +155,14 @@
         "summary",
         "combo"
       ],
-      "managed": 41183914
+      "managed": 41184002
     },
     {
       "caseId": "A-MAX-EY-P",
       "comboId": "MAX-EY-P",
       "method": "off",
-      "elapsedMs": 850.9805999999999,
-      "analysisRunId": "A-MAX-EY-P:2026-12-22T13:03:53.421Z:5",
+      "elapsedMs": 384.41280000000006,
+      "analysisRunId": "A-MAX-EY-P:2026-12-22T19:03:05.131Z:5",
       "status": "ok",
       "ok": true,
       "dmax": 0.007641699397392067,
@@ -190,14 +190,14 @@
         "summary",
         "combo"
       ],
-      "managed": 51411468
+      "managed": 51411578
     },
     {
       "caseId": "A-MAX-WX-N",
       "comboId": "MAX-WX-N",
       "method": "off",
-      "elapsedMs": 827.6980999999996,
-      "analysisRunId": "A-MAX-WX-N:2026-12-22T13:03:54.283Z:6",
+      "elapsedMs": 359.0012999999999,
+      "analysisRunId": "A-MAX-WX-N:2026-12-22T19:03:05.526Z:6",
       "status": "ok",
       "ok": true,
       "dmax": 0.00365349486393655,
@@ -225,14 +225,14 @@
         "summary",
         "combo"
       ],
-      "managed": 61656500
+      "managed": 61656632
     },
     {
       "caseId": "A-MAX-WX-P",
       "comboId": "MAX-WX-P",
       "method": "off",
-      "elapsedMs": 863.5577000000003,
-      "analysisRunId": "A-MAX-WX-P:2026-12-22T13:03:55.161Z:7",
+      "elapsedMs": 387.3236999999999,
+      "analysisRunId": "A-MAX-WX-P:2026-12-22T19:03:05.922Z:7",
       "status": "ok",
       "ok": true,
       "dmax": 0.003653494863936549,
@@ -260,14 +260,14 @@
         "summary",
         "combo"
       ],
-      "managed": 71904896
+      "managed": 71905050
     },
     {
       "caseId": "A-MAX-WY-N",
       "comboId": "MAX-WY-N",
       "method": "off",
-      "elapsedMs": 846.8352000000004,
-      "analysisRunId": "A-MAX-WY-N:2026-12-22T13:03:56.035Z:8",
+      "elapsedMs": 351.96540000000005,
+      "analysisRunId": "A-MAX-WY-N:2026-12-22T19:03:06.315Z:8",
       "status": "ok",
       "ok": true,
       "dmax": 0.0025486486298203757,
@@ -295,14 +295,14 @@
         "summary",
         "combo"
       ],
-      "managed": 82152068
+      "managed": 82152244
     },
     {
       "caseId": "A-MAX-WY-P",
       "comboId": "MAX-WY-P",
       "method": "off",
-      "elapsedMs": 871.6929,
-      "analysisRunId": "A-MAX-WY-P:2026-12-22T13:03:56.943Z:9",
+      "elapsedMs": 350.18010000000004,
+      "analysisRunId": "A-MAX-WY-P:2026-12-22T19:03:06.692Z:9",
       "status": "ok",
       "ok": true,
       "dmax": 0.002513644437568358,
@@ -330,14 +330,14 @@
         "summary",
         "combo"
       ],
-      "managed": 92402596
+      "managed": 92402794
     },
     {
       "caseId": "A-MIN-EX-N",
       "comboId": "MIN-EX-N",
       "method": "off",
-      "elapsedMs": 808.4506999999994,
-      "analysisRunId": "A-MIN-EX-N:2026-12-22T13:03:57.789Z:10",
+      "elapsedMs": 360.33560000000034,
+      "analysisRunId": "A-MIN-EX-N:2026-12-22T19:03:07.058Z:10",
       "status": "ok",
       "ok": true,
       "dmax": 0.009357466928477266,
@@ -365,14 +365,14 @@
         "summary",
         "combo"
       ],
-      "managed": 102626526
+      "managed": 102626746
     },
     {
       "caseId": "A-MIN-EX-P",
       "comboId": "MIN-EX-P",
       "method": "off",
-      "elapsedMs": 856.8101999999999,
-      "analysisRunId": "A-MIN-EX-P:2026-12-22T13:03:58.647Z:11",
+      "elapsedMs": 366.3167999999996,
+      "analysisRunId": "A-MIN-EX-P:2026-12-22T19:03:07.452Z:11",
       "status": "ok",
       "ok": true,
       "dmax": 0.009357466928477266,
@@ -400,14 +400,14 @@
         "summary",
         "combo"
       ],
-      "managed": 112853824
+      "managed": 112854066
     },
     {
       "caseId": "A-MIN-EY-N",
       "comboId": "MIN-EY-N",
       "method": "off",
-      "elapsedMs": 850.6882000000005,
-      "analysisRunId": "A-MIN-EY-N:2026-12-22T13:03:59.526Z:12",
+      "elapsedMs": 356.0559999999996,
+      "analysisRunId": "A-MIN-EY-N:2026-12-22T19:03:07.845Z:12",
       "status": "ok",
       "ok": true,
       "dmax": 0.0075810773795276,
@@ -435,14 +435,14 @@
         "summary",
         "combo"
       ],
-      "managed": 123080972
+      "managed": 123081236
     },
     {
       "caseId": "A-MIN-EY-P",
       "comboId": "MIN-EY-P",
       "method": "off",
-      "elapsedMs": 838.0393000000004,
-      "analysisRunId": "A-MIN-EY-P:2026-12-22T13:04:00.407Z:13",
+      "elapsedMs": 369.7397000000001,
+      "analysisRunId": "A-MIN-EY-P:2026-12-22T19:03:08.224Z:13",
       "status": "ok",
       "ok": true,
       "dmax": 0.007581077379527597,
@@ -470,14 +470,14 @@
         "summary",
         "combo"
       ],
-      "managed": 133311488
+      "managed": 133311774
     },
     {
       "caseId": "A-MIN-WX-N",
       "comboId": "MIN-WX-N",
       "method": "off",
-      "elapsedMs": 844.2556999999997,
-      "analysisRunId": "A-MIN-WX-N:2026-12-22T13:04:01.272Z:14",
+      "elapsedMs": 349.10809999999947,
+      "analysisRunId": "A-MIN-WX-N:2026-12-22T19:03:08.617Z:14",
       "status": "ok",
       "ok": true,
       "dmax": 0.003427006448398435,
@@ -505,14 +505,14 @@
         "summary",
         "combo"
       ],
-      "managed": 143544888
+      "managed": 143545196
     },
     {
       "caseId": "A-MIN-WX-P",
       "comboId": "MIN-WX-P",
       "method": "off",
-      "elapsedMs": 852.4480000000003,
-      "analysisRunId": "A-MIN-WX-P:2026-12-22T13:04:02.130Z:15",
+      "elapsedMs": 370.7037999999993,
+      "analysisRunId": "A-MIN-WX-P:2026-12-22T19:03:08.993Z:15",
       "status": "ok",
       "ok": true,
       "dmax": 0.003427006448398436,
@@ -540,14 +540,14 @@
         "summary",
         "combo"
       ],
-      "managed": 153781656
+      "managed": 153781986
     },
     {
       "caseId": "A-MIN-WY-N",
       "comboId": "MIN-WY-N",
       "method": "off",
-      "elapsedMs": 830.2888000000003,
-      "analysisRunId": "A-MIN-WY-N:2026-12-22T13:04:03.009Z:16",
+      "elapsedMs": 368.0007999999998,
+      "analysisRunId": "A-MIN-WY-N:2026-12-22T19:03:09.400Z:16",
       "status": "ok",
       "ok": true,
       "dmax": 0.002191656354211473,
@@ -575,14 +575,14 @@
         "summary",
         "combo"
       ],
-      "managed": 164021892
+      "managed": 164022244
     },
     {
       "caseId": "A-MIN-WY-P",
       "comboId": "MIN-WY-P",
       "method": "off",
-      "elapsedMs": 849.2819,
-      "analysisRunId": "A-MIN-WY-P:2026-12-22T13:04:03.882Z:17",
+      "elapsedMs": 375.59769999999935,
+      "analysisRunId": "A-MIN-WY-P:2026-12-22T19:03:09.778Z:17",
       "status": "ok",
       "ok": true,
       "dmax": 0.0021916563542114737,
@@ -610,14 +610,14 @@
         "summary",
         "combo"
       ],
-      "managed": 174265496
+      "managed": 174265870
     },
     {
       "caseId": "A-SLS-G",
       "comboId": "SLS-G",
       "method": "off",
-      "elapsedMs": 825.2786000000015,
-      "analysisRunId": "A-SLS-G:2026-12-22T13:04:04.733Z:18",
+      "elapsedMs": 356.6131999999998,
+      "analysisRunId": "A-SLS-G:2026-12-22T19:03:10.175Z:18",
       "status": "ok",
       "ok": true,
       "dmax": 0.001592481873686135,
@@ -645,14 +645,14 @@
         "summary",
         "combo"
       ],
-      "managed": 184494306
+      "managed": 184494702
     },
     {
       "caseId": "A-ULS-G1",
       "comboId": "ULS-G1",
       "method": "off",
-      "elapsedMs": 871.7080999999998,
-      "analysisRunId": "A-ULS-G1:2026-12-22T13:04:05.611Z:19",
+      "elapsedMs": 369.4916999999996,
+      "analysisRunId": "A-ULS-G1:2026-12-22T19:03:10.554Z:19",
       "status": "ok",
       "ok": true,
       "dmax": 0.001947055283366233,
@@ -680,14 +680,14 @@
         "summary",
         "combo"
       ],
-      "managed": 194729558
+      "managed": 194729976
     },
     {
       "caseId": "A-ULS-G2",
       "comboId": "ULS-G2",
       "method": "off",
-      "elapsedMs": 882.3652000000002,
-      "analysisRunId": "A-ULS-G2:2026-12-22T13:04:06.507Z:20",
+      "elapsedMs": 357.0253999999986,
+      "analysisRunId": "A-ULS-G2:2026-12-22T19:03:10.939Z:20",
       "status": "ok",
       "ok": true,
       "dmax": 0.002003885788028486,
@@ -715,14 +715,14 @@
         "summary",
         "combo"
       ],
-      "managed": 205004990
+      "managed": 205005430
     },
     {
       "caseId": "A-DIRECT-X",
       "comboId": "MAX-EX-P",
       "method": "direct",
-      "elapsedMs": 1999.8703000000023,
-      "analysisRunId": "A-DIRECT-X:2026-12-22T13:04:08.250Z:21",
+      "elapsedMs": 1186.0022000000008,
+      "analysisRunId": "A-DIRECT-X:2026-12-22T19:03:12.056Z:21",
       "status": "ok",
       "ok": true,
       "dmax": 0.009505956274493002,
@@ -758,14 +758,14 @@
         "method",
         "solverMethod"
       ],
-      "managed": 221091338
+      "managed": 221091800
     },
     {
       "caseId": "A-DIRECT-Y",
       "comboId": "MAX-EY-P",
       "method": "direct",
-      "elapsedMs": 1959.7847000000002,
-      "analysisRunId": "A-DIRECT-Y:2026-12-22T13:04:10.268Z:22",
+      "elapsedMs": 1179.0990000000002,
+      "analysisRunId": "A-DIRECT-Y:2026-12-22T19:03:13.284Z:22",
       "status": "ok",
       "ok": true,
       "dmax": 0.0076961286764331985,
@@ -801,7 +801,7 @@
         "method",
         "solverMethod"
       ],
-      "managed": 237176888
+      "managed": 237177372
     }
   ],
   "reviewSummary": {
@@ -902,7 +902,7 @@
     },
     "maxUtilization": 0.0007300441589709935,
     "governing": {
-      "analysisRunId": "A-SLS-G:2026-12-22T13:04:04.733Z:18",
+      "analysisRunId": "A-SLS-G:2026-12-22T19:03:10.175Z:18",
       "comboId": "SLS-G",
       "memberId": "story-3",
       "category": "serviceability",
@@ -928,17 +928,17 @@
         "reason": "KDS application not established: CODE_REFERENCES_MISSING; calculation assumptions are not code certification",
         "wholeDesignQualified": false
       },
-      "checkKey": "09e3a84c677fa7c0af0e4352ccc6f5dd73dfaeea0d39f67b1d583446ab206e03"
+      "checkKey": "13e084ec96c27fe4feea76b9909944616c7fe7ed450841baaf95d3749f1256e1"
     },
     "checkCount": 15984,
     "messageCount": 102,
     "failedMemberCount": 0,
     "failedEntityCount": 0
   },
-  "reportSnapshotHash": "cf40a7f5f785e1212c30686c43ab7d59403945f4f482e34e14cf888d80388d7c",
+  "reportSnapshotHash": "d2c00baafe7e8f3f5769e17a0d8fa55a5930dda521749ec9f81ea8daeb2b3185",
   "sourceCount": 20,
   "restoredRecords": 22,
-  "checkpointSha256": "0e9b6190eac7c5643cca784f138c48fa3be697d84c842e619a4cac2a62be4520",
+  "checkpointSha256": "013ccf9a42cf7a39319dfaf7d683c30cdd5fefcfaada3d3f7dc893effabbe6cc",
   "artifactManifest": {
     "html": {
       "version": "p21-text-artifact-v1",
@@ -947,8 +947,8 @@
       "offsetUnit": "UTF-16-code-unit",
       "totalCharacters": 10764265,
       "byteLength": 11921504,
-      "sha256": "8e5230432ec5ed7e7894f9682060664187b6e9b2611d975368ed1135957633ce",
-      "reportSnapshotHash": "cf40a7f5f785e1212c30686c43ab7d59403945f4f482e34e14cf888d80388d7c",
+      "sha256": "88b88b9cb4f27a11113ab1f3388b3650ee99f2eac593d31091cfeb24c8971a76",
+      "reportSnapshotHash": "d2c00baafe7e8f3f5769e17a0d8fa55a5930dda521749ec9f81ea8daeb2b3185",
       "completeness": "complete"
     },
     "json": {
@@ -958,8 +958,8 @@
       "offsetUnit": "UTF-16-code-unit",
       "totalCharacters": 68051322,
       "byteLength": 68947942,
-      "sha256": "cbf0130fbc1aa21cae7c79b01cc17b0d83f18e69b51a8402630509908dd3a5b3",
-      "reportSnapshotHash": "cf40a7f5f785e1212c30686c43ab7d59403945f4f482e34e14cf888d80388d7c",
+      "sha256": "725bee4516e993ff088a76eb826963f89c468ebb1d5d2bc99b2e36e843c801c9",
+      "reportSnapshotHash": "d2c00baafe7e8f3f5769e17a0d8fa55a5930dda521749ec9f81ea8daeb2b3185",
       "completeness": "complete"
     },
     "csv": {
@@ -969,8 +969,8 @@
       "offsetUnit": "UTF-16-code-unit",
       "totalCharacters": 43238637,
       "byteLength": 44043645,
-      "sha256": "30e86137a7daacb2c95a50602a4dd86c0e95248f13b33c9034153da3d444a4bd",
-      "reportSnapshotHash": "cf40a7f5f785e1212c30686c43ab7d59403945f4f482e34e14cf888d80388d7c",
+      "sha256": "6c687b62fc9c7ee7196318cfba63d2bd456059f8b8d05775b015b32e6e5c7d96",
+      "reportSnapshotHash": "d2c00baafe7e8f3f5769e17a0d8fa55a5930dda521749ec9f81ea8daeb2b3185",
       "completeness": "complete"
     }
   },
@@ -979,7 +979,7 @@
     "accounting": "conservative-retained-data-estimate",
     "maxBytes": 1073741824,
     "totalBytes": 864062700,
-    "peakBytes": 888266592,
+    "peakBytes": 888267076,
     "owners": {
       "live-model": 436690,
       "analysis-catalog:1": 291609782,
@@ -990,5 +990,5 @@
     "quarantinedOwners": {}
   },
   "runtime": "v24.16.0",
-  "maxRSSKiB": 3045588
+  "maxRSSKiB": 2018372
 }

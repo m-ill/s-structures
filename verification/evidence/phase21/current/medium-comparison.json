@@ -25,15 +25,15 @@
     ]
   },
   "revised": {
-    "candidate": "48245ec76399712b40ea32dd88a82a27883a98ef",
+    "candidate": "8be7d74e9b660f84b861227c62087f0db1210574",
     "verifiedGitObjects": {
-      "src": "cc2504584c175cc1a0e6a9042d439cd82b004f34",
+      "src": "e953b2186f0502d91c2483a0186d8f46067f6061",
       "server": "b2acb9ba4fff21a94d642b50b35f5eaf774fc64f",
       "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
       "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
     },
     "fixtureSha256": "904b820bde6a0d8b0796a1499c5a25fc471f5510bb037f2066b2a77eaa832765",
-    "archiveSha256": "eaa8871661538572f77c52daca5987b1eeaf46a5da94db81ed36c2c6384931f6",
+    "archiveSha256": "c8fb479bf8b0210b184da3d3d8cd0614d68f9c8556a3bc8a86428351c1275b3f",
     "signatures": [
       {
         "caseId": "M-FIRST",
