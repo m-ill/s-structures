@@ -64,7 +64,7 @@ Phase 19 개발 당시에는 36개 도구를 제공했다. 기존 27개 탄성 w
 
 ## Phase 21 저장·복원과 원본 단위
 
-현재 도구는 브라우저의 `list_sstructures_tools`에서 조회한다. 이전 단계의 도구 개수는 해당 시점 기록이다. 아래 절차는 [Phase 21 검증 기록 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/52e61edb3f7a6fd3b618a9b451dc9c3d118f9fcf/docs/releases/PHASE21_VALIDATION.md)의 대용량 모델에도 적용한다.
+현재 도구는 브라우저의 `list_sstructures_tools`에서 조회한다. 이전 단계의 도구 개수는 해당 시점 기록이다. 아래 절차는 [Phase 21 검증 기록 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/558b62d463083ea5f6b2a392ef2773d846dc3556/docs/releases/PHASE21_VALIDATION.md)의 대용량 모델에도 적용한다.
 
 1. `start_workflow_checkpoint({operation: "save", projectId, requestId})`를 호출해 작업 핸들을 받는다. 같은 문서에서 동일한 요청을 재전송하면 기존 핸들을 돌려준다. 같은 requestId로 다른 요청을 보낼 수 없다.
 2. `get_workflow_checkpoint_job({handle})`으로 상태를 조회한다. `running`이면 편집하거나 문서를 닫지 않는다. `completed`, `result.ok`, `result.durable`을 확인하고 SHA-256과 바이트 길이를 기록한다. `failed`이면 `result.code`를 확인하고 기존 저장본부터 검사한다.
