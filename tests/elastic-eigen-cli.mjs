@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createModel } from '../src/index.js';
+import { createWorkflowInputIdentity } from '../src/core/workflowIdentity.js';
+import { resolveMaterialRecord, resolveSectionRecord } from '../src/materials/registry.js';
 import { stableHash } from '../src/core/stableHash.js';
 import { executeAnalysisCase } from '../src/compute/product/analysisCaseEngine.js';
 import { normalizeProductAnalysisCaseSettings } from '../src/compute/product/analysisCaseSettings.js';
@@ -23,6 +25,8 @@ const model=createModel({
   analysisSettings:{includeSelfWeight:false,modalModeCount:3,responseSpectrum:{enabled:false}},
 });
 const snapshot=structuredClone(model), modelHash=stableHash(model);
+const library={materials:[resolveMaterialRecord(model,'steel')],sections:[resolveSectionRecord(model,'h300')]};
+const modelInputHash=createWorkflowInputIdentity({model,library}).inputHash;
 const agent=fileURLToPath(new URL('../tools/sstructures-agent.mjs',import.meta.url));
 const server=fileURLToPath(new URL('../tools/sstructures-mcp.mjs',import.meta.url));
 const dir=mkdtempSync(join(tmpdir(),'sstructures-eigen-'));
@@ -91,7 +95,7 @@ try {
   for (const item of model.analysisCases) {
     const {kind:method,id:caseId}=item;
     const modal=method==='modal';
-    const options={method,caseId,modelHash};
+    const options={method,caseId,modelHash,modelInputHash};
     const settings=normalizeProductAnalysisCaseSettings(method,item.settings,item.input,item);
     const expected=executeAnalysisCase(model,item,settings);
     assert.ok(expected.ok,expected.reason);
@@ -106,6 +110,11 @@ try {
     assert.equal(exportResult.template,DANB_TEMPLATE);
     assert.equal(exportResult.pageCount,first.pageCount);
     assert.equal(exportResult.sourceId,first.source.sourceId);
+    assert.equal(first.source.inputHash,createWorkflowInputIdentity({model,library,analysisCase:item}).inputHash);
+    assert.equal(first.source.modelInputHash,modelInputHash);
+    assert.equal(exportResult.modelInputHash,modelInputHash);
+    assert.equal(exportResult.documentHash,first.documentHash);
+    await rejected(model,{...report,modelInputHash:'a'.repeat(64)},'STALE_INPUT');
     assert.equal(exportResult.bytes,Buffer.byteLength(html));
     assert.ok(html.includes(first.html) && html.includes('SIL OPEN FONT LICENSE'));
     assert.match(first.title,modal?/고유진동/:/좌굴/);

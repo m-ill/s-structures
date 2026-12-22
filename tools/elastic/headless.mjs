@@ -1,5 +1,6 @@
 // Stateless CLI / stdio adapters. The caller supplies a current model and a
 // typed query. No file paths, credentials or live browser handles are accepted.
+import { resolveMemberLibrary } from '../../src/materials/registry.js';
 import { inspectModel } from '../../src/agentHarness/headlessRuntime.js';
 import { createWorkflowInputIdentity } from '../../src/core/workflowIdentity.js';
 import { createResourceBudget } from '../../src/core/resourceBudget.js';
@@ -13,14 +14,15 @@ import { choice, id, hash, object } from '../../src/ui/webmcp/schemas.js';
 import { ELASTIC_CHANNELS, ELASTIC_QUERY_CHANNELS } from '../../src/core/elasticResultPacket.js';
 import { finiteJson } from '../../src/modeling/designInputCommands.js';
 
+const expectedHashes={modelHash:hash,modelInputHash:hash};
 export const staticSchema=object({
-  modelHash:hash, comboId:id, method:choice('off','direct'), channel:choice(...ELASTIC_CHANNELS,'report'),
+  ...expectedHashes, comboId:id, method:choice('off','direct'), channel:choice(...ELASTIC_CHANNELS,'report'),
   memberId:id, offset:{type:'integer',minimum:0,maximum:1e8}, limit:{type:'integer',minimum:1,maximum:25},
   page:{type:'integer',minimum:1,maximum:10000},
 },['comboId','method','channel']);
 const mode={type:'integer',minimum:1,maximum:Number.MAX_SAFE_INTEGER};
 const eigenSchema=object({
-  modelHash:hash, caseId:id, method:choice('modal','buckling'), channel:choice('summary','modes','shapes','report'),
+  ...expectedHashes, caseId:id, method:choice('modal','buckling'), channel:choice('summary','modes','shapes','report'),
   mode:{...mode,default:1},
   offset:staticSchema.properties.offset, limit:staticSchema.properties.limit, page:staticSchema.properties.page,
 },['caseId','method','channel']);
@@ -31,7 +33,7 @@ export const resultSchema={
     method:choice('off','direct','modal','buckling'),channel:choice(...ELASTIC_QUERY_CHANNELS,'report')},['method','channel']),
   oneOf:[staticSchema,eigenSchema],
 };
-export const responseSchema=object({modelHash:hash,caseId:id,input:dynamicInput});
+export const responseSchema=object({...expectedHashes,caseId:id,input:dynamicInput});
 const requireValue=(valid,code='INVALID_INPUT')=>{if(!valid)throw Object.assign(new Error(code),{code});};
 async function run(model,options,kind,full=false) {
   try {
@@ -51,12 +53,19 @@ async function run(model,options,kind,full=false) {
     requireValue(inspection.ok,'MODEL_VALIDATION_FAILED');
     const {modelHash}=inspection;
     if(options.modelHash)requireValue(options.modelHash===modelHash,'STALE_MODEL');
-    const identity=createWorkflowInputIdentity({model});
-    const {modelHash: _expected, ...query}=options;
+    // Use the same resolved materials and sections as the browser. A host
+    // with extra build/rule-pack bindings must not silently lose that scope.
+    const library=resolveMemberLibrary(model);
+    const identity=createWorkflowInputIdentity({model,library});
+    if(options.modelInputHash)requireValue(options.modelInputHash===identity.inputHash,'STALE_INPUT');
+    const {modelHash: _expected, modelInputHash: _expectedInput, ...query}=options;
     const sessionId='local',modelId=modelHash;
     const binding={sessionId,modelId,modelInputHash:identity.inputHash};
-    const finish=packet=>!full && JSON.stringify(packet).length>48000
-      ? elasticFailure('RESULT_TOO_LARGE') : {...packet,modelHash};
+    const finish=packet=>{
+      if (!full && JSON.stringify(packet).length>48000) return elasticFailure('RESULT_TOO_LARGE');
+      if (full && packet.ok) return {...packet,modelHash,modelInputHash:identity.inputHash};
+      return {...packet,modelHash};
+    };
     let result;
     if (dynamic) requireValue(query.caseId || query.input?.kind,'DYNAMIC_KIND_INVALID');
     else {
@@ -67,7 +76,7 @@ async function run(model,options,kind,full=false) {
       if (eigenSchema.properties.method.enum.includes(query.method)) {
         requireValue(!full || query.page==null,'REPORT_WINDOW_NOT_ALLOWED');
         // Bind and solve before the first await can expose a changed caller model.
-        return finish(await runEigenQuery(model,binding,query,full));
+        return finish(await runEigenQuery(model,binding,query,full,library));
       }
       const selected=model.loadCombinations.filter(c=>c.id===query.comboId);
       requireValue(selected.length===1 && selected[0].enabled!==false,'COMBINATION_NOT_FOUND');

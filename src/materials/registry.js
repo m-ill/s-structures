@@ -47,6 +47,17 @@ export function resolveSectionRecord(model,ref,builtins=[]){
   return selected?normalizeSection(selected):null;
 }
 
+// Workflow identities cover the records used by members, in a stable order.
+// Keep this projection distinct from the wider design-detail audit below.
+export function resolveMemberLibrary(model) {
+  const members = model.members || [];
+  const refs = key => [...new Set(members.map(row => row[key]).filter(Boolean))].sort();
+  return {
+    materials: refs('matId').map(id => resolveMaterialRecord(model, id)),
+    sections: refs('secId').map(id => resolveSectionRecord(model, id)),
+  };
+}
+
 export function buildLibraryAudit(model = {}) {
   const {materialRefs,sectionRefs,scope:referenceScope}=activeLibraryReferences(model);
   const refs=new Set([...materialRefs,...sectionRefs]);

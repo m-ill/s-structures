@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -117,25 +117,48 @@ try {
     assert.deepEqual(checkContent((await elasticCall('result',options)).result),support);
     assert.equal(support.designTransferAllowed,false);
     assert.ok(Math.abs(support.rows[0].rz-12)<1e-7);
-    const reportOptions={...options,channel:'report',memberId:'M1'};
+    const {modelInputHash}=support.source;
+    assert.match(modelInputHash,/^[0-9a-f]{64}$/);
+    const reportOptions={...options,modelInputHash,channel:'report',memberId:'M1'};
     const sheet=checkContent((await elasticCall('result',reportOptions)).result);
     assert.match(sheet.html,/Direct P-Δ/);
     writeFileSync(requestFile,JSON.stringify({model,options:reportOptions}));
     const exportArgs=['elastic-report','--input',requestFile,'--output',htmlFile];
     const report=command(exportArgs);
     assert.equal(report.pageCount,sheet.pageCount);
+    assert.equal(report.modelInputHash,modelInputHash);
+    assert.equal(report.documentHash,sheet.documentHash);
     const contents=readFileSync(htmlFile,'utf8');
     assert.ok(contents.includes(sheet.html) && contents.includes('SIL OPEN FONT LICENSE'));
     assert.match(command(exportArgs,false).reason,/EEXIST/);
     assert.equal(checkContent((await elasticCall('result',{...options,modelHash:'b'.repeat(64)})).result,false).code,'STALE_MODEL');
     assert.equal(checkContent((await elasticCall('result',{...options,method:'legacy'})).result,false).code,'INVALID_INPUT');
-    const responseOptions={input:{kind:'linearTha',integration:'direct',direction:'z',dt:0.01,step:3,
+    const responseOptions={modelInputHash,input:{kind:'linearTha',integration:'direct',direction:'z',dt:0.01,step:3,
       accelerationUnit:'m/s2',accelerations:[0,0.2,-0.1,0.05,0],limit:3}};
     writeFileSync(requestFile,JSON.stringify({model,options:responseOptions}));
     const dynamic=command(['elastic-response','--input',requestFile]);
     assert.deepEqual(checkContent((await elasticCall('response',responseOptions)).result),dynamic);
     assert.equal(dynamic.concurrent,false);
     assert.equal(dynamic.rows.length,3);
+    assert.equal(dynamic.source.modelInputHash,modelInputHash);
+    const stale={modelInputHash:'1'.repeat(64)};
+    for(const [name,query] of [['result',reportOptions],['response',responseOptions]]) {
+      const failure=checkContent((await elasticCall(name,{...query,...stale})).result,false);
+      assert.equal(failure.code,'STALE_INPUT');
+      assert.equal(failure.designTransferAllowed,false);
+      assert.equal(failure.rows,undefined);
+    }
+    const {limit,...fullHistory}=responseOptions.input;
+    writeFileSync(requestFile,JSON.stringify({model,options:{modelInputHash,input:fullHistory}}));
+    const dynamicPath=join(dir,'dynamic.html');
+    const dynamicReport=command(['elastic-report','--input',requestFile,'--output',dynamicPath]);
+    assert.equal(dynamicReport.modelInputHash,modelInputHash);
+    assert.match(dynamicReport.documentHash,/^[a-f0-9]{64}$/);
+    assert.ok(readFileSync(dynamicPath,'utf8').includes(dynamicReport.documentHash));
+    const stalePath=join(dir,'stale.html');
+    writeFileSync(requestFile,JSON.stringify({model,options:{...stale,input:fullHistory}}));
+    assert.equal(command(['elastic-report','--input',requestFile,'--output',stalePath],false).code,'STALE_INPUT');
+    assert.equal(existsSync(stalePath),false);
     assert.ok(dynamic.rows.every(r=>r.step===3));
     const invalid = checkContent((await rpc('tools/call', call(toolNames[2], { model: {} }))).result, false);
     assert.ok(invalid.errors.length);

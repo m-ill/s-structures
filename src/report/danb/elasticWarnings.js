@@ -16,7 +16,7 @@ const labels = {
   DYNAMIC_FEWER_MODES_THAN_REQUESTED:'요청한 모드 수보다 적은 모드가 사용되었습니다.',
   DYNAMIC_BASE_SHEAR_SCALING_DISABLED:'최소 밑면전단력에 미달한 방향이 있으나 보정이 꺼져 있습니다.',
   DYNAMIC_UNRETAINED_MODES_UNDAMPED:'모드 감쇠가 지정된 범위 밖의 모드에는 감쇠가 적용되지 않았습니다.',
-  LOAD_CASE_UNUSED:'일부 하중 케이스가 하중조합에 포함되지 않았습니다. 해석할 하중조합과 계수를 확인하세요.',
+  LOAD_CASE_UNUSED:'이번 해석의 조합에 쓰이지 않은 하중 케이스가 있습니다. 선택한 조합과 프로젝트 전체의 하중조합을 확인하세요.',
   EXCLUDED_UNCONNECTED_NODES:'미연결 절점이 해석에서 제외되었습니다. 제외 절점 표에서 ID를 확인하세요.',
   FREE_NODE:'연결되지 않은 절점이 있습니다. 부재와 구속 조건을 확인하세요.',
 };

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createModel, analyzeModel } from '../src/index.js';
 import { staticElasticReport, standaloneReport, DANB_TEMPLATE, createElasticAccess } from '../src/elastic.js';
+import { runElasticQuery } from '../tools/elastic/headless.mjs';
 import { createWorkflowResultStore } from '../src/compute/product/workflowResults.js';
 import { createWorkflowInputIdentity } from '../src/core/workflowIdentity.js';
 import { createResourceBudget } from '../src/core/resourceBudget.js';
@@ -150,6 +151,17 @@ try {
   const snapshot=JSON.stringify(model);
   const page=await call('get_elastic_report_page',{...filters,memberId:'beam1'});
   assert.ok(page.ok && page.page===1 && page.pageCount>1 && page.template===DANB_TEMPLATE);
+  // CLI callers can bind a fresh computation to the browser input, without
+  // borrowing its page-scoped result handle or saved case state.
+  const localQuery={method:'direct',comboId:'D1',channel:'report',memberId:'beam1',modelInputHash:context.modelInputHash};
+  const local=await runElasticQuery(model,localQuery);
+  assert.equal(local.ok,true,local.code);
+  assert.equal(local.source.modelInputHash,source.modelInputHash);
+  assert.notEqual(local.source.sourceId,source.sourceId);
+  assert.equal(local.documentHash,page.documentHash);
+  const unbound=await runElasticQuery(model,{...localQuery,modelInputHash:hash});
+  assert.equal(unbound.code,'STALE_INPUT');
+  assert.equal(unbound.html,undefined);
   const last=await call('get_elastic_report_page',{...filters,memberId:'beam1',page:page.pageCount});
   assert.match(last.html,/선택 부재 상세/);
   assert.equal((await call('get_elastic_report_page',{...filters,page:999})).code,'INVALID_PAGE');

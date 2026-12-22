@@ -40,6 +40,6 @@ export function caseReport(doc,query,full) {
 }
 
 async function reportFile(report) {
-  return {ok:true,sourceId:report.sourceId,pageCount:report.pages.length,template:report.template,
+  return {ok:true,sourceId:report.sourceId,documentHash:report.documentHash,pageCount:report.pages.length,template:report.template,
     designTransferAllowed:false,html:await standaloneReport(report)};
 }

@@ -8,7 +8,7 @@ import { caseReport, elasticFailure } from './portableResult.mjs';
 
 // A local request always solves the current saved case. Never reuse lastRun
 // or let a mode selector override the case's mass, preload, or mode count.
-export function runEigenQuery(model, binding, query, full) {
+export function runEigenQuery(model, binding, query, full, library) {
   const matches = model.analysisCases?.filter(c => c.id === query.caseId) || [];
   const item = matches[0];
   if (matches.length !== 1 || item.kind !== query.method) return elasticFailure('EIGEN_CASE_REQUIRED');
@@ -16,7 +16,7 @@ export function runEigenQuery(model, binding, query, full) {
     return elasticFailure('EIGEN_CASE_UNAVAILABLE');
   }
   const settings = normalizeProductAnalysisCaseSettings(item.kind, item.settings, item.input, item);
-  const { inputHash } = createWorkflowInputIdentity({ model, analysisCase: item });
+  const { inputHash } = createWorkflowInputIdentity({ model, analysisCase: item, library });
   const payload = executeAnalysisCase(model, item, settings);
   // Separate CLI and stdio calls can request adjacent pages. Clock readings
   // must not change the identity of the same input and numerical output.

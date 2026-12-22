@@ -79,6 +79,15 @@ node tools/sstructures-agent.mjs elastic-report --input elastic-request.json --o
 
 예시의 조합·케이스·부재 ID와 지진 입력은 실제 모델에 맞게 바꿉니다. `options.modelHash`에 `sstructures_inspect_model`의 해시를 전달하면 다른 입력의 실행을 막습니다. 로컬 도구는 요청 시 입력 모델을 복사해 다시 계산합니다. 현재 브라우저 안의 결과 핸들을 사용하지 않습니다.
 
+### 앱과 로컬 도구의 대조
+
+1. 앱에서 `get_elastic_context`의 `modelInputHash`와 현재 모델을 같은 시점에 읽습니다. JSON의 `options.modelInputHash`에 그 값을 넣으면 CLI와 stdio MCP가 계산 전에 일치 여부를 검사합니다. 정적·모드·좌굴·동적 조회와 HTML 저장 모두 지원합니다.
+2. `modelHash`는 원래 모델 객체의 식별값입니다. `modelInputHash`는 해석 실행 상태를 제외하고 부재가 참조하는 재료·단면의 실제 버전과 속성을 포함합니다. 호스트가 별도 빌드나 설계기준 팩을 입력에 묶었다면, 그 결합을 재현하지 못한 로컬 요청은 `STALE_INPUT`으로 거절됩니다. 이때 식별값을 지우고 자동 재시도하지 않습니다.
+3. `elastic-report`가 돌려주는 `modelInputHash`, `documentHash`, `sourceId`와 `template`을 함께 보관합니다. 같은 입력이어도 저장된 해석 케이스와 개별 조합, 조회 범위, 경고, 실행 환경의 부동소수점 연산에 따라 계산 자료 식별값이 달라질 수 있습니다. 세션의 조회 ID를 다른 환경에서 재사용하지 않습니다.
+4. 로컬 정적 조회는 지정한 조합 하나를 계산합니다. `LOAD_CASE_UNUSED`가 발생하면 해당 해석 범위와 프로젝트 전체의 하중조합을 구분해 확인합니다. 동적 입력에 질량원이 필요한 경우 `options.input.massSourceId`를 명시합니다. 복원 3층 예제의 질량원은 `MS-D`입니다.
+
+수치 비교 시 먼저 케이스·부재·방향·단위·조합·좌표축과 결과 범위를 맞춥니다. 0에 가까운 성분에서는 작은 수치 차이로 최대값의 기록 위치나 시점이 달라질 수 있습니다. 원시값을 보존하고 같은 위치와 시점을 지정해 비교합니다. 계산 자료 식별값의 불일치를 무시하거나 설계 적합성 판정으로 바꾸지 않습니다.
+
 - 표와 계산서 페이지 조회는 동시에 요청할 수 없습니다. 전체 HTML을 저장할 때는 `page`, `offset`, `limit`을 생략합니다. 동적 결과가 문서 처리 범위를 넘으면 대상을 좁히거나 표별로 조회합니다. 파일 일부를 전체로 표시하지 않습니다.
 - `ELASTIC_SOURCE_STALE`, `STALE_MODEL`, `STALE_INPUT`이면 현재 입력을 다시 확인합니다. `ELASTIC_REANALYSIS_REQUIRED`이면 기존 자료를 자동 보정하지 않고 새 해석을 실행합니다.
 - `DYNAMIC_DIRECTIONAL_MASS_MISSING`, `DYNAMIC_NO_PARTICIPATING_MODE`, `DYNAMIC_PARTICIPATION_NEGLIGIBLE`이면 질량원, 방향, 모드 수와 구속을 확인합니다. SRSS의 `DYNAMIC_SRSS_CLOSE_MODES`는 두 모드의 진동수 차이가 낮은 진동수의 10% 이하일 때 내는 비교 권고입니다. 두 모드가 같은 방향에 기여하는지 살피며 완전히 겹치는 경우는 한쪽만 참여해도 안내합니다. 조합법을 자동 변경하거나 설계 통과 여부를 결정하지 않습니다.

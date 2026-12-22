@@ -27,7 +27,7 @@ import { selectStaticResult, latestDisplayResult, resultCanDisplay } from './res
 import { createResultPreparationBuilders } from '../compute/product/resultPreparationBuilders.js';
 import { createWorkflowInputIdentity, sameWorkflowInput } from '../core/workflowIdentity.js';
 import { stableHash } from '../core/stableHash.js';
-import { resolveMaterialRecord, resolveSectionRecord } from '../materials/registry.js';
+import { resolveMemberLibrary } from '../materials/registry.js';
 import { createWorkflowResultStore } from '../compute/product/workflowResults.js';
 import { createElasticReviewService } from '../compute/product/elasticReviewService.js';
 import { installIndexDesignReview } from './indexDesignReview.js';
@@ -314,10 +314,7 @@ export function installIndexEngineBridge(target = globalThis) {
       return createWorkflowInputIdentity({ model, analysisCase, settings: input.settings,
         designSettings: input.designSettings, build: target.SStructuresBuildIdentity || null,
         rulePack: target.SStructuresRulePackIdentity || null,
-        library: {
-          materials: [...new Set((model.members || []).map(row => row.matId).filter(Boolean))].sort().map(id => resolveMaterialRecord(model, id)),
-          sections: [...new Set((model.members || []).map(row => row.secId).filter(Boolean))].sort().map(id => resolveSectionRecord(model, id)),
-        } });
+        library: resolveMemberLibrary(model) });
     },
     getWorkflowAnalysisResult(analysisRunId) {
       const record = workflowResults.getAnalysisMetadata(analysisRunId);

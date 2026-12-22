@@ -93,7 +93,7 @@ export function staticElasticReport(doc) {
   add('부재별 성분 최대값','기록 위치 기준 · kN, kN·m',['부재','구분',...memberKeys],
     t.members.flatMap(m=>[[m.id,'부재력',...memberKeys.map(k=>m.absolutePeaks[k].value)],
       [m.id,'위치 (m)',...memberKeys.map(k=>side(m.absolutePeaks[k]))]]),
-    '각 성분의 절댓값이 가장 큰 기록 위치와 부호 있는 값입니다. 서로 다른 위치의 최대값을 동시 작용력으로 사용하지 않습니다.',2);
+    '성분별 절댓값 최대 위치와 부호 있는 값입니다. 0에 가까우면 수치 오차로 위치가 달라질 수 있습니다. 다른 위치의 최대값을 동시 작용력으로 쓰지 않습니다.',2);
   if (t.stations) add('선택 부재 상세',txt(doc.memberId),['번호','위치 (m)',...memberKeys],
     t.stations.map(r=>[r.index+1,side(r),...forces(r)]),
     '국부축 '+axisText(doc.stationAxes)+'. 유효 I단에서 잰 거리이며 −와 +는 각각 불연속점의 좌측과 우측입니다. 단위는 kN, kN·m입니다.');
@@ -289,9 +289,15 @@ export function dynamicElasticReport(packet, project = '') {
     appendTable(pages,++no,'고유주기','초',['모드','주기 (s)'],s.periods.map((v,i)=>[s.modes[i]||i+1,v]),
       options.integration==='direct'?'직접적분의 감쇠 설정과 질량참여율 점검에 이용한 모드입니다.':'모드중첩에 이용한 모드입니다.');
   }
+  const peakPosition=s.memberCount>0 && s.stationRatio==null;
+  const peakTime=!rsa && !fixedStep;
+  const peakNote=peakPosition || peakTime
+    ? ' 0에 가까우면 수치 오차로 최대값의 '+(peakTime ? peakPosition?'위치나 시점이':'시점이' : '위치가')+' 달라질 수 있습니다.'
+    : '';
   appendTable(pages,++no,'응답 성분',slice,['방향','종류','대상','성분','위치 (m)','값','단위',rsa?'보정계수':'시각 (s)'],
     rows.map(r=>[r.direction.toUpperCase(),({support:'지점',member:'부재',node:'절점',link:'링크'})[r.entityType],r.entityId,
       r.component,r.position,r.value,r.unit,rsa?r.scaleFactor:r.time]),
-    '부재와 링크는 국부축, 절점과 지점은 전역축 기준입니다. '+(rsa?'SRSS 및 CQC 값은 부호가 없는 크기입니다.':'값은 표시 시점의 부호를 유지합니다.'));
+    '부재·링크는 국부축, 절점·지점은 전역축 기준입니다. '+(rsa?'SRSS 및 CQC 값은 부호가 없는 크기입니다.':'값은 표시 시점의 부호를 유지합니다.')+
+    peakNote);
   return finish(title,packet,pages);
 }
