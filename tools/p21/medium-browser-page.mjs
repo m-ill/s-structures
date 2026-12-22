@@ -226,7 +226,16 @@ export async function bootMeasurementPage() {
         [key, maxDelta(live.previous[key], combo[key])]));
     }
     live.previous = combo;
-    return { step, maximumAbsoluteDifferences, messages: live.messages.splice(0) };
+    // Calibration only. Send the full six-component vectors to the comparison
+    // process, separately from the compact diagnostic record saved to disk.
+    const physical = {
+      disp: Object.fromEntries(Object.entries(combo.disp).map(([id, vector]) => [id, Array.from(vector)])),
+      reactions: combo.reactions,
+      members: Object.fromEntries(Object.entries(combo.memberResults).map(([id, row]) => [
+        id, Object.fromEntries(['xs', 'N', 'Vy', 'Vz', 'Tq', 'My', 'Mz'].map(key => [key, Array.from(row[key])])),
+      ])),
+    };
+    return { step, maximumAbsoluteDifferences, messages: live.messages.splice(0), physical };
   }
 
   async function dispose() {

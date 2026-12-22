@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import os from 'node:os';
-import { nodeSource, referenceCommit, sha256 } from './medium-node-source.mjs';
+import { nodeSource, originalCommit, referenceCommit, sha256 } from './medium-node-source.mjs';
 import { caseIds, createMeasurement, omittedTimings } from './medium-node-workflow.mjs';
 
 const [output, modeArg, ...extra] = process.argv.slice(2);
@@ -21,9 +21,12 @@ const limits = {
   maxRSSBytes: Math.floor(Math.min(1.5 * GiB, os.freemem() * 0.60)),
 };
 const reference = {
-  candidate: referenceCommit,
+  candidate: mode === 'baseline' ? originalCommit : referenceCommit,
   omitted: { priorRun: ['model.analysisCases[*].lastRun.{at,resultKey,resultRef}'], timings: omittedTimings },
-  payloadSha256: {
+  payloadSha256: mode !== 'baseline' ? {
+    'M-FIRST': '96e2e8eedae59bcffbb5f711a63e4851154b2cbf674fa1e7173e797a1a386e08',
+    'M-DIRECT': '77a0fc31d746cf3de53f8b6b3e6464f3334ce21373f6a5602b236837fb98a3c5',
+  } : {
     'M-FIRST': '9648dc99a523866ea49d7d3cea1413e209ccf78aea236618980f20268792d25b',
     'M-DIRECT': '7765d1057772075732f8dfbd88437539165c6a841167fab44a12d91fb0017188',
   },
@@ -97,7 +100,8 @@ function summarize(report) {
       && report.fixture.members === 260 && report.fixture.diaphragms === 4,
     sampleCount: cycles.length === warmupCycles + measuredCycles && measured.length === measuredCycles,
     results: cycles.every(row => row.steps.length === 2 && row.steps.every(validResult)),
-    baselineParity: cycles.every(row => row.steps.every(step => step.payloadSha256 === reference.payloadSha256[step.caseId])),
+    baselineParity: cycles.every(row => row.steps.every(step => step.payloadSha256 === reference.payloadSha256[step.caseId]))
+      && report.cancellations.every(row => row.recoveredResult?.payloadSha256 === reference.payloadSha256['M-FIRST']),
     deterministic: cycles.every(row => row.steps.every((step, i) => step.parityHash === cycles[0].steps[i].parityHash)),
     nativeWorker: cycles.every(row => {
       const results = row.worker.filter(e => e.type === 'RESULT');

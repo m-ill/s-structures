@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import {
   completeSnapshot, percentile95, progress, protocol, summarizeCycle, summarizeReport, trend,
 } from '../tools/p21/medium-browser-protocol.mjs';
-import { balanced, matchProfile } from '../tools/p21/medium-browser-reference.mjs';
+import { balanced, compareFirstOrder, matchProfile } from '../tools/p21/medium-browser-reference.mjs';
 
 // Test the gate itself without installing a browser in the default test job.
 const settings = protocol('long');
+assert.equal(settings.schema, 'p21-medium-browser-v2');
 assert.deepEqual([settings.warmup, settings.measured], [10, 30]);
 assert.equal(protocol('smoke').diagnostic, true);
 assert.equal(protocol('diagnostic').diagnostic, true);
@@ -70,6 +71,37 @@ const factors = {
 assert.equal(balanced(factors), true);
 assert.equal(balanced({ ...factors, createdCount: 1 }), false);
 assert.equal(balanced({ ...factors, wasmLiveHandleCount: 1 }), false);
+
+// All stations and all components participate, including the last station of
+// the last member. Only support reactions have an absolute tolerance.
+const rows = (length, make) => Object.fromEntries(Array.from({ length }, (_, i) => [i, make(i)]));
+const forces = ['N', 'Vy', 'Vz', 'Tq', 'My', 'Mz'];
+const original = {
+  disp: rows(125, () => Array(6).fill(0)),
+  members: rows(260, () => Object.fromEntries(['xs', ...forces].map(key =>
+    [key, Array.from({ length: 21 }, (_, i) => i)]))),
+  reactions: rows(25, () => ({ rx: 0, ry: 0, rz: 0, rmx: 0, rmy: 0, rmz: 0 })),
+};
+const atLimit = structuredClone(original);
+atLimit.reactions[24].rmz = 1e-12;
+assert.deepEqual(compareFirstOrder(original, atLimit), {
+  compared: { disp: 750, stations: 5460, forces: 32760, reactions: 150 },
+  maxAbs: { disp: 0, stations: 0, forces: 0, reactions: 1e-12 },
+});
+for (const mutate of [
+  data => { data.disp[124][5] = 1e-16; },
+  data => { data.disp[0][0] = NaN; },
+  ...['xs', ...forces].map(key => data => { data.members[259][key][20] += 1e-13; }),
+  data => { data.members[10].Tq.pop(); },
+  data => { data.members.other = data.members[100]; delete data.members[100]; },
+  data => { data.reactions[24].rmz = -1.001e-12; },
+  data => { data.reactions[0].rx = Infinity; },
+  data => { delete data.reactions[12].rmy; },
+]) {
+  const modified = structuredClone(original);
+  mutate(modified);
+  assert.throws(() => compareFirstOrder(original, modified), assert.AssertionError, String(mutate));
+}
 
 const frames = { visible: true, intervals: [17, 18] };
 const ledger = { peakBytes: 1024, totalBytes: 0, owners: {}, quarantinedOwners: {} };

@@ -1,7 +1,7 @@
 import { balanced, matchProfile } from './medium-browser-reference.mjs';
 
 const MiB = 1024 ** 2;
-const schema = 'p21-medium-browser-v1';
+const schema = 'p21-medium-browser-v2';
 const stages = ['contract-ready', 'recovery-envelope-design-audit', 'elastic-result-hash'];
 const cases = ['M-FIRST', 'M-DIRECT'];
 const limits = {
@@ -32,7 +32,7 @@ export function protocol(mode = 'standard') {
     memory: 'Natural samples exclude forced collections. At rest, collectGarbage then getHeapUsage on the renderer and every live Worker separately. Require all Workers detached and destroyed after dispose.',
     trend: 'M browser extension of Node retained limits. First and last five means and OLS slope of forced-GC aggregate usedSize across measured cycles, separately live and disposed.',
     peak: 'Windows sampled total working sets and summed renderer high-water marks each bounded by min(1.5 GiB, 60% of minimum observed free memory). Shared pages can be counted twice. Never add these to V8 or ledger.',
-    parity: 'elasticPhysicalParityHash on published payload excluding prior analysisCases[].lastRun.{at,resultKey,resultRef} only. Cold and warm M-FIRST calibrated in a separate browser process from c66c08e9.',
+    parity: 'elasticPhysicalParityHash excludes prior analysisCases[].lastRun.{at,resultKey,resultRef} only. Independent c66c08e9 and 1fbb7f48 calibrations compare like M-FIRST profiles. Displacements, station coordinates and all six forces must match exactly, reactions within 1e-12. Cycles and recoveries require the pinned 1fbb7f48 hashes.',
   };
 }
 

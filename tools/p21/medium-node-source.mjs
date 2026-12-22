@@ -4,7 +4,8 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const referenceCommit = 'c66c08e9dc3d026d3851b114831b97e39b3e89f3';
+export const originalCommit = 'c66c08e9dc3d026d3851b114831b97e39b3e89f3';
+export const referenceCommit = '1fbb7f48b0c0981cb76b2fa072e369629bba9c05';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const fixture = 'tests/fixtures/p21-medium.js';
 const tracked = ['src', 'server', 'index.html', 'package.json'];
@@ -18,7 +19,7 @@ export function nodeSource(mode) {
     base: pathToFileURL(root), cleanup() {},
     identity: { candidate: null, verifiedGitObjects: null, fixtureSha256: sha256(readFileSync(join(root, fixture))) },
   };
-  const ref = mode === 'baseline' ? referenceCommit : 'HEAD';
+  const ref = mode === 'baseline' ? originalCommit : mode === 'reference' ? referenceCommit : 'HEAD';
   const candidate = git('rev-parse', '--verify', ref + '^{commit}').toString().trim();
   const verifiedGitObjects = Object.fromEntries(tracked.map(path =>
     [path, git('rev-parse', candidate + ':' + path).toString().trim()]));

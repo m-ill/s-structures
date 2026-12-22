@@ -5,14 +5,7 @@ import { verifyBrowserSummary } from './browser-pilot-verify.mjs';
 import { reconstructionBook, RECONSTRUCTION } from './browser-pilot-input.mjs';
 import { checkProjection, digest, isDigest, sha256 } from './browser-pilot-checks.mjs';
 import { protocol, summarizeReport } from './medium-browser-protocol.mjs';
-import { balanced } from './medium-browser-reference.mjs';
-
-const prior = 'c66c08e9dc3d026d3851b114831b97e39b3e89f3';
-const direct = 'e8426364a991e697d740defa70142343999598471797e44ee6c36e5c4058fe44';
-const profileHashes = {
-  cold: 'b427176b80f7c11e370e68b4d626db7ae8295673ec377c8d19e931ce4dd8caa1',
-  warm: 'e487ce4c5257f01284726d518bf25e7346186ed652205365c4bb217366f3dc63',
-};
+import { verifyCalibration } from './medium-browser-reference.mjs';
 const inRange = (n, limit) => Number.isFinite(n) && n >= 0 && n <= limit;
 
 // Recalculate the long-run metrics from observations, including live/disposed
@@ -35,20 +28,10 @@ export function verifyMediumBrowser(report, channel, fixtureSha256) {
   assert.ok(report.source.requested.some(path => path.endsWith('/analysisWorker.js')));
   assert.ok(isDigest(report.samples.sha256));
   assert.equal(report.processes.periodMs, settings.processSampleMs);
-  assert.equal(reference.candidate, prior);
-  assert.equal(reference.direct.parityHash, direct);
-  assert.equal(reference.reused, true);
-  assert.equal(reference.valid, true);
-  assert.equal(reference.direct.rawSha256, '86f00be11ee51dd4c2105b13a1766302d20670020df9f582aeafbf3e9c6fb7a5');
-  for (const [name, hash] of Object.entries(profileHashes)) {
-    const { step, factors } = reference.profiles[name];
-    assert.equal(step.parityHash, hash);
-    for (const flag of ['ok', 'static', 'audit', 'current', 'complete']) assert.equal(step[flag], true);
-    assert.equal(step.route.executedTarget, 'cpu');
-    assert.equal(step.route.precision, 'f64');
-    assert.equal(step.route.fallbackUsed, false);
-    assert.ok(balanced(factors) && (name === 'cold' ? factors.createdCount === 0 : factors.createdCount > 0));
-  }
+  verifyCalibration(reference, channel, environment.browserVersion, fixtureSha256);
+  const direct = reference.direct.parityHash;
+  const profileHashes = Object.fromEntries(Object.entries(reference.profiles)
+    .map(([name, profile]) => [name, profile.step.parityHash]));
   const scripts = ['', '-cdp', '-page', '-process', '-protocol', '-reference', '-source'];
   for (const suffix of scripts) {
     const file = 'medium-browser' + suffix + '.mjs';

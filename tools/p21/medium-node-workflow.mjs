@@ -5,7 +5,7 @@ import { sha256 } from './medium-node-source.mjs';
 export const caseIds = ['M-FIRST', 'M-DIRECT'];
 export const omittedTimings = ['durationMs', 'totalFactorizationMs', 'totalSolveMs', 'solveMs', 'totalMs'];
 
-function inspectCase(bridge, caseId, elasticPhysicalParityHash) {
+function inspectCase(bridge, caseId, elasticPhysicalParityHash, observe) {
   const entry = bridge.getAnalysisCaseResult(caseId);
   const payload = entry?.payload;
   if (!payload) throw Error('Missing published case: ' + caseId);
@@ -21,6 +21,8 @@ function inspectCase(bridge, caseId, elasticPhysicalParityHash) {
   // original entry. Both encodings and the numerical comparison are unchanged.
   const payloadSha256 = sha256(JSON.stringify(normalized,
     (key, value) => omittedTimings.includes(key) ? undefined : value));
+  // Only the independent cross-revision audit requests a physical projection.
+  observe?.(caseId, normalized);
   const run = payload.pDelta?.byCombo?.DW;
   return {
     caseId, status: entry.status, ok: entry.ok === true && payload.ok === true,
@@ -34,7 +36,7 @@ function inspectCase(bridge, caseId, elasticPhysicalParityHash) {
   };
 }
 
-export async function createMeasurement(base) {
+export async function createMeasurement(base, observe) {
   const load = path => import(new URL(path, base));
   const { createP21MediumFixture } = await load('tests/fixtures/p21-medium.js');
   const { installIndexEngineBridge } = await load('src/ui/indexBridge.js');
@@ -104,7 +106,7 @@ export async function createMeasurement(base) {
       const result = await bridge.runElasticWorkflow({ plan, requestId: 'M-' + index });
       row.elapsedMs = elapsed();
       if (!result.ok) throw Error('Workflow failed: ' + JSON.stringify(result.steps));
-      row.steps = caseIds.map(id => inspectCase(bridge, id, elasticPhysicalParityHash));
+      row.steps = caseIds.map(id => inspectCase(bridge, id, elasticPhysicalParityHash, observe));
       row.resultBytes = row.steps.reduce((sum, step) => sum + step.resultBytes, 0);
       return row;
     } finally {

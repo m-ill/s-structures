@@ -8,24 +8,24 @@ const MiB = 1024 ** 2;
 const cases = ['M-FIRST', 'M-DIRECT'];
 const cancellations = ['contract-ready', 'recovery-envelope-design-audit', 'elastic-result-hash'];
 const runner = {
-  'medium-node.mjs': '79c8a7409ea8b0d1f5871a560682e4aa60352b08d0989c94add44d5e346326ae',
-  'medium-node-source.mjs': '128e6a22ff95340721d815a4f8f41a1965191157cc124ec01c745a884074bde7',
-  'medium-node-workflow.mjs': '98d4650dd7047fa12f3e3a10ed3941f11a6999b2686091e9eac392473a705ff6',
+  'medium-node.mjs': '8861bde018653c664cc8f756ffa08b7e574de07e467cae1f2fab77252902f01d',
+  'medium-node-source.mjs': '0b93c35f216f79896d5a34b75dc2509f21b0d7e3e8e82f033587fd0692c63c86',
+  'medium-node-workflow.mjs': '05a622591536e74d619aa5a353599e1ad6ec013738888f0fa5a254893650bee5',
 };
 const reference = {
-  candidate: 'c66c08e9dc3d026d3851b114831b97e39b3e89f3',
+  candidate: '1fbb7f48b0c0981cb76b2fa072e369629bba9c05',
   omitted: {
     priorRun: ['model.analysisCases[*].lastRun.{at,resultKey,resultRef}'],
     timings: ['durationMs', 'totalFactorizationMs', 'totalSolveMs', 'solveMs', 'totalMs'],
   },
   payloadSha256: {
-    'M-FIRST': '9648dc99a523866ea49d7d3cea1413e209ccf78aea236618980f20268792d25b',
-    'M-DIRECT': '7765d1057772075732f8dfbd88437539165c6a841167fab44a12d91fb0017188',
+    'M-FIRST': '96e2e8eedae59bcffbb5f711a63e4851154b2cbf674fa1e7173e797a1a386e08',
+    'M-DIRECT': '77a0fc31d746cf3de53f8b6b3e6464f3334ce21373f6a5602b236837fb98a3c5',
   },
 };
 const parity = {
-  'M-FIRST': 'e487ce4c5257f01284726d518bf25e7346186ed652205365c4bb217366f3dc63',
-  'M-DIRECT': 'e8426364a991e697d740defa70142343999598471797e44ee6c36e5c4058fe44',
+  'M-FIRST': '855e38fcc8c13b66f44dab35aeda19af34d14f5b1e7cc1eb6bcb7890e8c8ce97',
+  'M-DIRECT': '762a025091f33201d4a6842220d800dbd7b28ba477c70edc40355f9c8b902bc3',
 };
 const checks = [
   'fixedNode', 'fixture', 'sampleCount', 'results', 'baselineParity', 'deterministic',
