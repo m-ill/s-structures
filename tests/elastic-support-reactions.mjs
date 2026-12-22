@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import { analyzeModel, createCantileverUdl, createCantileverTipLoad } from '../src/index.js';
 import {
-  createSparsePattern, executeProductionElastic, prepareAnalysisContracts, validateSparsePattern,
+  createCscFromTriplets, createElasticFactorSession, createSparsePattern, executeProductionElastic,
+  prepareAnalysisContracts, validateSparsePattern,
 } from '../src/compute/index.js';
+import { analyzeAll } from '../src/solver/linear3dFirstOrder.js';
+import { runSecondOrderPDelta } from '../src/solver/pdelta/secondOrder.js';
+import { createP21MediumFixture } from './fixtures/p21-medium.js';
 import { buildEquilibriumSummary } from '../src/solver/linear3dPost.js';
 import { buildConstraintSystem } from '../src/solver/domain/constraintSystem.js';
 import { grossReactionScales, recoverConstraintReactions } from '../src/solver/domain/constraintReactions.js';
@@ -344,5 +348,73 @@ input.residual[8] = 0.01;
 assert.equal(recoverConstraintReactions({ ...input, gross }).reason, 'REDUCED_REACTION_RECOVERY_RESIDUAL');
 gross[8] = Infinity;
 assert.equal(recoverConstraintReactions({ ...input, gross }).reason, 'REACTION_GROSS_SCALE_INVALID');
+
+// The medium Direct seed passes the global ICCG norm but fails the independent
+// transverse diaphragm balance. Solve the identical system once by sparse LDLT.
+const medium = createP21MediumFixture();
+const factors = medium.loadCombinations[0].factors;
+const residualReason = 'REDUCED_REACTION_RECOVERY_RESIDUAL';
+function solveMedium(options) {
+  const factorSession = createElasticFactorSession({
+    iccgThreshold: 256, iccgTolerance: 1e-10, trueResidualTolerance: 1e-8, ...options,
+  });
+  try {
+    return analyzeAll(medium, factors, { factorSession, factorGroupKey: 'medium' });
+  } finally {
+    assert.equal(factorSession.dispose().backend.allocationBalanced, true);
+  }
+}
+const direct = runSecondOrderPDelta(medium, factors);
+assert.equal(direct.converged, true, direct.reason);
+assert.equal(direct.result.recovery.elementNodeClosure.qualified, true);
+assert.equal(direct.result.summary.equilibriumStatus, 'PASS');
+[-100, 0, 10000].forEach((v, i) => close(direct.result.summary.totalReaction[i], v));
+const seed = direct.linear;
+assert.deepEqual(seed.solver.executionMethods, ['scaled-sparse-ldlt']);
+assert.equal(seed.solver.sparse.fallbackCount, 1);
+assert.deepEqual(seed.solver.sparse.fallbackReasons, [residualReason]);
+assert.ok(seed.solver.sparse.residualAudits[0].trueRelativeResidual <= 1e-8);
+const reference = solveMedium({ iccgThreshold: 10000 });
+assert.equal(reference.ok, true);
+assert.equal(reference.solver.sparse.fallbackCount, 0);
+for (const key of ['disp', 'reactions', 'memberResults', 'constraintActions']) {
+  assert.deepEqual(seed[key], reference[key], key);
+}
+for (const [options, reason, attempted] of [
+  [{ fallback: 'none' }, residualReason, false],
+  [{ maxBytes: 1 }, 'MEMORY_BUDGET_EXCEEDED', true],
+]) {
+  const denied = solveMedium(options);
+  assert.equal(denied.ok, false);
+  const failure = denied.failedComponents[0];
+  assert.equal(failure.reason, reason);
+  assert.equal(failure.solver.sparse.fallback, attempted);
+  assert.equal(failure.solver.sparse.fallbackSucceeded, false);
+  assert.equal(failure.solver.sparse.denseConversionCount, 0);
+  if (attempted) assert.equal(failure.solver.sparse.fallbackReason, residualReason);
+}
+
+// Neither an invalid recovery nor a second failed balance can yield a solution.
+for (const [reason, attempts] of [['NONFINITE_REACTION_COMPONENT', 0], [residualReason, 1]]) {
+  const session = createElasticFactorSession({ iccgThreshold: 1 });
+  let checks = 0;
+  const result = session.solve(createCscFromTriplets(2, 2, [[0, 0, 2], [1, 1, 4]]), [2, 8], {
+    groupKey: 'balance', componentKey: 'test',
+    auditConstraintResidual(x) {
+      checks += 1;
+      close(x[0], 1);
+      close(x[1], 2);
+      return { ok: false, reason };
+    },
+  });
+  const { backend } = session.dispose();
+  assert.equal(result.ok, false);
+  assert.equal(result.x, null);
+  assert.equal(result.reason, reason);
+  assert.equal(checks, 1 + attempts);
+  assert.equal(backend.spdPolicy.fallbackCount, attempts);
+  assert.equal(backend.spdPolicy.fallbackSuccessCount, 0);
+  assert.equal(backend.allocationBalanced, true);
+}
 
 console.log('PASS support reactions and independent constraint closure for linear and Direct CPU analyses');

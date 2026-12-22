@@ -20,6 +20,7 @@ const FALLBACK_REASONS = Object.freeze(new Set([
   'ICCG_NON_POSITIVE_CURVATURE',
   'ICCG_NOT_CONVERGED',
   'SPD_TRUE_RESIDUAL_EXCEEDED',
+  'REDUCED_REACTION_RECOVERY_RESIDUAL',
 ]));
 
 /**
@@ -131,15 +132,23 @@ export function createSpdSolvePolicy(options = {}) {
       return { ...audit, componentwiseBackwardError: componentwise,
         acceptedBy: componentwise <= limit ? 'componentwise-roundoff' : null };
     }
+    function qualifyCandidate(candidate, x, residual) {
+      if (!candidate.ok) return candidate;
+      if (!residual.acceptedBy) return { ...candidate, ok: false, reason: 'SPD_TRUE_RESIDUAL_EXCEEDED' };
+      // Global norms can hide imbalance along an unloaded constraint. Check
+      // both the iterate and any sparse-direct retry on the original loads.
+      if (row.mode !== 'direct' && solveOptions.auditConstraintResidual) {
+        const audit = solveOptions.auditConstraintResidual(x);
+        if (audit?.ok === false) return { ...candidate, ok: false, reason: audit.reason };
+      }
+      return candidate;
+    }
     let raw = solveCurrent(row, scaledRhs, { ...solveOptions, tolerance });
     let fallbackReason = null;
     let fallbackAttempted = row.initialFailureReason != null;
-    let fallbackSucceeded = row.initialFailureReason != null && row.mode === 'direct-fallback';
     let solution = raw.ok ? unscaleSolution(raw.x, row.scale) : null;
     let trueResidual = solution ? auditSolution(solution) : null;
-    if (raw.ok && !trueResidual.acceptedBy) {
-      raw = { ...raw, ok: false, reason: 'SPD_TRUE_RESIDUAL_EXCEEDED' };
-    }
+    raw = qualifyCandidate(raw, solution, trueResidual);
     if (!raw.ok && priorMode === 'iccg' && canFallback(raw.reason, row.fallbackPolicy)) {
       fallbackReason = raw.reason;
       fallbackAttempted = true;
@@ -149,14 +158,14 @@ export function createSpdSolvePolicy(options = {}) {
         raw = solveCurrent(row, scaledRhs, solveOptions);
         solution = raw.ok ? unscaleSolution(raw.x, row.scale) : null;
         trueResidual = solution ? auditSolution(solution) : null;
-        fallbackSucceeded = raw.ok && Boolean(trueResidual.acceptedBy);
-        if (raw.ok && !fallbackSucceeded) raw = { ...raw, ok: false, reason: 'SPD_TRUE_RESIDUAL_EXCEEDED' };
+        raw = qualifyCandidate(raw, solution, trueResidual);
       } else {
         raw = prepared;
       }
     }
     row.solveCount += 1;
     solveCount += 1;
+    const fallbackSucceeded = fallbackAttempted && raw.ok && Boolean(trueResidual?.acceptedBy);
     if (fallbackAttempted) fallbackCount += 1;
     if (fallbackSucceeded) fallbackSuccessCount += 1;
     const ok = raw.ok === true && solution != null && Boolean(trueResidual?.acceptedBy);

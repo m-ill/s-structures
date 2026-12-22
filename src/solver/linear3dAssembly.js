@@ -425,6 +425,7 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
   let Kff = null;
   let Ff = [];
   let assemblyTelemetry = null;
+  let checkedForces = null;
   if (free.length) {
     Kff = sparseDecision.useSparse
       ? extractCscSubmatrix(Ks, free, free)
@@ -462,6 +463,7 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
         ...ctx,
         criteriaModel,
         labels: free.map((index) => dofLabels[index] || `dof:${index}`),
+        auditConstraintResidual: reduced ? auditConstraintResidual : undefined,
       });
       df = solve.x || [];
       if (!solve.ok) {
@@ -539,8 +541,7 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
 
   return finishSolvedComponent(solve);
 
-  function finishSolvedComponent(solved) {
-    const solvedDf = solved?.x || [];
+  function expandSolution(solvedDf) {
     const Q = prescribed.values.slice();
     free.forEach((globalIndex, i) => {
       Q[globalIndex] = solvedDf[i];
@@ -548,6 +549,46 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
     const D = reduced?.constraintContract
       ? expandConstraintDisplacements(reduced.constraintContract, Q)
       : reduced ? expandReducedDisplacements(Q, reduced.map) : Q;
+    return { Q, D };
+  }
+
+  function recoverSolutionForces(D) {
+    const internalForces = matrixMatVec(K, D);
+    const reactionRecovery = reduced ? recoverConstraintReactions({
+      nodes,
+      residual: internalForces.map((value, i) => value - F[i]),
+      gross: grossReactionScales(K, D, F),
+      fixedDofs: restrainedDofs,
+      constraint: reduced.constraintContract,
+      rigidDiaphragms: diaphragmGroups,
+    }) : null;
+    return { internalForces, reactionRecovery };
+  }
+
+  function displacementFailure(D) {
+    for (let i = 0; i < ndof; i += 1) {
+      const limit = i % 6 < 3 ? 1e4 : 50;
+      if (!Number.isFinite(D[i])) {
+        return dofFailure('NONFINITE_DISPLACEMENT', nodes, i, D[i], 'Solved displacement is not finite.');
+      }
+      if (Math.abs(D[i]) > limit) {
+        return dofFailure('UNBOUNDED_DISPLACEMENT', nodes, i, D[i], `Solved displacement exceeds ${limit}.`);
+      }
+    }
+    return null;
+  }
+
+  function auditConstraintResidual(x) {
+    const { D } = expandSolution(x);
+    // Keep invalid displacements on the normal DOF failure path.
+    if (displacementFailure(D)) return;
+    const forces = recoverSolutionForces(D);
+    if (forces.reactionRecovery?.ok) checkedForces = { D, ...forces };
+    return forces.reactionRecovery;
+  }
+
+  function finishSolvedComponent(solved) {
+    const { Q, D } = expandSolution(solved?.x || []);
     const solver = buildSolverDiagnostics(
       Ks,
       Fs,
@@ -579,31 +620,18 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
       ...solver.partialFixity.warnings,
     ];
 
-    for (let i = 0; i < ndof; i += 1) {
-      const limit = i % 6 < 3 ? 1e4 : 50;
-      if (!Number.isFinite(D[i])) {
-        return dofFailure('NONFINITE_DISPLACEMENT', nodes, i, D[i], 'Solved displacement is not finite.');
-      }
-      if (Math.abs(D[i]) > limit) {
-        return dofFailure('UNBOUNDED_DISPLACEMENT', nodes, i, D[i], `Solved displacement exceeds ${limit}.`);
-      }
-    }
+    const invalid = displacementFailure(D);
+    if (invalid) return invalid;
 
     const disp = {};
     nodes.forEach((node, i) => {
       disp[node.id] = D.slice(i * 6, i * 6 + 6);
     });
 
-    const internalForces = matrixMatVec(K, D);
-    const reactionRecovery = reduced ? recoverConstraintReactions({
-      nodes,
-      residual: internalForces.map((value, i) => value - F[i]),
-      gross: grossReactionScales(K, D, F),
-      fixedDofs: restrainedDofs,
-      constraint: reduced.constraintContract,
-      rigidDiaphragms: diaphragmGroups,
-    }) : null;
-    if (reactionRecovery?.ok === false) return reactionRecovery;
+    // A direct retry or replay must qualify its own displacements.
+    const { internalForces, reactionRecovery } = checkedForces && D.every((v, i) => v === checkedForces.D[i])
+      ? checkedForces : recoverSolutionForces(D);
+    if (reactionRecovery?.ok === false) return { ...reactionRecovery, solver };
     solver.constraintForces = reactionRecovery
       ? { applied: true, method: 'separated-support-and-constraint-actions', ...reactionRecovery.constraintActions }
       : { applied: false, method: 'not-applicable', rows: [] };
@@ -822,6 +850,7 @@ function solveElasticSystem(Kff, Ff, ctx) {
     componentKey: ctx.componentKey,
     matrixClass: 'spd',
     auditDirectRoundoff: true,
+    auditConstraintResidual: ctx.auditConstraintResidual,
     signal: ctx.signal,
   });
   const x = result.x ? Array.from(result.x) : null;
@@ -1466,6 +1495,7 @@ export function buildSolverDiagnostics(
       method: solveDiagnostics?.method || null,
       sparseAttempted: !!solveDiagnostics?.sparseAttempted,
       fallback: !!solveDiagnostics?.fallback,
+      ...(solveDiagnostics?.fallbackReason && { fallbackReason: solveDiagnostics.fallbackReason }),
       fallbackSucceeded: !!solveDiagnostics?.fallbackSucceeded,
       inputStorage: solveDiagnostics?.inputStorage || null,
       matrixStorage: solveDiagnostics?.matrixStorage || null,
@@ -1512,6 +1542,7 @@ export function summarizeSolverDiagnostics(components) {
     };
   }
   const executionMethods = [...new Set(finite.map((item) => item.sparse?.method).filter(Boolean))].sort();
+  const fallbackReasons = [...new Set(finite.map((item) => item.sparse?.fallbackReason).filter(Boolean))].sort();
   const residualAudits = finite.map((item) => item.sparse?.trueResidual).filter(Boolean);
   return {
     type: 'linear_static_3d_frame',
@@ -1535,6 +1566,7 @@ export function summarizeSolverDiagnostics(components) {
       sparseAttemptedCount: finite.filter((item) => item.sparse?.sparseAttempted).length,
       ...(residualAudits.length && { residualAudits }),
       fallbackCount: finite.filter((item) => item.sparse?.fallback).length,
+      ...(fallbackReasons.length && { fallbackReasons }),
       maxFillInRatio: Math.max(0, ...finite.map((item) => Number(item.sparse?.fillInRatio) || 0)),
       totalFactorizationMs: finite.reduce((sum, item) => sum + (Number(item.sparse?.factorizationMs) || 0), 0),
       totalSolveMs: finite.reduce((sum, item) => sum + (Number(item.sparse?.solveMs) || 0), 0),
