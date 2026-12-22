@@ -2,15 +2,15 @@
 
 ## 브라우저 연결 도구 (2026-12-22)
 
-브라우저에 등록한 도구 4개로 카탈로그의 기능 100개를 조회할 수 있습니다. Phase 21에서 저장·복원 작업 시작과 진행 조회 기능을 추가했습니다. 처음에는 `get_agent_start_context`의 명세를 읽고 호출해 작업 절차·현재 입력·도구 선택·공통 보고서 계약을 확인합니다. 자세한 변경과 제한은 [보고서·에이전트 일관성](ux/REPORT_AGENT_PORTABILITY_20260915.md)을 참고합니다.
+브라우저에 등록한 도구 4개로 카탈로그의 기능 100개를 조회할 수 있습니다. Phase 21에서 저장·복원 작업 시작과 진행 조회 기능을 추가했습니다. 처음에는 `get_agent_start_context`의 명세를 읽고 호출해 작업 절차·현재 입력·도구 선택·공통 보고서 계약을 확인합니다. 자세한 변경과 제한은 [보고서·에이전트 일관성 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/ux/REPORT_AGENT_PORTABILITY_20260915.md)을 참고합니다.
 
 브라우저에는 `list_sstructures_tools`, `describe_sstructures_tool`, `read_sstructures_tool`, `execute_sstructures_tool` 4개만 등록합니다. 전체 기능은 검색·페이지 조회로 탐색하고 명세를 읽은 뒤 `invokeWith`에 표시된 도구에 `{name, arguments}`를 전달합니다. 아래 문서의 기존 기능 이름은 `name` 값이며 기능 삭제나 API 변경을 뜻하지 않습니다. 입력 해시·미리보기·승인·세션 검증은 그대로 적용됩니다.
 
 예: `describe_sstructures_tool({name:"get_project_context"})` 조회 후 `read_sstructures_tool({name:"get_project_context",arguments:{}})` 호출. 등록 요청 완료와 실제 에이전트 응답 확인은 구분합니다. 설정 한도 오류가 남아 있으면 작업을 저장한 뒤 수정된 페이지를 새로 열고 브라우저 도구 목록을 다시 조회합니다.
 
-과거 Phase20 배포는 **36개 도구**를 제공했다. [배포 소스·검증 기록](archive/phase20/PAGES_DEPLOYMENT.md)을 확인한다. [M5~M10 지원 범위](archive/phase19/M5_M10_CANDIDATE.md) · [개발 PR](https://github.com/m-ill/s-structures/pull/3). 아래 M4 기록은 이전 단계의 검증 이력이다.
+과거 Phase20 배포는 **36개 도구**를 제공했다. [배포 소스·검증 기록 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase20/PAGES_DEPLOYMENT.md)을 확인한다. [M5~M10 지원 범위 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase19/M5_M10_CANDIDATE.md) · [개발 PR](https://github.com/m-ill/s-structures/pull/3). 아래 M4 기록은 이전 단계의 검증 이력이다.
 
-2026-09-07 로컬 M4는 기존 9개에 18개를 추가한 총 27개 도구를 제공한다. 입력 preview/apply, 탄성 workflow, 설계 검토, 보고서 artifact, 화면 전환을 M2·M3 공통 서비스에 연결했다. 직접 모델러와 같은 출처 app 호스트에서 실제 Site tools를 검증했다. [M4 계약·사용법](archive/phase19/M4_CONTRACT.md) · [39개 고정 회귀와 브라우저 증거](../verification/evidence/phase19/m4/README.md). 이 문단은 M4 당시 기록이며, 후속 Phase19·20은 main/Pages에 반영했다.
+2026-09-07 로컬 M4는 기존 9개에 18개를 추가한 총 27개 도구를 제공한다. 입력 preview/apply, 탄성 workflow, 설계 검토, 보고서 artifact, 화면 전환을 M2·M3 공통 서비스에 연결했다. 직접 모델러와 같은 출처 app 호스트에서 실제 Site tools를 검증했다. [M4 계약·사용법 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase19/M4_CONTRACT.md) · [39개 고정 회귀와 브라우저 증거 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/verification/evidence/phase19/m4/README.md). 이 문단은 M4 당시 기록이며, 후속 Phase19·20은 main/Pages에 반영했다.
 
 ## 탄성해석 조회와 계산서
 
@@ -59,12 +59,12 @@ Node.js 24에서 `node server/main.mjs 5173` 실행 후 지원 브라우저로 `
 
 ## Phase 19 비선형 개발 후보
 
-Phase 19 개발 당시에는 36개 도구를 제공했다. 기존 27개 탄성 workflow에 비선형 케이스·힌지 preview/apply·페이지 조회·이력·실패 진단·pause/resume 9개를 추가했다. 공통 분석 도구로 production Pushover/NLTH를 실행한다. [호출 순서·지원 범위·잔여 자격](archive/phase19/M5_M10_CANDIDATE.md)을 확인한다. 성공한 비선형 결과도 candidate이며 최종설계 전달은 차단된다.
+Phase 19 개발 당시에는 36개 도구를 제공했다. 기존 27개 탄성 workflow에 비선형 케이스·힌지 preview/apply·페이지 조회·이력·실패 진단·pause/resume 9개를 추가했다. 공통 분석 도구로 production Pushover/NLTH를 실행한다. [호출 순서·지원 범위·잔여 자격 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase19/M5_M10_CANDIDATE.md)을 확인한다. 성공한 비선형 결과도 candidate이며 최종설계 전달은 차단된다.
 
 
 ## Phase 21 저장·복원과 원본 단위
 
-현재 도구는 브라우저의 `list_sstructures_tools`에서 조회한다. 이전 단계의 도구 개수는 해당 시점 기록이다. 아래 절차는 [Phase 21 검증 기록](releases/PHASE21_VALIDATION.md)의 대용량 모델에도 적용한다.
+현재 도구는 브라우저의 `list_sstructures_tools`에서 조회한다. 이전 단계의 도구 개수는 해당 시점 기록이다. 아래 절차는 [Phase 21 검증 기록 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/releases/PHASE21_VALIDATION.md)의 대용량 모델에도 적용한다.
 
 1. `start_workflow_checkpoint({operation: "save", projectId, requestId})`를 호출해 작업 핸들을 받는다. 같은 문서에서 동일한 요청을 재전송하면 기존 핸들을 돌려준다. 같은 requestId로 다른 요청을 보낼 수 없다.
 2. `get_workflow_checkpoint_job({handle})`으로 상태를 조회한다. `running`이면 편집하거나 문서를 닫지 않는다. `completed`, `result.ok`, `result.durable`을 확인하고 SHA-256과 바이트 길이를 기록한다. `failed`이면 `result.code`를 확인하고 기존 저장본부터 검사한다.
@@ -79,8 +79,8 @@ Phase 19 개발 당시에는 36개 도구를 제공했다. 기존 27개 탄성 w
 
 ## Phase22 로컬 개발 변경
 
-43개 도구. workflow 완료 job도 공통 상태/부분 조회에 연결한다. 복원 결과는 `open_analysis_result`로 새 읽기 전용 ID를 얻는다. `get_runtime_resources({includeAggregate:true})`는 선택적인 메모리 진단, `export_report_pdf({handle,requestId})`는 예비 기록 PDF 자동 다운로드다. 최종 설계 자격·배포 완료를 의미하지 않는다. [계획 및 코드 상태](archive/phase22/STATUS.md) 참고.
+43개 도구. workflow 완료 job도 공통 상태/부분 조회에 연결한다. 복원 결과는 `open_analysis_result`로 새 읽기 전용 ID를 얻는다. `get_runtime_resources({includeAggregate:true})`는 선택적인 메모리 진단, `export_report_pdf({handle,requestId})`는 예비 기록 PDF 자동 다운로드다. 최종 설계 자격·배포 완료를 의미하지 않는다. [계획 및 코드 상태 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase22/STATUS.md) 참고.
 
 ## Phase23 GPU 강체 다이어프램 후보
 
-프레임·강체 다이어프램 static 모델의 기능 조회는 지원 환경에서 GPU 검토용을 제공한다. 기존 computeTarget gpu로 1차 탄성·Direct P-delta를 실행하며 결과에 실제 GPU 경로와 preliminary/designBlocked 자격을 보존한다. Auto는 CPU다. 상세 범위는 [Phase23](archive/phase23/README.md)를 참조한다.
+프레임·강체 다이어프램 static 모델의 기능 조회는 지원 환경에서 GPU 검토용을 제공한다. 기존 computeTarget gpu로 1차 탄성·Direct P-delta를 실행하며 결과에 실제 GPU 경로와 preliminary/designBlocked 자격을 보존한다. Auto는 CPU다. 상세 범위는 [Phase23 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase23/README.md)를 참조한다.

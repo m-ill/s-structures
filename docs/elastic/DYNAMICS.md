@@ -148,7 +148,7 @@ node tools/elastic/verify-nonlinear-memo.mjs <설치된-Playwright-index.mjs> <�
 ```
 
 - 동적 검증은 외팔보, 탄성 스프링, 연속 MPC, 편심 구속 강체 바닥, 회전 해제와 반강접, 축력재, 탄성 링크 손계산을 포함한다. 공개 기록에서 복원한 Phase 21 3층 모델은 27모드와 직접적분을 세 방향·두 감쇠 형식으로 비교했다. 이전 입력 파일과의 동일성을 뜻하지 않는다.
-- 보관된 [OpenSees 3.8.0 결과](../../verification/opensees/results.json)로 SR1·SR2·SR2b의 28개 값과 SB1·SB10·SB7·SB9·PD1의 정적 21개 값을 현재 솔버에 대조한다. 별도 외부 해석 실행은 없다. PD1의 인장 상태는 기하강성 정식화 차이가 있어 폐형해와 4단계 요소 세분화로도 검증한다.
+- 보관된 [OpenSees 3.8.0 결과 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/verification/opensees/results.json)로 SR1·SR2·SR2b의 28개 값과 SB1·SB10·SB7·SB9·PD1의 정적 21개 값을 현재 솔버에 대조한다. 별도 외부 해석 실행은 없다. PD1의 인장 상태는 기하강성 정식화 차이가 있어 폐형해와 4단계 요소 세분화로도 검증한다.
 - 환경변수 `SSTRUCTURES_OPENSEES_PLATES=1`에서 정적 시험은 SB5·SB6 16분할 14개 조건의 처짐과 계수를 추가 비교한다. 고해상도 판의 나머지 28개 망은 메모리 부담으로 기본 회귀에서 제외했다. SB2·SB3은 요소 정식화와 응력 추출 조건의 대응이 필요하며 소성 SP1·SH1은 선형 정적 범위 밖이다.
 
 ## 별도 비선형 화면 검증

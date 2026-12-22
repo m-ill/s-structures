@@ -25,10 +25,14 @@ const archiveFiles = new Set([
 
 function renderGuide(source, file, guideIds) {
   return renderMarkdown(source).replace(/<a href="([^"]+\.md)">([^\n]*?)<\/a>/g, (html, href, label) => {
-    const dest = posix.join(posix.dirname(file), href.replace(/^#/, ''));
+    const dest = href.startsWith(archiveUrl)
+      ? href.slice(archiveUrl.length)
+      : posix.join(posix.dirname(file), href.replace(/^#/, ''));
     if (guideIds.has(dest)) return `<a href="#${escapeHtml(guideIds.get(dest))}">${label}</a>`;
     if (!archiveFiles.has(dest)) return html;
-    return `<a href="${archiveUrl}${dest}" target="_blank" rel="noopener noreferrer">${label} (GitHub 외부 링크 ↗)</a>`;
+    const note = ' (GitHub 외부 링크 ↗)';
+    const title = label.endsWith(note) ? label : label + note;
+    return `<a href="${archiveUrl}${dest}" target="_blank" rel="noopener noreferrer">${title}</a>`;
   });
 }
 

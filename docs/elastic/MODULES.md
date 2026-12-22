@@ -27,7 +27,7 @@ node tools/elastic/audit-modules.mjs --probe-ui --strict --json
 | `agentHarness/branchSession.js`, `goalLoop.js`, `zip.js` | 작업 도구와 에이전트 패키지 시험에서 파일 구조와 내용을 검증한다. |
 | `compute/governance/`, `compute/product/designFeedbackPaths.js` | 계산 경로의 이력과 구버전 호환 정책, 설계 피드백 검증에 쓰인다. |
 | `platform/`의 설명서 생성 코드, `report/phase11/`의 검증·출시 점검 | 안내 페이지와 출시 전 확인 자료를 만든다. |
-| `design/rc/`의 슬래브·벽 4개, `loads/`의 내진계수 3개 | 독립된 시험과 [Phase 29 구현 기록](../phase29/IMPLEMENTATION_STATUS.md)이 있다. 현재 화면에서 실제 설계 결과까지 전달되는지는 해당 기능별로 확인해야 한다. |
+| `design/rc/`의 슬래브·벽 4개, `loads/`의 내진계수 3개 | 독립된 시험과 [Phase 29 구현 기록 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/phase29/IMPLEMENTATION_STATUS.md)이 있다. 현재 화면에서 실제 설계 결과까지 전달되는지는 해당 기능별로 확인해야 한다. |
 | `nonlinear/equilibrium/typedSparse.js`, `report/phase24/barFabrication.js` | 이전 가져오기 경로를 유지하며 현재 계산 모듈을 다시 내보낸다. |
 | `viewer/viewerCore.js` | 카메라와 투영 수학 시험, Phase 3 구현 기록에서 사용한다. |
 

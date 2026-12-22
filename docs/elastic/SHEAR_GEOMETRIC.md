@@ -66,7 +66,7 @@ $$
 
 ## 검산과 재현
 
-`node --test tests/elastic-shear-geometric.mjs`로 [검산 코드](../../tests/elastic-shear-geometric.mjs)를 실행한다. 형상함수 미분의 3점 Gauss 적분, 두 휨축의 회전 부호, 압축·인장, 전단변형이 작거나 큰 극한, 회전스프링과 핀, 강체팔, 구속변위, 수렴 실패, 기존 계산 경로를 확인한다.
+전체 소스 저장소에서 `node --test tests/elastic-shear-geometric.mjs`로 검산 코드를 실행한다. 이 시험 파일은 실행 ZIP에 포함되지 않는다. 형상함수 미분의 3점 Gauss 적분, 두 휨축의 회전 부호, 압축·인장, 전단변형이 작거나 큰 극한, 회전스프링과 핀, 강체팔, 구속변위, 수렴 실패, 기존 계산 경로를 확인한다.
 
 전단을 고려한 기둥의 임계하중에는 [Engesser 식을 설명하는 SSRC 논문](https://files.ssrcweb.org/proceedings/2016/strong-axis-flexural-buckling-of-cellular-and-castellated-members.pdf#page=3)의 전단강성 보정과 같은 관계를 쓴다. 단부 조건에 따른 파수와 아래 수치는 이 문서의 에너지식에서 구했다.
 
@@ -89,7 +89,7 @@ $$
 | 32 | 31.908005 | 2,046.646399 |
 | 연속체 | 31.908379 | 2,046.588257 |
 
-[복원 3층 입력](../../tools/p21/browser-pilot-input.mjs)의 RC 기둥 `rcsq400`과 보 `rc3050`은 모두 $A_y=A_z=5A/6$이다. 두 단면의 유효 전단면적은 각각 약 0.133333 m²와 0.125 m²이며 39개 부재의 입력과 조립을 검사한다. 복원 모델은 이전 원본과의 일치 여부를 입증하지 않는다.
+[복원 3층 입력 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/tools/p21/browser-pilot-input.mjs)의 RC 기둥 `rcsq400`과 보 `rc3050`은 모두 $A_y=A_z=5A/6$이다. 두 단면의 유효 전단면적은 각각 약 0.133333 m²와 0.125 m²이며 39개 부재의 입력과 조립을 검사한다. 복원 모델은 이전 원본과의 일치 여부를 입증하지 않는다.
 
 ## 기록 확인
 

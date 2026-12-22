@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { posix, resolve } from 'node:path';
 import {
   GUIDE_GROUPS, GUIDE_PAGES_VERSION, findGuidePage, guidePageIdFromManualPage,
   listGuidePages, validateGuidePages,
@@ -80,7 +80,7 @@ for (const [, href, attrs, label] of helpHtml.matchAll(/<a\b[^>]*?href="([^"]+)"
   assert.ok(existsSync(resolve(match[1])), `Missing archived source ${match[1]}`);
   assert.match(attrs, /target="_blank"/);
   assert.match(attrs, /rel="noopener noreferrer"/);
-  assert.match(label, /GitHub 외부 링크/);
+  assert.equal(label.match(/GitHub 외부 링크/g)?.length, 1);
 }
 assert.equal(archiveFiles.size, 7, 'All seven archived Phase 19 sources must be linked');
 assert.match(helpHtml, /href="\.\/index\.html">모델링</);
@@ -114,6 +114,33 @@ assert.match(startTemplate.slice(0, 8000), /<table>/, 'guide page tables must be
 // 기능→안내서 상호 링크가 같은 문서 해시로 연결되는지
 const dxfTemplate = helpHtml.slice(helpHtml.indexOf('data-help-page="dxf-import"'));
 assert.match(dxfTemplate.slice(0, 6000), /href="#04-import-drawings"/, 'feature article must deep-link its guide page');
+
+// Raw manuals ship alongside help.html. A path available only in the
+// source tree must not become a broken relative link in the offline ZIP.
+const manualRoots = ['docs/elastic', 'docs/user-manual'];
+const manuals = ['docs/WEBMCP.md', ...manualRoots.flatMap(dir =>
+  readdirSync(dir, {recursive:true}).filter(name => name.endsWith('.md'))
+    .map(name => dir + '/' + name.replaceAll('\\', '/')))];
+const packedDirectories = [...manualRoots, 'src', 'server', 'assets/fonts/danb', 'assets/fonts/phase24'];
+const packedFiles = new Set(['docs/WEBMCP.md', 'index.html', 'app.html', 'm3.html', 'help.html',
+  'manual.html', 'guide.html', 'README.md', 'LICENSE.txt', 'package.json', 'tools/backup-data.mjs',
+  'tools/restore-data.mjs', 'tools/migrate-state.mjs', ...JSON.parse(readFileSync('package.json', 'utf8')).agentRuntimeFiles]);
+for (const file of manuals) {
+  const source = readFileSync(file, 'utf8');
+  for (const [, label, href] of source.matchAll(/\[([^\]\n]+)\]\(([^)\s]+)\)/g)) {
+    if (href.startsWith('#')) continue;
+    if (/^https?:\/\//.test(href)) {
+      if (/^https:\/\/github\.com\/m-ill\/s-structures\/blob\/[a-f0-9]{40}\//.test(href)) {
+        assert.equal(label.match(/GitHub 외부 링크/g)?.length, 1, file + ' ' + href);
+      }
+      continue;
+    }
+    const dest = posix.normalize(posix.join(posix.dirname(file), href.split('#')[0])).replace(/\/$/, '');
+    assert.ok(packedFiles.has(dest) || packedDirectories.some(dir =>
+      dest === dir || dest.startsWith(dir + '/')), file + ' links outside the runtime to ' + href);
+    assert.ok(existsSync(resolve(dest)), file + ' links to a missing file ' + href);
+  }
+}
 
 // 6. 리다이렉트 스텁과 앱 헤더 배선
 assert.match(artifacts.redirectHtml, /location\.replace\('\.\/help\.html' \+ location\.hash\)/);
