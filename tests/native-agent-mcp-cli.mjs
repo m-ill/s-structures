@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
+import { fork, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createCantileverTipLoad } from '../src/examples/verification.js';
 import { stableHash } from '../src/core/stableHash.js';
 
@@ -34,6 +34,134 @@ function checkContent(result, success = true) {
   assert.equal(result.structuredContent.ok, success);
   assert.deepEqual(result.content, [{ type: 'text', text: JSON.stringify(result.structuredContent) }]);
   return result.structuredContent;
+}
+
+async function checkComputeIsolation() {
+  // Preload only the test host. The real server has no configurable child path,
+  // retry switch or fault injector. Each mock runs over an actual private IPC pipe.
+  const scenarios = {
+    start: 'COMPUTE_START_FAILED', send: 'COMPUTE_IPC_FAILED', timeout: 'COMPUTE_TIMEOUT',
+    disconnect: 'COMPUTE_IPC_FAILED', empty: 'COMPUTE_MISSING_RESULT', partial: 'COMPUTE_INVALID_RESULT',
+    duplicate: 'COMPUTE_DUPLICATE_RESULT', earlyCrash: 'COMPUTE_EXIT_FAILED',
+    lateCrash: 'COMPUTE_EXIT_FAILED', healthy: null,
+  };
+  const mock = join(dir, 'mock-compute.mjs');
+  writeFileSync(mock, `
+    import assert from 'node:assert/strict';
+    import cp from 'node:child_process';
+    import { once } from 'node:events';
+    import { writeFileSync } from 'node:fs';
+    import { syncBuiltinESMExports } from 'node:module';
+    if (!process.send) {
+      const fork = cp.fork;
+      const queue = process.env.MCP_HOST_ONLY === 'shutdown' ? ['shutdown'] : ${JSON.stringify(Object.keys(scenarios))};
+      cp.fork = (path, args, opt) => {
+        assert.equal(path, process.argv[1]);
+        assert.deepEqual(args, ['--compute-once']);
+        assert.equal(opt.execPath, process.execPath);
+        assert.deepEqual(opt.execArgv, []);
+        assert.equal(opt.shell, false);
+        assert.equal(opt.windowsHide, true);
+        assert.deepEqual(opt.stdio, ['ignore', 'ignore', 'ignore', 'ipc']);
+        assert.equal(opt.env.MCP_HOST_ONLY, undefined);
+        const mode = queue.shift();
+        assert.ok(mode, 'unexpected retry');
+        if (mode === 'start') throw new Error('simulated start failure');
+        const child = fork(new URL(import.meta.url), [mode], opt);
+        if (mode === 'send') child.send = (_, done) => {
+          child.disconnect();
+          done(new Error('simulated IPC failure'));
+        };
+        if (mode === 'timeout') {
+          const original = globalThis.setTimeout;
+          globalThis.setTimeout = (callback, delay) => {
+            globalThis.setTimeout = original;
+            assert.equal(delay, 15 * 60_000);
+            return original(callback, 250);
+          };
+        }
+        if (mode === 'shutdown') {
+          const kill = child.kill.bind(child);
+          child.kill = signal => {
+            if (kill(signal)) writeFileSync(new URL('./stopped', import.meta.url), signal);
+          };
+          child.once('spawn', () => process.exit(41));
+        }
+        return child;
+      };
+      syncBuiltinESMExports();
+      process.on('exit', () => assert.equal(queue.length, 0));
+    } else {
+      const mode = process.argv[2];
+      const [packet] = await once(process, 'message');
+      assert.deepEqual(packet, { name: 'sstructures_run_elastic', args: {model: {mode}} });
+      assert.equal(process.env.MCP_HOST_ONLY, undefined);
+      process.stdout.write('must never appear on MCP stdout');
+      if (mode === 'timeout' || mode === 'disconnect') {
+        if (mode === 'disconnect') process.disconnect();
+        setInterval(() => {}, 1000);
+      } else {
+        const value = {ok: true, mode, modelHash: 'model', resultHash: 'result'};
+        if (mode !== 'partial') value.combinations = [];
+        const send = () => new Promise(done => process.send({ name: packet.name, value }, done));
+        if (mode !== 'empty' && mode !== 'earlyCrash') await send();
+        if (mode === 'duplicate') await send();
+        if (mode === 'earlyCrash' || mode === 'lateCrash') process.exitCode = 17;
+        process.disconnect();
+      }
+    }
+  `);
+  const run = (modes, flag) => {
+    const input = modes.flatMap(mode => [
+      request(mode, 'tools/call', { ...call('sstructures_run_elastic', {model: {mode}}), _meta: {private: true} }),
+      request(mode + '-ping', 'ping'),
+    ]).map(item => JSON.stringify(item) + '\n').join('');
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(mock).href, server], {
+      input, encoding: 'utf8', timeout: 15000, env: { ...process.env, MCP_HOST_ONLY: flag },
+    });
+    assert.ifError(result.error);
+    return result;
+  };
+  const result = run(Object.keys(scenarios), 'isolation');
+  assert.equal(result.status, 0, result.stderr);
+  const replies = result.stdout.trim().split('\n').map(line => JSON.parse(line));
+  for (const [mode, code] of Object.entries(scenarios)) {
+    const reply = replies.shift();
+    assert.equal(reply.id, mode);
+    const value = checkContent(reply.result, !code);
+    if (code) {
+      assert.equal(value.code, code, mode);
+      assert.equal(value.mode, undefined);
+      if (mode === 'earlyCrash' || mode === 'lateCrash') assert.equal(value.exitCode, 17);
+    } else assert.deepEqual(value, {ok: true, mode, modelHash: 'model', resultHash: 'result', combinations: []});
+    assert.deepEqual(replies.shift(), {jsonrpc: '2.0', id: mode + '-ping', result: {}});
+  }
+  assert.equal(replies.length, 0);
+  const stopped = run(['shutdown'], 'shutdown');
+  assert.equal(stopped.status, 41, stopped.stderr);
+  assert.equal(stopped.stdout, '');
+  assert.equal(readFileSync(join(dir, 'stopped'), 'utf8'), 'SIGKILL');
+
+  // The real compute endpoint must reject a lost parent and a host-only tool.
+  for (const packet of [null, {name: 'sstructures_capabilities', args: {}}]) {
+    const worker = fork(server, ['--compute-once'], {
+      execArgv: [], windowsHide: true, shell: false, timeout: 15000,
+      env: process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot } : {},
+      stdio: ['ignore', 'ignore', 'ignore', 'ipc'], serialization: 'advanced',
+    });
+    const messages = [];
+    worker.on('message', message => messages.push(message));
+    // Node can omit ChildProcess 'close' on a parent-initiated disconnect.
+    // This check concerns process death, not a result on the now-closed channel.
+    const exited = once(worker, 'exit');
+    if (packet) worker.send(packet);
+    else worker.disconnect();
+    const [code, signal] = await exited;
+    assert.equal(signal, null);
+    assert.equal(worker.killed, false);
+    assert.notEqual(code, 0);
+    assert.deepEqual(messages, []);
+  }
 }
 
 try {
@@ -195,6 +323,7 @@ try {
   assert.equal(response.id, '구조');
   assert.deepEqual(checkContent(response.result), inspection);
   assert.deepEqual(JSON.parse(wire), { jsonrpc: '2.0', id: 3, result: {} });
+  await checkComputeIsolation();
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

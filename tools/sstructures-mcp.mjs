@@ -1,6 +1,8 @@
 import { runElasticQuery, runElasticResponse, resultSchema, responseSchema } from './elastic/headless.mjs';
 import { publishProposal } from './publishProposal.mjs';
+import { fork } from 'node:child_process';
 import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
 import { compareModelBranches } from '../src/agentHarness/branchSession.js';
 import { runDesignGoalLoop } from '../src/agentHarness/goalLoop.js';
 import { verifyEngineeringReceipt } from '../src/agentHarness/receipt.js';
@@ -65,10 +67,136 @@ function wallSchema(review) {
 }
 const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
 
+// Only these local computations cross the process boundary. In particular, never
+// forward publication credentials, the RPC envelope or the host's environment.
+// Each entry also identifies the minimum payload of a successful computation.
+const computations = new Map([
+  ['sstructures_inspect_model', ['modelHash', 'counts']],
+  ['sstructures_run_elastic', ['modelHash', 'resultHash', 'combinations']],
+  ['sstructures_run_modal', ['modelHash', 'resultHash', 'modes']],
+  ['sstructures_run_design', ['modelHash', 'resultHash', 'members']],
+  ['sstructures_compare_branches', ['rows', 'units']],
+  ['sstructures_run_goal_loop', ['model', 'history', 'receipt', 'verification']],
+  ['sstructures_verify_receipt', ['valid', 'reasons']],
+  ['sstructures_mesh_wall_panels', ['meshHash', 'nodes', 'shells']],
+  ['sstructures_review_wall_piers', ['meshHash', 'demands', 'solver']],
+  ['sstructures_elastic_result', ['modelHash', 'source']],
+  ['sstructures_elastic_response', ['modelHash', 'source', 'rows']],
+]);
+const computeTimeoutMs = 15 * 60_000;
+const computeMode = '--compute-once';
+
 function matchesType(value, type) {
   if (type === 'array') return Array.isArray(value);
   if (type === 'object') return object(value);
   return typeof value === type;
+}
+
+function validArguments(schema, args) {
+  return object(args) && Object.keys(args).every(key => Object.hasOwn(schema.properties, key))
+    && schema.required.every(key => matchesType(args[key], schema.properties[key].type));
+}
+
+function validOptions(schema, args) {
+  return !('options' in args) || (object(args.options) &&
+    Object.keys(args.options).every(key => Object.hasOwn(schema.properties.options.properties, key)));
+}
+
+async function invoke([, , action], args) {
+  try {
+    return await action(args.model, args.options, args);
+  } catch (error) {
+    return { ok: false, reason: error.message };
+  }
+}
+
+async function computeOnce() {
+  if (!process.connected) throw new Error('Missing private compute channel');
+  const lostParent = () => process.exit(1);
+  process.once('disconnect', lostParent);
+  const [{ name, args }] = await once(process, 'message');
+  const tool = computations.has(name) && catalog.get(name);
+  if (!tool || !validArguments(tool[1], args) || !validOptions(tool[1], args)) throw new Error('Invalid compute request');
+  const value = await invoke(tool, args);
+  await new Promise((resolve, reject) => {
+    process.send({ name, value }, error => error ? reject(error) : resolve());
+  });
+  process.off('disconnect', lostParent);
+  if (process.connected) process.disconnect();
+}
+
+function completeResult(name, packet) {
+  const value = packet?.value;
+  if (packet?.name !== name || !object(value) || typeof value.ok !== 'boolean') return false;
+  if (!value.ok) return ['reason', 'reasons', 'code', 'errors'].some(key => Object.hasOwn(value, key));
+  return computations.get(name).every(key => value[key] != null);
+}
+
+function compute(name, args) {
+  const failed = (code, exitCode = null, signal = null) => ({ ok: false, code, reason: code, exitCode, signal });
+  let child;
+  try {
+    child = fork(fileURLToPath(import.meta.url), [computeMode], {
+      execPath: process.execPath, execArgv: [], shell: false, windowsHide: true,
+      stdio: ['ignore', 'ignore', 'ignore', 'ipc'], serialization: 'advanced',
+      env: Object.fromEntries(Object.entries(process.env).filter(([key]) =>
+        /^(SystemRoot|WINDIR|TEMP|TMP|TMPDIR|LANG|LC_ALL|TZ)$/i.test(key))),
+    });
+  } catch {
+    return failed('COMPUTE_START_FAILED');
+  }
+  return new Promise(resolve => {
+    let value, failure, disconnectTimer, cleanupTimer, settled = false;
+    const terminate = () => {
+      if (child.pid && child.exitCode === null && child.signalCode === null && !child.killed) child.kill('SIGKILL');
+    };
+    const abort = code => {
+      if (failure || settled) return;
+      failure = code;
+      // A broken IPC pipe can suppress 'close'. Bound cleanup after aborting,
+      // but never use this fallback to accept a result.
+      cleanupTimer = setTimeout(() => finish(child.exitCode, child.signalCode), 1000);
+      terminate();
+    };
+    const timer = setTimeout(() => abort('COMPUTE_TIMEOUT'), computeTimeoutMs);
+    const shutdown = () => process.exit(1);
+    const shutdownEvents = ['SIGINT', 'SIGTERM', 'SIGHUP', 'disconnect'];
+    for (const event of shutdownEvents) process.once(event, shutdown);
+    process.once('exit', terminate);
+    child.on('error', () => abort(child.pid ? 'COMPUTE_IPC_FAILED' : 'COMPUTE_START_FAILED'));
+    child.once('spawn', () => {
+      try {
+        child.send({ name, args }, error => { if (error) abort('COMPUTE_IPC_FAILED'); });
+      } catch {
+        abort('COMPUTE_IPC_FAILED');
+      }
+    });
+    child.on('message', packet => {
+      if (value) return abort('COMPUTE_DUPLICATE_RESULT');
+      if (!completeResult(name, packet)) return abort('COMPUTE_INVALID_RESULT');
+      value = packet.value;
+    });
+    child.once('disconnect', () => {
+      // Allow a just-exited process to report its real status. Bound the wait
+      // if the channel closes while the process is still running without a reply.
+      if (!value && !failure) disconnectTimer = setTimeout(() => abort('COMPUTE_IPC_FAILED'), 1000);
+    });
+    // A native crash can occur even after a valid reply. Wait for IPC to drain
+    // and the child to close successfully before publishing anything to stdout.
+    function finish(code, signal) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      clearTimeout(disconnectTimer);
+      clearTimeout(cleanupTimer);
+      for (const event of shutdownEvents) process.off(event, shutdown);
+      process.off('exit', terminate);
+      if (!failure && (code !== 0 || signal)) failure = 'COMPUTE_EXIT_FAILED';
+      if (!failure && !value) failure = 'COMPUTE_MISSING_RESULT';
+      resolve(failure ? failed(failure, code, signal) : value);
+    }
+    child.once('close', finish);
+  });
 }
 
 async function dispatch(request) {
@@ -92,18 +220,11 @@ async function dispatch(request) {
     case 'tools/call': {
       const tool = catalog.get(params.name);
       if (!tool) return rpcError(id, -32602, 'Unknown tool');
-      const [, schema, action] = tool;
+      const [, schema] = tool;
       const args = params.arguments === undefined ? {} : params.arguments;
-      if (!object(args) || Object.keys(args).some(key => !Object.hasOwn(schema.properties, key))
-          || schema.required.some(key => !matchesType(args[key], schema.properties[key].type))) return invalid();
-      let value;
-      try {
-        if ('options' in args && (!object(args.options) ||
-          Object.keys(args.options).some(key => !Object.hasOwn(schema.properties.options.properties, key)))) throw new Error('INVALID_OPTIONS');
-        value = await action(args.model, args.options, args);
-      } catch (error) {
-        value = { ok: false, reason: error.message };
-      }
+      if (!validArguments(schema, args)) return invalid();
+      const value = !validOptions(schema, args) ? { ok: false, reason: 'INVALID_OPTIONS' }
+        : computations.has(params.name) ? await compute(params.name, args) : await invoke(tool, args);
       result = { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value, isError: !value.ok };
       break;
     }
@@ -193,4 +314,5 @@ async function serve() {
   }
 }
 
-await serve();
+if (process.argv[2] === computeMode) await computeOnce();
+else await serve();
