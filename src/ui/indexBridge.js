@@ -55,7 +55,7 @@ import { responseSpectrumPayload } from '../compute/product/eigenCasePayload.js'
 import { createEigenAnalysisService } from '../compute/product/eigenAnalysisService.js';
 import { createNonlinearProductService } from '../nonlinear/product/jobManager.js';
 import { nonlinearProductModelHash } from '../nonlinear/product/preflight.js';
-import { ensurePhase7AnalysisState, findPhase7AnalysisRun, getPhase7AnalysisRunStore, getPhase7LatestAttempts, phase7DesignTransferDecision, phase7ModelHash, preparePhase7AnalysisAttempt, recordPhase7AnalysisAttempt } from './phase7AnalysisRecords.js';
+import { ensurePhase7AnalysisState, findPhase7AnalysisRun, getPhase7AnalysisRunStore, getPhase7LatestAttempts, phase7DesignTransferDecision, phase7ModelHash, stagePhase7AnalysisAttempt, recordPhase7AnalysisAttempt } from './phase7AnalysisRecords.js';
 import { installIndexResultsPanel } from './indexResultsPanel.js';
 import { installIndexPushoverPanel } from './indexPushoverPanel.js';
 import { buildIndexResultVisuals } from './indexResultVisuals.js';
@@ -626,8 +626,8 @@ export function installIndexEngineBridge(target = globalThis) {
             }
             return runCoreAnalysisCaseAsync(model, analysisCase, { bridge, ...executionOptions });
           },
-          preparePublication({ model, analysisCase, result, inputIdentity, signal, onProgress }) {
-            return preparePhase7AnalysisAttempt(target, model, analysisCase, result, {
+          prepareIsolatedPublication({ model, analysisCase, result, inputIdentity, signal, onProgress }) {
+            return stagePhase7AnalysisAttempt(target, model, analysisCase, result, {
               workflowInputIdentity: inputIdentity, signal, onProgress,
             });
           },

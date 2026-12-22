@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
+import {createAnalysisProductService} from '../src/compute/product/analysisProductService.js';
 import {createHash} from 'node:crypto';
 import {cooperativeStableHash, stableHash, stableStringify} from '../src/core/stableHash.js';
 import {createAnalysisRunRecord, createAnalysisRunRecordAsync} from '../src/core/analysisRunRecord.js';
 import {createWorkflowResultStore} from '../src/compute/product/workflowResults.js';
 import {PRACTICAL_DESIGN_LIMITS, reviewFitsBudget} from '../src/metadata/practicalDesignLimits.js';
 import {createResourceBudget} from '../src/core/resourceBudget.js';
-import {recordPhase7AnalysisAttempt} from '../src/ui/phase7AnalysisRecords.js';
+import {recordPhase7AnalysisAttempt,stagePhase7AnalysisAttempt} from '../src/ui/phase7AnalysisRecords.js';
 import {reviewPdfLines, reviewPdfPreflight} from '../src/report/phase22/browserReviewPdf.js';
 import {p9M1CantileverModel} from './helpers/p9M1Fixture.mjs';
 
@@ -59,6 +60,86 @@ assert.equal(record.result.payload.nested[0][0].n, 1.25);
 const store = createWorkflowResultStore();
 await assert.rejects(store.prepareAnalysis(record, {}, {}), /INPUT_IDENTITY_INVALID/);
 store.dispose();
+
+// A runner may retain or mutate the object it handed to the service. All
+// post-await decisions must be made from the same isolated snapshot.
+{
+  const entered = Promise.withResolvers(), release = Promise.withResolvers();
+  const row = {force:42}, raw = {caseId:'A', kind:'static', ok:true, status:'ok',
+    summary:{count:1}, message:'original', payload:{first:row, repeat:row}};
+  const privateModel = {...model, analysisCases:[{id:'A',kind:'static',settings:{pDeltaMethod:'off'}}]};
+  const service = createAnalysisProductService({
+    getModel:()=>privateModel, environment:{workerSupported:true},
+    captureInputIdentity:()=>({caseId:'A'}), caseRunner:async()=>raw,
+    preparePublication:async ({result}) => {entered.resolve(result); await release.promise;},
+  });
+  try {
+    const job = service.start({caseId:'A',computeTarget:'cpu'});
+    const pending = service.wait(job.id);
+    const isolated = await Promise.race([entered.promise,pending.then(()=>{throw Error('No pending record')})]);
+    assert.notEqual(isolated.payload,raw.payload);
+    assert.equal(isolated.payload.first,isolated.payload.repeat);
+    assert.equal(service.getStatus(job.id).resultAvailable,false);
+    assert.equal(service.getResult(job.id),null);
+    raw.payload.first.force = 0;
+    raw.status = 'failed'; raw.summary.count = 0; raw.message = 'external edit';
+    release.resolve();
+    const done = await pending;
+    assert.equal(done.status,'completed');
+    assert.deepEqual(done.resultSummary,{count:1});
+    const result = service.getResult(job.id);
+    assert.equal(result.status,'ok');
+    assert.equal(result.payload.first.force,42);
+    assert.equal(result.payload.first,result.payload.repeat);
+    result.payload.first.force = -1;
+    assert.equal(service.getResult(job.id).payload.first.force,42);
+  } finally { release.resolve(); service.dispose(); }
+}
+
+// The built-in path captures before its first yield, including mutable Set
+// entries. A late mutation cannot change job state or either catalog.
+{
+  const original = {force:17}, flags = new Set(['M1']);
+  const raw = {caseId:'A',kind:'static',ok:true,status:'ok',qualification:'candidate',
+    summary:{count:1},payload:{first:original,repeat:original,flags}};
+  const target = {SStructuresWorkflowResults:{
+    async prepareAnalysis(record) {
+      assert.equal(record.result.payload.first.force,17);
+      assert.equal(record.provenance.resultQualification.requestedValue,'candidate');
+      return ()=>{};
+    },
+  }};
+  const privateModel = {...model,analysisCases:[{id:'A',kind:'static',settings:{pDeltaMethod:'off'}}]};
+  const service = createAnalysisProductService({
+    getModel:()=>privateModel, environment:{workerSupported:true},
+    captureInputIdentity:()=>({caseId:'A'}), caseRunner:async()=>raw,
+    prepareIsolatedPublication:args=>stagePhase7AnalysisAttempt(target,args.model,args.analysisCase,args.result,args),
+    onPublishResult:({prepared})=>prepared(),
+  });
+  let mutated = false;
+  service.subscribe((job,event)=>{
+    if (event!=='progress' || mutated || job.stage!=='analysis-integrity') return;
+    mutated = true;
+    original.force = -1; flags.add('M2');
+    raw.status = 'failed'; raw.summary.count = 0; raw.qualification = 'verified';
+  });
+  try {
+    const job = service.start({caseId:'A',computeTarget:'cpu'});
+    const done = await service.wait(job.id);
+    assert.equal(mutated,true);
+    assert.equal(done.status,'completed',JSON.stringify(done.error));
+    assert.equal(done.resultSummary.count,1);
+    const saved = target.__SStructuresAnalysisResults.A;
+    assert.equal(saved.payload.first,saved.payload.repeat);
+    assert.equal(saved.payload.first.force,17);
+    assert.deepEqual([...saved.payload.flags],['M1']);
+    assert.equal(saved.analysisProvenance.resultQualification.requestedValue,'candidate');
+    const returned = service.getResult(job.id);
+    returned.payload.flags.add('M3'); returned.payload.first.force = 11;
+    assert.deepEqual([...service.getResult(job.id).payload.flags],['M1']);
+    assert.equal(saved.payload.first.force,17);
+  } finally { service.dispose(); }
+}
 
 // Either catalog can refuse admission. Neither failure publishes a partial run.
 for (const tiny of [false, true]) {

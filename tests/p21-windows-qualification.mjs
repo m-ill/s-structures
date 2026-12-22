@@ -51,6 +51,23 @@ assert.ok(workerAcceptedElapsedMs - fromElapsedMs > limitMs && workerAcceptedEla
 assert.ok(Math.abs(toElapsedMs - fromElapsedMs - delayed.failedReport.summary.maxProgressGapMs) < 0.001);
 assert.throws(() => checkAttempt(delayed.failedProcess, report, expected, gate, []), /0x00000001/);
 
+const controlled = read('verification/evidence/phase21/diagnostics/windows-0f179abb.json');
+assert.equal(controlled.summary.candidate,'0f179abb155862bbceb6537bb91f434a7c315764');
+assert.equal(controlled.summary.status,'FAIL');
+assert.deepEqual(controlled.summary.flags,profile);
+assert.equal(controlled.summary.attempts.length,1);
+const fault = controlled.summary.attempts[0];
+const interruptedRun = recordExit({status:fault.exitCode},controlled.failedProcessLog);
+assert.equal(interruptedRun.logSha256,fault.logSha256);
+assert.equal(interruptedRun.completedCycles,4);
+assert.equal(interruptedRun.completedCancellations,0);
+const tracePrefix = '[P21-M-TRACE] ';
+const last = controlled.failedProcessLog.trimEnd().split('\n').at(-1);
+assert.ok(last.startsWith(tracePrefix));
+assert.deepEqual(JSON.parse(last.slice(tracePrefix.length)),controlled.last);
+assert.deepEqual([controlled.last.cycle,controlled.last.caseId,controlled.last.event],[4,'M-DIRECT','worker-RESULT']);
+assert.throws(() => checkAttempt(interruptedRun,undefined,controlled.summary.candidate,gate,profile), /0xC0000005/);
+
 const pass = recordExit({ status: 0 }, log);
 assert.equal(pass.exitHex, '0x00000000');
 checkAttempt(pass, report, expected, gate, profile);

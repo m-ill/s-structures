@@ -12,11 +12,20 @@ const bridge = installIndexEngineBridge({ model: () => model, location: { search
 const service = bridge.getProductAnalysisService();
 const first = () => bridge.startAnalysisRun({ caseId: 'M-FIRST', computeTarget: 'cpu' });
 try {
-  const initial = await service.wait(first().id);
+  const builtinClone = globalThis.structuredClone;
+  let fullClones = 0, initial;
+  try {
+    globalThis.structuredClone = function(value, options) {
+      if (value?.payload?.byCombo?.DW) fullClones++;
+      return builtinClone(value,options);
+    };
+    initial = await service.wait(first().id);
+  } finally { globalThis.structuredClone = builtinClone; }
+  assert.equal(fullClones,1,'one isolated copy for the service and both catalogs');
   assert.equal(initial.status, 'completed');
   const saved = bridge.getAnalysisCaseResult('M-FIRST');
   assert.ok(saved.ok && saved.payload.ok);
-  for (const stage of ['elastic-result-hash', 'analysis-result']) {
+  for (const stage of ['elastic-result-hash', 'analysis-integrity', 'analysis-result', 'analysis-projection']) {
     let before, ack;
     const stop = service.subscribe((row, event) => {
       if (event !== 'progress' || row.stage !== stage || before) return;

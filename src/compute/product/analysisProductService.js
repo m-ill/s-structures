@@ -383,7 +383,7 @@ export function createAnalysisProductService(options = {}) {
         retain(job.progressEvents, { at: nowIso(options), ...clone(progressMetadata) }, 200);
         emit(snapshotInternal(job), 'progress');
       };
-      const result = await runner(job.model, job.analysisCase, {
+      let result = await runner(job.model, job.analysisCase, {
         ...(job.input.options || {}),
         computeTarget: job.plan.executedTarget,
         plan: job.plan,
@@ -391,18 +391,28 @@ export function createAnalysisProductService(options = {}) {
         onProgress,
       });
       if (disposed || job.status === 'cancelled') return;
-      const decorated = decorateResult(result, job.plan);
+      const prepare = job.kind === 'static' && job.inputIdentity
+        && (options.prepareIsolatedPublication || options.preparePublication);
+      // The built-in publisher takes its own immediate structured snapshot.
+      // Other runners, custom publishers and public reads keep their copy.
+      const publisherOwnsSnapshot = prepare && prepare === options.prepareIsolatedPublication;
+      let decorated = publisherOwnsSnapshot
+        ? resultWithProvenance(result, job.plan) : decorateResult(result, job.plan);
+      result = null;
       let prepared;
-      if (options.preparePublication && job.kind === 'static' && job.inputIdentity) {
-        // Count pending results but do not expose them in getResult or mark
-        // the job completed until the integrity checks finish.
+      if (prepare) {
+        // Charge pending results without exposing a partially verified run.
         job.pendingResult = decorated;
         try {
           jobs.refresh(job.id);
-          prepared = await options.preparePublication({
+          const publication = await prepare.call(options, {
             model: job.model, analysisCase: job.analysisCase, result: decorated,
             inputIdentity: clone(job.inputIdentity), signal: job.controller.signal, onProgress,
           });
+          if (publisherOwnsSnapshot) {
+            decorated = publication.result;
+            prepared = publication.commit;
+          } else prepared = publication;
         } finally {
           delete job.pendingResult;
         }
@@ -410,11 +420,11 @@ export function createAnalysisProductService(options = {}) {
       }
       job.result = decorated;
       if (!prepared) jobs.refresh(job.id);
-      job.resultSummary = clone(result?.summary || null);
-      job.status = result?.status === 'failed' ? 'failed' : ['blocked', 'unsupported'].includes(result?.status) ? 'blocked' : 'completed';
+      job.resultSummary = clone(decorated?.summary || null);
+      job.status = decorated?.status === 'failed' ? 'failed' : ['blocked', 'unsupported'].includes(decorated?.status) ? 'blocked' : 'completed';
       job.stage = 'results';
       job.progress = 1;
-      job.progressMessage = job.status === 'completed' ? 'Analysis completed.' : result?.message || 'Analysis requires review.';
+      job.progressMessage = job.status === 'completed' ? 'Analysis completed.' : decorated?.message || 'Analysis requires review.';
       job.completedAt = nowIso(options);
       if (typeof options.onPublishResult === 'function') {
         const publication = await options.onPublishResult({ prepared, job: snapshotInternal(job), model: job.model, analysisCase: job.analysisCase, result: job.result, inputIdentity: clone(job.inputIdentity) });
@@ -580,6 +590,10 @@ function augmentDelegatedSnapshot(raw, meta) {
 }
 
 function decorateResult(result, plan) {
+  return clone(resultWithProvenance(result, plan));
+}
+
+function resultWithProvenance(result, plan) {
   if (!result) return null;
   const reportedFallback = result.routing?.fallbackObservation === 'MALFORMED'
     ? { status: 'MALFORMED', value: null }
@@ -589,7 +603,7 @@ function decorateResult(result, plan) {
       result.executionProvenance?.fallbackUsed,
       result.productProvenance?.fallbackUsed,
     ]);
-  return clone({
+  return {
     ...result,
     settingsHash: result.settingsHash || plan.settingsHash,
     settingsBytes: result.settingsBytes || plan.settingsBytes,
@@ -608,7 +622,7 @@ function decorateResult(result, plan) {
           : reportedFallback.value,
     },
     productProvenance: productProvenance(plan, result),
-  });
+  };
 }
 
 function observedBoolean(values) {

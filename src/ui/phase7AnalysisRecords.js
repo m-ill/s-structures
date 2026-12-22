@@ -77,6 +77,12 @@ export function recordPhase7AnalysisAttempt(target, model, analysisCase, result,
 // UI and WebMCP must never see a partial result. Check cancellation and the
 // active project again before the synchronous catalog/selection handoff.
 export async function preparePhase7AnalysisAttempt(target, model, analysisCase, result, options) {
+  return (await stagePhase7AnalysisAttempt(target, model, analysisCase, result, options)).commit;
+}
+
+// Capture the runner's graph once, before yielding. The job and the catalog
+// must use the same verified snapshot, including aliases and Set members.
+export async function stagePhase7AnalysisAttempt(target, model, analysisCase, result, options) {
   const {signal, onProgress, workflowInputIdentity} = options;
   const labels = {
     'analysis-integrity': '해석 기록 확인',
@@ -93,16 +99,19 @@ export async function preparePhase7AnalysisAttempt(target, model, analysisCase, 
       signal.throwIfAborted();
     }
   }
-  const input = attemptInput(target, model, analysisCase, result, options);
-  const mutable = await createAnalysisRunRecordAsync(input, {
+  const requested = { qualification: result?.qualification };
+  const mutable = await createAnalysisRunRecordAsync(attemptInput(target, model, analysisCase, result, options), {
     signal, onBytes: bytes => progress('analysis-integrity', bytes),
   });
-  const record = finishRecord(mutable, model, result);
+  const record = finishRecord(mutable, model, requested);
   const commit = await target.SStructuresWorkflowResults.prepareAnalysis(
     record, workflowInputIdentity, {model, signal, progress});
-  return () => {
-    signal.throwIfAborted();
-    return publishAttempt(target, record, options, commit);
+  return {
+    result: record.result,
+    commit() {
+      signal.throwIfAborted();
+      return publishAttempt(target, record, options, commit);
+    },
   };
 }
 
