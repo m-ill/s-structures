@@ -1,9 +1,40 @@
+import { writeSync } from 'node:fs';
 import { Worker } from 'node:worker_threads';
 import { setTimeout as delay } from 'node:timers/promises';
 import { sha256 } from './medium-node-source.mjs';
 
 export const caseIds = ['M-FIRST', 'M-DIRECT'];
 export const omittedTimings = ['durationMs', 'totalFactorizationMs', 'totalSolveMs', 'solveMs', 'totalMs'];
+
+// A native crash can skip JS cleanup. Write one small line straight to the
+// controller's stderr file. Never inspect, stringify or retain a result here.
+// traceMs starts just before fixture setup, independent of the measured clock.
+function beginTrace(scope) {
+  const origin = performance.now();
+  const seen = new Set();
+  let activeCase;
+  function mark(event, extra) {
+    const traceMs = Math.round((performance.now() - origin) * 10) / 10;
+    writeSync(2, '[P21-M-TRACE] ' + JSON.stringify({ ...scope, traceMs, event, ...extra }) + '\n');
+  }
+  function job(event, caseId, stage) {
+    if (event === 'started') activeCase = caseId;
+    if (event === 'created') return;
+    if (event === 'progress') {
+      // Progress can repeat per load step, iteration or block of hashed bytes.
+      const key = caseId + '/' + stage;
+      if (seen.has(key)) return;
+      seen.add(key);
+    }
+    mark(event, { caseId, stage });
+  }
+  function native(type, threadId, code) {
+    const caseId = type === 'DISPOSED' || type === 'EXIT' ? undefined : activeCase;
+    mark('worker-' + type, { caseId, threadId, code });
+  }
+  mark('open');
+  return { mark, job, native };
+}
 
 function inspectCase(entry, caseId, elasticPhysicalParityHash, observe) {
   const payload = entry?.payload;
@@ -43,7 +74,8 @@ export async function createMeasurement(base, capture) {
     await load('src/compute/adapters/elasticProductionAdapter.js');
   const { estimateElasticWorkingBytes } = await load('src/compute/product/elasticAnalysisService.js');
 
-  function open() {
+  function open(scope) {
+    const diagnostic = beginTrace(scope);
     const progress = [], worker = [];
     const model = createP21MediumFixture();
     const bridge = installIndexEngineBridge({ model: () => model, location: { search: '' } });
@@ -57,6 +89,7 @@ export async function createMeasurement(base, capture) {
     globalThis.Worker = Worker;
     const observe = instance => {
       const threadId = instance.threadId;
+      diagnostic.mark('worker-open', { threadId });
       instance.on('message', message => {
         if (message.type === 'PROGRESS') return;
         const execution = message.result?.execution;
@@ -67,8 +100,12 @@ export async function createMeasurement(base, capture) {
           target: execution?.target, fallbackUsed: execution?.fallbackUsed,
           precision: execution?.precisionMode, balanced: execution?.resourceBalanced,
         });
+        diagnostic.native(message.type, threadId);
       });
-      instance.on('exit', code => worker.push({ elapsedMs: elapsed(), threadId, type: 'EXIT', code }));
+      instance.on('exit', code => {
+        worker.push({ elapsedMs: elapsed(), threadId, type: 'EXIT', code });
+        diagnostic.native('EXIT', threadId, code);
+      });
     };
     process.on('worker', observe);
     const unsubscribe = service.subscribe((row, event) => {
@@ -78,8 +115,10 @@ export async function createMeasurement(base, capture) {
         elapsedMs: elapsed(), event, caseId: row.caseId, stage: row.stage, value: row.progress,
         phase, evaluation, scale, step, stepCount, iteration, processedBytes, comboId,
       });
+      diagnostic.job(event, row.caseId, row.stage);
     });
     async function close(row) {
+      diagnostic.mark('dispose-start');
       unsubscribe();
       row.ledger = bridge.getResourceState();
       const t = performance.now();
@@ -88,6 +127,7 @@ export async function createMeasurement(base, capture) {
         row.disposeMs = performance.now() - t;
         row.disposeUsedBytes = bridge.getResourceState().totalBytes;
         row.preInspectionRSSBytes = process.resourceUsage().maxRSS * 1024;
+        diagnostic.mark('dispose-done', { maxRSSBytes: row.preInspectionRSSBytes, disposeUsedBytes: row.disposeUsedBytes });
       } finally {
         process.off('worker', observe);
       }
@@ -97,24 +137,30 @@ export async function createMeasurement(base, capture) {
     // Keep the entire process high-water mark, including both hash passes.
     function inspect(row, entries, ids) {
       row.inspectionStartedMs = elapsed();
-      const results = entries.map((entry, i) => inspectCase(entry, ids[i], elasticPhysicalParityHash, capture));
+      const results = entries.map((entry, i) => {
+        diagnostic.mark('inspect-start', { caseId: ids[i] });
+        return inspectCase(entry, ids[i], elasticPhysicalParityHash, capture);
+      });
       row.inspectionFinishedMs = elapsed();
       row.maxRSSBytes = process.resourceUsage().maxRSS * 1024;
+      diagnostic.mark('inspect-done', { maxRSSBytes: row.maxRSSBytes });
       return results;
     }
-    return { bridge, service, progress, worker, elapsed, close, inspect };
+    return { bridge, service, progress, worker, elapsed, close, inspect, mark: diagnostic.mark };
   }
 
   async function cycle(index, warmup) {
-    const { bridge, progress, worker, elapsed, close, inspect } = open();
+    const { bridge, progress, worker, elapsed, close, inspect, mark } = open({ cycle: index, warmup });
     const row = { index, warmup, progress, worker };
     let entries;
     try {
       const plan = bridge.planElasticWorkflow({ caseIds, computeTarget: 'cpu' });
       row.planMs = elapsed();
+      mark('planned');
       if (!plan.ok) throw Error('Workflow plan failed: ' + plan.code);
       const result = await bridge.runElasticWorkflow({ plan, requestId: 'M-' + index });
       row.elapsedMs = elapsed();
+      mark('workflow-returned');
       if (!result.ok) throw Error('Workflow failed: ' + JSON.stringify(result.steps));
       entries = caseIds.map(id => bridge.getAnalysisCaseResult(id));
     } finally {
@@ -126,7 +172,7 @@ export async function createMeasurement(base, capture) {
   }
 
   async function cancel(targetStage) {
-    const { bridge, service, worker, progress, elapsed, close, inspect } = open();
+    const { bridge, service, worker, progress, elapsed, close, inspect } = open({ cancelTarget: targetStage });
     const row = { targetStage, worker, progress };
     const trace = phase => console.error('[M]', targetStage, phase, elapsed().toFixed(1), 'ms');
     trace('opened');

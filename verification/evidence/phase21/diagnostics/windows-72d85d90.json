@@ -1,0 +1,61 @@
+{
+  "purpose": "Rejected Windows default-profile series on Node 24.16.0. Three warm-up cycles completed. Exit before cancellation work. Native cause not established. Never count this as a qualifying series.",
+  "summary": {
+    "schema": "p21-windows-series-v1",
+    "candidate": "72d85d9026f5f661046aebd930f57c1044096080",
+    "startedAt": "2026-12-22T14:01:42.772Z",
+    "node": "v24.16.0",
+    "v8": "13.6.233.17-node.49",
+    "flags": [],
+    "runtimeSha256": "b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3",
+    "controllerSha256": "716e0938171c07c76b6271487bca25071850bd825a9134a123edcc50959e54df",
+    "toolSha256": "cb00bc6a110125c130b5d52737e9206151420fed084ccb35fd67afe206eebcc1",
+    "attempts": [
+      {
+        "index": 1,
+        "startedAt": "2026-12-22T14:01:42.831Z",
+        "status": "PASS",
+        "exitCode": 0,
+        "exitHex": "0x00000000",
+        "errorCode": null,
+        "signal": null,
+        "lastCompletedCycle": 7,
+        "completedCycles": 8,
+        "completedCancellations": 3,
+        "logSha256": "6ec810d8b3785ff5e2c8d33720cba9cd24cd6a2d40ed762f817c3dfb844c16ff",
+        "reportSha256": "1cd3fc1261fecd55bbda0d278ad552b0feffc2d62b62231b1fb683a48274f33f",
+        "summary": {
+          "warmupCycles": 3,
+          "measuredCycles": 5,
+          "medianMs": 10988.710100000004,
+          "p95Ms": 11009.028000000006,
+          "maxProgressGapMs": 475.16589999999997,
+          "maxPlanMs": 16.990899999999783,
+          "peakManagedBytes": 166486872,
+          "maxRSSBytes": 1387970560,
+          "peakResultBytes": 38424714,
+          "disposeUsedBytes": 0
+        },
+        "finishedAt": "2026-12-22T14:03:42.090Z"
+      },
+      {
+        "index": 2,
+        "startedAt": "2026-12-22T14:03:42.091Z",
+        "status": "FAIL",
+        "exitCode": 3221225477,
+        "exitHex": "0xC0000005",
+        "errorCode": null,
+        "signal": null,
+        "lastCompletedCycle": 2,
+        "completedCycles": 3,
+        "completedCancellations": 0,
+        "logSha256": "e6d9ba6bc9baf61bc92dde3dd714d77c519d33155a9f09b85703c772b5d81a76",
+        "finishedAt": "2026-12-22T14:04:25.868Z"
+      }
+    ],
+    "status": "FAIL",
+    "failure": "M process failed: 0xC0000005\n\n3221225477 !== 0\n",
+    "finishedAt": "2026-12-22T14:04:25.868Z"
+  },
+  "failedProcessLog": "M cycle 0 elapsed ms 11081.4357 largest gap ms 454.78360000000066\nM cycle 1 elapsed ms 10699.733500000002 largest gap ms 477.90030000000115\nM cycle 2 elapsed ms 10487.4042 largest gap ms 473.4076999999961\n"
+}

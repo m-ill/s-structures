@@ -22,6 +22,22 @@ assert.equal(recoveredExit.completedCycles, 8);
 assert.equal(recoveredExit.completedCancellations, 1);
 assert.throws(() => checkAttempt(recoveredExit, undefined, expected, gate, []), /0xC0000005/);
 
+// A later default-mode process exited before the first measured pair.
+// One passing process cannot qualify that series.
+const early = read('verification/evidence/phase21/diagnostics/windows-72d85d90.json');
+assert.equal(early.summary.candidate, '72d85d9026f5f661046aebd930f57c1044096080');
+assert.equal(early.summary.toolSha256, 'cb00bc6a110125c130b5d52737e9206151420fed084ccb35fd67afe206eebcc1');
+assert.equal(early.summary.status, 'FAIL');
+assert.deepEqual(early.summary.flags, []);
+assert.deepEqual(early.summary.attempts.map(row => row.status), ['PASS', 'FAIL']);
+const interrupted = early.summary.attempts[1];
+const earlyExit = recordExit({ status: interrupted.exitCode }, early.failedProcessLog);
+assert.equal(earlyExit.exitHex, '0xC0000005');
+assert.equal(earlyExit.logSha256, interrupted.logSha256);
+assert.equal(earlyExit.completedCycles, 3);
+assert.equal(earlyExit.completedCancellations, 0);
+assert.throws(() => checkAttempt(earlyExit, undefined, early.summary.candidate, gate, []), /0xC0000005/);
+
 const pass = recordExit({ status: 0 }, log);
 assert.equal(pass.exitHex, '0x00000000');
 checkAttempt(pass, report, expected, gate, profile);
