@@ -22,6 +22,28 @@ await assert.rejects(cooperativeStableHash(value, {
   signal:controller.signal, onBytes:n=>{ if (n >= 65536) controller.abort(); },
 }), {name:'AbortError'});
 await assert.rejects(cooperativeStableHash('early',{signal:controller.signal}), {name:'AbortError'});
+// The same canonical bytes must survive a deeply nested result tree without
+// resuming a chain of generator calls, including abort and iterator cleanup.
+const depth = 12000;
+let deep = '끝';
+for (let i=0; i<depth; i++) deep = {child:[deep]};
+const deepExpected = createHash('sha256')
+  .update('{"child":['.repeat(depth)).update('"끝"').update(']}'.repeat(depth)).digest('hex');
+assert.equal(stableStringify(deep), '{"child":['.repeat(depth)+'"끝"'+']}'.repeat(depth));
+assert.equal(stableHash(deep), deepExpected);
+assert.equal(await cooperativeStableHash(deep), deepExpected);
+let closed = 0;
+const special = [];
+special[Symbol.iterator] = function* () {
+  try { yield 1; yield deep; yield 2n; } finally { closed++; }
+};
+assert.throws(() => stableHash(special), /BigInt/);
+assert.equal(closed, 1);
+const abortDeep = new AbortController();
+await assert.rejects(cooperativeStableHash(special, {signal:abortDeep.signal,
+  onBytes:n=>{ if (n >= 65536) abortDeep.abort(); },
+}), {name:'AbortError'});
+assert.equal(closed, 2);
 const cyclic = {}; cyclic.child=cyclic;
 await assert.rejects(cooperativeStableHash(cyclic), /circular/);
 await assert.rejects(cooperativeStableHash([1n]), /BigInt/);

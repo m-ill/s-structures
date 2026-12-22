@@ -2,7 +2,7 @@ export function stableHash(value, options = {}) {
   const normalized = canonicalValue(value);
   if (isOmitted(normalized)) throw new TypeError('Stable hash input must be JSON-serializable.');
   const {push, finish} = createByteHasher();
-  const writer = writeCanonicalUtf8(normalized, push, options?.onBytes);
+  const writer = writeCanonical(normalized, utf8Sink(push, options?.onBytes));
   writer.next(); // synchronous mode has no yield points
   return finish();
 }
@@ -19,7 +19,7 @@ async function hashInTurns(value, {signal, onBytes, yieldControl, throwIfCancell
   const normalized = canonicalValue(value);
   if (isOmitted(normalized)) throw new TypeError('Stable hash input must be JSON-serializable.');
   const {push, finish} = createByteHasher();
-  const writer = writeCanonicalUtf8(normalized, push, onBytes, 128 * 1024);
+  const writer = writeCanonical(normalized, utf8Sink(push, onBytes), 128 * 1024);
   let lastYield = performance.now();
   for (const bytes of writer) {
     if (performance.now() - lastYield >= 9) {
@@ -53,19 +53,27 @@ function isOmitted(value) {
   return ['undefined', 'function', 'symbol'].includes(typeof value);
 }
 
+function utf8Sink(push, onBytes) {
+  let processed = 0;
+  return text => {
+    const bytes = utf8Bytes(text);
+    push(bytes);
+    processed += bytes.length;
+    onBytes?.(processed);
+    return processed;
+  };
+}
+
 // A single bounded writer avoids resuming every ancestor generator for each
 // punctuation token in a deeply nested analysis result.
-function* writeCanonicalUtf8(root, push, onBytes, quantum = Infinity) {
+function* writeCanonical(root, writeChunk, quantum = Infinity) {
   let nextBoundary = quantum;
   const stack = new Set();
   let pending = '';
   let processed = 0;
   function flush(end) {
-    const chunk = utf8Bytes(pending.slice(0, end));
-    push(chunk);
+    processed = writeChunk(pending.slice(0, end));
     pending = pending.slice(end);
-    processed += chunk.length;
-    onBytes?.(processed);
   }
   function append(token) {
     pending += token;
@@ -98,61 +106,55 @@ function* writeCanonicalUtf8(root, push, onBytes, quantum = Infinity) {
     if (type === 'bigint') throw new TypeError('Stable hash input must not contain BigInt values.');
     return false;
   }
-  function* visit(value) {
+  // Real reports contain large arrays of short records. A single explicit
+  // path keeps their traversal off the JS call stack in both writer modes.
+  const frames = [];
+  function enter(value) {
     if (stack.has(value)) throw new TypeError('Stable hash input must not contain circular references.');
     stack.add(value);
-    let first = true;
     const array = Array.isArray(value);
     append(array ? '[' : '{');
-    for (const entry of array ? value : Object.keys(value).sort()) {
-      let item = canonicalValue(array ? entry : value[entry]);
-      if (isOmitted(item)) {
-        if (!array) continue;
-        item = null;
+    const entries = array ? value : Object.keys(value).sort();
+    frames.push({ value, array, iterator: entries[Symbol.iterator](), first: true });
+  }
+  if (!writeScalar(root)) enter(root);
+  try {
+    while (frames.length) {
+      const frame = frames[frames.length - 1];
+      const { value, done } = frame.iterator.next();
+      if (done) {
+        append(frame.array ? ']' : '}');
+        stack.delete(frame.value);
+        frames.pop();
+      } else {
+        let item = canonicalValue(frame.array ? value : frame.value[value]);
+        if (isOmitted(item)) {
+          if (!frame.array) continue;
+          item = null;
+        }
+        if (!frame.first) append(',');
+        frame.first = false;
+        if (!frame.array) { quoted(value); append(':'); }
+        if (!writeScalar(item)) enter(item);
       }
-      if (!first) append(',');
-      first = false;
-      if (!array) { quoted(entry); append(':'); }
-      if (!writeScalar(item)) yield* visit(item);
       if (processed >= nextBoundary) {
         nextBoundary = processed + quantum;
         yield processed;
       }
     }
-    append(array ? ']' : '}');
-    stack.delete(value);
+  } finally {
+    // Match for-of cleanup on cancellation or an invalid nested value.
+    while (frames.length) frames.pop().iterator.return?.();
   }
-  if (!writeScalar(root)) yield* visit(root);
   if (pending) flush(pending.length);
 }
 
 export function stableStringify(value) {
-  return canonicalStringify(value, new Set(), false);
-}
-
-function canonicalStringify(value, stack, arrayItem) {
-  if (value === null) return 'null';
-  const type = typeof value;
-  if (type === 'string' || type === 'boolean') return JSON.stringify(value);
-  if (type === 'number') return Number.isFinite(value) ? JSON.stringify(value) : 'null';
-  if (type === 'bigint') throw new TypeError('Stable hash input must not contain BigInt values.');
-  if (type === 'undefined' || type === 'function' || type === 'symbol') return arrayItem ? 'null' : undefined;
-
-  if (typeof value.toJSON === 'function') return canonicalStringify(value.toJSON(), stack, arrayItem);
-  if (stack.has(value)) throw new TypeError('Stable hash input must not contain circular references.');
-  stack.add(value);
-  let serialized;
-  if (Array.isArray(value)) {
-    serialized = `[${Array.from(value, (item) => canonicalStringify(item, stack, true)).join(',')}]`;
-  } else {
-    const entries = Object.keys(value).sort().flatMap((key) => {
-      const item = canonicalStringify(value[key], stack, false);
-      return item === undefined ? [] : [`${JSON.stringify(key)}:${item}`];
-    });
-    serialized = `{${entries.join(',')}}`;
-  }
-  stack.delete(value);
-  return serialized;
+  const normalized = canonicalValue(value);
+  if (isOmitted(normalized)) return undefined;
+  const chunks = [];
+  writeCanonical(normalized, text => chunks.push(text)).next();
+  return chunks.join('');
 }
 
 export function sha256(value) {
@@ -179,7 +181,15 @@ function hashByteChunks(chunks) {
   return finish();
 }
 
+// Node supplies a streaming implementation. Browsers and isolated environments
+// without a built-in module loader use the same bounded UTF-8 blocks below.
+const createNodeHash = globalThis.process?.getBuiltinModule?.('node:crypto')?.createHash;
+
 function createByteHasher() {
+  if (createNodeHash) {
+    const hash = createNodeHash('sha256');
+    return { push(bytes) { hash.update(bytes); }, finish() { return hash.digest('hex'); } };
+  }
   const state = new Uint32Array([
     0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
     0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
