@@ -9,11 +9,11 @@ const cases = ['M-FIRST', 'M-DIRECT'];
 const cancellations = ['contract-ready', 'recovery-envelope-design-audit', 'elastic-result-hash'];
 const runner = {
   'medium-node.mjs': 'cb00bc6a110125c130b5d52737e9206151420fed084ccb35fd67afe206eebcc1',
-  'medium-node-source.mjs': '7695c8717f9adfdce3f525b1755209d1a2bb85d18e080241a575a05e0b3132aa',
+  'medium-node-source.mjs': 'b2bbe9346807f8507c5511e3d74b52f6d1460e4a69e60d45a85b37e001e2f8a6',
   'medium-node-workflow.mjs': '2a61e66f7c608ea98d4732fb8d5e5e47ca632105ae6747cee31ac48b08c148f4',
 };
 const reference = {
-  candidate: '692771fb0eb6af7c5686797ef7f2edbfe8484028',
+  candidate: '48245ec76399712b40ea32dd88a82a27883a98ef',
   omitted: {
     priorRun: ['model.analysisCases[*].lastRun.{at,resultKey,resultRef}'],
     timings: ['durationMs', 'totalFactorizationMs', 'totalSolveMs', 'solveMs', 'totalMs'],

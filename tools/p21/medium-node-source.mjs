@@ -5,7 +5,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const originalCommit = 'c66c08e9dc3d026d3851b114831b97e39b3e89f3';
-export const referenceCommit = '692771fb0eb6af7c5686797ef7f2edbfe8484028';
+export const referenceCommit = '48245ec76399712b40ea32dd88a82a27883a98ef';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const fixture = 'tests/fixtures/p21-medium.js';
 const tracked = ['src', 'server', 'index.html', 'package.json'];
