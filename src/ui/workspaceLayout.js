@@ -214,19 +214,28 @@ export function installWorkspaceLayout(target,bridge) {
       if (open)closeExcept();
     },['class']);
   }
-  // The canvas originally reacted only to a window resize. A ribbon, a
-  // floating tool or a panel may change the drawing area on its own.
-  const canvasWrap=id('canvasWrap');
-  if (target.ResizeObserver && canvasWrap) {
+  // Keep the original fit as a fallback when the layer API is unavailable.
+  id('navFit')?.addEventListener('click',()=>{
+    target.SStructuresViewerLayers?.fitToModel?.({reserveLabels:true});
+  });
+  // A tool change can briefly collapse then reopen a ribbon within one
+  // frame. The wrapper then has its old size but the canvas can retain
+  // the intermediate size. Observe both sides and reconcile after layout.
+  const canvasWrap=id('canvasWrap'), canvas=id('cv');
+  if (target.ResizeObserver && canvasWrap && canvas) {
     let previous='',frame=0;
     const observer=new target.ResizeObserver(()=>{
-      const size=canvasWrap.clientWidth+'x'+canvasWrap.clientHeight;
-      if(previous!==size && canvasWrap.clientWidth && canvasWrap.clientHeight){
-        previous=size; target.cancelAnimationFrame(frame);
-        frame=target.requestAnimationFrame(()=>target.dispatchEvent(new target.Event('resize')));
-      }
+      if (frame) return;
+      frame=target.requestAnimationFrame(()=>{
+        frame=0;
+        const {clientWidth:w,clientHeight:h}=canvasWrap, size=w+'x'+h;
+        if (w && h && (size!==previous || canvas.clientWidth!==w || canvas.clientHeight!==h)){
+          previous=size;
+          target.dispatchEvent(new target.Event('resize'));
+        }
+      });
     });
-    observer.observe(canvasWrap); observers.push(observer);
+    observer.observe(canvasWrap); observer.observe(canvas); observers.push(observer);
   }
   return {search,closeMenus:closeExcept};
 }

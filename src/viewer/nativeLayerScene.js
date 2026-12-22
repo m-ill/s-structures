@@ -223,7 +223,7 @@ export function fitPoints(model, selection, visible) {
 
 // Fit in the existing viewing direction. Solve the native perspective bounds
 // along both screen axes, accounting for depth and non-square viewports.
-export function fittedCamera(points, { width, height, focal, basis }) {
+export function fittedCamera(points, { width, height, focal, basis }, { reserveLabels = false } = {}) {
   requireLayer(width > 0 && height > 0 && focal > 0 && basis, 'VIEWPORT_UNAVAILABLE');
   const lo = [...points[0]], hi = [...points[0]];
   for (const p of points) for (let i = 0; i < 3; i++) {
@@ -231,11 +231,17 @@ export function fittedCamera(points, { width, height, focal, basis }) {
     hi[i] = Math.max(hi[i], p[i]);
   }
   const target = between(lo, hi, 0.5);
+  // The touch fit button leaves room for end values and load arrows in CSS
+  // pixels. Cap the inset at a quarter of either axis in very small panes.
+  const halfSpan = (extent, inset) => reserveLabels
+    ? Math.max(extent * 0.25, Math.min(extent * 0.42, extent * 0.5 - inset))
+    : extent * 0.42;
+  const halfW = halfSpan(width, 36), halfH = halfSpan(height, 47);
   let dist = 2;
   for (const p of points) {
     const d = vsub(p, target);
-    dist = Math.max(dist, Math.max(0.1, Math.abs(vdot(d, basis.r)) * focal / (width * 0.42),
-      Math.abs(vdot(d, basis.u)) * focal / (height * 0.42)) - vdot(d, basis.f));
+    dist = Math.max(dist, Math.max(0.1, Math.abs(vdot(d, basis.r)) * focal / halfW,
+      Math.abs(vdot(d, basis.u)) * focal / halfH) - vdot(d, basis.f));
   }
   requireLayer(Number.isFinite(dist), 'INVALID_VIEW_BOUNDS');
   return { target, dist };

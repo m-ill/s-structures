@@ -6,7 +6,7 @@ import { browserSession } from './browser-session.mjs';
 
 const {browser,errors,requests,open,close,file} = await browserSession();
 const checks = [], failures=[];
-const sizes = [[1366,768],[390,844],[320,640],[768,1024],[1024,660],[844,390],[1920,1080]];
+const sizes = [[568,320],[667,375],[320,640],[390,844],[736,414],[768,1024],[844,390],[1366,768],[1024,660],[1920,1080]];
 const write = (name,value) => fs.writeFileSync(file(name),JSON.stringify(value,null,2)+'\n');
 const settle = p=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
 const results = ()=>({browser:browser.version(),checks,errors,failures,fonts:[...new Set(requests)]});
@@ -25,6 +25,21 @@ async function workspace(p,width,height) {
   const q=s=>p.locator(s), click=async s=>q(s).first().click(), key=k=>p.keyboard.press(k);
   const image=s=>p.screenshot({path:file(width+'-'+s+'.png')});
   const layouts=[];
+  async function drawingSpace(id) {
+    if (width>1024) return null;
+    const controls=['#cv','#navCluster','#quickBar','#statusChip','#playerToggle','#playerBar'];
+    const visible=[];
+    for (const selector of controls) {
+      if(!await q(selector).isVisible()) continue;
+      const box=await rect(q(selector),id+' '+selector);
+      for (const [other,r] of visible) {
+        assert.ok(box.x>=r.x+r.w-1 || r.x>=box.x+box.w-1 || box.y>=r.y+r.h-1 || r.y>=box.y+box.h-1,
+          id+' '+selector+' covers '+other+' '+JSON.stringify([box,r]));
+      }
+      visible.push([selector,box]);
+    }
+    return visible.map(([s])=>s);
+  }
   async function mode(id) {
     await settle(p);
     assert.equal(await q('#ssModeTabs [aria-selected=true]').count(),1);
@@ -32,18 +47,43 @@ async function workspace(p,width,height) {
     const top = await rect(q('#topbar'),'topbar'), sub = await rect(q('#subbar'),'ribbon '+id);
     const canvas=await q('#cv').evaluate(e=>{
       const b=e.getBoundingClientRect();
-      return {height:b.height,width:b.width,backingWidth:e.width,backingHeight:e.height,dpr:devicePixelRatio};
+      return {height:b.height,width:b.width,backingWidth:e.width,backingHeight:e.height,dpr:devicePixelRatio,
+        wrapWidth:e.parentElement.clientWidth,wrapHeight:e.parentElement.clientHeight};
     });
     assert.ok(canvas.width>=100 && canvas.height>=100,'drawing area '+JSON.stringify(canvas));
+    assert.equal(canvas.width,canvas.wrapWidth,'width after switching to '+id);
+    assert.equal(canvas.height,canvas.wrapHeight,'height after switching to '+id);
     assert.ok(Math.abs(canvas.width*canvas.dpr-canvas.backingWidth)<=2 &&
       Math.abs(canvas.height*canvas.dpr-canvas.backingHeight)<=2,'canvas mismatch '+JSON.stringify(canvas));
-    layouts.push({mode:id,header:top.h,ribbon:sub.h,...canvas});
+    const separated=await drawingSpace(id);
+    layouts.push({mode:id,header:top.h,ribbon:sub.h,...canvas,separated});
   }
   await p.waitForFunction(()=>document.body.classList.contains('ss-workspace'));
   const before=await p.evaluate(()=>SStructuresAgent.getElasticContext().modelInputHash);
   await mode('modeling');
   assert.equal(await p.evaluate(()=>SStructuresWebMcp.availableToolCount),100);
   await image('modeling');
+  if (width<=1024) {
+    await click('#navZoomIn');await click('#navZoomOut');await click('#navFit');
+    const projected=await p.evaluate(()=>{
+      const runtime=window.SStructuresNativeRuntime, v=runtime.getViewport();
+      return {width:v.width,height:v.height,edge:runtime.model().nodes.map(n=>{
+        const [x,y]=v.project([n.x,n.y,n.z]);
+        return [Math.min(x,v.width-x), Math.min(y,v.height-y)];
+      })};
+    });
+    const {edge}=projected;
+    assert.ok(edge.length && edge.every(([x,y])=>x>=Math.min(35,projected.width/4-1) && y>=Math.min(46,projected.height/4-1)),
+      'cropped fit '+JSON.stringify(projected));
+    await click('#playerToggle');await settle(p);
+    await q('#playerBar').waitFor({state:'visible'});
+    await drawingSpace('load step');
+    await rect(q('#plInfo'),'step number');
+    await rect(q('#plSlider'),'slider');
+    await image('player');
+    await click('#plClose');await settle(p);
+    await q('#playerToggle').waitFor({state:'visible'});
+  }
   const palette=q('[data-ss-palette-toggle]');
   if(await palette.getAttribute('aria-expanded')!=='true') await palette.click();
   await click('#palette [data-tool=member]');
@@ -85,6 +125,15 @@ async function workspace(p,width,height) {
   await click('#ssCommandSearch'); await settle(p); await rect(q('#ssCommandDialog'),'command search');
   await click('#ssTool-menu');await settle(p);await rect(q('#menuDrop'),'project menu');await key('Escape');
   assert.equal(await q('#menuDrop').isVisible(),false);
+  await click('#menuBtn');
+  await q('#menuDrop').getByRole('button',{name:'모델만 보기',exact:true}).click();
+  await settle(p);
+  const full=await rect(q('#cv'),'model only');
+  const bounds=await rect(q('#main'),'model bounds');
+  assert.ok(Math.abs(full.h-bounds.h)<2 && Math.abs(full.w-bounds.w)<2,'model-only gutters '+JSON.stringify([full,bounds]));
+  await q('#ssModelOnlyBar').getByRole('button',{name:'전체 도구',exact:true}).click();
+  await settle(p);
+  await mode('elastic');
   const search=q('#ssCommandDialog input');
   const desk=q('#ssElasticDesk');
   for (const [term,value] of [['반력','static'],['응답스펙트럼','responseSpectrum'],['시간이력','linearTha']]) {

@@ -77,6 +77,17 @@ for (const p of points) {
   assert.ok(x >= 0 && y >= 0 && x <= width && y <= height);
 }
 
+for (const [w,h] of [[320,294],[568,106],[1024,418]]) {
+  const snapshot = { ...view(), width:w, height:h };
+  const result = fittedCamera(points, snapshot, { reserveLabels: true });
+  assert.ok(result.dist >= fittedCamera(points, snapshot).dist);
+  for (const [x,y,z] of points) {
+    const k = snapshot.focal / (result.dist - z + result.target[2]);
+    assert.ok(w/2 - Math.abs((x - result.target[0])*k) >= Math.min(36,w/4)-1e-8);
+    assert.ok(h/2 - Math.abs((y - result.target[1])*k) >= Math.min(47,h/4)-1e-8);
+  }
+}
+
 const source = { sessionId: 'session1', modelId: 'model1', inputHash: 'hash1', items: [] };
 let result = { analysisRunId: 'r1', resultId: 'c1', comboId: 'c1', inputHash: 'case-hash', modelInputHash: 'hash1' };
 let identityReads = 0, resultReads = 0;

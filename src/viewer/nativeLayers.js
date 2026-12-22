@@ -120,7 +120,7 @@ export function installNativeLayers(target, bridge) {
     } finally { rendering = false; }
   }
 
-  function fit(selected, { includeDraft = false } = {}) {
+  function fit(selected, { includeDraft = false, reserveLabels = false } = {}) {
     return outcome(() => {
       const visible = visibility(target.SStructuresViewerState);
       const view = native.getViewport();
@@ -129,7 +129,7 @@ export function installNativeLayers(target, bridge) {
         if (mark.draft && visible.shown(mark) && visible.contains(mark.at)) points.push(mark.at);
       }
       requireLayer(points.length, selected ? 'EMPTY_SELECTION' : 'EMPTY_MODEL');
-      Object.assign(view.camera, fittedCamera(points, view));
+      Object.assign(view.camera, fittedCamera(points, view, { reserveLabels }));
       target.draw();
       return { ok: true, camera: structuredClone(view.camera) };
     });

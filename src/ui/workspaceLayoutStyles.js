@@ -134,16 +134,17 @@ export const layoutStyles = `
  .ss-workspace #subbar .ss-canvas-actions {margin-left:0}
  .ss-workspace #palette {position:absolute;z-index:34;inset:0 auto 0 0;width:min(250px,80vw);box-shadow:8px 0 25px #16395026}
  .ss-workspace #palette .tool-btn {min-height:39px}
- .ss-workspace #canvasWrap #navCluster {right:8px;bottom:104px;gap:6px}
+ .ss-workspace #canvasWrap #navCluster {right:8px;gap:4px}
  .ss-workspace #canvasWrap .nav-btn {width:38px;height:38px;font-size:16px;box-shadow:0 2px 8px #193a571f}
  .ss-workspace #canvasWrap #quickBar {bottom:9px;left:8px;max-width:calc(100% - 16px);gap:2px;padding:4px}
  .ss-workspace #canvasWrap .qb-btn {width:clamp(30px,10vw,40px);height:35px;padding:0}
- .ss-workspace #canvasWrap #playerToggle {right:8px;bottom:63px;padding:7px 11px;font-size:12px}
- .ss-workspace #canvasWrap #playerBar {bottom:8px;padding:6px 8px}
- .ss-workspace #canvasWrap #playerBar #plInfo {min-width:auto;max-width:24vw;white-space:nowrap;overflow:hidden}
- .ss-workspace #canvasWrap #playerBar input {min-width:18px;flex:1 1 auto}
+ .ss-workspace #canvasWrap #playerToggle {right:8px;bottom:63px;padding:7px 10px;font-size:12px}
+ .ss-workspace #canvasWrap #playerBar {bottom:8px;width:min(480px,calc(100% - 16px));padding:6px;gap:4px}
+ .ss-workspace #canvasWrap #playerBar button {flex:none}
+ .ss-workspace #canvasWrap #playerBar #plInfo {min-width:0;width:clamp(82px,27vw,115px);font-size:11px;line-height:13px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+ .ss-workspace #canvasWrap #playerBar input {min-width:36px;flex:1 1 0}
  .ss-workspace #canvasWrap #propPanel {max-width:calc(100% - 18px);max-height:calc(100% - 18px)}
- .ss-workspace #canvasWrap #statusChip {font-size:11px;left:8px}
+ .ss-workspace #canvasWrap #statusChip {font-size:11px;left:8px;word-break:keep-all}
 }
 .ss-workspace #ssElasticWorkflow,.ss-workspace #ssAnalysisCenter {overscroll-behavior:contain;scrollbar-width:thin;max-height:calc(100dvh - 16px)}
 .ss-workspace #ssElasticWorkflow .ss-ew-header,.ss-workspace #ssAnalysisCenter .ss-ac-header {position:sticky;top:-10px;
@@ -184,12 +185,55 @@ export const layoutStyles = `
  .ss-workspace :is(#ssElasticWorkflow,#ssAnalysisCenter) .ss-floating-resize {display:none}
  .ss-workspace #ssAnalysisCenter :is(input,select,textarea) {max-width:100%;min-width:0}
 }
+/* Reserve the touch controls' own space. The canvas and pointer conversion
+   still use the wrapper's client box, so drawing, hit tests and fit agree. */
+@media (min-width:741px) and (max-width:1024px), (min-width:741px) and (pointer:coarse) {
+ .ss-workspace #canvasWrap {margin:48px 0 64px;overflow:visible}
+ .ss-workspace #canvasWrap #navCluster {flex-direction:row;top:-43px;bottom:auto;right:8px;gap:6px}
+ .ss-workspace #canvasWrap .nav-btn {width:38px;height:38px;font-size:16px}
+ .ss-workspace #canvasWrap #statusChip {top:-43px;max-width:calc(100% - 240px);white-space:normal;line-height:15px;padding:3px 9px}
+ .ss-workspace #canvasWrap #quickBar {left:8px;bottom:-58px;padding:4px 6px;gap:3px;max-width:calc(100% - 133px)}
+ .ss-workspace #canvasWrap .qb-btn {width:clamp(40px,5vw,45px);height:42px}
+ .ss-workspace #canvasWrap #playerToggle {bottom:-52px}
+ .ss-workspace #canvasWrap #playerBar {bottom:-56px}
+}
+@media (max-width:740px) and (min-height:531px) {
+ .ss-workspace #canvasWrap {margin:43px 0 51px;overflow:visible}
+ .ss-workspace[data-ss-active-mode="modeling"] #canvasWrap,
+ .ss-workspace #canvasWrap:has(#playerBar[style*="flex"]) {margin-bottom:105px}
+ .ss-workspace #canvasWrap #statusChip {top:-39px;max-width:calc(100% - 16px);white-space:normal;line-height:14px;padding:2px 7px}
+ .ss-workspace #canvasWrap #navCluster {left:8px;right:auto;bottom:-44px;flex-direction:row}
+ .ss-workspace #canvasWrap #playerToggle {bottom:-43px;min-height:36px}
+ .ss-workspace #canvasWrap #quickBar {bottom:-98px}
+ .ss-workspace #canvasWrap #playerBar {bottom:-99px}
+}
 @media (max-height:530px) {
  .ss-workspace #subbar {max-height:78px}
- .ss-workspace #canvasWrap #navCluster {flex-direction:row;top:6px;right:5px;bottom:auto}
- .ss-workspace #canvasWrap .nav-btn {width:32px;height:32px}
- .ss-workspace #canvasWrap #statusChip {max-width:calc(100% - 210px)}
 }
+@media (max-height:530px) and (min-width:741px) and (max-width:1024px) {
+ .ss-workspace #canvasWrap {margin:40px 0 46px}
+ .ss-workspace #canvasWrap #statusChip {top:-39px;padding:2px 7px}
+ .ss-workspace #canvasWrap #navCluster {top:-36px;gap:5px}
+ .ss-workspace #canvasWrap .nav-btn {width:32px;height:32px}
+ .ss-workspace #canvasWrap #quickBar {bottom:-43px;padding:2px 5px}
+ .ss-workspace #canvasWrap .qb-btn {height:34px}
+ .ss-workspace #canvasWrap #playerBar {bottom:-43px;padding:3px 7px}
+ .ss-workspace #canvasWrap #playerToggle {bottom:-40px;padding:9px 12px}
+}
+@media (max-height:530px) and (max-width:740px) {
+ .ss-workspace #topbar {padding-block:3px;gap:2px}
+ .ss-workspace #topbar #ssModeTabs {width:auto;flex:1;min-width:238px}
+ .ss-workspace #topbar .ss-mode-tab {font-size:11px}
+ .ss-workspace #subbar {max-height:clamp(43px,calc(100dvh - 266px),78px)}
+ .ss-workspace #canvasWrap {margin:40px 0 46px;overflow:visible}
+ .ss-workspace #canvasWrap #navCluster {flex-direction:row;top:-36px;right:6px;bottom:auto}
+ .ss-workspace #canvasWrap .nav-btn {width:32px;height:32px}
+ .ss-workspace #canvasWrap #statusChip {top:-38px;max-width:calc(100% - 202px);white-space:normal;line-height:14px;padding:2px 6px}
+ .ss-workspace #canvasWrap #quickBar {bottom:-43px;max-width:calc(100% - 118px);padding:2px 4px}
+ .ss-workspace #canvasWrap #playerBar {bottom:-43px;padding:3px 6px}
+ .ss-workspace #canvasWrap #playerToggle {bottom:-40px;min-height:34px}
+}
+.ss-workspace.ss-model-only #main #canvasWrap {margin:0;overflow:hidden}
 }
 `;
 
