@@ -22,19 +22,19 @@ const v1 = {
   },
 };
 const v2 = {
-  candidate: '5126b93ff1142ea5940e5f7f917fd2c059184885',
+  candidate: '692771fb0eb6af7c5686797ef7f2edbfe8484028',
   verifiedGitObjects: {
-    src: '0a25f35e6c59c443a5b75e9290c2e78c2bc0e4a8',
+    src: '24c9c7f383a52a5cd12b51de0d8d7cd08e86323e',
     server: 'b2acb9ba4fff21a94d642b50b35f5eaf774fc64f',
     'index.html': '120ace00405a4afcea7066633ffc4743042c498d',
     'package.json': 'd88e119fd3e01c5c265cb2ed78c59ae2673a8b75',
   },
-  cold: '2d67b95d267328880f01111e268a5322fcaeab4802db92bf9ed57d819f56cfbd',
-  warm: '855e38fcc8c13b66f44dab35aeda19af34d14f5b1e7cc1eb6bcb7890e8c8ce97',
+  cold: '9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0',
+  warm: 'b654784dac30d76be15667771a64591dc97f0896dd733c47a1947858c8e5fe3b',
   direct: {
-    parityHash: '762a025091f33201d4a6842220d800dbd7b28ba477c70edc40355f9c8b902bc3',
-    browser: 'Chrome 159', observedAt: '2026-12-22T09:56:23.789Z',
-    rawSha256: 'd86a121eb90986995b759374d050bdbe8f61f0774cb653f9f7758e9513cbc041',
+    parityHash: '559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac',
+    browser: 'Chrome 159', observedAt: '2026-12-22T10:38:12.489Z',
+    rawSha256: 'c9cab10737f300305877d39fe431dd78d9b2b58550d7e790df37bedf4d97c544',
   },
 };
 const profileNames = ['cold', 'warm'];

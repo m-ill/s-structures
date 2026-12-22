@@ -32,7 +32,7 @@ export function protocol(mode = 'standard') {
     memory: 'Natural samples exclude forced collections. At rest, collectGarbage then getHeapUsage on the renderer and every live Worker separately. Require all Workers detached and destroyed after dispose.',
     trend: 'M browser extension of Node retained limits. First and last five means and OLS slope of forced-GC aggregate usedSize across measured cycles, separately live and disposed.',
     peak: 'Windows sampled total working sets and summed renderer high-water marks each bounded by min(1.5 GiB, 60% of minimum observed free memory). Shared pages can be counted twice. Never add these to V8 or ledger.',
-    parity: 'elasticPhysicalParityHash excludes prior analysisCases[].lastRun.{at,resultKey,resultRef} only. Independent c66c08e9 and 5126b93f calibrations compare like M-FIRST profiles. Displacements, station coordinates and all six forces must match exactly, reactions within 1e-12. Cycles and recoveries require the pinned 5126b93f hashes.',
+    parity: 'elasticPhysicalParityHash excludes prior analysisCases[].lastRun.{at,resultKey,resultRef} only. Independent c66c08e9 and 692771fb calibrations compare like M-FIRST profiles. Displacements, station coordinates and all six forces must match exactly, reactions within 1e-12. Cycles and recoveries require the pinned 692771fb hashes.',
   };
 }
 

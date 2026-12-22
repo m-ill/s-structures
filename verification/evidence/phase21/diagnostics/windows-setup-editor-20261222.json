@@ -1,0 +1,233 @@
+{
+  "schema": "s-structures-local-editor-diagnostic-v1",
+  "scope": "Windows, working tree during the rigid diaphragm repair. Excluded from qualification.",
+  "firstFailure": "0xC0000005",
+  "test": "tests/elastic-setup-editor.mjs",
+  "testGitBlob": "c622e783bcf421d5d48c71bc23bedb57e3808f70",
+  "suiteNode": "v24.16.0",
+  "runs": [
+    {
+      "logSha256": "4b057049ecd29bc09b23f87ee088f02a5909c6438ed4bb3f85d439b48b940d5b",
+      "summary": {
+        "executed": 42,
+        "failed": [
+          {
+            "name": "elastic-setup-editor.mjs",
+            "code": 3221225477,
+            "signal": null
+          }
+        ]
+      }
+    },
+    {
+      "logSha256": "ea89b4315bf662f7e7a2c9423cfa0e983934470b61623c75d4fe1eacbd51021e",
+      "summary": {
+        "executed": 42,
+        "failed": []
+      }
+    }
+  ],
+  "isolatedRuns": [
+    {
+      "index": 1,
+      "node": "v24.16.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7125.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 1,
+      "node": "v24.24.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 6969.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 2,
+      "node": "v24.24.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7000.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 2,
+      "node": "v24.16.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7234.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 3,
+      "node": "v24.16.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7094.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 3,
+      "node": "v24.24.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7000.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 4,
+      "node": "v24.24.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7000.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 4,
+      "node": "v24.16.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7172.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 5,
+      "node": "v24.16.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7156.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 5,
+      "node": "v24.24.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 6969.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 6,
+      "node": "v24.24.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7047.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 6,
+      "node": "v24.16.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7125.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 7,
+      "node": "v24.16.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7078.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 7,
+      "node": "v24.24.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7078.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 8,
+      "node": "v24.24.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7000.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 8,
+      "node": "v24.16.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7141.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 9,
+      "node": "v24.16.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7047.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 9,
+      "node": "v24.24.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7047.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 10,
+      "node": "v24.24.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 6984.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    },
+    {
+      "index": 10,
+      "node": "v24.16.0",
+      "exit": 0,
+      "hex": "0x00000000",
+      "elapsedMs": 7110.0,
+      "bytes": 78,
+      "sha256": "fffa69f50efbd83a733c6362fab6d66ca860f7cc9a9b31cf7f1bf9b3a58c2b45",
+      "ok": true
+    }
+  ],
+  "rootCause": "UNDETERMINED"
+}

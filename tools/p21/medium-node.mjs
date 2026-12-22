@@ -24,8 +24,8 @@ const reference = {
   candidate: mode === 'baseline' ? originalCommit : referenceCommit,
   omitted: { priorRun: ['model.analysisCases[*].lastRun.{at,resultKey,resultRef}'], timings: omittedTimings },
   payloadSha256: mode !== 'baseline' ? {
-    'M-FIRST': '96e2e8eedae59bcffbb5f711a63e4851154b2cbf674fa1e7173e797a1a386e08',
-    'M-DIRECT': '77a0fc31d746cf3de53f8b6b3e6464f3334ce21373f6a5602b236837fb98a3c5',
+    'M-FIRST': '94f1763110ee5953e9c0289fc6c7dfcb1567884cab91fa1f67834cc1de532947',
+    'M-DIRECT': 'a173a19eb1830e729da6d36bd13c9620143633cb97fe8fdc58706661917192bd',
   } : {
     'M-FIRST': '9648dc99a523866ea49d7d3cea1413e209ccf78aea236618980f20268792d25b',
     'M-DIRECT': '7765d1057772075732f8dfbd88437539165c6a841167fab44a12d91fb0017188',
