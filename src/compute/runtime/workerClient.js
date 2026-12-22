@@ -47,7 +47,15 @@ export class ComputeWorkerClient {
     this._active = null;
     this._cancelRequests = new Map();
     this._disposed = false;
-    this._detach = attachListeners(this._worker, (message) => this._onMessage(message), (error) => this._onFailure(error));
+    this._failed = false;
+    this._detach = attachListeners(this._worker, (message) => this._onMessage(message),
+      (error) => this._onFailure(error), (code) => this._onExit(code));
+    // An injected native Worker may already have emitted its final event.
+    if (this._worker.threadId === -1) this._onExit(null);
+  }
+
+  get failed() {
+    return this._failed === true;
   }
 
   get activeRunId() {
@@ -56,10 +64,13 @@ export class ComputeWorkerClient {
 
   start(plan, operationId, payload = null, options = {}) {
     if (this._disposed) return Promise.reject(new ComputeJobError('COMPUTE_CLIENT_DISPOSED', 'Compute client is disposed.'));
+    if (this.failed) return Promise.reject(this._failure);
     if (this._active) return Promise.reject(new ComputeJobError('COMPUTE_RUN_ACTIVE', 'A compute run is already active.'));
-    const requestId = options.requestId || this._nextId('request');
-    const runId = plan?.runId;
-    const request = createComputeStartRequest({ requestId, runId, plan, operationId, payload });
+    const request = createComputeStartRequest({
+      requestId: options.requestId || this._nextId('request'), plan, operationId, payload,
+    });
+    const { requestId, runId } = request;
+    if (!requestId) return Promise.reject(new ComputeJobError('COMPUTE_REQUEST_ID_REQUIRED', 'requestId is required.', request));
     const deferred = createDeferred();
     const promise = deferred.promise;
     Object.defineProperties(promise, {
@@ -71,6 +82,7 @@ export class ComputeWorkerClient {
       requestId,
       runId,
       deferred,
+      requestIds: new Set([requestId]),
       lastSequence: -1,
       progressSequence: 0,
       terminal: false,
@@ -86,27 +98,45 @@ export class ComputeWorkerClient {
   }
 
   cancel(runId = this.activeRunId, options = {}) {
-    if (!runId) return Promise.reject(new ComputeJobError('COMPUTE_RUN_MISSING', 'No active run is available.'));
     if (this._disposed) return Promise.reject(new ComputeJobError('COMPUTE_CLIENT_DISPOSED', 'Compute client is disposed.'));
-    const requestId = options.requestId || this._nextId('cancel');
+    if (this.failed) return Promise.reject(this._failure);
+    if (!runId) return Promise.reject(new ComputeJobError('COMPUTE_RUN_MISSING', 'No active run is available.'));
+    const request = createComputeCancelRequest({ requestId: options.requestId || this._nextId('cancel'), runId });
+    const { requestId } = request;
+    if (!requestId) return Promise.reject(new ComputeJobError('COMPUTE_REQUEST_ID_REQUIRED', 'requestId is required.', request));
+    const active = this._active;
+    if (!active || request.runId !== active.runId) {
+      return Promise.reject(new ComputeJobError('COMPUTE_RUN_STALE', 'runId is not active.', request));
+    }
+    if (active.requestIds.has(requestId)) {
+      return Promise.reject(new ComputeJobError('COMPUTE_REQUEST_DUPLICATE', 'requestId is in use.', request));
+    }
     const deferred = createDeferred();
+    active.requestIds.add(requestId);
     this._cancelRequests.set(requestId, deferred);
-    this._post(createComputeCancelRequest({ requestId, runId }), false);
+    try {
+      this._post(request, false);
+    } catch (error) {
+      active.requestIds.delete(requestId);
+      this._cancelRequests.delete(requestId);
+      deferred.reject(runtimeError(error, request));
+    }
     return deferred.promise;
   }
 
   dispose() {
     if (this._disposed) return this._disposal;
     this._disposed = true;
+    if (this._exited) {
+      this._disposal = Promise.resolve();
+      return this._disposal;
+    }
     const requestId = this._nextId('dispose');
     const request = createComputeDisposeRequest({ requestId, runId: this.activeRunId });
     const NodeWorker = globalThis.process?.getBuiltinModule?.('node:worker_threads')?.Worker;
     if (!this._active && !this._cancelRequests.size && !this._failed
         && NodeWorker && this._worker instanceof NodeWorker && this._worker.threadId > 0) {
-      this._disposal = disposeIdleNodeWorker(this._worker, request).finally(() => {
-        this._detach?.();
-        this._detach = null;
-      });
+      this._disposal = disposeIdleNodeWorker(this._worker, request).finally(() => this._detachListeners());
       return this._disposal;
     }
     // Browsers and active or failed workers retain immediate containment.
@@ -120,10 +150,24 @@ export class ComputeWorkerClient {
     for (const deferred of this._cancelRequests.values()) deferred.reject(error);
     this._active = null;
     this._cancelRequests.clear();
+    // Keep the Node error listener until an asynchronous termination settles.
+    try {
+      const stopped = this._worker.terminate?.();
+      if (stopped?.then) this._disposal = Promise.resolve(stopped).finally(() => this._detachListeners());
+      else {
+        this._detachListeners();
+        this._disposal = stopped;
+      }
+    } catch (error) {
+      this._detachListeners();
+      this._disposal = Promise.reject(runtimeError(error, request));
+    }
+    return this._disposal;
+  }
+
+  _detachListeners() {
     this._detach?.();
     this._detach = null;
-    this._disposal = this._worker.terminate?.();
-    return this._disposal;
   }
 
   _post(message, transferOption) {
@@ -134,20 +178,30 @@ export class ComputeWorkerClient {
   }
 
   _onMessage(raw) {
+    if (this._disposed || this.failed) return;
     const message = raw?.protocolVersion ? raw : raw?.data;
     if (!message || message.protocolVersion !== COMPUTE_WORKER_PROTOCOL_VERSION) return;
     const active = this._active;
-    if (message.type === COMPUTE_JOB_EVENT_TYPES.cancelAcknowledged) {
-      if (active && !this._recordSequence(active, message)) return;
-      const deferred = this._cancelRequests.get(message.requestId);
-      if (deferred) {
-        this._cancelRequests.delete(message.requestId);
-        deferred.resolve(message);
-      }
+    if (!active || message.runId !== active.runId) return;
+    const cancel = this._cancelRequests.get(message.requestId);
+    if (cancel && message.type === COMPUTE_JOB_EVENT_TYPES.error) {
+      this._cancelRequests.delete(message.requestId);
+      cancel.reject(errorFromMessage(message));
       return;
     }
-    if (!active || message.runId !== active.runId) return;
+    if (message.type === COMPUTE_JOB_EVENT_TYPES.cancelAcknowledged) {
+      if (!cancel || (message.runRequestId != null && message.runRequestId !== active.requestId)) return;
+      if (!this._recordSequence(active, message)) return;
+      this._cancelRequests.delete(message.requestId);
+      cancel.resolve(message);
+      return;
+    }
     if (message.requestId !== active.requestId) return;
+    if (message.type === COMPUTE_JOB_EVENT_TYPES.error && (message.phase === 'dispose'
+        || (message.code || message.error?.code) === 'COMPUTE_WORKER_DISPOSED')) {
+      this._onFailure(errorFromMessage(message));
+      return;
+    }
     if (message.type === COMPUTE_JOB_EVENT_TYPES.error && message.sequence == null) {
       this._finish('reject', errorFromMessage(message));
       return;
@@ -194,12 +248,26 @@ export class ComputeWorkerClient {
     active.deferred[action](value);
   }
 
+  _onExit(code) {
+    this._exited = true;
+    this._detachListeners();
+    if (this._disposed || this.failed) return;
+    this._onFailure(new ComputeJobError('COMPUTE_WORKER_EXIT_FAILED',
+      code == null ? 'Worker already exited.' : 'Unexpected Worker exit with code ' + code,
+      { requestId: this._active?.requestId, runId: this.activeRunId, details: { exitCode: code } }));
+  }
+
   _onFailure(error) {
+    if (this.failed) return;
     this._failed = true;
     const converted = runtimeError(error, this._active || {});
-    if (this._active) this._finish('reject', converted);
-    for (const deferred of this._cancelRequests.values()) deferred.reject(converted);
+    this._failure = converted;
+    for (const [requestId, deferred] of this._cancelRequests) {
+      deferred.reject(new ComputeJobError(converted.code, converted.message,
+        { requestId, runId: this.activeRunId, details: converted.details }));
+    }
     this._cancelRequests.clear();
+    if (this._active) this._finish('reject', converted);
     this._options.onError?.(converted);
   }
 
@@ -271,7 +339,7 @@ function createWorker(options) {
   return new Worker(url, workerOptions);
 }
 
-function attachListeners(worker, onMessage, onFailure) {
+function attachListeners(worker, onMessage, onFailure, onExit) {
   if (typeof worker.addEventListener === 'function') {
     worker.addEventListener('message', onMessage);
     worker.addEventListener('error', onFailure);
@@ -286,11 +354,13 @@ function attachListeners(worker, onMessage, onFailure) {
     worker.on('message', onMessage);
     worker.on('error', onFailure);
     worker.on('messageerror', onFailure);
+    worker.on('exit', onExit);
     return () => {
       const off = typeof worker.off === 'function' ? worker.off.bind(worker) : worker.removeListener?.bind(worker);
       off?.('message', onMessage);
       off?.('error', onFailure);
       off?.('messageerror', onFailure);
+      off?.('exit', onExit);
     };
   }
   throw new ComputeJobError('COMPUTE_WORKER_EVENT_API_UNAVAILABLE', 'Worker has no supported event API.');

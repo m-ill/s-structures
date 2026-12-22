@@ -31,6 +31,9 @@ export function createEigenAnalysisService(options = {}) {
       disposed = true;
       return client.dispose();
     },
+    get failed() {
+      return client.failed === true;
+    },
     get activeRunId() {
       return client.activeRunId;
     },

@@ -570,6 +570,14 @@ export function installIndexEngineBridge(target = globalThis) {
           }),
           caseRunner: async (model, analysisCase, executionOptions = {}) => {
             if (analysisCase.kind === 'static' && typeof Worker !== 'undefined') {
+              if (elasticProductService?.failed) {
+                const failed = elasticProductService;
+                elasticProductService = null;
+                await failed.dispose();
+                if (runtimeDisposed || executionOptions.signal?.aborted) {
+                  throw Object.assign(new Error('Analysis cancelled during Worker cleanup.'), {code: 'CANCELLED'});
+                }
+              }
               elasticProductService ||= createElasticAnalysisService();
               const settings = normalizeAnalysisCaseSettings(analysisCase.kind, analysisCase.settings, analysisCase.input, analysisCase);
               const runId = executionOptions.plan?.runId;
@@ -587,6 +595,14 @@ export function installIndexEngineBridge(target = globalThis) {
                 return createAnalysisCaseResult(analysisCase, completed.result, settings);
             }
             if (['modal', 'responseSpectrum'].includes(analysisCase.kind) && typeof Worker !== 'undefined') {
+              if (eigenProductService?.failed) {
+                const failed = eigenProductService;
+                eigenProductService = null;
+                await failed.dispose();
+                if (runtimeDisposed || executionOptions.signal?.aborted) {
+                  throw Object.assign(new Error('Analysis cancelled during Worker cleanup.'), {code: 'CANCELLED'});
+                }
+              }
               eigenProductService ||= createEigenAnalysisService();
               const settings = normalizeAnalysisCaseSettings(analysisCase.kind, analysisCase.settings, analysisCase.input, analysisCase);
               const workerSettings = analysisCase.kind === 'responseSpectrum'

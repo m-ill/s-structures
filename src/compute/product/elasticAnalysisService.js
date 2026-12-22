@@ -24,6 +24,9 @@ export function createElasticAnalysisService(options = {}) {
     runCombination,
     cancel,
     dispose,
+    get failed() {
+      return client.failed === true;
+    },
     get activeRunId() {
       return client.activeRunId;
     },
