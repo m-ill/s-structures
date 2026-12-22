@@ -1,7 +1,5 @@
+import { loadAnalysisModule } from './analysisModules.js';
 import { stableHash } from '../../core/stableHash.js';
-import { analyzeModel } from '../product/elasticAnalysisWorkflow.js';
-import { runProductionPushover } from '../../nonlinear/pushover/productionPushover.js';
-import { runProductionNlth } from '../../nonlinear/dynamics/productionNlth.js';
 import { packDomainBinary, unpackDomainBinary, validateDomainBinary } from '../contracts/domainBinary.js';
 import { createSparsePatternFromDomain, validateSparsePattern } from '../contracts/sparsePattern.js';
 
@@ -64,10 +62,13 @@ export async function executeCurrentAnalysis(operation, payload = {}, context = 
 
   let result;
   if (kind === ANALYSIS_OPERATION_KINDS.elasticStatic) {
+    const { analyzeModel } = await loadAnalysisModule(() => import('../product/elasticAnalysisWorkflow.js'), context);
     result = analyzeModel(applyElasticSettings(engineModel, settings));
   } else if (kind === ANALYSIS_OPERATION_KINDS.productionPushover) {
+    const { runProductionPushover } = await loadAnalysisModule(() => import('../../nonlinear/pushover/productionPushover.js'), context);
     result = await runProductionPushover(engineModel, settings, nonlinearOptions(payload, context));
   } else if (kind === ANALYSIS_OPERATION_KINDS.productionNlth) {
+    const { runProductionNlth } = await loadAnalysisModule(() => import('../../nonlinear/dynamics/productionNlth.js'), context);
     result = await runProductionNlth(engineModel, settings, nonlinearOptions(payload, context));
   } else {
     throw adapterError('ANALYSIS_OPERATION_UNSUPPORTED', 'Unsupported analysis operation: ' + kind + '.');

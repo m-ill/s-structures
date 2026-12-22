@@ -1,0 +1,129 @@
+{
+  "purpose": "Additional Windows Phase 21 medium Node endurance run. The first failed process stopped the series after its report was written.",
+  "candidate": "1df96728f7d7bff347dbdeaa637c8ac0ec8bf4b4",
+  "preplan": {
+    "node": "24.16.0",
+    "processes": 30,
+    "groups": 10,
+    "perGroup": 3,
+    "startedAt": "2026-12-22T15:01:56.4621815Z",
+    "flags": [],
+    "rejectOnFirstFailure": true,
+    "sha256": "aad071835d0b0e14f085b5ecb3ac2eec427919b4d88a4c57dd83dc7384a5b22c"
+  },
+  "outcome": {
+    "status": "FAIL",
+    "processesStarted": 13,
+    "passed": 12,
+    "failed": 1,
+    "notRun": 17
+  },
+  "completedGroups": {
+    "first": 1,
+    "last": 4,
+    "firstProcessStartedAt": "2026-12-22T15:01:57.058Z",
+    "lastProcessFinishedAt": "2026-12-22T15:18:45.263Z",
+    "verifiedWorkers": 132,
+    "cycles": 96,
+    "cancellations": 36,
+    "maxProgressGapMs": 786.6216
+  },
+  "failedProcess": {
+    "ordinal": 13,
+    "group": 5,
+    "measurement": 1,
+    "startedAt": "2026-12-22T15:18:46.111Z",
+    "finishedAt": "2026-12-22T15:20:13.787Z",
+    "exitCode": 1,
+    "exitHex": "0x00000001",
+    "signal": null,
+    "errorCode": null,
+    "completedCycles": 8,
+    "lastCompletedCycle": 7,
+    "completedCancellations": 3,
+    "logSha256": "0dc7135732b7ad69ac64baeb84a3177a5a6c50be7450f2ce166c8b8a5095ae39"
+  },
+  "failedReport": {
+    "schema": "p21-medium-node-v2",
+    "mode": "qualification",
+    "startedAt": "2026-12-22T15:18:46.156Z",
+    "finishedAt": "2026-12-22T15:20:13.722Z",
+    "ok": false,
+    "qualified": false,
+    "sha256": "35aa8141af63df2790c03cd91024f25cf68eb6b8a1fa66335ac67748d12a297a",
+    "fixtureSha256": "904b820bde6a0d8b0796a1499c5a25fc471f5510bb037f2066b2a77eaa832765",
+    "checks": {
+      "fixedNode": true,
+      "fixture": true,
+      "sampleCount": true,
+      "results": true,
+      "baselineParity": true,
+      "deterministic": true,
+      "nativeWorker": true,
+      "completeProgress": true,
+      "progressGap": false,
+      "plan": true,
+      "managedBudget": true,
+      "workerAdmission": true,
+      "rss": true,
+      "disposal": true,
+      "realWork": true,
+      "cancellation": true
+    },
+    "summary": {
+      "warmupCycles": 3,
+      "measuredCycles": 5,
+      "medianMs": 7502.744599999991,
+      "p95Ms": 11499.6112,
+      "maxProgressGapMs": 3977.8782999999967,
+      "maxPlanMs": 10.481800000000476,
+      "peakManagedBytes": 166486872,
+      "maxRSSBytes": 1461469184,
+      "peakResultBytes": 38424716,
+      "disposeUsedBytes": 0
+    }
+  },
+  "progressGap": {
+    "limitMs": 1000,
+    "gapsOverLimit": 1,
+    "cycleIndexZeroBased": 3,
+    "warmup": false,
+    "caseId": "M-FIRST",
+    "from": "elastic-plan-dispatched",
+    "to": "elastic-input-received",
+    "fromElapsedMs": 74.8113,
+    "workerAcceptedElapsedMs": 4052.2224,
+    "toElapsedMs": 4052.6896,
+    "traceMsFromCycleOpen": {
+      "elastic-plan-dispatched": 77,
+      "worker-open": 77.1,
+      "worker-ACCEPTED": 4054.4,
+      "elastic-input-received": 4054.9
+    }
+  },
+  "failedProcessVerification": {
+    "payloadSha256MatchesReference": 19,
+    "recoveredResults": 3,
+    "workersDisposedThenExitZero": 11,
+    "referenceCandidate": "e55f55ccf23c5e344a3ef49c2758c42d41ed84a7",
+    "referencePayloadSha256": {
+      "M-FIRST": "94f1763110ee5953e9c0289fc6c7dfcb1567884cab91fa1f67834cc1de532947",
+      "M-DIRECT": "a173a19eb1830e729da6d36bd13c9620143633cb97fe8fdc58706661917192bd"
+    }
+  },
+  "concurrentActivity": {
+    "provider": "Microsoft-Windows-WindowsUpdateClient",
+    "events": [
+      {
+        "eventId": 43,
+        "at": "2026-12-22T15:19:07.7621604Z"
+      },
+      {
+        "eventId": 19,
+        "at": "2026-12-22T15:19:13.6782338Z"
+      }
+    ],
+    "firstMeasuredJobCreatedAtFromRunId": "2026-12-22T15:19:16.849Z",
+    "interpretation": "Both update events occurred during the process, before the affected job was created. The progress timestamps are relative. The events do not establish overlap with the gap or causation."
+  }
+}

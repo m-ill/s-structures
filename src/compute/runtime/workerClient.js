@@ -198,7 +198,7 @@ export class ComputeWorkerClient {
     }
     if (message.requestId !== active.requestId) return;
     if (message.type === COMPUTE_JOB_EVENT_TYPES.error && (message.phase === 'dispose'
-        || (message.code || message.error?.code) === 'COMPUTE_WORKER_DISPOSED')) {
+        || ['COMPUTE_WORKER_DISPOSED', 'COMPUTE_WORKER_MODULE_LOAD_FAILED'].includes(message.code || message.error?.code))) {
       this._onFailure(errorFromMessage(message));
       return;
     }

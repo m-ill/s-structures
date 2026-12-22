@@ -1,3 +1,4 @@
+import { PRODUCTION_EIGEN_BACKEND_ID } from './analysisModules.js';
 import { stableHash } from '../../core/stableHash.js';
 import { checkBucklingPreloadInput } from '../../core/bucklingPreload.js';
 import { resolvePrestress } from '../../dynamics/prestress.js';
@@ -10,7 +11,7 @@ import {
 } from './analysisAdapters.js';
 
 export const PRODUCTION_EIGEN_ADAPTER_VERSION = 'p9-m6-production-eigen-adapter-v1';
-export const PRODUCTION_EIGEN_BACKEND_ID = 'p9-eigen-cpu-f64-production-v1';
+export { PRODUCTION_EIGEN_BACKEND_ID, isProductionEigenBackendId } from './analysisModules.js';
 export const PRODUCTION_EIGEN_OPERATIONS = Object.freeze({
   modalRsa: 'modalRsa',
   globalBuckling: 'globalBuckling',
@@ -157,10 +158,6 @@ export function createProductionEigenExecutor() {
     const payload = { ...job.payload, caseId:job.plan.caseId ?? job.payload.caseId };
     return backend.execute(job.operation.kind, payload, context);
   };
-}
-
-export function isProductionEigenBackendId(value) {
-  return String(value || '') === PRODUCTION_EIGEN_BACKEND_ID;
 }
 
 function applySettings(model, settings) {

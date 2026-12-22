@@ -376,3 +376,94 @@ if (isMainThread) {
   for (const kind of ['static','modal']) for (const code of [0,17]) await checkBridgeRecovery(kind,code);
   console.log('PASS: static and modal bridge recovery after worker exits 0 and 17');
 }
+
+if (isMainThread) {
+  const {p9M1CantileverModel} = await import('./helpers/p9M1Fixture.mjs');
+  const {createElasticAnalysisService} = await import('../src/compute/product/elasticAnalysisService.js');
+  const {createEigenAnalysisService} = await import('../src/compute/product/eigenAnalysisService.js');
+  const entry = new URL('../src/compute/runtime/analysisWorker.js',import.meta.url).href;
+  const shared = ['dynamics/modal.js','dynamics/globalBuckling.js'];
+  const watch = [...shared,'elasticProductionAdapter.js','eigenProductionAdapter.js',
+    'elasticAnalysisWorkflow.js','productionPushover.js','productionNlth.js',
+    'webgpu/index.js','hybridElasticSession.js','hybridPDelta.js'];
+  // The first two workers only observe module loads. The third denies one adapter
+  // inside this isolated Node loader to exercise a real rejected dynamic import.
+  const bootstrap = `
+    import {registerHooks} from 'node:module';
+    import {parentPort,workerData} from 'node:worker_threads';
+    const startup = [];
+    let ready = false;
+    registerHooks({load(url,context,nextLoad) {
+      const loaded = workerData.watch.find(path=>url.endsWith('/'+path));
+      if (loaded && loaded===workerData.deny) throw new Error('Unavailable adapter in worker test');
+      const result = nextLoad(url,context);
+      if (loaded && ready) parentPort.postMessage({loaded});
+      else if (loaded) startup.push(loaded);
+      return result;
+    }});
+    const {computeAnalysisWorkerReady} = await import(workerData.entry);
+    await computeAnalysisWorkerReady;
+    ready = true;
+    parentPort.postMessage({startup});
+  `;
+  for (const [kind,deny] of [['static'],['modal'],['static','elasticProductionAdapter.js']]) {
+    const model = p9M1CantileverModel();
+    model.nodes[1].mass = [10,10,10];
+    model.analysisSettings.includeSelfWeight = false;
+    const worker = new Worker(new URL('data:text/javascript,'+encodeURIComponent(bootstrap)),
+      {workerData:{entry,watch,deny}});
+    const timeout = setTimeout(()=>worker.terminate(),10000);
+    try {
+      const [initial] = await once(worker,'message',{signal:AbortSignal.timeout(10000)});
+      assert.deepEqual(initial.startup,[],'idle analysis worker must not import solvers');
+      const loaded = [], events = [], receipt = [];
+      worker.on('message',event=>{
+        if (event.loaded) {loaded.push(event.loaded); events.push('LOAD');}
+        if (event.progress?.stage==='elastic-input-received') receipt.push({type:events.at(-1),loads:loaded.length});
+        if (event.type && event.type!=='PROGRESS') events.push(event.type);
+      });
+      const client = createComputeWorkerClient({worker});
+      const service = kind==='static' ? createElasticAnalysisService({client}) : createEigenAnalysisService({client});
+      const run = ()=>kind==='static'
+        ? service.run(model,{settings:{comboId:'C1',pDeltaMethod:'off'}})
+        : service.runModalRsa(model,{settings:{modalModeCount:3}});
+      if (deny) {
+        const failure = {code:'COMPUTE_WORKER_MODULE_LOAD_FAILED'};
+        await assert.rejects(run(),failure);
+        assert.equal(client.failed,true);
+        assert.deepEqual(receipt,[{type:'ACCEPTED',loads:0}]);
+        assert.equal(service.failed,true);
+        await assert.rejects(run(),failure);
+        assert.deepEqual(events,['ACCEPTED','ERROR'],'no fallback or resubmission');
+        await service.dispose();
+        assert.equal(worker.threadId,-1);
+        continue;
+      }
+      const pending = run();
+      const [,ack] = await Promise.all([assert.rejects(pending,{code:'CANCELLED'}),service.cancel()]);
+      assert.equal(ack.accepted,true);
+      const {result} = await run();
+      if (kind==='static') assert.equal(result.byCombo.C1.ok,true);
+      else assert.equal(result.modes.length,3);
+      // Static workflows also reference shared modal and buckling helpers.
+      const allowed = kind==='static'
+        ? ['elasticProductionAdapter.js','elasticAnalysisWorkflow.js',...shared]
+        : ['eigenProductionAdapter.js',...shared];
+      if (kind==='static') {
+        assert.equal(receipt.length,2);
+        assert.deepEqual(receipt[0],{type:'ACCEPTED',loads:0});
+      } else assert.equal(receipt.length,0);
+      assert.ok(loaded.includes(allowed[0]));
+      assert.ok(loaded.every(path=>allowed.includes(path)),kind+' loaded '+loaded);
+      assert.equal(await service.dispose(),0);
+      assert.equal(worker.threadId,-1);
+      assert.equal(events[0],'ACCEPTED','acknowledge before loading an adapter');
+      assert.deepEqual(events.filter(e=>e!=='LOAD'),
+        ['ACCEPTED','CANCEL_ACKNOWLEDGED','CANCELLED','ACCEPTED','RESULT','DISPOSED']);
+    } finally {
+      clearTimeout(timeout);
+      if (worker.threadId!==-1) await worker.terminate();
+    }
+  }
+  console.log('PASS worker lazy loading, cancellation, reuse and unavailable adapter');
+}

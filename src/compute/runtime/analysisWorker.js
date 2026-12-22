@@ -1,12 +1,4 @@
-import { createCurrentAnalysisExecutor } from '../adapters/analysisAdapters.js';
-import {
-  createProductionElasticExecutor,
-  isProductionElasticBackendId,
-} from '../adapters/elasticProductionAdapter.js';
-import {
-  createProductionEigenExecutor,
-  isProductionEigenBackendId,
-} from '../adapters/eigenProductionAdapter.js';
+import { isProductionElasticBackendId, isProductionEigenBackendId, loadAnalysisModule } from '../adapters/analysisModules.js';
 import { createComputeWorkerCore } from './workerCore.js';
 import { COMPUTE_JOB_EVENT_TYPES } from './protocol.js';
 
@@ -34,12 +26,31 @@ export function attachComputeAnalysisWorker(endpoint, options = {}) {
 }
 
 export function createComputeAnalysisExecutor() {
-  const current = createCurrentAnalysisExecutor();
-  const productionElastic = createProductionElasticExecutor();
-  const productionEigen = createProductionEigenExecutor();
-  return function executeAnalysisJob(job, context) {
-    if (isProductionElasticBackendId(job.operation?.backendId)) return productionElastic(job, context);
-    if (isProductionEigenBackendId(job.operation?.backendId)) return productionEigen(job, context);
+  let elastic, eigen, current;
+  return async function executeAnalysisJob(job, context) {
+    const id = job.operation?.backendId;
+    context?.throwIfCancelled?.();
+    if (isProductionElasticBackendId(id)) {
+      // Receipt precedes the first module load. Contract validation and solving
+      // remain separate measured stages, including any module load latency.
+      context?.reportProgress?.({ value: 0.027, stage: 'elastic-input-received', message: '해석 입력 수신 완료 · 해석기 준비 중' });
+      if (!elastic) {
+        const adapter = await loadAnalysisModule(() => import('../adapters/elasticProductionAdapter.js'), context);
+        elastic = adapter.createProductionElasticExecutor();
+      }
+      return elastic(job, context);
+    }
+    if (isProductionEigenBackendId(id)) {
+      if (!eigen) {
+        const adapter = await loadAnalysisModule(() => import('../adapters/eigenProductionAdapter.js'), context);
+        eigen = adapter.createProductionEigenExecutor();
+      }
+      return eigen(job, context);
+    }
+    if (!current) {
+      const adapter = await loadAnalysisModule(() => import('../adapters/analysisAdapters.js'), context);
+      current = adapter.createCurrentAnalysisExecutor();
+    }
     return current(job, context);
   };
 }

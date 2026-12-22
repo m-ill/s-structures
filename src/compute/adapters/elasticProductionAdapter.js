@@ -1,3 +1,4 @@
+import { PRODUCTION_ELASTIC_BACKEND_ID, PRODUCTION_ELASTIC_HYBRID_BACKEND_ID, loadAnalysisModule } from './analysisModules.js';
 import { cooperativeStableHash, stableHash } from '../../core/stableHash.js';
 import { buildDirectPDeltaAnalysis } from '../../solver/pdelta/combinations.js';
 import { finalizeElasticAnalysis } from '../product/elasticAnalysisWorkflow.js';
@@ -9,14 +10,10 @@ import { createEnvelopeAccumulator } from '../../solver/linear3dPost.js';
 import { prepareAnalysisContracts } from './analysisAdapters.js';
 import { classifyElasticFactorGroups, elasticFactorKeyForCombo } from '../elastic/factorGroups.js';
 import { createElasticFactorSession } from '../elastic/factorSession.js';
-import { createHybridElasticSession, solveElasticCombinationHybrid } from '../elastic/hybridElasticSession.js';
-import { createHybridPDeltaTangentSolver } from '../elastic/hybridPDelta.js';
-import { createWebGpuPlatform, createWebGpuSpdSession } from '../backends/webgpu/index.js';
 import { RIGID_GPU_CAPABILITY, hasRigidGpuCandidateScope } from '../../metadata/rigidGpuCapability.js';
 
 export const PRODUCTION_ELASTIC_ADAPTER_VERSION = 'p23-production-elastic-adapter-v1';
-export const PRODUCTION_ELASTIC_BACKEND_ID = 'p9-elastic-cpu-production-v1';
-export const PRODUCTION_ELASTIC_HYBRID_BACKEND_ID = 'p9-elastic-webgpu-hybrid-candidate-v1';
+export { PRODUCTION_ELASTIC_BACKEND_ID, PRODUCTION_ELASTIC_HYBRID_BACKEND_ID, isProductionElasticBackendId } from './analysisModules.js';
 export const PRODUCTION_ELASTIC_OPERATION = 'elasticStatic';
 export const PDELTA_BOUNDED_SCREENING_VERSION = 'p10-m0-bounded-pdelta-screening-v1';
 
@@ -50,7 +47,6 @@ export async function executeProductionElastic(payload = {}, context = {}) {
     const admission = directMemoryAdmission(sourceModel);
     if (!admission.ok) throw elasticAdapterError('DIRECT_PDELTA_MEMORY_BUDGET', 'Direct P-Delta exceeds its dense working-set budget.', admission);
   }
-  context.reportProgress?.({ value: 0.027, stage: 'elastic-input-received', message: '해석 입력 수신 완료' });
   const contracts = prepareAnalysisContracts(inputModel, payload.contractOptions);
   if (payload.expectedDomainHash && payload.expectedDomainHash !== contracts.domain.domainHash) {
     throw elasticAdapterError('ANALYSIS_DOMAIN_HASH_MISMATCH', 'Worker model does not match the execution-plan domain hash.');
@@ -66,15 +62,17 @@ export async function executeProductionElastic(payload = {}, context = {}) {
   const componentCache = new Map();
   const route = resolveElasticExecutionRoute(payload, context, prepared);
   const hybridOptions = qualifiedHybridOptions(payload.hybridOptions);
+  const hybrid = route.target === 'gpu' ? await loadAnalysisModule(() => import('../elastic/hybridElasticSession.js'), context) : null;
   let ownedPlatform = null;
   const gpuSessionFactory = route.target === 'gpu'
     ? context.gpuSessionFactory || (async (matrix, defaults) => {
+        const { createWebGpuPlatform, createWebGpuSpdSession } = await loadAnalysisModule(() => import('../backends/webgpu/index.js'), context);
         ownedPlatform ||= await createWebGpuPlatform({ label: 'S-Structures P9-M5 elastic analysis' });
         return createWebGpuSpdSession(ownedPlatform, matrix, defaults);
       })
     : null;
   const factorSession = route.target === 'gpu'
-    ? createHybridElasticSession({
+    ? hybrid.createHybridElasticSession({
         gpuSessionFactory,
         ...hybridOptions,
         skipSpdProbe: true,
@@ -108,7 +106,7 @@ export async function executeProductionElastic(payload = {}, context = {}) {
         context.throwIfCancelled?.();
         const factorGroupKey = elasticFactorKeyForCombo(factorPlan, combo.id);
         const comboResult = route.target === 'gpu'
-          ? await solveElasticCombinationHybrid(prepared, combo, {
+          ? await hybrid.solveElasticCombinationHybrid(prepared, combo, {
               componentCache,
               hybridSession: factorSession,
               factorGroupKey,
@@ -143,6 +141,7 @@ export async function executeProductionElastic(payload = {}, context = {}) {
     if (!prepared.terminal && route.target === 'gpu' && prepared.pDeltaMethod === 'direct') {
       context.throwIfCancelled?.();
       context.reportProgress?.({ value: 0.81, stage: 'direct-pdelta-hybrid' });
+      const { createHybridPDeltaTangentSolver } = await loadAnalysisModule(() => import('../elastic/hybridPDelta.js'), context);
       pDeltaTangentSolver = createHybridPDeltaTangentSolver({
         gpuSessionFactory,
         ...hybridOptions,
@@ -368,10 +367,6 @@ export function createProductionElasticExecutor() {
     }
     return backend.execute(job.operation.kind, job.payload, context);
   };
-}
-
-export function isProductionElasticBackendId(value) {
-  return [PRODUCTION_ELASTIC_BACKEND_ID, PRODUCTION_ELASTIC_HYBRID_BACKEND_ID].includes(String(value || ''));
 }
 
 export function isElasticAutoGpuProfileEligible(model = {}, profile = {}, pDeltaMethod = null) {

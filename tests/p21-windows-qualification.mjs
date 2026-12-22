@@ -38,6 +38,19 @@ assert.equal(earlyExit.completedCycles, 3);
 assert.equal(earlyExit.completedCancellations, 0);
 assert.throws(() => checkAttempt(earlyExit, undefined, early.summary.candidate, gate, []), /0xC0000005/);
 
+// A complete calculation can still fail the responsiveness requirement.
+// Preserve that separate failure without confusing it with a native crash.
+const delayed = read('verification/evidence/phase21/diagnostics/windows-1df96728.json');
+assert.equal(delayed.candidate, '1df96728f7d7bff347dbdeaa637c8ac0ec8bf4b4');
+assert.deepEqual(delayed.outcome, {status:'FAIL', processesStarted:13, passed:12, failed:1, notRun:17});
+assert.equal(delayed.failedReport.qualified, false);
+assert.deepEqual(Object.keys(delayed.failedReport.checks).filter(k => !delayed.failedReport.checks[k]), ['progressGap']);
+const {fromElapsedMs, workerAcceptedElapsedMs, toElapsedMs, limitMs} = delayed.progressGap;
+assert.equal(limitMs, 1000);
+assert.ok(workerAcceptedElapsedMs - fromElapsedMs > limitMs && workerAcceptedElapsedMs <= toElapsedMs);
+assert.ok(Math.abs(toElapsedMs - fromElapsedMs - delayed.failedReport.summary.maxProgressGapMs) < 0.001);
+assert.throws(() => checkAttempt(delayed.failedProcess, report, expected, gate, []), /0x00000001/);
+
 const pass = recordExit({ status: 0 }, log);
 assert.equal(pass.exitHex, '0x00000000');
 checkAttempt(pass, report, expected, gate, profile);
