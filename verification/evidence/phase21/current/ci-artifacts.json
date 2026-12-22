@@ -1,48 +1,48 @@
 {
-  "workflow": "https://github.com/m-ill/s-structures/actions/runs/51037679735",
-  "commit": "27d6d69df2058109df6a1c165d087b6123ed31fe",
+  "workflow": "https://github.com/m-ill/s-structures/actions/runs/51053975948",
+  "commit": "1116fa158cf04a02e33dea3405dc34dfabc0fc3e",
   "status": "success",
   "artifacts": {
-    "phase19-windows-latest": {
-      "id": 17539300844,
-      "bytes": 324630,
-      "sha256": "e0bf8f69717fe87414ec4b6c64d6c014fa2a711174b42cc6a7b0ed93f2afe217",
-      "passed": 92,
-      "failed": 0
-    },
     "validation-windows-latest": {
-      "id": 17538975431,
-      "bytes": 28190,
-      "sha256": "c173ecc0686dd5129d65e70202f7bd034e950f2687f2212017fb778c011bca68",
-      "passed": 57,
-      "failed": 0
-    },
-    "phase19-ubuntu-latest": {
-      "id": 17538034188,
-      "bytes": 324636,
-      "sha256": "dc149da58c7b2c79e443a1b582c9035c83526388f4a22cff62ada0baaa52ed80",
-      "passed": 92,
-      "failed": 0
-    },
-    "phase21-windows-latest": {
-      "id": 17538022388,
-      "bytes": 61566,
-      "sha256": "50ce16323d310d901bb52b4f1b14d5bddc0264184a48839b4f7c0fe45f35a117",
-      "passed": 142,
-      "failed": 0
-    },
-    "validation-ubuntu-latest": {
-      "id": 17537773916,
-      "bytes": 28365,
-      "sha256": "411a41146fe101c441c2eb9729c51bc65bbcb3b4ad922c12c62387e2c3437c49",
+      "id": 17545946052,
+      "bytes": 28168,
+      "sha256": "682094842bbb62a022f2643952437d146fa5c185fb6c511145081f369852dcd8",
       "passed": 57,
       "failed": 0
     },
     "phase21-ubuntu-latest": {
-      "id": 17537074458,
-      "bytes": 61571,
-      "sha256": "3834375303a2be653c2828c267f5a0935cc1fcc6de1c1ccd689ab03ae75943fc",
+      "id": 17545411967,
+      "bytes": 61560,
+      "sha256": "0ba62027575dd51ad758e129786005f5b078130ebce84a5ea312049b450b74cf",
       "passed": 142,
+      "failed": 0
+    },
+    "phase21-windows-latest": {
+      "id": 17544203495,
+      "bytes": 61571,
+      "sha256": "1f335e701b51fba363855b80e0fe7d16341ac0f5b21ac9ff9abc820d2697e034",
+      "passed": 142,
+      "failed": 0
+    },
+    "phase19-ubuntu-latest": {
+      "id": 17543938619,
+      "bytes": 324627,
+      "sha256": "be2fd87eee0748b1a0a12cb478191f3f9ac57632859472bccfa7b4583e1ed1e7",
+      "passed": 92,
+      "failed": 0
+    },
+    "phase19-windows-latest": {
+      "id": 17543869159,
+      "bytes": 324627,
+      "sha256": "abd58e3f6ed8203c569f7e0cf9bfe00bf888843cd303878bf402aed6d88721d6",
+      "passed": 92,
+      "failed": 0
+    },
+    "validation-ubuntu-latest": {
+      "id": 17543739130,
+      "bytes": 28409,
+      "sha256": "479fadb9f18f9dc0a36c9d3f5b9bda479a674432067b1346413a576bff6413a1",
+      "passed": 57,
       "failed": 0
     }
   }

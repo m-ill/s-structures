@@ -6,7 +6,7 @@
 
 ## 기준과 버전
 
-- [실행 후보](https://github.com/m-ill/s-structures/commit/27d6d69df2058109df6a1c165d087b6123ed31fe)와 [Windows·Ubuntu 사전 검증](https://github.com/m-ill/s-structures/actions/runs/51037679735)을 기준으로 삼았다. 배포 커밋은 실행 코드, 서버, 진입 파일, package.json, 자산, 시험 목록, 픽스처, 실행 스크립트와 검증 대상의 Git 객체를 대조한다.
+- [실행 후보](https://github.com/m-ill/s-structures/commit/1116fa158cf04a02e33dea3405dc34dfabc0fc3e)와 [Windows·Ubuntu 사전 검증](https://github.com/m-ill/s-structures/actions/runs/51053975948)을 기준으로 삼았다. 배포 커밋은 실행 코드, 서버, 진입 파일, package.json, 자산, 시험 목록, 픽스처, 실행 스크립트와 검증 대상의 Git 객체를 대조한다.
 - [현재 판정](../../verification/specs/phase21/release-gate.json)에서 검증별 결과와 증거 SHA-256을 확인할 수 있다. [기존 M6 기록](../../verification/evidence/phase21/m6/release-gate-931dce1.json)은 원래의 BLOCKED 상태로 보존했다.
 - [시험 목록](../../verification/specs/phase21/tests.json)은 기존 124건의 제한 시간을 유지하고 18건을 추가했다. 실행 환경은 Node.js 24.16.0과 Python 3.12다. [GitHub의 Node.js 20 사용 중단 안내](https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/)에 따라 Actions와 내부 호출도 Node.js 24 호환 버전의 커밋으로 고정했다.
 
@@ -33,7 +33,7 @@
 - Chrome과 Edge를 각각 일반 화면 조작과 기본 WebMCP 호출 두 경로로 실행했다. 각 세션은 빈 프로필에서 출발했다. UI는 모델 열기, 분석 실행, 결과 선택, 검토와 다운로드를 화면에서 수행했다. 저장과 복원에는 제품의 브리지 API를 사용했다. WebMCP는 Chromium CDP가 제공하는 실제 등록·호출 경로를 사용했다. 네 세션의 요약에 있는 `codexInternalBrowser: NOT_RUN`은 이 실행기에 내장 브라우저가 포함되지 않았다는 표시다. 내장 브라우저 시험과 근거 파일을 별도로 검증했다.
 - 네 세션 모두 같은 입력에서 절점 변위, 반력, 부재력 66개 묶음과 해석 조합, 단위, 자격, 검토 상태를 대조했다. 저장 후 문서를 다시 열고 비어 있는 결과 목록에서 시작해 22개 기록과 검토 결과를 복원했다. [비교값](../../verification/evidence/phase21/current/projection.json)과 [세션별 원본 해시](../../verification/evidence/phase21/current/pilot-summary.json)를 남겼다.
 - HTML, JSON, CSV 파일은 각각 원본의 바이트 길이와 SHA-256으로 확인했다. 두 WebMCP 세션에서 전체 조각을 순서대로 읽었다. CSV와 JSON의 검토 행은 세션마다 15,984건, 합계 63,936건을 대조했다. 실행 시각과 작업 ID가 들어가는 파일은 같은 세션의 복원 전후에 비교했다. 과거의 불완전한 원본 파일에 이번 결과를 소급 적용하지 않았다.
-- [내장 브라우저 기록](../../verification/evidence/phase21/current/native-iab.json)도 같은 커밋 `27d6d69d`에서 수집했다. WebMCP로 저장과 복원을 요청했을 때 작업을 접수하기까지 각각 6,185 ms, 35 ms가 걸렸다. 두 작업의 완료와 동일 요청의 재조회도 확인했다. 새 문서에서 337,136,314바이트 저장본의 해시와 해석 22건의 변위가 일치했다. 세 파일의 메타데이터와 처음·끝 12,000자씩을 대조했다. 별도 IndexedDB 시험에서 저장 도중 중단, 기존 세대 유지, 덮어쓰기, 손상 감지와 임시 자원 해제 등 8개 조건을 확인했다.
+- [내장 브라우저 기록](../../verification/evidence/phase21/current/native-iab.json)도 같은 커밋 `1116fa15`에서 수집했다. WebMCP로 저장과 복원을 요청했을 때 작업을 접수하기까지 각각 6,134 ms, 23 ms가 걸렸다. 두 작업의 완료와 동일 요청의 재조회도 확인했다. 새 문서에서 337,136,329바이트 저장본의 해시와 해석 22건의 변위가 일치했다. 세 파일의 메타데이터와 처음·끝 12,000자씩을 대조했다. 별도 IndexedDB 시험에서 저장 도중 중단, 기존 세대 유지, 덮어쓰기, 손상 감지와 임시 자원 해제 등 8개 조건을 확인했다.
 - 자동 예비검토 PDF는 예상 최소 1,336쪽이 400쪽 상한을 넘어 `PDF_PAGE_LIMIT`으로 차단됐다. [7쪽 검증 기록](../../verification/evidence/phase21/current/pilot-report.pdf)은 실제 화면을 넣어 별도로 작성했다. [캡처 검수 기록](../../verification/evidence/phase21/current/capture-qa.json)에 세션당 19개 화면의 기대값·관측값·출처와 총 7쪽의 렌더링 해시를 기록했다. 원본 화면, 원시 측정, 대용량 보고서와 개인 환경 경로는 Git에 일괄 게시하지 않는다.
 - [단비 양식의 탄성해석 계산서](../elastic/README.md)는 이 예비검토 PDF와 별개다. 선택한 케이스의 결과와 단위, 검산, 검토 제한을 표시하고 글꼴을 포함한 HTML로 저장할 수 있다.
 
@@ -45,6 +45,12 @@
 4. 한 번의 동기 WebMCP 요청은 내장 브라우저에서 저장 도중 20초 응답 한도에 걸렸다. [시작과 상태 조회를 분리한 두 기능](../WEBMCP.md)을 추가했다. 복원이나 해제 도중 변경된 모델과 새 해석을 덮어쓰지 않도록 보완했다. 이전 94개 기능의 이름·입력 형식·권한을 유지하고 96개 기능을 검사한다. 카탈로그 수를 이전 값으로 고정했던 Phase 19 시험도 수정했다.
 5. 처음 측정한 취소 지연은 Windows 타이머가 일찍 깨어나 99.4046 ms였다. 단조 시계를 다시 확인하여 실제 100 ms가 지난 다음 요청한다. 유휴 Node Worker는 종료 요청에 응답한 뒤 포트를 닫고 정상 종료한다. 진행 중인 비상 종료와 취소 제한 시간은 유지한다.
 6. 새 지점 반력 검산에서 중형 Direct 해석의 초기 해가 하중이 없는 다이어프램 방향의 국부 잔차 기준을 넘었다. 전체 잔차 기준만 통과한 해를 그대로 쓰지 않는다. 정책과 메모리 한도가 허용할 때 같은 방정식을 희소 LDLᵀ로 한 번 다시 푼 후 원래 하중과 구속조건으로 재검산한다. 허용하지 않거나 재검산에 실패하면 결과를 차단한다. [보완 시험](../../tests/elastic-support-reactions.mjs)은 재계산 성공·금지·자원 부족과 두 번째 검산 실패를 확인한다.
+
+### 단비 계산서의 좌표와 변위
+
+[계산서 표지](../elastic/README.md)의 최대 절점 이동은 절점마다 세 방향 이동을 합성한 값 중 최댓값이다. 이 모델의 Direct X에서 절점 최댓값은 N311의 9.379591 mm이고, 부재 내부까지 포함한 최댓값은 BX31의 9.505956 mm다. 표지와 해석 결과의 두 값은 집계 범위가 다르다. 계산서로 전달한 24개 절점의 변위와 회전 144개를 같은 조합의 해석 원자료와 비교해 모두 일치함을 확인했다.
+
+[인쇄 표기 시험](../../tests/elastic-report-access.mjs)은 2.9999999999999996 m를 3 m로 줄여도 되는 경우와 서로 다른 단면을 구분해야 하는 경우를 나눈다. 같은 부재에서 표기값이 겹치면 원래 좌표를 표시하고, 같은 좌표의 좌우 단면은 −와 +로 구분한다. [직전 배포본](https://github.com/m-ill/s-structures/commit/157b7c0dae36e15d0c0ba0cd913fd2062af28229)과 표기 변경 후의 M-FIRST, M-DIRECT 결과 해시는 각각 같았다. 두 버전에서 복원 3층 모델을 Chrome과 Edge의 화면과 WebMCP로 각각 실행했다. 실행 식별자를 제외한 22건의 절점 변위·지점 반력·부재력 66개 묶음도 일치했다.
 
 ### 강체 바닥 편집과 해석 결과
 
@@ -62,11 +68,11 @@
 
 ### Node.js
 
-- [변경 전 단일 진단](../../verification/evidence/phase21/current/medium-node-baseline.json)에서 진행 알림 최대 간격은 105,455.6 ms였다. 이 기록은 수치 비교에만 사용했다. 강체 바닥의 절점 선택, 지점 반력과 솔버 진단이 바뀌어 두 개정판의 전체 결과 해시는 다르다. [이전 버전](https://github.com/m-ill/s-structures/commit/c66c08e9dc3d026d3851b114831b97e39b3e89f3)과 [수정한 해석기](https://github.com/m-ill/s-structures/commit/692771fb0eb6af7c5686797ef7f2edbfe8484028)를 같은 입력으로 다시 실행해 각 버전의 결과 해시를 따로 고정했다. 현재 후보의 모든 반복은 수정한 해석기의 전체 결과 해시와 물리 결과 해시를 모두 충족해야 한다. 이전 실행 시각과 식별자, 계측 시간만 전체 결과 비교에서 제외한다.
+- [변경 전 단일 진단](../../verification/evidence/phase21/current/medium-node-baseline.json)에서 진행 알림 최대 간격은 105,455.6 ms였다. 이 기록은 수치 비교에만 사용했다. 강체 바닥의 절점 선택, 지점 반력과 솔버 진단이 바뀌어 두 개정판의 전체 결과 해시는 다르다. [이전 버전](https://github.com/m-ill/s-structures/commit/c66c08e9dc3d026d3851b114831b97e39b3e89f3)과 [수정한 해석기](https://github.com/m-ill/s-structures/commit/48245ec76399712b40ea32dd88a82a27883a98ef)를 같은 입력으로 다시 실행해 각 버전의 결과 해시를 따로 고정했다. 현재 후보의 모든 반복은 수정한 해석기의 전체 결과 해시와 물리 결과 해시를 모두 충족해야 한다. 이전 실행 시각과 식별자, 계측 시간만 전체 결과 비교에서 제외한다.
 - [수치 대조](../../verification/evidence/phase21/current/medium-comparison.json)에서 1차와 최종 Direct의 변위·회전 750개, 부재 단부력 3,120개, 단면력 32,760개는 각각 일치했다. 1차 지점 반력 150개의 최대 절대차는 8.882e-16였고 최종 Direct의 반력은 일치했다. 교체한 Direct 초기 해의 변위·회전 차이는 최대 1.969e-13, 단부력 차이는 최대 2.129e-7였다. 비교 단위는 m, rad, kN, kN·m이다. 하중 4단계의 반복 수는 2, 3, 3, 3이며 임계하중계수는 673.231689453125로 동일했다.
 - [독립 검산](../../tools/p21/check-medium-frame.py)은 제품 모듈을 사용하지 않고 이 고정 격자의 강성을 다시 조립해 전체 하중에서 반복 계산한다. 최종 Direct의 최대 병진변위 차이는 1.157e-17 m였다. 이 검산은 해당 예제에 한정되며 외부 상용 해석기 비교를 대신하지 않는다.
-- Windows x64 Node.js 24.16.0과 V8 13.6.233.17-node.49에서 `--no-maglev`를 지정한 새 프로세스 3개를 순차 실행했다. 각 프로세스는 예열 3회와 본측정 5회, 실제 계산 취소와 복구 3회를 수행했다. Worker 33개가 모두 종료 응답 후 코드 0으로 종료했고 제품이 관리하는 메모리는 매번 0바이트로 돌아왔다. 1차와 Direct 연속 실행의 프로세스별 중앙값은 10.93초, 11.00초, 10.84초다. 최장 진행 간격은 484.4 ms, 최대 RSS는 1,457,467,392바이트, 취소 후 Worker가 멈추기까지 걸린 최장 시간은 112.7 ms였다.
-- 추가 옵션이 없는 새 프로세스 3개에서 같은 절차를 재실행했다. Worker 33개가 모두 코드 0으로 종료됐고 취소 후 복구 9건을 통과했다. 1차와 Direct 연속 실행의 프로세스별 중앙값은 10.82초, 10.77초, 10.88초다. 최장 진행 간격은 482.6 ms, 최대 RSS는 1,471,766,528바이트, 취소 후 Worker가 멈추기까지 걸린 최장 시간은 122.8 ms였다.
+- Windows x64 Node.js 24.16.0과 V8 13.6.233.17-node.49에서 `--no-maglev`를 지정한 새 프로세스 3개를 순차 실행했다. 각 프로세스는 예열 3회와 본측정 5회, 실제 계산 취소와 복구 3회를 수행했다. Worker 33개가 모두 종료 응답 후 코드 0으로 종료했고 제품이 관리하는 메모리는 매번 0바이트로 돌아왔다. 1차와 Direct 연속 실행의 프로세스별 중앙값은 11.13초, 11.09초, 11.25초다. 최장 진행 간격은 547.6 ms, 최대 RSS는 1,469,075,456바이트, 취소 후 Worker가 멈추기까지 걸린 최장 시간은 114.4 ms였다.
+- 추가 옵션이 없는 새 프로세스 3개에서 같은 절차를 재실행했다. Worker 33개가 모두 코드 0으로 종료됐고 취소 후 복구 9건을 통과했다. 1차와 Direct 연속 실행의 프로세스별 중앙값은 11.17초, 11.15초, 10.84초다. 최장 진행 간격은 491.1 ms, 최대 RSS는 1,439,375,360바이트, 취소 후 Worker가 멈추기까지 걸린 최장 시간은 92.8 ms였다.
 
 #### Windows 기본 설정의 중단 기록과 재검증
 
@@ -90,18 +96,18 @@
 
 | 측정 항목 | Chrome 159.0.8154.112 | Edge 159.0.4402.72 | 상한과 단위 |
 | --- | ---: | ---: | ---: |
-| 진행 알림 최장 간격 | 640.8 | 700.6 | 1,000 ms |
-| 회차별 프레임 간격 p95 중 최댓값 | 25.5 | 26.8 | 100 ms |
-| 결과 표시 시간 p95 | 67.5 | 66.8 | 500 ms |
-| 실제 Worker 최장 취소 응답 | 250.0 | 255.5 | 2,000 ms |
-| 최장 취소 완료 | 252.3 | 257.8 | 5,000 ms |
+| 진행 알림 최장 간격 | 651.8 | 695.7 | 1,000 ms |
+| 회차별 프레임 간격 p95 중 최댓값 | 25.2 | 25.1 | 100 ms |
+| 결과 표시 시간 p95 | 67.5 | 63.1 | 500 ms |
+| 실제 Worker 최장 취소 응답 | 254.1 | 256.4 | 2,000 ms |
+| 최장 취소 완료 | 256.1 | 258.6 | 5,000 ms |
 | 관리 데이터 최고치 | 158.8 | 158.8 | 256 MiB |
-| 프로세스 작업 집합 합계 최고치 | 1337.5 | 1306.4 | 1,536 MiB |
-| 렌더러별 최고치의 합 | 1060.5 | 995.0 | 1,536 MiB |
-| 결과 유지 시 잔류 힙 기울기 | -5349.5 | -5968.8 | 32,768 B/회 |
-| 해제 후 잔류 힙 기울기 | -5748.2 | -5740.2 | 32,768 B/회 |
+| 프로세스 작업 집합 합계 최고치 | 1355.9 | 1299.3 | 1,536 MiB |
+| 렌더러별 최고치의 합 | 1072.8 | 978.7 | 1,536 MiB |
+| 결과 유지 시 잔류 힙 기울기 | -5791.5 | -5287.2 | 32,768 B/회 |
+| 해제 후 잔류 힙 기울기 | -5729.7 | -5764.3 | 32,768 B/회 |
 
-진행 간격과 프레임 지연은 본측정 및 취소·복구를 대상으로 한다. 표시 지연은 준비된 뷰에서 260개 부재를 읽어 시험 페이지에 표시하고 다음 두 프레임까지 측정했다. 프레임 p95는 회차별 95백분위수의 최댓값이다. 순간 최대 프레임 간격은 Chrome 585.3 ms, Edge 609.9 ms였다. 제품이 관리하는 데이터, 브라우저 작업 집합, 렌더러별 최고치와 V8 사용량은 서로 다른 관측값이다. 작업 집합 합계는 200 ms 간격으로 표본을 채취했고 공유 페이지가 중복 계상될 수 있다. 수집 대상 렌더러와 Worker에는 누락이 없었다. 이번 시험은 관리 데이터 256 MiB, Worker 입장 추정치 512 MiB, 프로세스 합계는 1.5 GiB와 최소 여유 메모리의 60% 중 작은 값을 적용했다. 이 수치는 제품의 일반 건물 규모 상한을 나타내지 않는다.
+진행 간격과 프레임 지연은 본측정 및 취소·복구를 대상으로 한다. 표시 지연은 준비된 뷰에서 260개 부재를 읽어 시험 페이지에 표시하고 다음 두 프레임까지 측정했다. 프레임 p95는 회차별 95백분위수의 최댓값이다. 순간 최대 프레임 간격은 Chrome 581.4 ms, Edge 639.0 ms였다. 제품이 관리하는 데이터, 브라우저 작업 집합, 렌더러별 최고치와 V8 사용량은 서로 다른 관측값이다. 작업 집합 합계는 200 ms 간격으로 표본을 채취했고 공유 페이지가 중복 계상될 수 있다. 수집 대상 렌더러와 Worker에는 누락이 없었다. 이번 시험은 관리 데이터 256 MiB, Worker 입장 추정치 512 MiB, 프로세스 합계는 1.5 GiB와 최소 여유 메모리의 60% 중 작은 값을 적용했다. 이 수치는 제품의 일반 건물 규모 상한을 나타내지 않는다.
 
 정리 후 잔류 힙은 모든 활성 Worker와 렌더러에서 명시적으로 가비지 컬렉션을 수행한 뒤 합산했다. 결과가 살아 있는 시점과 해제 후 시점을 각각 측정했다. 처음과 마지막 다섯 회 평균의 증가는 16 MiB와 시작 평균의 10% 중 큰 값을 넘지 않아야 한다. 선형 회귀 기울기의 상한은 회당 32,768바이트다. 이전 Chrome 단기 탐색은 62,902바이트로 이를 넘었다. 기존 한도를 유지하고 장기 절차로 측정했다. JS와 WASM의 초기화 차이를 구분하기 위해 두 버전의 첫 실행과 재사용 상태를 각각 독립 프로세스에서 관찰했다. 동일한 상태끼리 1차 결과를 대조하여 변위, 단면 좌표와 단면력이 일치하고 반력 최대 절대차가 1e-12 이내임을 확인했다. 측정 본편의 매회 결과와 취소 후 복원값은 수정 버전의 해당 해시로 확인했다.
 
@@ -113,7 +119,8 @@
 
 현재 검증과 배포는 Git LFS 자동 다운로드를 끄고 필요한 경로만 가져온다. 과거 계산서 10개(총 675,065,295바이트)는 Git에 그대로 보관한다. Git이 압축을 준비하면서 제외한 파일까지 읽지 않도록 깨끗한 체크아웃의 파일 속성과 경로 목록을 사용한다. 별도 시험에서 원격 연결을 막은 부분 복제본으로 사이트와 ZIP을 만들고 시험 목록의 파일이 모두 있는지 확인했다. 검증 로그를 받을 때는 [크기 제한이 있는 도구](../../tools/p21/download-regression.py)로 두 ZIP의 예상 크기를 먼저 확인하고 개별 크기와 해시를 검증한다. [용량·손상·경로 시험](../../tests/p21-download-regression.py)은 외부 연결 없이 실행한다.
 
-- [공개 회귀](../../.github/workflows/verify.yml)는 기본 57건(탄성해석 관련 42건 포함), Phase 19 92건, Phase 21 142건을 Windows·Ubuntu에서 실행한다. 별도 [Phase 20 경계 회귀](https://github.com/m-ill/s-structures/actions/runs/51037679876)도 두 환경에서 각각 112건을 통과했다. 중복 시험이 있어 서로 다른 시험의 합계로 계산하지 않는다.
+- [공개 회귀](../../.github/workflows/verify.yml)는 기본 57건(탄성해석 관련 42건 포함), Phase 19 92건, Phase 21 142건을 Windows·Ubuntu에서 실행한다. 별도 [Phase 20 경계 회귀](https://github.com/m-ill/s-structures/actions/runs/51053975983)도 두 환경에서 각각 112건을 통과했다. 중복 시험이 있어 서로 다른 시험의 합계로 계산하지 않는다.
+- **Phase 17 원본 미확보**. 별도 `npm test`의 [원본 목록 고정](../../tests/p17-m0-source-lock.mjs)과 [최종 판정 조건](../../tests/p17-m2-terminal-gates.mjs)에는 과거 `STRIX-verification-21` 원본 묶음이 필요하다. 이 자료를 확보하지 못해 두 건은 검증하지 못했다. Phase 21의 복원 파일을 대체 자료로 사용하지 않았다. 위 GitHub 시험이 통과해도 저장소 전체 시험이 통과했다는 뜻은 아니다.
 - [Pages 배포](../../.github/workflows/pages.yml)는 같은 저장소에서 현재 main 커밋으로 성공한 검증 결과만 받는다. 운영체제별 회귀 실행용 ZIP 해시는 각각 보존하고, 같은 Git 커밋·트리와 정규화한 시험 목록을 대조한다. 사전 검증 기록은 실행 후보의 근거로 남긴다. 배포 시에는 해당 커밋의 새 결과, 시험별 원본 로그, 3개 ZIP의 내부 목록과 실제 소스가 모두 일치해야 한다. 배포 직전 main이 전진했는지도 확인한다.
 - [첫 경량 배포](https://github.com/m-ill/s-structures/actions/runs/50726366870)는 성공했지만, [공식 배포 액션 v5.0.1](https://github.com/actions/deploy-pages/releases/tag/v5.0.1)이 Node.js 내장 `punycode`를 호출해 `DEP0040`을 남겼다. 마지막 게시 단계는 [GitHub Pages 배포 API](https://docs.github.com/en/rest/pages/pages#create-a-github-pages-deployment)로 전환했다. 권한이 있는 작업에서는 소스와 사이트를 다시 받지 않는다. 같은 실행의 업로드 ID, 현재 커밋과 [GitHub Actions의 OIDC](https://docs.github.com/en/actions/reference/security/oidc#methods-for-requesting-the-oidc-token)로 한 번만 게시를 요청하고 `succeed` 응답까지 확인한다. 대기 중 시간 초과나 중단이 발생하면 생성한 배포의 취소를 요청한다. [오프라인 시험](../../tests/p21-pages-deployment.py)은 워크플로의 실제 게시 코드에 모의 응답을 제공한다.
 - [다운로드 묶음](../PUBLICATION.md)은 실행본과 검증 자료를 담은 `phase21-development-preview`와 선택 사항인 `phase21-preview-source`로 나눈다. 두 묶음의 보존 기간은 30일이다. [개발판 정책](DEVELOPMENT_PREVIEW.md)의 미해결 제한을 함께 확인한다.
@@ -137,7 +144,7 @@ node tools/check-p21-release-gate.mjs
 node tools/run-p19-validation.mjs tmp/p21/recheck --manifest=verification/specs/phase21/tests.json --sparse
 ```
 
-장기 측정 또는 복구 시험까지 재현하려면 측정 후보 `27d6d69d`와 비교용 `c66c08e9`, `692771fb`의 Git 객체가 필요하다. 세 버전의 해석 소스와 시험 입력은 로컬에서 읽는다. 과거 대형 계산서와 Git LFS 자료가 필요하지 않다. 측정 후보를 체크아웃한 별도 폴더에서 다음 명령을 실행한다.
+장기 측정 또는 복구 시험까지 재현하려면 측정 후보 `1116fa15`와 비교용 `c66c08e9`, `48245ec7`의 Git 객체가 필요하다. 세 버전의 해석 소스와 시험 입력은 로컬에서 읽는다. 과거 대형 계산서와 Git LFS 자료가 필요하지 않다. 측정 후보를 체크아웃한 별도 폴더에서 다음 명령을 실행한다.
 
 Windows x64의 Node.js 24.16.0, Python 3.12, 설치된 Chrome과 Edge, Playwright 1.66.1이 측정 환경이다. Playwright는 `tmp/p21` 아래에 설치한다. 브라우저 장기 측정과 Node 측정을 동시에 실행하지 않는다. 다음 명령은 측정 후보에서 사용한다.
 
@@ -156,7 +163,7 @@ node tools/p21/browser-pilot-verify.mjs tmp/p21/combo/browser-new --both-channel
 ```sh
 node tools/p21/verify-browser-traces.mjs tmp/p21/layers/chrome-new tmp/p21/layers/edge-new
 node tools/run-p21-pilot.mjs tmp/p21/combo/browser-new/input-book.json tmp/p21/node-pilot-new
-node tools/p21/rehearse-rollback.mjs 27d6d69df2058109df6a1c165d087b6123ed31fe tmp/p21/rollback-new.json
+node tools/p21/rehearse-rollback.mjs 1116fa158cf04a02e33dea3405dc34dfabc0fc3e tmp/p21/rollback-new.json
 node tools/check-p21-release-gate.mjs --ci tmp/p21/win-linux
 python tools/p21/verify-publication.py --preview-only tmp/p21/preview
 # 별도 소스 ZIP까지 같은 폴더에 둔 경우

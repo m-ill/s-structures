@@ -1,16 +1,16 @@
 {
   "schema": "p21-native-checkpoint-v1",
-  "candidate": "27d6d69df2058109df6a1c165d087b6123ed31fe",
+  "candidate": "1116fa158cf04a02e33dea3405dc34dfabc0fc3e",
   "environment": {
     "host": "Codex in-app browser",
+    "browser": "Chromium 159.0.0.0",
     "os": "Windows 10 x64",
     "viewport": {
       "height": 720,
       "width": 1280
     },
     "transport": "browser WebMCP",
-    "backend": "CPU",
-    "browser": "Chromium 159.0.0.0"
+    "backend": "CPU"
   },
   "inputFileSha256": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a",
   "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
@@ -24,6 +24,8 @@
     2
   ],
   "designSources": 20,
+  "matchedRecords": 22,
+  "recordStatus": "completed",
   "review": {
     "status": "NOT_CHECKED",
     "counts": {
@@ -34,8 +36,8 @@
       "N_A": 2646,
       "FAILED": 0
     },
-    "stale": false,
     "designTransferAllowed": false,
+    "stale": false,
     "summaryAfterReloadMatched": true
   },
   "pdf": {
@@ -46,63 +48,73 @@
   },
   "checkpoint": {
     "save": {
-      "ackMs": 6185,
+      "ackMs": 6134,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "6c5cd1887611ddfe56f4f72b5e737d445d74ab4c3cb12343d10d8d368856ef34",
-      "byteLength": 337136314,
-      "durable": true
+      "sha256": "67eb541519c457d4cfcdf25437e30cffc62aef2638d61fa4d61a7414865c84f8",
+      "byteLength": 337136329,
+      "durable": true,
+      "savedAt": "2026-12-22T12:52:57.617Z"
     },
     "inspected": {
       "afterReload": true,
       "emptyRecords": true,
       "durable": true,
-      "sha256": "6c5cd1887611ddfe56f4f72b5e737d445d74ab4c3cb12343d10d8d368856ef34",
-      "byteLength": 337136314
+      "sha256": "67eb541519c457d4cfcdf25437e30cffc62aef2638d61fa4d61a7414865c84f8",
+      "byteLength": 337136329
     },
     "restore": {
-      "ackMs": 35,
+      "ackMs": 23,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "6c5cd1887611ddfe56f4f72b5e737d445d74ab4c3cb12343d10d8d368856ef34",
+      "sha256": "67eb541519c457d4cfcdf25437e30cffc62aef2638d61fa4d61a7414865c84f8",
       "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
       "interruptedJobs": [],
       "designTransferAllowed": false
     }
   },
-  "reportSnapshotHash": "c7dded8d84f5812d4ae05c99aabf852fa43c0b14ea64277c6c49c35d675086b7",
+  "reportSnapshotHash": "1c5818c19ef42031c16dcb3be7f59ca4efaff0bbd2e3273f9d55726f6e402ed2",
+  "reopened": {
+    "freshHandle": true,
+    "snapshotMatched": true,
+    "manifestsMatched": true,
+    "firstAndLastChunksMatched": true,
+    "chunkCharacters": 12000,
+    "fullChunkTransfer": false
+  },
   "files": {
     "html": {
-      "sha256": "d928bae6db3b0470c39daa3cb9753fc76a4fc298fa67d6628362112375aa9a5f",
+      "sha256": "7434f61b4db016e7aed0c9f31f1a9d1137f6236f46deb1bdf268c71fd9d2124d",
       "byteLength": 11921540,
       "totalCharacters": 10764301,
       "completeness": "complete",
-      "headSha256": "0d54fc5faefbf042c9b3cd4ac72734cb2f2f38fc76ce65f09602736be0e3ad52",
-      "tailSha256": "b5c6621f9c02a0d52d85a8fba878d0d718180cc985190dd2f51e0e231c4635ca"
+      "headSha256": "38baeb1b686240b15644eb4e45e368237d8d126f109ac02c63d8e5ae76fca377",
+      "tailSha256": "681ab69dde6c5383960c941ee688ebdca376422daac6ee3f3f351b0be824c83c"
     },
     "json": {
-      "sha256": "66a5d2e6ebc423abe0cd34c02bbad594c83f15e5274d71520f5b1a2226b9e563",
+      "sha256": "416e8e130a2e3f6a21b62b299a5c77e3f348e8f6fdf0aa546a449c63df3f4ef7",
       "byteLength": 68947895,
       "totalCharacters": 68051275,
       "completeness": "complete",
-      "headSha256": "75aacb4a050ac4b89554fe2ab0e3678746e92d3b185efdd342cbb61178e50f4a",
-      "tailSha256": "7fdf88bd0a2d84793ec9d034d040a48cd2a22d45931b6723256ddf8ac3791bd8"
+      "headSha256": "21a6a8f1b32fe07a33d2a4d5a4c53b604d480a6f07ba42a39ddae78e15119d4d",
+      "tailSha256": "28a4e83e9bdffdcf20fa08590cf2e584827e1185de19723b354ee16aa4ad41b1"
     },
     "csv": {
-      "sha256": "53920eb1fba79c34a48a116c892cbffa6ec0899dd953e70803a492cc7ac69bad",
+      "sha256": "57e61dd51f3373be2604b1ac6be7910927920db8ab52bc09992b353f0057f052",
       "byteLength": 44043645,
       "totalCharacters": 43238637,
       "completeness": "complete",
-      "headSha256": "7e0ae450dcf66d14d2cdac7c794cca5634a7bbdc21ab2b1cb5b9413c9e0b0231",
-      "tailSha256": "4940a2f1cb0e2a7af3cf2eec8f0692a180dbd3886229f42cd2b9bb646cfe2120"
+      "headSha256": "cf29f3bba08b3c08422276f6be654f3005ecb7dc89d013f27966ec94571da6fe",
+      "tailSha256": "22c0a2b3233651d9b695ebdedb416a6518e23c69a70886c544ba6046953d46e1"
     }
   },
+  "unit": "m",
   "restoredDmax": {
     "A-D-ONLY": 0.0013907537738330228,
     "A-MAX-EX-N": 0.009425819549008832,
@@ -127,24 +139,6 @@
     "A-DIRECT-X": 0.009505956274493002,
     "A-DIRECT-Y": 0.0076961286764331985
   },
-  "assets": "dfdd4dd84d1ed4d129ff29b481c965af2e805080",
-  "verifiedGitObjects": {
-    "src": "24c9c7f383a52a5cd12b51de0d8d7cd08e86323e",
-    "server": "b2acb9ba4fff21a94d642b50b35f5eaf774fc64f",
-    "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
-    "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
-  },
-  "matchedRecords": 22,
-  "recordStatus": "completed",
-  "reopened": {
-    "freshHandle": true,
-    "snapshotMatched": true,
-    "manifestsMatched": true,
-    "firstAndLastChunksMatched": true,
-    "chunkCharacters": 12000,
-    "fullChunkTransfer": false
-  },
-  "unit": "m",
   "transaction": {
     "checks": [
       "initial durable save",
@@ -160,5 +154,12 @@
     "totalBytes": 0
   },
   "consoleErrors": 0,
-  "consoleWarnings": 0
+  "consoleWarnings": 0,
+  "assets": "dfdd4dd84d1ed4d129ff29b481c965af2e805080",
+  "verifiedGitObjects": {
+    "src": "cc2504584c175cc1a0e6a9042d439cd82b004f34",
+    "server": "b2acb9ba4fff21a94d642b50b35f5eaf774fc64f",
+    "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
+    "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
+  }
 }
