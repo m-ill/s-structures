@@ -212,17 +212,52 @@ try {
   writeFileSync(file, '{');
   assert.ok(command(['inspect', '--model', file], false).reason);
 
-  const child = spawn(process.execPath, [server], { stdio: ['pipe', 'pipe', 'inherit'], timeout: 15000 });
-  const closed = once(child, 'close');
+  // Keep one server across the whole exchange. A process-wide timeout also
+  // charges later calls for earlier computations and unrelated CLI probes.
+  const child = spawn(process.execPath, [server], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const closed = new Promise(resolve => child.once('close', (code, signal) => resolve([code, signal])));
+  let ioError;
+  const noteError = error => { ioError ??= error; };
+  child.on('error', noteError);
+  child.stdin.on('error', noteError);
   const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
   let sequence = 0;
+  async function bounded(label, operation) {
+    const started = performance.now();
+    const limit = 15000;
+    let timer;
+    try {
+      const deadline = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout after ' + limit + ' ms')), limit);
+      });
+      const value = await Promise.race([operation(), deadline]);
+      if (ioError) throw ioError;
+      return value;
+    } catch (cause) {
+      const elapsed = Math.round(performance.now() - started);
+      const state = 'code=' + child.exitCode + ', signal=' + child.signalCode + ', killed=' + child.killed;
+      const detail = ioError ? ', io=' + (ioError.code || ioError.message) : '';
+      throw new Error('MCP ' + label + ' after ' + elapsed + ' ms (' + state + detail + '): ' + cause.message, { cause });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   async function rpc(method, params) {
     const id = ++sequence;
-    child.stdin.write(JSON.stringify(request(id, method, params)) + '\n');
-    const response = JSON.parse((await lines.next()).value);
-    assert.equal(response.jsonrpc, '2.0');
-    assert.equal(response.id, id);
-    return response;
+    return bounded('request ' + id + ' ' + (params?.name || method), async () => {
+      child.stdin.write(JSON.stringify(request(id, method, params)) + '\n');
+      const line = await lines.next();
+      if (line.done) {
+        // Wait for the exit code on EOF. Normal responses can still be
+        // buffered when the process closes, so consume the line first.
+        await closed;
+        throw new Error('stdout ended before a response');
+      }
+      const response = JSON.parse(line.value);
+      assert.equal(response.jsonrpc, '2.0');
+      assert.equal(response.id, id);
+      return response;
+    });
   }
   try {
     assert.deepEqual((await rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {},
@@ -296,10 +331,13 @@ try {
     const modeCall = async options => (await rpc('tools/call', call(toolNames[3], { model, options }))).result;
     assert.equal(checkContent(await modeCall({ modalModeCount: 1 })).modes.length, 1);
     checkContent(await modeCall({ modalModeCount: -1 }), false);
-    child.stdin.end();
-    assert.deepEqual(await closed, [0, null]);
+    const exit = await bounded('shutdown', () => {
+      child.stdin.end();
+      return closed;
+    });
+    assert.deepEqual(exit, [0, null]);
   } finally {
-    child.kill();
+    if (child.exitCode === null && child.signalCode === null) child.kill();
   }
 
   const framed = body => Buffer.concat([Buffer.from('Content-Length: ' + body.length + '\r\n\r\n'), body]);
