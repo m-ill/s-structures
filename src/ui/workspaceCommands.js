@@ -6,6 +6,7 @@ const entries = [
   ['선형 좌굴','탄성해석 계산서','좌굴계수 임계하중 선행하중 buckling','buckling'],
   ['골조 해석 설정','고급해석','전단변형 기하강성 전단면적 일관식 Timoshenko Euler Bernoulli','frameOptions'],
   ['입력 하중값 표시','도면','표시 필터 하중 케이스 숫자 숨김 겹침','loadDisplay'],
+  ['입력 하중 목록','도면','도면 수치표 겹침 생략 하중 ID 검색','loadList'],
   ['응답스펙트럼','탄성해석 계산서','RSA CQC SRSS 동적해석 모드 방향 질량원 지진','responseSpectrum'],
   ['선형 시간이력','탄성해석 계산서','THA 가속도 지반운동 직접적분 모드중첩 감쇠','linearTha'],
   ['해석 케이스','해석 관리','조건 기록 case 조합 동적 좌굴 모드','cases'],
@@ -51,6 +52,7 @@ export function installCommandSearch(target,bridge,{closeMenus}) {
         target.SStructuresElasticSetupWorkflow?.open(5);
         doc.getElementById('ssEwFrameGeometry')?.focus();
         break;
+      case 'loadList': doc.getElementById('ssOpenInputLoadList')?.click();break;
       case 'loadDisplay': {
         mode('elastic');
         const field=doc.getElementById('ssInputLoadCase');

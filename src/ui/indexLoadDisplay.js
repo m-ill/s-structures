@@ -1,3 +1,6 @@
+import {createDrawingLabels} from './indexDrawingLabels.js';
+import {createLoadList} from './indexLoadList.js';
+
 // A display filter is deliberately independent of the active result combo.
 // loadAtScreen also drives deletion. Every editable arrow must stay visible.
 const all = '', none = 'none';
@@ -43,14 +46,18 @@ export function installInputLoadDisplay(target = globalThis) {
     return node;
   };
   const group = element('div','ssLoadDisplay');
-  const label = element('label',null,'입력 하중값');
+  const label = element('button','ssOpenInputLoadList','하중값 목록');
+  label.type='button';
+  label.setAttribute('aria-haspopup','dialog');
+  label.setAttribute('aria-label','입력 하중 목록 열기');
   const detail = element('small','ssLoadDisplayDetail');
   const select = element('select','ssInputLoadCase');
   const compact = doc.querySelector('#ssModelOnlyBar output');
   const reset = element('button','ssResetInputLoadCase','×');
-  label.htmlFor=select.id;
+  label.title='입력 하중 전체와 겹쳐서 생략된 값을 확인합니다. 화살표는 모두 표시합니다.';
   label.append(detail);
   select.setAttribute('aria-label','입력 하중값 표시 케이스');
+  label.setAttribute('aria-describedby',detail.id);
   select.setAttribute('aria-describedby',detail.id);
   reset.type='button';
   reset.title='입력 하중값 전체로 돌아가기';
@@ -70,14 +77,32 @@ export function installInputLoadDisplay(target = globalThis) {
 
   let filter=all, printing=false, capturing=false, bookCapture=false;
   let lastModel, project, sessionId, modelId, loads, count, cases, caseCount, revision;
+  const drawing=createDrawingLabels(target);
+  let arrange=true, lastValues;
+  const list=createLoadList(target,{
+    snapshot:()=>({
+      loads:native.model()?.loads || [],filter,showValues:!!state.show.val,arrange,
+      ...(drawing?.state() || {labels:new Map(),visibleIds:[],omitted:0}),
+    }),
+    setArrange(value) { arrange=value; target.draw(); },
+  });
+  label.addEventListener('click',event=>{event.stopPropagation();list.open();});
+  function updateDetail() {
+    const skipped=drawing?.state().omitted || 0;
+    const text=!state.show.val ? '수치 꺼짐' : skipped ? '겹침 '+skipped+'건' : '화살표 전체';
+    if (detail.textContent!==text) {
+      detail.textContent=text;
+      group.classList.toggle('has-skipped',!!skipped && state.show.val);
+    }
+  }
   function updateSelection() {
     select.value=filter;
     group.classList.toggle('filtered',!!filter);
     reset.hidden=!filter;
-    const help = state.show.val ? '화살표 전체' : '수치 꺼짐';
-    if (detail.textContent!==help) detail.textContent=help;
+    lastValues=state.show.val;
+    updateDetail();
     if (compact) {
-      if (filter) compact.dataset.ssInputValues = (state.show.val ? '하중값 '+select.selectedOptions[0].textContent : help)+' · ';
+      if (filter) compact.dataset.ssInputValues = (state.show.val ? '하중값 '+select.selectedOptions[0].textContent : '수치 꺼짐')+' · ';
       else delete compact.dataset.ssInputValues;
     }
     select.title=(select.selectedOptions[0]?.title || '') + (state.show.val
@@ -93,9 +118,12 @@ export function installInputLoadDisplay(target = globalThis) {
     const note = existing || element('div','ssLoadEditCase');
     if (!existing) note.setAttribute('role','status');
     const other = !!filter && filter!==caseKey(load.case);
-    const text = '편집 대상 · '+caseLabel(load.case)+' / '+load.id + (other?' · 수치 표시 대상 밖':'');
+    const view=drawing?.state(), id=String(load.id);
+    const skipped=view?.omitted && view.labels.has(id) && !view.visibleIds.includes(id);
+    const text = '편집 대상 · '+caseLabel(load.case)+' / '+load.id +
+      (other?' · 수치 표시 대상 밖':skipped?' · 도면 겹침 생략':'');
     if (note.textContent!==text) note.textContent=text;
-    note.classList.toggle('other',other);
+    note.classList.toggle('other',!!(other || skipped));
     if (!existing) heading.after(note);
   }
   function refresh(force=false) {
@@ -106,6 +134,7 @@ export function installInputLoadDisplay(target = globalThis) {
     if (changed && !(bookCapture && model===lastModel && id===project)) filter=all;
     if (force || changed || loads!==model?.loads || count!==model?.loads?.length
       || cases!==model?.loadCases || caseCount!==model?.loadCases?.length || revision!==target.__SStructuresResultRevision) {
+      if (!force) list.close();
       lastModel=model; project=id;
       sessionId=session?.sessionId; modelId=session?.modelId;
       loads=model?.loads; count=loads?.length;
@@ -122,8 +151,7 @@ export function installInputLoadDisplay(target = globalThis) {
       }));
       select.disabled=!count;
       updateSelection();
-    } else if (detail.textContent !== (state.show.val?'화살표 전체':'수치 꺼짐')) updateSelection();
-    if (state.sel?.kind==='load') editorLabel();
+    } else if (lastValues!==state.show.val) updateSelection();
   }
   function choose(value) {
     filter=value;
@@ -139,17 +167,28 @@ export function installInputLoadDisplay(target = globalThis) {
 
   const modelDraw=target.drawModel3D, loadDraw=target.drawLoad3D;
   target.drawModel3D=function() {
-    if (!capturing && !printing) refresh();
-    return modelDraw.apply(this,arguments);
+    if (capturing || printing) return modelDraw.apply(this,arguments);
+    refresh();
+    const viewport=native.getViewport?.();
+    const result=drawing && viewport ? drawing.draw(viewport,arrange,modelDraw,this,arguments) :
+      modelDraw.apply(this,arguments);
+    updateDetail();
+    list.sync();
+    if (state.sel?.kind==='load') editorLabel();
+    return result;
   };
+  function recordLoad(load) {
+    return drawing.load(load?.id,loadDraw,this,arguments);
+  }
   target.drawLoad3D=function() {
-    return drawInputLoad(state.show,printing || capturing ? all : filter,loadDraw,this,arguments);
+    if (printing || capturing) return loadDraw.apply(this,arguments);
+    return drawInputLoad(state.show,filter,drawing?recordLoad:loadDraw,this,arguments);
   };
   // Printed drawings do not include the screen selector. Keep their original
   // input labels and restore the user's view after each synchronous capture.
   const capture=target.captureJpeg;
   if (typeof capture==='function') target.captureJpeg=function() {
-    if (!filter) return capture.apply(this,arguments);
+    if (!filter && !arrange) return capture.apply(this,arguments);
     // Exporting the whole book visits the other pages synchronously and
     // creates a fresh selection session when it returns to this same object.
     if (native.model()!==lastModel && !bookCapture) {
@@ -163,17 +202,21 @@ export function installInputLoadDisplay(target = globalThis) {
       if (native.model()===lastModel) target.draw();
     }
   };
-  target.addEventListener('beforeprint',()=>{ printing=true; if(filter) target.draw(); });
-  target.addEventListener('afterprint',()=>{ printing=false; if(filter) target.draw(); });
+  target.addEventListener('beforeprint',()=>{ printing=true; if(filter || arrange) target.draw(); });
+  target.addEventListener('afterprint',()=>{ printing=false; if(filter || arrange) target.draw(); });
   refresh(true);
 }
 
 const styles = `
 #ssLoadDisplay {display:flex;align-items:center;gap:5px;flex:0 0 194px;min-width:0;color:#183957;white-space:nowrap}
-#ssLoadDisplay label {font:600 12px/15px system-ui,sans-serif}
+#ssLoadDisplay #ssOpenInputLoadList {font:650 12px/15px system-ui,sans-serif;width:62px;height:32px;
+  background:#f6faff;color:#064f83;padding:0;border:1px solid #c5d9eb;cursor:pointer}
+#ssLoadDisplay #ssOpenInputLoadList:hover {background:#e4f2ff;border-color:#528fb7}
+#ssLoadDisplay.has-skipped #ssOpenInputLoadList {background:#fff7df;border-color:#dfbe75}
+#ssLoadDisplay.has-skipped small {color:#87480b}
 #ssLoadDisplay small {display:block;font:11px/14px system-ui,sans-serif;color:#476379}
 #topbar #ssLoadDisplay {order:2;width:194px;margin-left:auto;color:white}
-#topbar #ssLoadDisplay small {color:#d6e8ff}
+#topbar #ssLoadDisplay #ssOpenInputLoadList {height:30px}
 #topbar #ssLoadDisplay :is(select,button) {height:30px}
 #ssLoadDisplay :is(select,button) {height:32px;min-width:0;border:1px solid #b7cde0;border-radius:6px;font:12px system-ui;
   background:white;color:#163c5d;padding:0 5px}
@@ -190,8 +233,10 @@ const styles = `
 }
 @media screen and (max-width:354px) {
  #ssLoadDisplay {gap:3px}
- #ssLoadDisplay label {font-size:11px}
- #ssLoadDisplay button {display:none}
+ #ssLoadDisplay #ssOpenInputLoadList {font-size:11px;width:56px}
+ #ssLoadDisplay.has-skipped small {font-size:10px}
+ #ssLoadDisplay #ssResetInputLoadCase {display:none}
+ #ssLoadDisplay select {font-size:11px;padding:0 1px}
 }
 @media print {#ssLoadDisplay,#ssLoadEditCase {display:none!important}}
 `;

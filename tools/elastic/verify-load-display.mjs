@@ -65,6 +65,130 @@ function pickPoint() {
     }
   }
 }
+// Compare the actual glyphs with all candidate labels from measure(). A
+// filtered value must have a visible, searchable counterpart in the dialog.
+function paintedLabels(capture=false) {
+  const context=document.querySelector('#cv').getContext('2d');
+  const previous=Object.getOwnPropertyDescriptor(context,'fillText'), fill=context.fillText;
+  const modelDraw=window.drawModel3D;
+  const frames=[];
+  let frame;
+  window.drawModel3D=function(){
+    frame=[];
+    frames.push(frame);
+    try{return modelDraw.apply(this,arguments);}
+    finally{frame=null;}
+  };
+  context.fillText=function(text,x,y) {
+    if(frame){
+      const m=context.measureText(text);
+      const transform=context.getTransform();
+      const a=transform.transformPoint({x:x-m.actualBoundingBoxLeft,y:y-m.actualBoundingBoxAscent});
+      const b=transform.transformPoint({x:x+m.actualBoundingBoxRight,y:y+m.actualBoundingBoxDescent});
+      frame.push({text,left:a.x,top:a.y,right:b.x,bottom:b.y});
+    }
+    return fill.apply(this,arguments);
+  };
+  try{ if(capture)window.captureJpeg();else window.draw(); }
+  finally{
+    window.drawModel3D=modelDraw;
+    if(previous)Object.defineProperty(context,'fillText',previous);else delete context.fillText;
+  }
+  return frames.map(items=>{
+    let overlaps=0;
+    for(const [i,a] of items.entries())for(let j=0;j<i;j++) {
+      const b=items[j];
+      const w=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+      const h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+      if(w>.25*devicePixelRatio && h>.25*devicePixelRatio)overlaps++;
+    }
+    // This fixture uses only force and distributed-force load labels.
+    const values=items.filter(r=>/kN/.test(r.text)).length;
+    const results=items.map(r=>r.text).filter(t=>!/kN/.test(t)).sort();
+    return {values,overlaps,results};
+  });
+}
+
+async function verifyList(page,width) {
+  const at=s=>page.locator(s);
+  const button=at('#ssOpenInputLoadList'),modal=at('#ssInputLoadList');
+  const scope=at('#ssLoadListScope'),toggle=at('#ssLoadListArrange'),search=at('#ssLoadListFind');
+  const body=at('#ssLoadListBody'),rows=body.locator('[data-load-id]');
+  const caseSelect=at(control);
+  const ids=()=>rows.evaluateAll(entries=>entries.map(r=>r.dataset.loadId));
+  const before=await page.evaluate(state);
+  const [screen]=await page.evaluate(paintedLabels);
+  assert.equal(screen.overlaps,0,'arranged glyphs overlap at '+width);
+  assert.ok(screen.values>0 && screen.values<138,width+' automatic label count');
+  const hidden=138-screen.values;
+  assert.equal(await at('#ssLoadDisplayDetail').textContent(),'겹침 '+hidden+'건');
+  if(width===320)await page.screenshot({path:file('all-loads-320.png')});
+  const shown=await button.evaluate(el=>{
+    const parent=el.closest('#subbar,#topbar').getBoundingClientRect();
+    const b=el.getBoundingClientRect();
+    return b.top>=parent.top-1 && b.bottom<=parent.bottom+1 && b.right<=innerWidth && b.left>=0;
+  });
+  assert.ok(shown,'load list button clipped at '+width);
+  await button.click();
+  assert.equal(await modal.isVisible(),true);
+  assert.ok(await toggle.isChecked());
+  assert.deepEqual(await ids(),model.loads.map(l=>l.id));
+  const coverage=await modal.evaluate(el=>{
+    const dlg=el.getBoundingClientRect();
+    const list=el.querySelector('#ssLoadListBody');
+    return {visible:dlg.left>=0&&dlg.right<=innerWidth+1&&dlg.top>=0&&dlg.bottom<=innerHeight+1&&list.clientHeight>=80,
+      fitting:[el,list,...el.querySelectorAll('[data-load-id]')].every(x=>x.scrollWidth<=x.clientWidth+1)};
+  });
+  assert.ok(coverage.visible && coverage.fitting,JSON.stringify(coverage));
+  await page.screenshot({path:file('load-list-'+width+'.png')});
+  assert.equal(await body.locator('.ll-skipped').count(),hidden);
+  await scope.selectOption('omitted');
+  const omitted=await ids();
+  assert.equal(omitted.length,hidden);
+  assert.equal(new Set(omitted).size,hidden);
+  await search.fill('no-load-here');
+  assert.equal(await rows.count(),0);
+  await search.fill('');
+  await scope.selectOption('all');
+  await search.fill('P1 N000 -z');
+  assert.deepEqual(await ids(),['P1']);
+  assert.ok((await rows.first().textContent()).includes('6.912 kN'));
+  await at('#ssLoadListRaw').check();
+  assert.ok((await rows.first().textContent()).includes(model.loads[0].P+' kN'));
+  await at('#ssLoadListRaw').uncheck();
+  await search.press('Delete');
+  await search.fill('');
+  await toggle.uncheck();
+  const [original]=await page.evaluate(paintedLabels);
+  assert.equal(original.values,138);
+  assert.ok(original.overlaps>0);
+  assert.deepEqual(original.results,screen.results,'must preserve every result label');
+  await toggle.check();
+  assert.deepEqual((await page.evaluate(paintedLabels))[0],screen);
+  await page.keyboard.press('Escape');
+  await modal.waitFor({state:'detached'});
+  const captures=await page.evaluate(paintedLabels,true);
+  assert.equal(captures[0].values,138);
+  assert.deepEqual(captures.at(-1),screen);
+  const cases={};
+  for (const [key,total] of [['case:EX',18],['case:L',6],['none',0]]) {
+    await caseSelect.selectOption(key);
+    const [paint]=await page.evaluate(paintedLabels);
+    assert.equal(paint.overlaps,0,width+' '+key);
+    assert.deepEqual(paint.results,screen.results);
+    cases[key]={drawn:paint.values,overlaps:paint.overlaps};
+    await button.click();
+    await scope.selectOption('case');
+    assert.equal(await rows.count(),total);
+    assert.equal(await body.locator('.ll-skipped').count(),total-paint.values);
+    await at('#ssLoadListClose').click();
+  }
+  await caseSelect.selectOption('');
+  assert.deepEqual(await page.evaluate(state),before);
+  return {originalOverlaps:original.overlaps,overlaps:screen.overlaps,drawn:screen.values,omitted:hidden,
+    results:screen.results.length,allInputRows:138,cases};
+}
+
 async function desktop(page) {
   const select=page.locator(control), reset=page.locator('#ssResetInputLoadCase');
   const before=await page.evaluate(state);
@@ -186,10 +310,14 @@ try {
     const select=page.locator(control);
     assert.equal(await select.count(),1);
     assert.equal(await select.inputValue(),'');
-    if(width===1440) await desktop(page);
-    else {
-      await page.locator('[data-ss-mode="elastic"]').click();
+    await page.locator('[data-ss-mode="elastic"]').click();
+    await settle(page);
+    const list=await verifyList(page,width);
+    if(width===1440) {
+      await page.locator('[data-ss-mode="modeling"]').click();
       await settle(page);
+      await desktop(page);
+    } else {
       await select.selectOption('case:EY');
       assert.equal((await page.evaluate(measure))[0].values.length,18);
       await select.scrollIntoViewIfNeeded();
@@ -202,7 +330,35 @@ try {
       await select.selectOption('');
       assert.equal((await page.evaluate(measure))[0].values.length,138);
     }
-    observations.screens.push({width,height});
+    await page.keyboard.press('Control+k');
+    await page.locator('#ssCommandDialog input').fill('하중 목록');
+    await page.keyboard.press('Enter');
+    await page.locator('#ssInputLoadList').waitFor({state:'visible',timeout:4000});
+    if (width===390) {
+      const scope=page.locator('#ssLoadListScope');
+      const search=page.locator('#ssLoadListFind');
+      await scope.selectOption('omitted');
+      await search.fill('절점');
+      const initial=await scope.locator('option:checked').textContent();
+      await page.setViewportSize({width:1440,height:960});
+      await settle(page);
+      const [resized]=await page.evaluate(paintedLabels);
+      const resizedStatus='겹침 생략 ('+(138-resized.values)+')';
+      assert.notEqual(initial,resizedStatus);
+      assert.equal(await scope.locator('option:checked').textContent(),resizedStatus);
+      assert.equal(await search.inputValue(),'절점');
+      await page.setViewportSize({width,height});
+      await settle(page);
+      assert.equal(await scope.locator('option:checked').textContent(),initial);
+      observations.liveResize=true;
+    }
+    await page.evaluate(m=>{window.SStructuresAgent.setModel(m);},model);
+    await page.locator('#ssInputLoadList').waitFor({state:'detached',timeout:4000});
+    // The camera fit can differ if the mode was active before opening a book.
+    await settle(page);
+    const [after]=await page.evaluate(paintedLabels);
+    assert.equal(after.overlaps,0,width+' on model switch');
+    observations.screens.push({width,height,list,afterSwitch:{overlaps:after.overlaps,drawn:after.values}});
     await page.close();
   }
   assert.deepEqual(errors,[]);

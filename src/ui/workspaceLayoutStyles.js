@@ -200,6 +200,10 @@ export const layoutStyles = `
  .ss-workspace #canvasWrap #playerToggle {bottom:-52px}
  .ss-workspace #canvasWrap #playerBar {bottom:-56px}
 }
+@media (max-width:519px) and (min-height:531px) {
+ /* Four rows of elastic controls, including the load selector, fit above the canvas. */
+ .ss-workspace[data-ss-active-mode="elastic"] #subbar {max-height:168px}
+}
 @media (max-width:740px) and (min-height:531px) {
  .ss-workspace #canvasWrap {margin:43px 0 51px;overflow:visible}
  .ss-workspace[data-ss-active-mode="modeling"] #canvasWrap,

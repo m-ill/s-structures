@@ -109,4 +109,4 @@ node tools/elastic/audit-modules.mjs --probe-ui --strict
 node verification/harnesses/check-agent-contract.mjs
 ```
 
-실제 화면은 설치된 브라우저와 Playwright 모듈로 검사합니다. `tools/elastic/verify-browser.mjs`는 복원한 Phase 21 3층 모델을 사용합니다. 과거 원본 입력 파일과 바이트 일치를 뜻하지 않습니다. `verify-case-center.mjs`는 기본 여섯 케이스, `verify-workspace.mjs`는 화면 크기와 메뉴, `verify-camera.mjs`는 불러오기·화면 맞춤·저장된 시점, `verify-load-display.mjs`는 입력 하중값 필터와 편집 대상, `verify-design-windows.mjs`는 설계 연결, `verify-nonlinear-memo.mjs`는 비선형 화면과 메모를 확인합니다. 인수는 Playwright 모듈 파일, 브라우저 실행 파일, 새 출력 폴더 순서입니다. 검사기가 브라우저를 설치하지 않습니다.
+실제 화면은 설치된 브라우저와 Playwright 모듈로 검사합니다. `tools/elastic/verify-browser.mjs`는 복원한 Phase 21 3층 모델을 사용합니다. 과거 원본 입력 파일과 바이트 일치를 뜻하지 않습니다. `verify-case-center.mjs`는 기본 여섯 케이스, `verify-workspace.mjs`는 화면 크기와 메뉴, `verify-camera.mjs`는 불러오기·화면 맞춤·저장된 시점, `verify-load-display.mjs`는 입력 하중값 필터, 도면 수치 배치, 하중 목록과 편집 대상, `verify-design-windows.mjs`는 설계 연결, `verify-nonlinear-memo.mjs`는 비선형 화면과 메모를 확인합니다. 인수는 Playwright 모듈 파일, 브라우저 실행 파일, 새 출력 폴더 순서입니다. 검사기가 브라우저를 설치하지 않습니다.
