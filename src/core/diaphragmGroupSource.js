@@ -1,11 +1,25 @@
 import { nodesAtStoryLevel } from './storyLevels.js';
+import { diaphragmNodeList } from './diaphragmContract.js';
+import { optionalFiniteNumber, storyElevation } from './storyDerive.js';
 
 export function diaphragmNodeIds(item, model) {
-  if (Array.isArray(item.nodeIds)) return item.nodeIds;
-  const story = (model?.stories || []).find((row) => row.id === item.storyId);
-  if (story?.nodeIds?.length) return story.nodeIds;
-  if (Number.isFinite(Number(item.z))) return nodesAtStoryLevel(model, Number(item.z)).map((node) => node.id);
-  return [];
+  const list = diaphragmNodeList(item);
+  if ((item.type || 'rigid') !== 'rigid') return list ?? [];
+  // Phase 13 stores only the slaves. Preserve duplicates for validation.
+  if (item.masterNodeId != null) return [item.masterNodeId, ...(list ?? [])];
+  if (list !== null) return list;
+
+  let z = optionalFiniteNumber(item.z);
+  if (item.storyId != null) {
+    if (!Array.isArray(model?.stories)) return [];
+    if (typeof item.storyId === 'string' ? !item.storyId.trim() : !Number.isFinite(item.storyId)) return [];
+    const matches = model.stories.filter((row) => row?.id === item.storyId);
+    if (matches.length !== 1) return [];
+    const [story] = matches;
+    if (story.nodeIds != null) return Array.isArray(story.nodeIds) ? story.nodeIds.slice() : [];
+    z = storyElevation(story);
+  }
+  return z === null ? [] : nodesAtStoryLevel(model, z).map((node) => node.id);
 }
 
 export function diaphragmCenter(nodes) {

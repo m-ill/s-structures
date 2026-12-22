@@ -6,15 +6,15 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 948,
+  "plannedCount": 952,
   "categoryCounts": {
     "e2e": 17,
     "integration": 54,
     "qualification": 228,
-    "unit": 649
+    "unit": 653
   },
   "executionCounts": {
-    "default": 367,
+    "default": 371,
     "release-long": 581
   },
   "records": [
@@ -56,6 +56,30 @@
     },
     {
       "file": "tests/elastic-design-windows.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-diaphragm-book.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-diaphragm-editor.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-diaphragm-solver.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-diaphragm-source.mjs",
       "taxonomy": "unit",
       "execution": "default",
       "owner": "release-verification"

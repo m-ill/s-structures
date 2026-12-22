@@ -80,6 +80,18 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
   let editorTransaction = null;
   let editorMessage = null;
   let editorSelection = null;
+  function editorSession() {
+    const session = target.SStructuresSelection?.session?.();
+    return JSON.stringify([session?.sessionId, session?.modelId]);
+  }
+  function discardStaleEditor(model) {
+    if (!editorPreview) return false;
+    const hash = editorPreview.value.sourceHash;
+    if (editorPreview.session === editorSession() && (!hash || hash === stableHash(model).slice(0, 24))) return false;
+    editorPreview = null;
+    editorMessage = { tone: 'warning', title: '편집 미리보기 만료', text: '모델 또는 프로젝트가 변경되었습니다. 다시 미리 보세요.' };
+    return true;
+  }
   let kdsOpen = false;
   let kdsSource = createPhase13KdsSourceSnapshot({});
   let kdsProcedure = null;
@@ -469,39 +481,43 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
       return api.getState();
     },
     previewEditorEdit(input = {}) {
-      editorSelection = { collection: input.collection, ids: input.ids || [] };
-      editorPreview = { kind: 'table-edit', value: previewPhase13TableEdit(bridge.getCurrentModel?.() || {}, input) };
+      editorPreview = { kind: 'table-edit', session: editorSession(), value: previewPhase13TableEdit(bridge.getCurrentModel?.() || {}, input) };
+      editorSelection = editorPreview.value.selection;
       editorMessage = editorPreview.value.status === 'ready'
         ? { tone: 'neutral', title: '일괄 편집 미리보기', text: `${editorPreview.value.changes.length}개 객체 변경을 검토한 뒤 적용하세요.` }
-        : { tone: 'warning', title: '일괄 편집 차단', text: editorPreview.value.errors.map((row) => row.code).join(' · ') };
+        : { tone: 'warning', title: '일괄 편집 차단', text: editorIssuesText(editorPreview.value.errors) };
       api.refresh();
       return api.getState();
     },
     previewStoryEditor(text) {
       const parsed = parseStoryEditorText(text);
-      editorPreview = { kind: 'stories', value: parsed.ok ? previewPhase13StoryGeneration(bridge.getCurrentModel?.() || {}, parsed.rows) : { status: 'blocked', changes: [], errors: parsed.errors } };
+      editorPreview = { kind: 'stories', session: editorSession(), value: parsed.ok ? previewPhase13StoryGeneration(bridge.getCurrentModel?.() || {}, parsed.rows) : { status: 'blocked', changes: [], errors: parsed.errors } };
       editorMessage = editorPreview.value.status === 'ready'
         ? { tone: 'neutral', title: '층 편집 미리보기', text: `${editorPreview.value.stories.length}개 층을 한 transaction으로 적용합니다.` }
-        : { tone: 'warning', title: '층 편집 차단', text: editorPreview.value.errors.map((row) => row.code).join(' · ') };
+        : { tone: 'warning', title: '층 편집 차단', text: editorIssuesText(editorPreview.value.errors) };
       api.refresh();
       return api.getState();
     },
     previewDiaphragmEditor(input = {}) {
-      editorPreview = { kind: 'diaphragm', value: previewPhase13DiaphragmAssignment(bridge.getCurrentModel?.() || {}, input) };
+      editorPreview = { kind: 'diaphragm', session: editorSession(), value: previewPhase13DiaphragmAssignment(bridge.getCurrentModel?.() || {}, input) };
       editorMessage = editorPreview.value.status === 'ready'
-        ? { tone: 'neutral', title: '다이어프램 미리보기', text: 'Master/Slave, 중복 배정과 누락 절점을 검토했습니다.' }
-        : { tone: 'warning', title: '다이어프램 차단', text: editorPreview.value.validation?.issues?.map((row) => row.code).join(' · ') || '입력을 확인하세요.' };
+        ? { tone: 'neutral', title: '다이어프램 미리보기', text: '주 절점과 종속 절점의 층 및 중복 배정을 확인했습니다.' }
+        : { tone: 'warning', title: '다이어프램 차단', text: editorIssuesText(editorPreview.value.errors) };
       api.refresh();
       return api.getState();
     },
-    applyEditorPreview() {
+    applyEditorPreview(expected) {
       const model = bridge.getCurrentModel?.() || {};
+      if (expected && editorPreview !== expected) return api.getState();
+      if (discardStaleEditor(model)) return api.refresh();
+      if (editorPreview?.value.status !== 'ready') return api.getState();
       let result = null;
       if (editorPreview?.kind === 'table-edit') result = applyPhase13TableEdit(model, editorPreview.value);
       if (editorPreview?.kind === 'stories') result = applyPhase13StoryGeneration(model, editorPreview.value);
       if (editorPreview?.kind === 'diaphragm') result = applyPhase13DiaphragmAssignment(model, editorPreview.value);
-      if (!result?.ok || !commitModelTransaction(model, result)) {
-        editorMessage = { tone: 'warning', title: '편집 적용 실패', text: result?.errors?.map((row) => row.code).join(' · ') || '적용 가능한 미리보기가 없습니다.' };
+      if (!result?.ok || !commitModelTransaction(model, result, { session: target.SStructuresSelection?.session?.() })) {
+        editorPreview = null;
+        editorMessage = { tone: 'warning', title: '편집 적용 실패', text: result?.errors?.length ? editorIssuesText(result.errors) : '현재 모델을 편집할 수 없습니다. 잠금 상태를 확인하세요.' };
         api.refresh();
         return api.getState();
       }
@@ -510,14 +526,14 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
       bridge.markAnalysisCasesStale?.('p13-practical-editor-change');
       target.SStructuresElasticResultPopup?.close?.();
       target.draw?.();
-      editorMessage = { tone: 'positive', title: '편집 적용 완료', text: '하나의 transaction으로 적용했고 기존 결과를 Stale로 전환했습니다.' };
+      editorMessage = { tone: 'positive', title: '편집 적용 완료', text: '변경을 적용했습니다. 기존 해석 결과를 사용하려면 다시 해석하세요.' };
       api.refresh();
       return api.getState();
     },
     undoEditorChange() {
       const model = bridge.getCurrentModel?.() || {};
       if (!editorTransaction) return api.getState();
-      const result = undoModelTransaction(model, editorTransaction);
+      const result = undoModelTransaction(model, editorTransaction, { session: target.SStructuresSelection?.session?.() });
       if (!result.ok || !commitModelTransaction(model, result)) return api.getState();
       editorTransaction = null;
       editorPreview = null;
@@ -527,7 +543,8 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
       api.refresh();
       return api.getState();
     },
-    invalidateEditorPreview() {
+    invalidateEditorPreview(expected) {
+      if (expected && editorPreview !== expected) return;
       editorPreview = null;
       editorMessage = null;
     },
@@ -707,6 +724,7 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
     },
     getState() {
       const model = bridge.getCurrentModel?.() || {};
+      if (discardStaleEditor(model) && open) return api.refresh();
       const analysisCase = selectedCase(bridge, selectedCaseId);
       return {
         version: INDEX_PHASE13_ELASTIC_WORKSPACE_VERSION,
@@ -973,6 +991,42 @@ function renderModelCheck(doc, root, model, _analysisCase, _bridge, _runState, a
   root.appendChild(list);
 }
 
+const EDITOR_ISSUES = {
+  DIAPHRAGM_ID_REQUIRED: '다이어프램 ID를 입력하세요.',
+  DIAPHRAGM_DUPLICATE_ID: '다이어프램 ID가 중복됩니다.',
+  DIAPHRAGM_MASTER_MISSING: '모델에 있는 주 절점 하나를 지정하세요.',
+  DIAPHRAGM_SLAVES_REQUIRED: '종속 절점을 한 개 이상 지정하세요.',
+  DIAPHRAGM_NODE_MISSING: '비어 있거나 모델에 없는 절점입니다.',
+  DIAPHRAGM_NODE_DUPLICATE: '같은 절점을 두 번 지정했습니다.',
+  DIAPHRAGM_MASTER_IS_SLAVE: '주 절점을 종속 절점으로 다시 지정할 수 없습니다.',
+  DIAPHRAGM_NODE_OVERLAP: '이미 다른 다이어프램에 배정된 절점입니다.',
+  DIAPHRAGM_ASSIGNMENT_CYCLE: '주 절점과 종속 절점이 서로 순환 참조합니다.',
+  DIAPHRAGM_STORY_MISSING: '지정한 층을 찾을 수 없습니다.',
+  DIAPHRAGM_STORY_OVERLAP: '절점이 여러 층에 중복 배정되어 있습니다.',
+  DIAPHRAGM_STORY_MISMATCH: '배정할 절점과 층 정보가 일치하지 않습니다.',
+  DIAPHRAGM_NONPLANAR: '주 절점과 종속 절점의 높이가 다릅니다.',
+  DIAPHRAGM_INVALID_NODES: '같은 높이의 유효한 절점 두 개 이상이 필요합니다.',
+  DIAPHRAGM_INVALID_CENTER: '다이어프램 중심 좌표를 확인하세요.',
+  DIAPHRAGM_TYPE_UNSUPPORTED: '지원하지 않는 다이어프램 형식입니다.',
+  DIAPHRAGM_EDIT_UNSUPPORTED: '이 편집기에서는 강체만 수정할 수 있습니다.',
+  DIAPHRAGM_STIFFNESS_INVALID: '반강체 면내강성은 양수여야 합니다.',
+  EDITOR_FIELD_UNSUPPORTED: '편집할 수 없는 필드입니다.',
+  EDITOR_OBJECT_NOT_FOUND: '대상 ID를 찾을 수 없습니다.',
+  EDITOR_SELECTION_REQUIRED: '편집할 대상 ID를 입력하세요.',
+  EDITOR_NON_FINITE_VALUE: '유효한 숫자를 입력하세요.',
+};
+
+function editorIssuesText(issues) {
+  return issues.slice(0, 4).map(issue => {
+    const ids = [issue.diaphragmId, issue.otherId, issue.storyId, issue.nodeId, ...(issue.ids || []), ...(issue.fields || [])].filter(Boolean);
+    return [ids.length ? `[${ids.join(', ')}]` : '', EDITOR_ISSUES[issue.code] || issue.code].filter(Boolean).join(' ');
+  }).join(' · ');
+}
+
+function diaphragmEditorIds(value) {
+  return value.trim() ? value.split(',').map(id => id.trim()) : [];
+}
+
 function renderPracticalEditors(doc, root, model, api, ui) {
   root.appendChild(sectionTitle(doc, '실무 모델·층·다이어프램 편집기', '선택 범위와 변경 내용을 먼저 검토한 뒤 한 번에 적용합니다.'));
   const cards = element(doc, 'div', 'ss-p13-card-grid compact');
@@ -980,6 +1034,7 @@ function renderPracticalEditors(doc, root, model, api, ui) {
   const diaphragmValidation = validatePhase13Diaphragms(model);
   cards.appendChild(summaryCard(doc, '다이어프램', String((model.diaphragms || []).length), diaphragmValidation.ok ? '배정 검증 통과' : `${diaphragmValidation.issues.length}개 오류`));
   root.appendChild(cards);
+  if (!diaphragmValidation.ok) root.appendChild(notice(doc, '현재 다이어프램 확인', editorIssuesText(diaphragmValidation.issues), 'warning'));
   const history = element(doc, 'div', 'ss-p13-inline-actions');
   const undo = element(doc, 'button', 'ss-p13-secondary', '마지막 실무 편집 취소');
   undo.type = 'button'; undo.disabled = !ui.editorTransaction; undo.setAttribute('data-testid', 'p13-editor-undo'); undo.addEventListener?.('click', () => api.undoEditorChange());
@@ -1002,15 +1057,16 @@ function renderPracticalEditors(doc, root, model, api, ui) {
   batch.appendChild(element(doc, 'strong', '', '선택 객체 일괄 편집'));
   batch.appendChild(element(doc, 'p', 'ss-p13-help', '지원 필드만 적용하며 ID·version 변경과 비정상 숫자는 차단합니다.'));
   const batchRow = element(doc, 'div', 'ss-p13-form-grid');
-  const collection = selectControl(doc, 'p13EditorCollection', '대상 종류', [['members', '부재'], ['nodes', '절점']], ui.editorSelection?.collection === 'nodes' ? 'nodes' : 'members');
+  const collections = [['members', '부재'], ['nodes', '절점'], ['diaphragms', '강체 다이어프램']];
+  const collection = selectControl(doc, 'p13EditorCollection', '대상 종류', collections, collections.find(([key]) => key === ui.editorSelection?.collection)?.[0] || 'members');
   const ids = inputControl(doc, 'p13EditorIds', 'text', '객체 ID (쉼표 구분)');
   const field = inputControl(doc, 'p13EditorField', 'text', '변경 필드');
   const value = inputControl(doc, 'p13EditorValue', 'text', '새 값');
   function resetSelection(selection, patch) {
     const rows = model[collection.value] || [];
-    const selected = selection?.length ? selection : rows.slice(0, 2).map((row) => row.id);
+    const selected = selection ?? rows.slice(0, collection.value === 'diaphragms' ? 1 : 2).map((row) => row.id);
     ids.value = selected.join(',');
-    field.value = Object.keys(patch || {})[0] || (collection.value === 'members' ? 'secId' : 'support');
+    field.value = Object.keys(patch || {})[0] || ({ members: 'secId', nodes: 'support', diaphragms: 'nodeIds' })[collection.value];
     const row = rows.find((item) => String(item.id) === String(selected[0]));
     const current = patch ? patch[field.value] : row?.[field.value];
     value.value = typeof current === 'object' ? JSON.stringify(current) : String(current ?? '');
@@ -1019,7 +1075,15 @@ function renderPracticalEditors(doc, root, model, api, ui) {
   collection.addEventListener?.('change', () => resetSelection());
   const preview = element(doc, 'button', 'ss-p13-primary', '일괄 편집 미리보기');
   preview.type = 'button'; preview.setAttribute('data-testid', 'p13-editor-batch-preview');
-  preview.addEventListener?.('click', () => api.previewEditorEdit({ collection: collection.value, ids: ids.value.split(',').map((row) => row.trim()).filter(Boolean), patch: { [field.value.trim()]: parseEditorValue(value.value) } }));
+  preview.addEventListener?.('click', () => {
+    const key = field.value.trim();
+    const raw = value.value.trim();
+    let next = parseEditorValue(raw);
+    if (collection.value === 'diaphragms') {
+      next = key === 'nodeIds' ? (raw.startsWith('[') ? next : diaphragmEditorIds(raw)) : raw;
+    }
+    api.previewEditorEdit({ collection: collection.value, ids: ids.value.split(',').map(id => id.trim()).filter(Boolean), patch: { [key]: next } });
+  });
   [collection, ids, field, value, preview].forEach((node) => batchRow.appendChild(labeledControl(doc, node))); batch.appendChild(batchRow); root.appendChild(batch);
 
   const stories = element(doc, 'section', 'ss-p13-editor');
@@ -1027,13 +1091,14 @@ function renderPracticalEditors(doc, root, model, api, ui) {
   stories.appendChild(element(doc, 'p', 'ss-p13-help', '한 줄에 층 ID, 이름, 기준고도를 입력합니다. 기준고도 순서와 중복 ID를 검사합니다.'));
   const storyText = element(doc, 'textarea', 'ss-p13-textarea compact');
   storyText.setAttribute('aria-label', '층 편집 입력'); storyText.setAttribute('data-testid', 'p13-story-editor-text');
-  storyText.value = (model.stories || []).map((row) => `${row.id},${row.name || row.id},${row.elevation ?? row.z ?? row.level ?? ''}`).join('\n');
+  storyText.value = (model.stories || []).map((row) => `${row.id},${row.name || row.id},${row.elevation ?? row.z ?? row.topZ ?? row.level ?? ''}`).join('\n');
   const storyPreview = element(doc, 'button', 'ss-p13-secondary', '층 편집 미리보기');
   storyPreview.type = 'button'; storyPreview.setAttribute('data-testid', 'p13-story-preview'); storyPreview.addEventListener?.('click', () => api.previewStoryEditor(storyText.value));
   stories.appendChild(labeledControl(doc, storyText)); stories.appendChild(storyPreview); root.appendChild(stories);
 
   const diaphragm = element(doc, 'section', 'ss-p13-editor');
-  diaphragm.appendChild(element(doc, 'strong', '', '다이어프램 관리자'));
+  diaphragm.appendChild(element(doc, 'strong', '', '강체 다이어프램 관리자'));
+  diaphragm.appendChild(element(doc, 'p', 'ss-p13-help', '같은 높이의 주 절점 하나와 종속 절점 한 개 이상을 지정하세요. 기존 ID를 입력하면 해당 배정을 교체합니다.'));
   const diaphragmRow = element(doc, 'div', 'ss-p13-form-grid');
   const planes = new Map();
   for (const node of model.nodes || []) {
@@ -1046,21 +1111,22 @@ function renderPracticalEditors(doc, root, model, api, ui) {
   const used = new Set((model.diaphragms || []).map((row) => row.id));
   while (used.has('D' + index)) index++;
   const draft = ui.editorPreview?.kind === 'diaphragm' ? ui.editorPreview.value.value : null;
-  const did = inputControl(doc, 'p13DiaphragmId', 'text', '다이어프램 ID', draft?.id || 'D' + index);
-  const master = inputControl(doc, 'p13DiaphragmMaster', 'text', '주 절점', draft?.masterNodeId || plane[0] || '');
-  const slaves = inputControl(doc, 'p13DiaphragmSlaves', 'text', '종속 절점 (쉼표 구분)', (draft?.nodeIds || plane.slice(1)).join(','));
+  const did = inputControl(doc, 'p13DiaphragmId', 'text', '다이어프램 ID', draft?.id ?? 'D' + index);
+  const master = inputControl(doc, 'p13DiaphragmMaster', 'text', '주 절점', draft?.masterNodeId ?? plane[0] ?? '');
+  const slaves = inputControl(doc, 'p13DiaphragmSlaves', 'text', '종속 절점 (쉼표 구분)', (draft?.nodeIds ?? plane.slice(1)).join(','));
   const diaphragmPreview = element(doc, 'button', 'ss-p13-secondary', '다이어프램 미리보기');
   diaphragmPreview.type = 'button'; diaphragmPreview.setAttribute('data-testid', 'p13-diaphragm-preview');
-  diaphragmPreview.addEventListener?.('click', () => api.previewDiaphragmEditor({ id: did.value, masterNodeId: master.value, nodeIds: slaves.value.split(',').map((row) => row.trim()).filter(Boolean) }));
+  diaphragmPreview.addEventListener?.('click', () => api.previewDiaphragmEditor({ id: did.value, masterNodeId: master.value, nodeIds: diaphragmEditorIds(slaves.value) }));
   [did, master, slaves, diaphragmPreview].forEach((node) => diaphragmRow.appendChild(labeledControl(doc, node))); diaphragm.appendChild(diaphragmRow); root.appendChild(diaphragm);
   if (ui.editorPreview) {
     const discard = () => {
-      api.invalidateEditorPreview();
+      api.invalidateEditorPreview(ui.editorPreview);
       clear(feedback);
       feedback.appendChild(notice(doc, '입력 변경', '새 값을 미리 보고 적용하세요.', 'neutral'));
     };
     for (const input of [collection, ids, field, value, storyText, did, master, slaves]) {
-      input.addEventListener?.(input === collection ? 'change' : 'input', discard, { once: true });
+      input.addEventListener?.('change', discard, { once: true });
+      input.addEventListener?.('input', discard, { once: true });
     }
   }
 }
@@ -1079,9 +1145,14 @@ function renderEditorPreview(doc, holder, api) {
   const description = { 'table-edit': '일괄 편집', stories: '층 편집', diaphragm: '다이어프램 배정' }[holder.kind];
   node.appendChild(element(doc, 'strong', '', `${description} · ${preview.status === 'ready' ? '적용 가능' : '차단'} · ${preview.changes?.length || 0}개 변경`));
   if (preview.patch) node.appendChild(element(doc, 'p', 'ss-p13-help', `${preview.selection.ids.join(', ')} → ${JSON.stringify(preview.patch)}`));
-  if (preview.errors?.length) node.appendChild(element(doc, 'code', 'ss-p13-preview-error', preview.errors.map((row) => row.code).join(' · ')));
+  if (holder.kind === 'diaphragm') {
+    const { id, masterNodeId, nodeIds } = preview.value;
+    const action = preview.changes?.[0]?.op === 'replace' ? '교체' : '배정';
+    node.appendChild(element(doc, 'p', 'ss-p13-help', `${id || '미지정'} ${action} · 주 절점 ${masterNodeId || '미지정'} · 종속 절점 ${nodeIds.join(', ') || '없음'}`));
+  }
+  if (preview.errors?.length) node.appendChild(element(doc, 'code', 'ss-p13-preview-error', [...new Set(preview.errors.map(row => row.code))].join(' · ')));
   const actions = element(doc, 'div', 'ss-p13-preview-actions');
-  const apply = element(doc, 'button', 'ss-p13-primary', '검토한 편집 적용'); apply.type = 'button'; apply.disabled = preview.status !== 'ready'; apply.setAttribute('data-testid', 'p13-editor-apply'); apply.addEventListener?.('click', () => api.applyEditorPreview());
+  const apply = element(doc, 'button', 'ss-p13-primary', '검토한 편집 적용'); apply.type = 'button'; apply.disabled = preview.status !== 'ready'; apply.setAttribute('data-testid', 'p13-editor-apply'); apply.addEventListener?.('click', () => api.applyEditorPreview(holder));
   const cancel = element(doc, 'button', 'ss-p13-secondary', '취소'); cancel.type = 'button'; cancel.addEventListener?.('click', () => api.clearEditorPreview());
   actions.appendChild(apply); actions.appendChild(cancel); node.appendChild(actions); return node;
 }

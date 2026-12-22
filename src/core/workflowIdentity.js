@@ -1,4 +1,5 @@
 import { stableHash } from './stableHash.js';
+import { rigidSelectionIdentity } from './rigidDiaphragmValidation.js';
 
 export const WORKFLOW_INPUT_IDENTITY_VERSION = 'p25-input-v2-moment-directions';
 
@@ -25,6 +26,8 @@ export function createWorkflowInputIdentity({ model, analysisCase = null, settin
     sections: { records: input.sections || [], resolved: library?.sections || null },
     rulePack, build,
   };
+  const rigidSelection = rigidSelectionIdentity(input);
+  if (rigidSelection) parts.settings = { settings: parts.settings, rigidSelection };
   assertFiniteJson(parts);
   const hashes = Object.fromEntries(Object.entries(parts).map(([key, value]) => [`${key}Hash`, stableHash(value)]));
   const identity = { inputIdentityVersion: WORKFLOW_INPUT_IDENTITY_VERSION, ...hashes };

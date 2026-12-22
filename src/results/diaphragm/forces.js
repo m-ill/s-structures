@@ -7,7 +7,7 @@ export const DIAPHRAGM_LOAD_PATH_WARNING = 'not shell/local design force; prelim
 
 export function buildDiaphragmLoadPathForces(model = {}, analysis = {}) {
   const semiRigid = (model.diaphragms || []).filter((diaphragm) => diaphragm.type === 'semiRigid');
-  const rigid = (model.diaphragms || []).filter((diaphragm) => diaphragm.type === 'rigid');
+  const rigid = (model.diaphragms || []).filter((diaphragm) => (diaphragm.type || 'rigid') === 'rigid');
   const rows = [];
   for (const [comboId, result] of Object.entries(analysis.byCombo || {})) {
     const factors = comboFactors(result);

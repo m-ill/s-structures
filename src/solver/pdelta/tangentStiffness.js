@@ -4,6 +4,8 @@ import { applyStabilityCorrections, connectionStabilityCorrections } from './bea
 import { assembleStiffness3D } from '../linear3dAssembly.js';
 import { isUnilateral } from '../elastic/unilateral.js';
 import { resolveRigidDiaphragms } from '../../core/diaphragmGroups.js';
+import { directDiaphragmIssues } from './constraintContext.js';
+import { rigidConstraintHash } from '../../core/rigidDiaphragmValidation.js';
 import { buildConstraintSystem, reduceConstraintMatrix } from '../domain/constraintSystem.js';
 import {
   GEOMETRIC_STIFFNESS_VERSION,
@@ -51,6 +53,15 @@ export function activeTrussSystem(model, inactiveMemberIds) {
 }
 
 export function buildPDeltaTangentStiffness(model = {}, options = {}) {
+  const diaphragmIssues = directDiaphragmIssues(model);
+  if (diaphragmIssues.length) {
+    const reason = diaphragmIssues[0].code;
+    return {
+      version: PDELTA_TANGENT_STIFFNESS_VERSION, ok: false, reason, diaphragmIssues,
+      method: 'geometric-stiffness-second-order-direct',
+      designEligibility: { eligible: false, status: 'blocked', reason },
+    };
+  }
   const { activeSet } = options;
   if (!activeSet && (model.members || []).some(isUnilateral)) return {
     version: PDELTA_TANGENT_STIFFNESS_VERSION, ok: false, reason: 'DIRECT_PDELTA_ACTIVE_SET_REQUIRED',
@@ -117,6 +128,12 @@ export function buildPDeltaTangentStiffness(model = {}, options = {}) {
     : null);
   if (constraint && !constraint.ok) {
     return { version: PDELTA_TANGENT_STIFFNESS_VERSION, ok: false, reason: constraint.reason, assembly, constraint };
+  }
+  if (options.constraint && (groups.length || constraint.diaphragmCount) &&
+      constraint.rigidConstraintHash !== rigidConstraintHash(model.nodes, groups)) {
+    const reason = 'DIRECT_DIAPHRAGM_DOMAIN_MISMATCH';
+    return { version: PDELTA_TANGENT_STIFFNESS_VERSION, ok: false, reason,
+      designEligibility: { eligible: false, status: 'blocked', reason } };
   }
   const constrainedKt = constraint ? reduceConstraintMatrix(constraint, Kt) : null;
   const checked = applyStabilityCorrections(Kt, stability);

@@ -22,6 +22,7 @@ import {
   memberReleaseState,
 } from './memberReleaseContract.js';
 import { DIAPHRAGM_TYPES } from './diaphragmContract.js';
+import { rigidDiaphragmIssues } from './rigidDiaphragmValidation.js';
 import { validateAnalysisCases } from './analysisCase.js';
 import { validateAnalysisCriteria } from './analysisCriteria.js';
 import { PROJECT_SETUP_STATUSES } from './projectSetup.js';
@@ -219,6 +220,9 @@ function validateNodes(model, error, warning) {
 }
 
 function validateDiaphragms(model, nodeIds, error) {
+  for (const issue of rigidDiaphragmIssues(model)) {
+    error(issue.code, issue.message, issue.diaphragmId, issue);
+  }
   for (const item of model.diaphragms || []) {
     if (!DIAPHRAGM_TYPES.includes(item.type)) {
       error(ERROR_CODES.BAD_DIAPHRAGM_TYPE, `Unsupported diaphragm type: ${item.type}`, item.id || 'diaphragms');
@@ -231,7 +235,7 @@ function validateDiaphragms(model, nodeIds, error) {
         error(ERROR_CODES.BAD_DIAPHRAGM_PROPS, 'Semi-rigid diaphragm requires positive inPlaneStiffness.', item.id || 'diaphragms');
       }
     }
-    for (const nodeId of item.nodeIds || []) {
+    for (const nodeId of Array.isArray(item.nodeIds) ? item.nodeIds : []) {
       if (!nodeIds.has(nodeId)) error(ERROR_CODES.BAD_DIAPHRAGM_NODE_REF, 'Diaphragm references a missing node.', item.id || nodeId);
     }
   }

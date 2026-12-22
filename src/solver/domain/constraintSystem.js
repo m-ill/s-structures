@@ -1,6 +1,7 @@
 import { CANONICAL_CONSTRAINT_VERSION } from '../../metadata/numericVersions.js';
 export { CANONICAL_CONSTRAINT_VERSION };
 import { stableHash } from '../../core/stableHash.js';
+import { rigidConstraintHash } from '../../core/rigidDiaphragmValidation.js';
 import { buildDiaphragmDofMap } from '../diaphragmDofMap.js';
 import {
   STRUCTURAL_DOF_KEYS,
@@ -14,6 +15,9 @@ import { normalizeGeneralConstraints } from '../../core/constraintDefinitions.js
 export function buildConstraintSystem(nodes = [], rigidDiaphragms = [], options = {}) {
   const tolerance = positive(options.tolerance, 1e-11);
   const map = buildDiaphragmDofMap(nodes, rigidDiaphragms);
+  if (options.diaphragmIssues?.length) {
+    return failed(options.diaphragmIssues[0].code, options.diaphragmIssues, nodes, map);
+  }
   const fixedDofs = buildFixedDofs(nodes);
   const general = normalizeGeneralConstraints(options.constraints || [], nodes, { fixedDofs });
   if (!general.ok) return failed(general.reason, general.errors, nodes, map, general);
@@ -75,6 +79,7 @@ export function buildConstraintSystem(nodes = [], rigidDiaphragms = [], options 
     baseDofCount: map.ncols,
     reducedDofCount: affine.freeColumns.length,
     diaphragmCount: rigidDiaphragms.length,
+    ...(rigidDiaphragms.length && { rigidConstraintHash: rigidConstraintHash(nodes, rigidDiaphragms) }),
     generalConstraintCount: general.constraintCount,
     generalConstraintEquationCount: general.equationCount,
     fullDofs,

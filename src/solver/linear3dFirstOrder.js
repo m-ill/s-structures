@@ -1,8 +1,8 @@
 import { materialOf, sectionOf } from '../core/catalogs.js';
 import { resolveCriterion } from '../core/model.js';
 import { vlen } from '../core/vector.js';
-import { resolveRigidDiaphragms } from '../core/diaphragmGroups.js';
 import { stableHash } from '../core/stableHash.js';
+import { matchesRigidDomain } from '../core/rigidDiaphragmValidation.js';
 import { constraintConnectivityGroups } from '../core/constraintDefinitions.js';
 import {
   analyzeComponent3D,
@@ -35,6 +35,12 @@ export function analyzeAll(model, factors = null, options = {}) {
 function analyzeAllOnce(model, factors = null, options = {}) {
   const domain = options.expandedDomain || buildExpandedAnalysisDomain(model, factors, options);
   const { nodes, members, loads, solverModel } = domain;
+  if (domain.ok && (options.expandedDomain || options.canonicalBase) && !matchesRigidDomain(model, domain)) {
+    return {
+      ok: false, anyOk: false, reason: 'DIAPHRAGM_DOMAIN_MISMATCH',
+      unstableMembers: new Set(), failedComponents: [],
+    };
+  }
   if (!domain.ok) {
     const shellDomainBlockers = [
       ...(domain.shellAssembly?.errors || []).map((error) => error.code || 'SHELL_ASSEMBLY_INVALID'),
@@ -91,7 +97,7 @@ function analyzeAllOnce(model, factors = null, options = {}) {
       warpTol: resolveCriterion(model, 'shell.warpTol', 1e-2),
     },
   };
-  const diaphragms = resolveRigidDiaphragms(model, nodes);
+  const diaphragms = domain.rigidDiaphragms;
   ctx.diaphragms = diaphragms;
   ctx.constraints = model.constraints || [];
 

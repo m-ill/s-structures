@@ -1,5 +1,6 @@
 import { resolveCriterion } from '../../core/analysisCriteria.js';
 import { stableHash } from '../../core/stableHash.js';
+import { matchesRigidDomain } from '../../core/rigidDiaphragmValidation.js';
 import { memberRotationalSpringEntries } from '../../core/memberReleaseContract.js';
 import { buildFixedEndLoad, fixedEndTraceRow } from '../../loads/fixedEnd/index.js';
 import { axialForcesFromDisplacements, TIMOSHENKO_CONSISTENT_KG } from '../geometricStiffness.js';
@@ -110,6 +111,9 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
   // A supplied domain can predate a change of geometry policy, section or
   // member override. An opted-in result must correspond to this source model.
   if (options.domain || options.canonicalBase) {
+    if (!matchesRigidDomain(model, domain)) {
+      return failedDirectResult('DIRECT_DIAPHRAGM_DOMAIN_MISMATCH', { domain, status: 'blocked' });
+    }
     const requested = model.analysisSettings || {};
     const supplied = domain.solverModel?.analysisSettings || {};
     const key = 'elasticGeometricStiffness';
@@ -1264,9 +1268,7 @@ function directCompatibility(model, domain) {
   const releaseMemberIds = domain.members
     .filter((member) => memberReleaseDofs(member).length > 0)
     .map((member) => member.id);
-  const rigidDiaphragmIds = (model.diaphragms || [])
-    .filter((item) => item.type === 'rigid' && (item.nodeIds || []).length > 1)
-    .map((item) => item.id);
+  const rigidDiaphragmIds = (domain.rigidDiaphragms || []).map(item => item.id);
   const unilateralMemberIds = domain.members
     .filter((member) => ['tensionOnly', 'compressionOnly'].includes(member.behavior || member.type))
     .map((member) => member.id);

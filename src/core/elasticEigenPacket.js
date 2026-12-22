@@ -3,6 +3,7 @@ import { checkBucklingPreloadInput } from './bucklingPreload.js';
 import { materialOf, sectionOf } from './catalogs.js';
 import { normalizeGeneralConstraints } from './constraintDefinitions.js';
 import { resolveRigidDiaphragms } from './diaphragmGroups.js';
+import { rigidDiaphragmIssues } from './rigidDiaphragmValidation.js';
 import { PARTICIPATION_CEILING } from './directionalMass.js';
 import { elasticDocumentHash } from './elasticDocumentHash.js';
 import { geometricBasis, gravityTangentBasis } from './elasticPrestress.js';
@@ -85,6 +86,7 @@ function checkModel(model, p, modal) {
   const general = normalizeGeneralConstraints(model.constraints || [],ordered,{fixedDofs:fixed});
   need(general.ok, mismatch);
   const indices = new Map(ids.map((id,i) => [id,i]));
+  need(!rigidDiaphragmIssues(model).length, mismatch);
   const groups = resolveRigidDiaphragms(model,ordered).map(group => group.nodeIds.map(id => indices.get(id)));
   return {nodes:ordered, members, domainHash:hashes.domainHash, loadHash:hashes.loadHash, fixed, equations:general.equations, groups};
 }

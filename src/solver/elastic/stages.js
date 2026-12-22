@@ -1,4 +1,5 @@
 import { migrateToV3, validateModel } from '../../core/model.js';
+import { rigidDiaphragmIssues } from '../../core/rigidDiaphragmValidation.js';
 import {assertSupportedRcStiffness} from '../../core/rcStiffnessContract.js';
 import { comboSnapshot } from '../linear3dPost.js';
 import { buildCanonicalAnalysisDomain } from '../domain/canonicalDomain.js';
@@ -10,7 +11,9 @@ export function prepareElasticAnalysis(inputModel) {
   assertSupportedRcStiffness(inputModel);
   const model = migrateToV3(inputModel);
   const validation = model.analysisSettings?.validateBeforeSolve === false
-    ? { errors: [], warnings: [] }
+    ? { errors: rigidDiaphragmIssues(model).map(issue => ({
+        ...issue, severity: 'ERROR', target: issue.diaphragmId,
+      })), warnings: [] }
     : validateModel(model);
   const requestedPDeltaMethod = model.analysisSettings?.pDeltaMethod;
   const pDeltaMethod = normalizePDeltaMethod(requestedPDeltaMethod, {

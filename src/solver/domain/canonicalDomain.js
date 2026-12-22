@@ -2,6 +2,7 @@ import { CANONICAL_ANALYSIS_DOMAIN_VERSION } from '../../metadata/numericVersion
 export { CANONICAL_ANALYSIS_DOMAIN_VERSION };
 import { buildAnalysisDomainHashes } from '../../core/analysisDomainHashes.js';
 import { resolveRigidDiaphragms } from '../../core/diaphragmGroups.js';
+import { rigidDiaphragmIssues } from '../../core/rigidDiaphragmValidation.js';
 import { stableHash } from '../../core/stableHash.js';
 import { resolveShellPressureLoad } from '../../core/shellPressureLoad.js';
 import { deriveStories } from '../../core/storyModel.js';
@@ -96,10 +97,14 @@ export function buildCanonicalAnalysisDomain(model = {}, options = {}) {
     massSources: sorted(source.massSources || []),
     diaphragms: sorted(source.diaphragms || []),
   };
-  const rigidDiaphragms = resolveRigidDiaphragms(solverModel, allNodes);
+  // Constraint ownership is mandatory even when ordinary model validation
+  // is disabled. Never assemble a partial floor after dropping missing IDs.
+  const diaphragmIssues = rigidDiaphragmIssues(solverModel);
+  const rigidDiaphragms = diaphragmIssues.length ? [] : resolveRigidDiaphragms(solverModel, allNodes);
   const constraint = buildConstraintSystem(allNodes, rigidDiaphragms, {
     ...(options.constraintOptions || {}),
     constraints: solverModel.constraints || [],
+    diaphragmIssues,
   });
   const elements = buildElementDescriptors(solverModel, allNodes, allMembers);
   const shellErrors = (shellAssembly.errors || []).map((error) => domainIssue(

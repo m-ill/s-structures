@@ -1,3 +1,5 @@
+import { diaphragmNodeIds } from '../../core/diaphragmGroupSource.js';
+
 export const DOMAIN_CAPABILITY_SCAN_VERSION = 'p10-m9-domain-capability-scan-v2-shell-formulation';
 
 export function scanAnalysisDomainCapabilities(model = {}, analysisCase = {}, options = {}) {
@@ -33,8 +35,8 @@ export function scanAnalysisDomainCapabilities(model = {}, analysisCase = {}, op
     }
   }
   const ownerByNode = new Map();
-  for (const diaphragm of (model.diaphragms || []).filter((item) => item.type === 'rigid')) {
-    for (const nodeId of diaphragm.nodeIds || []) {
+  for (const diaphragm of (model.diaphragms || []).filter((item) => item && (item.type || 'rigid') === 'rigid')) {
+    for (const nodeId of diaphragmNodeIds(diaphragm, model)) {
       const owner = ownerByNode.get(nodeId);
       if (owner && owner !== diaphragm.id) {
         issues.push(issue('RIGID_DIAPHRAGM_NODE_OVERLAP', 'node', nodeId, `Node belongs to rigid diaphragms ${owner} and ${diaphragm.id}.`));

@@ -133,11 +133,32 @@ export function productModelSignature(inputModel) {
   return signatureForPreparedModel(model);
 }
 
-function signatureForPreparedModel(model) {
+// Version 2 signed a twice-migrated copy. Its second pass serialized a
+// missing number as 0. Preserve that wire representation only for inactive
+// fields on validated legacy groups. Never migrate an actual level to 0.
+// Old writers could not encode a separate master. Newly edited floors,
+// story/elevation selectors and semi-rigid floors use the exact v3 model.
+function signatureVersion(model) {
+  return model.diaphragms?.some(group => group.masterNodeId != null
+    || group.type !== 'rigid' || !Array.isArray(group.nodeIds)) ? 3 : 2;
+}
+
+function v2BookModel(model) {
+  if (!model.diaphragms?.length) return model;
+  const diaphragms = model.diaphragms.map(group => {
+    const legacy = { ...group };
+    if (legacy.z === null && (Array.isArray(group.nodeIds) || group.storyId != null)) legacy.z = 0;
+    if (group.type === 'rigid' && legacy.inPlaneStiffness === null) legacy.inPlaneStiffness = 0;
+    return legacy;
+  });
+  return { ...model, diaphragms };
+}
+
+function signatureForPreparedModel(model, version = signatureVersion(model)) {
   return {
-    version: 2,
+    version,
     algorithm: 'SHA-256',
-    digest: stableHash(model),
+    digest: stableHash(version === 2 ? v2BookModel(model) : model),
     schemaVersion: model.schemaVersion || null,
     nodeCount: model.nodes?.length || 0,
     memberCount: model.members?.length || 0,
@@ -153,8 +174,11 @@ function signatureForPreparedModel(model) {
 
 function verifyEmbeddedSignature(model, expected) {
   if (!expected?.digest) return;
-  const actual = signatureForPreparedModel(model);
-  if (String(expected.algorithm || '').toUpperCase() !== 'SHA-256' || expected.digest !== actual.digest) {
+  const version = expected.version ?? 2;
+  const supported = version === 2 ? !model.diaphragms?.some(group => group.masterNodeId != null)
+    : version === 3 && signatureVersion(model) === 3;
+  const actual = signatureForPreparedModel(model, version);
+  if (!supported || String(expected.algorithm || '').toUpperCase() !== 'SHA-256' || expected.digest !== actual.digest) {
     const error = new Error('Product model signature mismatch. The saved payload may be incomplete or modified.');
     error.code = 'PRODUCT_MODEL_SIGNATURE_MISMATCH';
     error.expected = expected;

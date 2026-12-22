@@ -1,9 +1,11 @@
 import { stableHash } from './stableHash.js';
+import { rigidSelectionIdentity } from './rigidDiaphragmValidation.js';
 import { resolveGlobalShearDeformation, elasticGeometricSettings } from './shearDeformation.js';
 
 export const ANALYSIS_DOMAIN_HASH_CONTRACT_VERSION = 'p18-analysis-domain-hashes-v4-elastic-link';
 
 export function buildAnalysisDomainHashes(model = {}, analysisCase = null) {
+  const rigidSelection = rigidSelectionIdentity(model);
   const hashes = {
     topologyHash: hash({
       nodes: rows(model.nodes, ['id', 'x', 'y', 'z']),
@@ -31,6 +33,7 @@ export function buildAnalysisDomainHashes(model = {}, analysisCase = null) {
     constraintHash: hash({
       supports: rows(model.nodes, ['id', 'support', 'fix', 'spring', 'settlement', 'prescribed', 'prescribedDisplacement', 'panelZone']),
       diaphragms: sortedRecords(model.diaphragms || []),
+      ...(rigidSelection && { rigidSelection }),
       constraints: sortedRecords(model.constraints || []),
       memberKinematics: rows(model.members, ['id', 'localAxis', 'releases', 'rel1', 'rel2', 'endOffset', 'insertionPoint', 'offsets', 'offsetI', 'offsetJ']),
       linkKinematics: rows(model.links, ['id', 'betaDeg', 'shearDist', 'nearVerticalTolerance']),

@@ -39,7 +39,7 @@ export function prepareRecovery(model, options) {
   ensure(!constraintDomain.massAudit || constraintDomain.massAudit.passed, 'DYNAMIC_MASS_AUDIT_FAILED');
   const nodes = context.model.nodes;
   const fixed = buildFixedDofs(nodes);
-  const supportedFloors = (model.diaphragms || []).filter((d) => d.type === 'rigid');
+  const supportedFloors = (model.diaphragms || []).filter((d) => (d.type || 'rigid') === 'rigid');
   ensure(supportedFloors.length === context.rigidGroups.length, 'DYNAMIC_DIAPHRAGM_NOT_ASSEMBLED');
   const assigned = new Set();
   for (const group of context.rigidGroups) {

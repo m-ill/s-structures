@@ -4,6 +4,7 @@ import { connectedConstraints } from '../solver/domain/constraintReactions.js';
 import { buildFixedDofs, collectPrescribedDofs } from '../solver/domain/supportConstraints.js';
 import { memberForceStations } from './memberForceStations.js';
 import { resolveRigidDiaphragms } from './diaphragmGroups.js';
+import { rigidDiaphragmIssues } from './rigidDiaphragmValidation.js';
 import { SIGN_CONVENTION } from './signConvention.js';
 import { stableHash } from './stableHash.js';
 import { needsGeometricReanalysis } from './elasticPrestress.js';
@@ -52,7 +53,7 @@ export function needsSupportReactionReanalysis(model, row, linearSolver = null) 
     || solver?.generalConstraintEquationCount > 0 || solver?.diaphragmCount > 0;
   return !!(actions != null && !Array.isArray(actions) || version || hasConstraints(row?.solver)
     || hasConstraints(linearSolver) || model?.constraints?.length
-    || (model?.diaphragms?.some(d => d?.type === 'rigid') && resolveRigidDiaphragms(model).length));
+    || (model?.diaphragms?.length && resolveRigidDiaphragms(model).length));
 }
 
 const DIRECT_SOLVER = 'geometric-stiffness-second-order-direct';
@@ -137,7 +138,8 @@ function expectedRows(model) {
   let supports = 0;
   for (const node of nodes.values()) if (hasReaction(node)) ++supports;
   const unilateral = model.members.filter(m => !m.generated && isOneWay(m));
-  const rigid = model.diaphragms?.some(d => d?.type === 'rigid') ? resolveRigidDiaphragms(model) : [];
+  need(!rigidDiaphragmIssues(model).length, 'CONSTRAINT_ACTION_ROW_INVALID');
+  const rigid = model.diaphragms?.length ? resolveRigidDiaphragms(model) : [];
   const constraints = expectedConstraints(model, rigid);
   return { nodes, supports, members, unilateral, links, shells, fem, rigid, constraints };
 }
