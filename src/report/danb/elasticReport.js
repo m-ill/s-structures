@@ -6,8 +6,27 @@ const memberKeys = ['N','Vy','Vz','Tq','My','Mz'];
 const forceHead = ['Fx','Fy','Fz','Mx','My','Mz'];
 const forces = row => memberKeys.map(k=>row[k]);
 const axisText = axes => ['x','y','z'].map(k=>k+' ('+axes[k].map(number).join(', ')+')').join(' · ');
-// Preserve distinct probe coordinates on the two sides of a point load.
-const side = row => String(row.x) + ({ left:'−', right:'+' }[row.side] || '');
+// Clean up binary round-off only for display. A member can have distinct
+// probes around a point load as well as two section sides at the same x.
+// Resolve collisions across both tables before formatting either one.
+function stationLabels(rows) {
+  const labels = new Map(), first = new Map();
+  for (const {x} of rows) {
+    if (!Number.isFinite(x)) throw new Error('REPORT_VALUE_NOT_FINITE');
+    if (labels.has(x)) continue;
+    const short = Number(x.toPrecision(12));
+    const display = Math.abs(short - x) <= 4 * Number.EPSILON * Math.abs(x) ? short : x;
+    if (first.has(display)) {
+      const prior = first.get(display);
+      labels.set(prior, String(prior));
+      labels.set(x, String(x));
+    } else {
+      first.set(display,x);
+      labels.set(x,String(display));
+    }
+  }
+  return ({x,side}) => labels.get(x) + ({ left:'−', right:'+' }[side] || '');
+}
 const scope = '해석 결과 검토용입니다. 설계기준 적합성, 배근 및 구조안전 확인은 별도로 수행해야 합니다.';
 const txt = value => String(value??'').slice(0,100);
 function finish(title, doc, contents) {
@@ -46,7 +65,7 @@ function staticCover(doc) {
         'Timoshenko 적용 부재 '+s.direct.timoshenkoConsistentCount+'개']] : []),
       ['하중계수',factors.length>130?'하중조합표 참조':factors || '입력 참조',s.combinationType || ''],
       ['단위','m · kN · kN·m','절점 이동은 mm, 회전은 rad로 표기'],
-      ['최대 이동 절점',s.maximum.id,'세 방향 이동량의 벡터 크기'],
+      ['최대 이동 절점',s.maximum.id,'절점별 3축 이동벡터의 최대 크기 · 부재 내부 제외'],
     ]) + header(2,'전체 평형 검산','전역축 · kN, kN·m') +
     table(['구분',...forceHead],resultants) +
     note('기준점 ('+eq.referencePoint.map(number).join(', ')+') m　상대 잔차 '+number(eq.relativeError)+'　허용값 '+number(eq.tolerance)) +
@@ -90,12 +109,19 @@ export function staticElasticReport(doc) {
   add('부재 단부력','국부축 · kN, kN·m',['부재','단부',...memberKeys],
     t.members.flatMap(m=>[[m.id,'I · '+m.from,...forces(m.start)], [m.id,'J · '+m.to,...forces(m.end)]]),
     'I에서 J로 향하는 부재 국부축을 기준으로 합니다. 축력은 인장이 양수이며, 절단면의 부호를 따릅니다.',2);
+  const selectedPeaks = t.stations && t.members.find(m=>m.id === doc.memberId)?.absolutePeaks;
+  const selectedLabel = t.stations && stationLabels([
+    ...t.stations, ...(selectedPeaks ? memberKeys.map(k=>selectedPeaks[k]) : []),
+  ]);
   add('부재별 성분 최대값','기록 위치 기준 · kN, kN·m',['부재','구분',...memberKeys],
-    t.members.flatMap(m=>[[m.id,'부재력',...memberKeys.map(k=>m.absolutePeaks[k].value)],
-      [m.id,'위치 (m)',...memberKeys.map(k=>side(m.absolutePeaks[k]))]]),
+    t.members.flatMap(m=>{
+      const peaks = memberKeys.map(k=>m.absolutePeaks[k]);
+      const label = selectedLabel && m.id === doc.memberId ? selectedLabel : stationLabels(peaks);
+      return [[m.id,'부재력',...peaks.map(p=>p.value)], [m.id,'위치 (m)',...peaks.map(label)]];
+    }),
     '성분별 절댓값 최대 위치와 부호 있는 값입니다. 0에 가까우면 수치 오차로 위치가 달라질 수 있습니다. 다른 위치의 최대값을 동시 작용력으로 쓰지 않습니다.',2);
   if (t.stations) add('선택 부재 상세',txt(doc.memberId),['번호','위치 (m)',...memberKeys],
-    t.stations.map(r=>[r.index+1,side(r),...forces(r)]),
+    t.stations.map(r=>[r.index+1,selectedLabel(r),...forces(r)]),
     '국부축 '+axisText(doc.stationAxes)+'. 유효 I단에서 잰 거리이며 −와 +는 각각 불연속점의 좌측과 우측입니다. 단위는 kN, kN·m입니다.');
   add('탄성 링크력','링크 국부축 · kN, kN·m',['링크','I → J',...forceHead],
     t.links.map(r=>[r.id,r.from+' → '+r.to,...r.basicForce]),'링크의 기본 변형과 일에 대응하는 국부 기본력입니다. 전역축 단부력은 별도 표에 표시합니다.');

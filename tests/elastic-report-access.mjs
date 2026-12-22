@@ -77,6 +77,40 @@ for (const src of sources) {
   assert.ok(report.pages.every((p,i)=>p.includes('class="pfoot"') && p.includes((i+1)+' / '+report.pages.length)));
   assert.ok(report.pages[0].includes('&lt;script&gt;'));
   if (src===sources[0]) {
+    // Formatting may shorten computational noise, never distinct probe
+    // locations on the same member. Raw packet coordinates must not change.
+    const probes = structuredClone(doc);
+    const selected = probes.tables.members.find(m=>m.id===probes.memberId);
+    const positions = [2.9999999999999996,0.14999999999999997,1.999999999,2,2.000000001,0];
+    const names = ['N','Vy','Vz','Tq','My','Mz'];
+    for (const [i,k] of names.entries()) Object.assign(selected.absolutePeaks[k], {x:positions[i],side:'point'});
+    probes.tables.stations = [
+      ...positions.map(x=>({x,side:'point'})), {x:2,side:'left'}, {x:2,side:'right'},
+    ].map((p,index)=>({...doc.tables.stations[0],...p,index}));
+    const snapshot = structuredClone(probes);
+    const render = ()=>staticElasticReport(probes).pages.join('');
+    const compact = render();
+    assert.match(compact,/부재 내부 제외/);
+    assert.ok(compact.includes('<td>위치 (m)</td><td>3</td><td>0.15</td><td>1.999999999</td><td>2</td><td>2.000000001</td><td>0</td>'));
+    assert.ok(compact.includes('<td>2−</td>') && compact.includes('<td>2+</td>'));
+    assert.doesNotMatch(compact,/2\.9999999999999996|0\.14999999999999997/);
+    assert.deepEqual(probes,snapshot);
+    // A second, distinct x present only in the station table must also
+    // disable shortening in the peak table, whichever one comes first.
+    for (const insert of ['push','unshift']) {
+      const extra = {...probes.tables.stations[0],x:3,index:8};
+      const neighbor = {...extra,x:3.0000000000000004,index:9};
+      probes.tables.stations[insert](extra,neighbor);
+      const distinct = render();
+      assert.equal(distinct.split('<td>2.9999999999999996</td>').length-1,2);
+      assert.ok(distinct.includes('<td>3</td>'));
+      assert.ok(distinct.includes('<td>3.0000000000000004</td>'));
+      probes.tables.stations = probes.tables.stations.filter(s=>s!==extra && s!==neighbor);
+    }
+    delete probes.tables.stations;
+    assert.ok(render().includes('<td>위치 (m)</td><td>3</td><td>0.15</td>'));
+    selected.absolutePeaks.N.x=Infinity;
+    assert.throws(render,/REPORT_VALUE_NOT_FINITE/);
     const html=await standaloneReport(report);
     assert.doesNotMatch(html,/<script|<iframe|@import|src="https?:|url\(["']?https?:/i);
     assert.equal((html.match(/data:font\/woff2;base64,/g)||[]).length,3);
