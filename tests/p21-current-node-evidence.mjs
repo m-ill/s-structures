@@ -31,14 +31,37 @@ const [report] = nodes;
 const inputs = { fixtureSha256: report.fixtureSha256 };
 const baseline = JSON.parse(readFileSync(
   new URL('../verification/evidence/phase21/current/medium-node-baseline.json', import.meta.url)));
-verifyReference(baseline, report);
+const comparison = JSON.parse(readFileSync(
+  new URL('../verification/evidence/phase21/current/medium-comparison.json', import.meta.url)));
+verifyReference(baseline, report, comparison);
+const invalidComparisons = [
+  d => { d.original.signatures[1].payloadSha256 = d.revised.signatures[1].payloadSha256; },
+  d => { d.revised.signatures[0].parityHash = '0'.repeat(64); },
+  d => { d.revised.candidate = '0'.repeat(40); },
+  d => { d.models['M-FIRST'] = '0'.repeat(64); },
+  d => { d.comparison.direct.sectionActions.count--; },
+  d => { d.comparison.first.reactions.limit = 1; },
+  d => { d.comparison.seed.endActions.maxAbsoluteDelta = 0; },
+  d => { d.independent.originalFinalExactMatch = false; },
+  d => { d.independent.observed.directFinal.translationM = 1; },
+  d => { d.checkerSha256 = '0'.repeat(64); },
+];
+for (const edit of invalidComparisons) {
+  const changed = structuredClone(comparison);
+  edit(changed);
+  assert.throws(() => verifyReference(baseline, report, changed));
+}
+const wrongRevision = structuredClone(report);
+wrongRevision.cycles[0].steps[1].parityHash = baseline.cycles[0].steps[1].parityHash;
+assert.throws(() => verifyReference(baseline, wrongRevision, comparison));
+console.log('PASS revision comparison, rejected', invalidComparisons.length + 1, 'invalid records');
 assert.deepEqual(verifyNodeSeries(defaults, inputs, true), { processes: 3, workers: 33 });
 assert.throws(() => verifyNodeSeries(defaults, inputs));
 assert.throws(() => verifyNodeSeries(nodes, inputs, true));
 const altered = structuredClone(baseline);
 altered.cycles[0].steps[1].payloadSha256 = '0'.repeat(64);
-assert.throws(() => verifyReference(altered, report));
-assert.throws(() => verifyReference(report, report));
+assert.throws(() => verifyReference(altered, report, comparison));
+assert.throws(() => verifyReference(report, report, comparison));
 assert.deepEqual(verifyNodeSeries(nodes, inputs), { processes: 3, workers: 33 });
 assert.throws(() => verifyNodeSeries(nodes.slice(1), inputs));
 assert.throws(() => verifyNodeSeries([report, report, nodes[2]], inputs));

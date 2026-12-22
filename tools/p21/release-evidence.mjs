@@ -17,7 +17,8 @@ export const nodeFiles = ['medium-node.json', 'medium-node-repeat2.json', 'mediu
 export const defaultNodeFiles = nodeFiles.map(file => file.replace('medium-node', 'medium-node-default'));
 export const evidenceFiles = [
   'ci-artifacts.json', 'validation-ubuntu.json', 'validation-windows.json',
-  ...nodeFiles, ...defaultNodeFiles, 'windows-series.json', 'medium-node-baseline.json', 'medium-chrome.json', 'medium-edge.json',
+  ...nodeFiles, ...defaultNodeFiles, 'windows-series.json', 'medium-node-baseline.json', 'medium-comparison.json',
+  'medium-chrome.json', 'medium-edge.json',
   'pilot-summary.json', 'node-pilot.json', 'projection.json', 'native-iab.json', 'rollback.json', 'capture-qa.json', 'pilot-report.pdf',
 ];
 const keys = ['src', 'server', 'index.html', 'package.json'];
@@ -34,9 +35,10 @@ export function checkout(manifest) {
   const measuredFiles = text('ls-tree', '--name-only', '-r', 'HEAD', '--', 'tools/p21')
     .split(/\r?\n/).filter(s => /^tools\/p21\/(?:browser-pilot|medium-node|medium-browser).*\.mjs$/.test(s));
   assert.ok(measuredFiles.length >= 18, 'Missing Phase 21 measurement scripts');
-  const tested = [...manifest.tests, ...measuredFiles, 'tests/browser/p21-checkpoint.html'].sort();
+  const tested = [...manifest.tests, ...measuredFiles, 'tests/browser/p21-checkpoint.html',
+    'tools/p21/check-medium-frame.py', 'tools/run-public-validation.mjs'].sort();
   // Use Git paths/objects so that this works in a shallow checkout with CRLF on Windows.
-  const listing = git('ls-tree', '-r', '-z', 'HEAD', '--', 'tests', 'verification/harnesses', 'tools/p21')
+  const listing = git('ls-tree', '-r', '-z', 'HEAD', '--', 'tests', 'verification/harnesses', 'tools/p21', 'tools/run-public-validation.mjs')
     .toString('utf8').split('\0').filter(Boolean);
   const all = new Map(listing.map(line => line.split('\t').reverse()));
   const testObjects = tested.map(path => {
@@ -170,14 +172,18 @@ export function verifyNodePilot(record, pilot, projection) {
   return { records: record.rows.length, maxDifferenceM };
 }
 
-// Extra interactive WebMCP observation. This host used the same runtime, assets
-// and synthetic Book before the catalog-count assertion in Phase 19 changed.
-// Keep its actual revision. The two full CDP transfers are verified separately.
+// The archived pilot and its in-app session predate the same-commit rule.
+// Only that pair shared a runtime across two commits. Every new session
+// must run the exact candidate used by the Chrome and Edge pilots.
 export function verifyInternalBrowser(record, pilot, projection, assets) {
   const { checkpoint, review, transaction, reopened } = record;
   const digest = hash => assert.match(hash, /^[0-9a-f]{64}$/);
   assert.equal(record.schema, 'p21-native-checkpoint-v1');
-  assert.equal(record.candidate, '277a8e9cc895c48716208acf1a396eb0ef16af05');
+  assert.match(pilot.candidate, /^[0-9a-f]{40}$/);
+  const archived = pilot.candidate === '009687dfa8fa674538fbcf5def68a388e831f8b4';
+  if (archived) assert.equal(pilot.verifiedGitObjects.src, '6cb1f2ad6cb96a2253dc8557626665221000f52d');
+  assert.equal(record.candidate, archived ? '277a8e9cc895c48716208acf1a396eb0ef16af05' : pilot.candidate,
+    'In-app browser evidence belongs to another candidate');
   assert.deepEqual(record.verifiedGitObjects, pilot.verifiedGitObjects);
   assert.equal(record.assets, assets);
   assert.equal(record.environment.host, 'Codex in-app browser');
@@ -247,7 +253,16 @@ export function verifyRollback(report, pilot, assets) {
   assert.equal(report.inputFileSha256, pilot.inputFileSha256);
   assert.equal(report.browserVersion, pilot.environments.find(r => r.channel === 'chrome').version);
   assert.deepEqual(report.current, { ...pilot.verifiedGitObjects, assets });
-  assert.deepEqual(report.old, { ...report.current, src: 'e4fcea3bbc6efcc0b3a5543b24b33897404850da' });
+  // Pin every object in c66c08e9 independently. Later candidates may change
+  // the server, page, manifest and assets as well as the solver. A shallow
+  // release checkout need not contain the old commit.
+  assert.deepEqual(report.old, {
+    src: 'e4fcea3bbc6efcc0b3a5543b24b33897404850da',
+    server: '9aa68c3e6a4adce84ade3dab718983ddeeaa9655',
+    'index.html': 'ee673ee3e395222e5f899e999b1fc1526a7823a2',
+    'package.json': '488e7a3f183922704cce875dc03cfec85c8fa3af',
+    assets: '64a01793f2963b42bf3ec53c906d027b23ae423b',
+  });
   const { visits } = report;
   assert.deepEqual(visits.map(r => r.step), ['before', 'upgrade', 'rollback', 'return']);
   assert.deepEqual(visits.map(r => r.commit), [prior, pilot.candidate, prior, pilot.candidate]);
@@ -278,11 +293,12 @@ export function verifyRollback(report, pilot, assets) {
   return { prior, roundTripVerified: true, preservedKeys: restored.raw.keys };
 }
 
-// A single pre-change observation failed the progress requirement. Only use
-// it as numerical reference, never as a timing or qualification sample.
-export function verifyReference(reference, measured) {
+// c66c08e9 failed timing. Keep the original observation as a numerical anchor
+// only. The independent replay maps both immutable runtimes to the same input.
+export function verifyReference(reference, measured, audit) {
   assert.equal(reference.mode, 'baseline');
-  assert.equal(reference.candidate, measured.reference.candidate);
+  assert.equal(reference.candidate, 'c66c08e9dc3d026d3851b114831b97e39b3e89f3');
+  assert.equal(measured.reference.candidate, '1fbb7f48b0c0981cb76b2fa072e369629bba9c05');
   assert.equal(reference.fixtureSha256, measured.fixtureSha256);
   assert.equal(reference.environment.node, measured.environment.node);
   assert.equal(reference.environment.cpu, measured.environment.cpu);
@@ -292,12 +308,26 @@ export function verifyReference(reference, measured) {
   assert.ok(cycle.maxProgressGapMs > measured.limits.progressMs);
   assert.equal(reference.checks.progressGap, false);
   assert.equal(reference.qualified, false);
-  assert.equal(cycle.steps.length, measured.cycles[0].steps.length);
-  for (const [i, step] of cycle.steps.entries()) {
-    const current = measured.cycles[0].steps[i];
-    assert.equal(step.caseId, current.caseId);
-    assert.equal(step.payloadSha256, current.payloadSha256);
-    assert.equal(step.parityHash, current.parityHash);
+
+  assert.equal(audit.version, 'p21-medium-comparison-v1');
+  assert.equal(audit.node, measured.environment.node);
+  assert.equal(audit.original.archiveSha256, reference.archiveSha256);
+  assert.equal(audit.checkerSha256, sha256(readRegular('tools/p21/check-medium-frame.py')
+    .toString('utf8').replaceAll('\r\n', '\n')));
+  assert.equal(audit.independent.ok, true);
+  assert.equal(audit.independent.originalFinalExactMatch, true);
+  // A future numerical rebaseline must explicitly review this sealed comparison,
+  // including the independent frame calculation, sample counts and tolerances.
+  assert.equal(sha256(JSON.stringify(audit)), '85301fc3e93ebc8b7cb844d1eaddf91a524c0cd770745c2cdd729fda041592f6', 'Unreviewed numerical comparison');
+  for (const [source, summary, commit] of [
+    [reference, audit.original, reference.candidate], [measured, audit.revised, measured.reference.candidate],
+  ]) {
+    assert.equal(summary.candidate, commit);
+    assert.deepEqual(summary.verifiedGitObjects, source.verifiedGitObjects);
+    assert.equal(summary.fixtureSha256, source.fixtureSha256);
+    const signatures = source.cycles[0].steps.map(({ caseId, payloadSha256, parityHash }) =>
+      ({ caseId, payloadSha256, parityHash }));
+    assert.deepEqual(signatures, summary.signatures);
   }
 }
 
@@ -366,8 +396,9 @@ export function verifyReleaseEvidence(gate, ciFolder) {
   assert.equal(defaults[0].archiveSha256, nodes[0].archiveSha256);
   assert.ok(Date.parse(nodes.at(-1).finishedAt) <= Date.parse(defaults[0].startedAt));
   const reference = read('medium-node-baseline.json');
-  verifyReference(reference, nodes[0]);
-  verifyReference(reference, defaults[0]);
+  const comparison = read('medium-comparison.json');
+  verifyReference(reference, nodes[0], comparison);
+  verifyReference(reference, defaults[0], comparison);
   const cycles = {};
   for (const [channel, report] of Object.entries(browsers)) {
     assert.equal(report.environment.cpu, nodes[0].environment.cpu);

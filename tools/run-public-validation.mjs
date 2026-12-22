@@ -4,14 +4,6 @@ import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
 
-const root = resolve('.');
-const out = resolve(process.argv[2] || `output/revalidation/${new Date().toISOString().replace(/[:.]/g, '-')}`);
-mkdirSync(out, { recursive: false }); // Never overwrite an earlier evidence run.
-const git = (...args) => execFileSync('git', ['-c', `safe.directory=${root.replaceAll('\\', '/')}`, ...args], { encoding: 'utf8' }).trim();
-let source;
-try { source = { commit: git('rev-parse', 'HEAD'), tree: git('rev-parse', 'HEAD^{tree}'), trackedChanges: git('status', '--porcelain', '--untracked-files=no') }; }
-catch { source = JSON.parse(readFileSync('SOURCE-IDENTITY.json', 'utf8')); }
-if (source.trackedChanges) throw new Error('Validation requires a clean tracked source tree.');
 const tests = [
  // Catch new tests missing from the release inventory before long numerical runs.
  'tests/p12-m6-windows-regression-release-gates.mjs',
@@ -22,6 +14,20 @@ const tests = [
  'tests/p18-strix21-completion.mjs', 'tests/p18a-additional-comparisons.mjs',
  ...readdirSync('tests').filter(name => /^elastic-[a-z0-9-]+\.mjs$/.test(name)).sort().map(name => 'tests/' + name),
 ];
+if (process.argv[2] === '--list') {
+  if (process.argv.length !== 3) throw new Error('Usage: node tools/run-public-validation.mjs --list');
+  writeFileSync(process.stdout.fd, JSON.stringify(tests) + '\n');
+  process.exit(0);
+}
+
+const root = resolve('.');
+const out = resolve(process.argv[2] || `output/revalidation/${new Date().toISOString().replace(/[:.]/g, '-')}`);
+mkdirSync(out, { recursive: false }); // Never overwrite an earlier evidence run.
+const git = (...args) => execFileSync('git', ['-c', `safe.directory=${root.replaceAll('\\', '/')}`, ...args], { encoding: 'utf8' }).trim();
+let source;
+try { source = { commit: git('rev-parse', 'HEAD'), tree: git('rev-parse', 'HEAD^{tree}'), trackedChanges: git('status', '--porcelain', '--untracked-files=no') }; }
+catch { source = JSON.parse(readFileSync('SOURCE-IDENTITY.json', 'utf8')); }
+if (source.trackedChanges) throw new Error('Validation requires a clean tracked source tree.');
 const report = { schema: 'sstructures-public-validation-v1', startedAt: new Date().toISOString(), source,
  runtime: { node: process.version, platform: process.platform, arch: process.arch, release: os.release() },
  externalQualification: 'NOT_CLAIMED', scope: 'Test inventory, WebMCP, bridges, public contracts, P17 framework, P18/P18A numerical regressions, elastic acceptance and reporting', results: [] };

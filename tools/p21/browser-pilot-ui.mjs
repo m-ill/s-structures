@@ -33,7 +33,7 @@ export function captureLog(page, dir, environment) {
 export function pilotUI(page, dir, take) {
   const panel = page.locator('#ssDesignReview');
   const button = name => panel.getByRole('button',{name,exact:true});
-  const status = panel.locator('.ss-work-body > [role="status"]');
+  const status = panel.locator('.ss-review-summary[role="status"]');
   // The startup camera targets the small example. Use the normal zoom
   // control and middle-button pan so the third storey is visible too.
   async function frameModel(reserveResults = false) {
@@ -64,11 +64,15 @@ export function pilotUI(page, dir, take) {
     }
   }
   async function showReview() {
-    if (!await panel.isVisible()) await page.getByRole('button',{name:'탄성 설계 검토',exact:true}).click();
+    if (await panel.isVisible()) return;
+    const tools = page.locator('.ss-design-more');
+    if (!await tools.evaluate(menu => menu.open)) await tools.locator('summary').first().click();
+    await tools.getByRole('button',{name:'탄성 설계 검토',exact:true}).click();
+    await panel.waitFor({state:'visible'});
   }
-  async function complete() {
+  async function complete(expected) {
     await page.waitForFunction(() => document.querySelector('#ssDesignReview')?.getAttribute('aria-busy') === 'false');
-    assert.equal((await status.innerText()).trim(), '작업 완료');
+    assert.equal((await status.innerText()).trim(), expected);
   }
   async function inspectSetup(inputHash) {
     for (const [step,label] of [['basis','기본설정'],['loads','하중·질량'],['combinations','하중조합'],['validation','모델검증']]) {
@@ -85,12 +89,19 @@ export function pilotUI(page, dir, take) {
     await showReview();
     await panel.getByRole('textbox',{name:'실행할 해석 케이스 ID'}).fill(caseIds.join(', '));
     await button('선택 케이스 실행').click();
-    await complete();
+    await complete('해석 완료. 검토할 조합과 기록을 확인하세요.');
     await status.scrollIntoViewIfNeeded();
   }
   async function readDisplays(rows) {
     if (await panel.isVisible()) await button('닫기').last().click();
     const selector = page.locator('#ssElasticResultCaseSelect');
+    // Runs launched in the review window close the result popup. Open the
+    // stored static result through the ribbon without re-running a case.
+    if (!await selector.isVisible()) {
+      await page.locator('.ss-results-more > summary').click();
+      await page.locator('#ssElasticAnalysis-static').click();
+      await selector.waitFor({state:'visible'});
+    }
     const values = [];
     for (const id of ['A-D-ONLY','A-ULS-G1','A-MAX-EX-P','A-DIRECT-X','A-MAX-EY-P','A-DIRECT-Y']) {
       const row = rows.find(r => r.caseId === id);
@@ -112,11 +123,15 @@ export function pilotUI(page, dir, take) {
   }
   async function createReview(sources) {
     await showReview();
-    const labels = await panel.locator('label:has(input[type=checkbox]:checked)').allTextContents();
-    const selected = labels.filter(t => t.includes(' · A-')).map(t => t.split(' · ').at(-1).trim());
-    assert.deepEqual([...selected].sort(), sources.map(s => s.analysisRunId).sort());
+    const labels = panel.locator('.ss-review-sources label:has(input[type=checkbox]:checked)');
+    const selected = await labels.evaluateAll(rows => rows.map(label => ({
+      comboId: label.querySelector('span').textContent.split(' · ')[0],
+      analysisRunId: label.querySelector('small').textContent.replace(/^실행 ID /, ''),
+    })));
+    const byCombo = (a,b) => a.comboId.localeCompare(b.comboId);
+    assert.deepEqual(selected.sort(byCombo), [...sources].sort(byCombo));
     await button('설계 검토 실행').click();
-    await complete();
+    await complete('예비 설계 검토 완료. 결과 조회와 보고서 생성을 사용할 수 있습니다.');
     await status.scrollIntoViewIfNeeded();
     await take('review','예비검토 실행','조합별 완료 기록 1개',{selected:selected.length});
     return downloadReview();

@@ -110,6 +110,7 @@ rejectChanges(proof('node-pilot'), item => verifyNodePilot(item, pilot, projecti
   item => { item.artifactManifest.csv.completeness = 'partial'; },
 ]);
 rejectChanges(proof('native-iab'), item => verifyInternalBrowser(item, pilot, projection, gate.inputs.assets), [
+  item => { item.candidate = '1'.repeat(40); },
   item => { item.verifiedGitObjects.src = '0'.repeat(40); },
   item => { item.assets = '0'.repeat(40); },
   item => { item.checkpoint.restore.ackMs = 20000; },
@@ -123,6 +124,10 @@ rejectChanges(proof('native-iab'), item => verifyInternalBrowser(item, pilot, pr
   item => { item.transaction.totalBytes = 1; },
 ]);
 rejectChanges(proof('rollback'), item => verifyRollback(item, pilot, gate.inputs.assets), [
+  item => { item.prior = pilot.candidate; },
+  ...['old', 'current'].flatMap(revision =>
+    ['src', 'server', 'index.html', 'package.json', 'assets'].map(path =>
+      item => { item[revision][path] = '0'.repeat(40); })),
   item => { item.visits[2].raw.hash = 'f'.repeat(64); },
   item => { item.visits[2].observations['p21-large'].rejected = null; },
   item => { item.visits[0].retainedBytes = 1; },
