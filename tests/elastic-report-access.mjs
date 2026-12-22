@@ -10,9 +10,9 @@ import { createWebMcpTools } from '../src/ui/webmcp/tools.js';
 import { buildNativeIndexShell, createFakeIndexDocument } from './helpers/fakeIndexDom.mjs';
 
 const model = createModel({
-  nodes:[{id:'A',x:0,y:0,z:0,support:'fixed'},{id:'B',x:4,y:0,z:0}],
-  members:[{id:'beam1',n1:'A',n2:'B',type:'frame',matId:'steel',secId:'h300'}],
-  loads:[{id:'p',type:'nodal',node:'B',case:'D',P:8,dir:'-z'}],
+  nodes:[{id:'A',x:0,y:0,z:0,support:'fixed'},{id:'e6',x:4,y:0,z:0}],
+  members:[{id:'beam1',n1:'A',n2:'e6',type:'frame',matId:'steel',secId:'h300'}],
+  loads:[{id:'p',type:'nodal',node:'e6',case:'D',P:8,dir:'-z'}],
   loadCases:[{id:'D',type:'dead',name:'dead'}],
   loadCombinations:[{id:'D1',name:'service',type:'service',factors:{D:1}},
     {id:'D2',name:'reverse',type:'service',factors:{D:-1}}],
@@ -50,7 +50,7 @@ for (const src of sources) {
   assert.equal(summary.summary.equilibrium.status,'PASS');
   assert.equal(summary.designTransferAllowed,false);
   assert.equal(summary.summary.counts.nodes,2);
-  assert.equal(summary.summary.maximum.id,'B');
+  assert.equal(summary.summary.maximum.id,'e6');
   const support=host.read({...q,channel:'supports'}).rows[0];
   assert.ok(Math.abs(support.rz-8*sign)<1e-8);
   assert.ok(Math.abs(support.rmy+32*sign)<1e-8);
@@ -74,6 +74,14 @@ for (const src of sources) {
   assert.ok(report.pages.some(page=>page.includes('유효단 위치')));
   assert.ok(report.pages.length>=6);
   assert.match(report.pages[0],src.method==='direct'?/Direct P-Δ/:/1차 선형/);
+  // The default model uses IDs such as e6. Text extraction must not turn
+  // an adjacent node name into a base-10 exponent on the reported value.
+  const peakCard=report.pages[0].match(/최대 절점 이동 \(mm\)<\/div><div class="v">([\s\S]*?)<\/div>/);
+  assert.ok(peakCard);
+  assert.equal(peakCard[1].replace(/<[^>]+>/g,'').trim(),
+    String(Number((doc.summary.maximum.magnitude*1000).toPrecision(7))));
+  assert.match(report.pages[0],/최대 이동 절점<\/td><td class="v">e6<\/td>/);
+  assert.equal(doc.summary.maximum.id,'e6');
   assert.ok(report.pages.every((p,i)=>p.includes('class="pfoot"') && p.includes((i+1)+' / '+report.pages.length)));
   assert.ok(report.pages[0].includes('&lt;script&gt;'));
   if (src===sources[0]) {
@@ -120,6 +128,7 @@ for (const src of sources) {
     }
     const preview=await standaloneReport(report,{preview:true});
     assert.ok(!preview.includes('base64,') && preview.includes('fonts/danb/regular.woff2'));
+    assert.ok(preview.includes(report.pages[0]) && html.includes(report.pages[0]));
     doc.tables.nodes[0].uz=800;
     assert.equal(host.read({...q,channel:'nodes'}).rows[0].uz,0);
   }

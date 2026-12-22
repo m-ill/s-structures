@@ -52,8 +52,8 @@ function staticCover(doc) {
   const title = cover({
     title:'탄성해석 계산서', badge:source.method==='direct'?'Direct P-Δ':'1차 선형',
     project:txt(doc.project), key:'하중조합', value:source.comboId,
-    big:[['최대 절점 이동',number(s.maximum.magnitude * 1000),'mm',s.maximum.id],
-      ['평형 검산',eq.status === 'PASS'?'통과':'확인 필요','',eq.warnings.length?'구속 작용 확인':'힘·모멘트']],
+    big:[['최대 절점 이동',number(s.maximum.magnitude * 1000),'mm'],
+      ['평형 검산',eq.status === 'PASS'?'통과':'확인 필요','',eq.warnings.length?' · 구속 작용 확인':' · 힘·모멘트']],
     sub:[['절점',counts.nodes],['골조 부재',counts.members],['지점',counts.supports],['판·쉘',counts.shells],['다이어프램',counts.diaphragms]],
   });
   return title + (figure?figure:'') + header(1,'해석 조건') +

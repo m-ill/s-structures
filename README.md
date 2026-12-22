@@ -1,42 +1,41 @@
 # S-Structures
 
-[탄성해석과 단비 계산서 사용법](docs/elastic/README.md)에서 1차·Direct, 고유진동, 좌굴, 응답스펙트럼, 선형 시간이력의 지원 범위와 AI 조회 예시를 확인할 수 있습니다. 해석 결과와 설계 승인 여부는 별도로 표시합니다.
-
-[Phase 21 개발판 검증 기록](docs/releases/PHASE21_VALIDATION.md)에서 3층 복원 모델, 브라우저별 시험 범위, Node.js 24 회귀 결과와 설계 검토의 한계를 확인할 수 있습니다.
-
-> **설치 없이 브라우저에서 바로 여는 Rust/WebAssembly 기반 3D 구조해석 · 벽체 2D/비선형 FEM · KDS 설계 · Native-AI 에이전트 플랫폼**
-
-웹 브라우저에서 3D 골조와 전단벽·슬래브를 모델링하고, **자체 Rust/WebAssembly 수치 엔진**으로 선형·모달·응답스펙트럼·비선형(Pushover / NLTH / MVLEM 전단벽) 해석과 강재·RC 검토까지 한 번에 수행하는 구조해석 프로그램입니다.  
-이제는 웹 화면을 넘어, **Claude Code · Codex · Antigravity 같은 로컬 AI 에이전트가 MCP/CLI로 직접 해석·개구부 벽체 자동 메시·Pier 설계·대안 비교·자동 설계 최적화를 수행하고, 사람은 검증된 공학 영수증(Engineering Receipt)을 보고 승인만 하는 협업 워크플로우**까지 지원합니다.
-
 [**🚀 웹앱 바로 실행**](https://m-ill.github.io/s-structures/index.html) · [**📘 사용 설명서**](https://m-ill.github.io/s-structures/help.html) · [**📊 OpenSees 검증보고서**](https://m-ill.github.io/s-structures/reports/opensees/index.html) · [**🗺️ 인터랙티브 개발맵**](https://m-ill.github.io/s-structures/docs/user-manual/development-map.html) · [**3D 선택과 해석 결과 연동**](docs/user-manual/VIEWER_INTEGRATION.md)
+
+S-Structures는 브라우저에서 3D 골조와 전단벽·슬래브를 모델링하고 해석 결과를 검토하는 **개발 공개판**입니다. 탄성해석 6종의 입력 조건과 결과를 단비 구조계산도우미 양식으로 출력할 수 있습니다.
+
+- [탄성해석과 단비 계산서 사용법](docs/elastic/README.md)에서 하중조합, 결과표, 단위와 AI 조회 예시를 확인하세요.
+- [Phase 21 검증 기록](docs/releases/PHASE21_VALIDATION.md)에서 복원한 3층 모델, 브라우저별 시험, Node.js 24 회귀 검사 범위를 확인하세요. 과거 입력 원본과의 일치 여부는 확인되지 않았습니다.
+
+**해석 완료와 설계 적합성은 별개입니다.** 엔지니어가 입력과 가정, 결과의 근거와 미검토 항목을 확인한 뒤 설계에 반영할지 결정합니다.
 
 ---
 
 ## ✨ 왜 S-Structures인가요?
 
-1. **설치 0초, 브라우저 안에서 돌아가는 Rust/WASM 수치 엔진**
-   - 별도 프로그램이나 npm 패키지 설치 없이 브라우저와 Node.js 24만으로 실행됩니다.
-   - 외부 의존성이 전혀 없는 자체 Rust 크레이트([`native/phase8-solver`](native/phase8-solver/README.md))를 290 KB의 단일 WebAssembly 바이너리(`imports: 0`)로 컴파일해 `f64` 고정밀 희소 선형대수(`p10` AMD+LDLᵀ), 3D 유한회전 비선형 요소(`p11`), 24×24 셸 배치 커널(`p12`)을 실행합니다.
+1. **브라우저와 로컬에서 실행하는 구조해석**
+   - 공개 웹앱은 별도 설치 없이 엽니다. 로컬 서버와 CLI에는 Node.js 24가 필요합니다.
+   - 자체 Rust 크레이트([자세히 보기](native/phase8-solver/README.md))를 약 290 KB의 WebAssembly 파일로 컴파일해 희소 선형대수(`p10` AMD+LDLᵀ), 3D 유한회전 비선형 요소(`p11`), 24×24 셸 배치 연산(`p12`)에 사용합니다. 실행 환경에 따라 JavaScript 경로도 사용합니다.
 2. **벽체 2D 유한요소 · 개구부 자동 메시 · 비선형 MVLEM 전단벽까지 일관 지원**
-   - QM6 막 + MITC4 판 24×24 셸 요소를 Rust/WASM 배치 커널로 **14.5배** 가속(JS와 비트 완전 일치).
+   - QM6 막과 MITC4 판을 결합한 24×24 셸 요소를 사용합니다. 아래 Node.js 시험에서는 배치 계산의 결과가 JavaScript와 일치했습니다.
    - 문·창문 개구부가 있는 전단벽을 자동 호환 메시로 분할하고, `Pier`/`Spandrel` 단면력(`P-V-M`)을 응력 적분과 자유물체 평형 2가지 경로로 교차검증해 RC 벽체 검토까지 연결합니다.
    - 2절점 12DOF **비선형 MVLEM 전단벽 요소**(다중 수직 콘크리트·철근 섬유 + 비선형 전단 스프링)로 RC 전단벽의 균열 → 항복 → Pushover 포락선과 반복 지진 NLTH 소산 에너지까지 해석합니다.
-3. **단순 채팅 연동(WebMCP)을 넘어선 Native-AI 에이전트 플랫폼**
-   - 브라우저 탭 안의 WebMCP(100개 기능 카탈로그)는 물론, 브라우저 없이 동작하는 **Headless CLI**와 **표준 Stdio MCP 서버(13개 도구)**를 내장했습니다.
-   - AI가 여러 단면 대안을 메모리에서 분기해 물량·변위·D/C 비를 비교하고, NG 부재는 엔진 내부 자동 수렴 루프로 해결한 뒤, **평형 잔차와 해시가 봉인된 Engineering Receipt**와 함께 브라우저 화면으로 실시간 제안(SSE)을 보냅니다.
-4. **공학적 안전장치 (Fail-Closed) & 투명한 계산 근거**
-   - 특이 행렬, 부적격 야코비안, 개구부 겹침, 비수렴, `stale` 모델, 위변조된 Receipt는 조용히 넘기지 않고 즉시 차단합니다.
-   - 모든 부재 검토의 **ⓘ** 버튼을 펼치면 적용식·지배 하중조합·소요량·내력·검토비(D/C)가 그대로 열리며, 내장 글꼴 A4 벡터 PDF 계산서로 출력됩니다.
+3. **AI 도구로 해석하고 대안 비교하기**
+   - [WebMCP](docs/WEBMCP.md)는 브라우저에 도구 4개를 등록해 기능 100개를 조회합니다. 로컬에서는 CLI와 표준 Stdio MCP 서버의 도구 13개를 사용할 수 있습니다.
+   - AI는 단면 대안별 물량·변위·검토비(D/C)를 비교하고, 반복 한도 안에서 단면을 바꿔 수렴 여부와 중단 사유를 보고합니다. **로컬 서버**에서는 계산 근거와 해시를 담은 Engineering Receipt와 변경 제안을 브라우저로 보내 검토할 수 있습니다. GitHub Pages에서는 서버 전용 기능인 제안 전송·승인(SSE)을 제공하지 않습니다.
+4. **계산 근거와 결과 확인**
+   - 특이 행렬, 부적합한 요소 형상, 개구부 겹침과 비수렴을 검사합니다. 변경 전 모델의 결과를 재사용하거나 변경된 Receipt를 적용하려 할 때 입력과 기록을 대조합니다.
+   - 계산 근거가 있는 부재 검토는 **ⓘ**로 적용식·지배 하중조합·소요량·내력·검토비를 확인합니다. 탄성 계산서는 HTML로 저장하거나 A4 PDF로 인쇄할 수 있습니다.
 
 ---
 
 ## 🚀 이전 버전 대비 주요 업데이트
 
-### 1. Rust/WebAssembly 수치 엔진 대폭 업그레이드
-기존 JavaScript 희소 솔버, 2차 자동미분(Jet), 24×24 셸 강성 계산 병목을 자체 Rust/WASM 커널로 교체하고, 대형 모달 해석의 dense 행렬 할당을 제거했습니다.
+### 1. Rust/WebAssembly 수치 엔진
 
-| 영역 | 이전 버전 (JS / 구 WASM) | 현재 버전 (Rust/WASM 업그레이드) | 체감 변화 |
+아래는 희소 솔버, 2차 자동미분(Jet), 셸 강성 계산을 비교한 기존 시험 기록입니다. 실행 시간은 모델, 장비와 사용하는 커널에 따라 달라집니다.
+
+| 영역 | 비교 기준 (JS / 구 WASM) | 비교한 구현 (Rust/WASM) | 시험 결과 |
 |---|---:|---:|---|
 | **1,200 DOF SPD 순열 + 희소 분해** | `1,184 ms` (JS) | **`6.0 ms`** (Rust `p10` AMD + `LDLᵀ`) | **약 198배 향상** (잔차 `4.8×10⁻¹⁴`) |
 | **동일 패턴 수치 재분해 (`refactor`)** | `1,184 ms` (전체 재분해) | **`4.2 ms`** (영속 핸들 재사용) | **약 280배 향상** |
@@ -60,26 +59,34 @@
 
 ## 🧭 처음 오신 분을 위한 3가지 시작 방법
 
-### 방법 1. 웹 브라우저에서 30초 만에 첫 해석 해보기
-1. [**S-Structures 웹앱**](https://m-ill.github.io/s-structures/index.html)을 엽니다. (처음 열면 기본 3D 골조 모델이 준비되어 있습니다.)
-2. 상단 **일반구조설계** 탭에서 **전체 탄성해석**을 누릅니다.
-3. **조합**에서 하중조합을 고른 뒤 **변형**(휘어진 형상), **M**(휨모멘트도), **반력**(지점 반력)을 눌러 결과를 확인합니다.
-4. **설계요약**을 열고 각 부재의 **ⓘ**를 펼쳐 적용식·소요량·내력·검토비 근거를 확인합니다.
+### 방법 1. 브라우저에서 해석하고 단비 계산서 출력하기
 
-### 방법 2. 내 PC에서 로컬 서버 실행하기 (npm install 불필요)
-Node.js 24에서 실행됩니다. 아래 명령은 실행에 필요한 폴더만 가져옵니다. Git LFS에 보관한 과거 계산서 원본 10개는 기본 다운로드에서 제외합니다. [실행본 ZIP과 검증 자료](docs/PUBLICATION.md)도 받을 수 있습니다.
+1. [웹앱](https://m-ill.github.io/s-structures/index.html)을 엽니다. 처음 방문하면 기본 골조 예제가 열립니다. 자동저장한 모델을 복원했다면 현재 프로젝트를 확인하세요. 시작 중 파일을 불러오지 못하면 **다시 시도**를 누릅니다.
+2. **일반구조설계 → ⚙ 해석 케이스 설정 열기**를 선택합니다. `Ctrl+K`로 **해석 케이스**를 찾아도 됩니다. 목록이 비어 있으면 해석 종류를 고르고 **케이스 추가**를 누릅니다.
+3. 단위, 지점과 연결, 하중조합, 해석법을 확인하고 해당 케이스의 **실행**을 누릅니다. **전체 탄성해석**은 1차 정적·Direct 2차·고유진동·선형 좌굴·응답스펙트럼·선형 시간이력을 연속 실행합니다.
+4. **해석 케이스** 창을 아래로 스크롤해 **상세 결과 보기**에서 결과와 경고를 확인합니다. 정적해석은 하중조합과 1차·2차 구분을 확인하고 변형도, 휨모멘트도(**M**), 지점 반력을 살펴봅니다.
+5. **해석 케이스**로 돌아와 **탄성 계산서**를 엽니다. 정적해석은 **해석 기록과 하중조합**에서 조합 하나를 선택해야 저장할 수 있습니다. 기본 예제의 1차 정적해석에서는 `KDS22-ST-01 · 1차 · EL-STATIC`을 선택해 보세요.
+6. 미리보기를 확인한 뒤 **인쇄 · PDF** 또는 **HTML 저장**을 선택합니다. 별도 설계 검토는 **설계요약**에서 확인합니다.
+
+### 방법 2. 내 PC에서 로컬 서버 실행하기
+
+Node.js 24가 있으면 npm 패키지를 추가로 설치할 필요가 없습니다. 다음 두 방법 중 하나를 선택합니다.
+
+**실행본 ZIP**을 쓰려면 [배포 묶음](docs/PUBLICATION.md) 중 `phase21-development-preview`(최대 8 MiB)를 받습니다. 압축을 풀고 안쪽의 `s-structures-runtime.zip`도 새 폴더에 풉니다. 그 폴더의 터미널에서 `node server/main.mjs 5173`을 실행합니다. CLI와 MCP가 들어 있어 소스 ZIP은 따로 받을 필요가 없습니다.
+
+**Git으로 부분 복제**하려면 아래 명령을 실행합니다. 과거 대형 계산서 원본 10개는 기본 다운로드에서 제외됩니다.
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/m-ill/s-structures.git
 cd s-structures
-git sparse-checkout set src server assets docs/user-manual
+git sparse-checkout set src server assets docs/user-manual docs/elastic
 node server/main.mjs 5173
 ```
 
-브라우저에서 `http://127.0.0.1:5173/index.html`을 엽니다.
+서버 창을 열어 둔 채 [로컬 앱](http://127.0.0.1:5173/index.html)을 엽니다. 추가 명령은 같은 폴더에서 새 터미널로 실행합니다. 서버를 종료하려면 서버 창에서 `Ctrl+C`를 누릅니다. Windows의 `S-Structures_외부접속_실행.bat`는 외부 공개용이므로 로컬 실행에는 사용하지 않습니다.
 
 ### 방법 3. 로컬 AI 에이전트(Claude Code · Codex · Antigravity)에 MCP로 연결하기
-방법 2로 복제한 뒤 MCP나 CLI도 사용할 때만 저장소 폴더에서 `git sparse-checkout add tools`를 실행합니다. 서버 실행에는 이 단계가 필요 없습니다.
+방법 2에서 Git으로 부분 복제했다면 `git sparse-checkout add tools`를 실행합니다. 실행본 ZIP에서는 이 단계를 건너뜁니다.
 
 MCP 설정 파일에 아래 서버를 추가하면 AI 에이전트가 S-Structures의 Rust/WASM 엔진을 직접 도구로 사용할 수 있습니다.
 
@@ -94,7 +101,7 @@ MCP 설정 파일에 아래 서버를 추가하면 AI 에이전트가 S-Structur
 }
 ```
 
-터미널 CLI로도 바로 시험해 볼 수 있습니다:
+터미널에서 기능 조회와 예제 해석을 실행할 수 있습니다.
 ```sh
 node tools/sstructures-agent.mjs capabilities
 node tools/sstructures-agent.mjs solve --sample
@@ -106,7 +113,7 @@ node tools/sstructures-agent.mjs modal --sample
 ## 🧱 벽체 2D 자동 메시 · Pier 검토 · 비선형 MVLEM 사용법
 
 ### 1. 개구부 있는 전단벽 자동 메시 생성 및 Pier `P-V-M` · RC 검토 (CLI / MCP)
-문·창문이 있는 벽체 사양 JSON 파일(`wall-request.json`)을 만듭니다:
+문·창문이 있는 벽체 사양을 `wall-request.json`으로 저장합니다.
 
 ```json
 {
@@ -128,7 +135,7 @@ node tools/sstructures-agent.mjs modal --sample
 }
 ```
 
-터미널에서 아래 명령을 실행하면 **자동 메시 분할 → Rust `p12` 셸 조립 + `p10` `LDLᵀ` 해석 → Pier/Spandrel `P-V-M` 적분 및 평형 검증 → RC 벽체 검토**까지 한 번에 JSON으로 반환됩니다:
+아래 명령으로 자동 메시 분할 결과와 벽체 해석·단면력 적분·평형 검증·RC 검토 결과를 각각 JSON으로 확인합니다. 위 예제에서는 메시 수렴 검토가 필요해 3건 모두 `NOT_CHECKED`이며 `designTransferAllowed`는 `false`입니다.
 
 ```sh
 # 1) 개구부 포함 호환 메시 + Pier/Spandrel 라벨링만 생성
@@ -138,8 +145,8 @@ node tools/sstructures-agent.mjs mesh-wall --input wall-request.json
 node tools/sstructures-agent.mjs review-wall --input wall-request.json
 ```
 
-> **AI 에이전트(MCP)에게 자연어로 시키는 예시:**  
-> *"폭 7m, 높이 3m, 두께 200mm RC 벽체에 문 1개와 창문 2개를 뚫고 축력 200 kN, 횡하중 10 kN을 가해서 `sstructures_review_wall_piers`로 Pier별 P-V-M과 RC 검토 결과를 정리해 줘."*
+> **AI 에이전트(MCP)에 요청하는 예시**
+> *“위 입력 파일의 개구부, 하중, 단위를 확인한 뒤 `sstructures_review_wall_piers`로 Pier별 P-V-M과 RC 검토 결과, 미검토 항목을 정리해 줘.”*
 
 ### 2. 비선형 전단벽(MVLEM) Pushover · NLTH 해석 사용하기
 벽체 부재 descriptor에 `origin: { type: 'wall' }`와 `nonlinear: { formulation: 'mvlem', ... }`을 지정하면 기존 Pushover(`runProductionPushover`) 및 비선형 시간이력(`runProductionNlth`) 파이프라인이 자동으로 MVLEM 2절점 12DOF 요소를 사용합니다.
@@ -150,14 +157,14 @@ import { runProductionNlth } from './src/nonlinear/dynamics/productionNlth.js';
 ```
 
 - 수직 섬유(경계요소 철근 + 웨브 철근 + 콘크리트)와 수평 비선형 전단 스프링, 회전중심 높이 계수 `c`(기본 `0.4`)를 설정합니다.
-- 전체 구성 예시와 검증 시나리오(탄성 해석해 · FD 접선 검증 · 롤백 · 31스텝 Pushover · 120스텝 반복 NLTH)는 [`tests/p13-m1-mvlem-wall-nonlinear.mjs`](tests/p13-m1-mvlem-wall-nonlinear.mjs)에서 바로 실행·참고할 수 있습니다:
+- [해석 예제](tests/p13-m1-mvlem-wall-nonlinear.mjs)에서는 탄성 이론해, 유한차분 접선, 롤백, 푸시오버와 시간이력을 검사합니다. 아래 시험 파일은 소스 저장소에 있습니다. 방법 2의 부분 복제본에서는 `git sparse-checkout add tools tests`를 먼저 실행합니다.
 
 ```sh
 node tests/p13-m1-mvlem-wall-nonlinear.mjs
 ```
 
 ### 3. 셸 24×24 Rust/WASM 배치 가속 확인하기
-Node 환경에서는 자동 활성화되며, 브라우저에서도 별도 설정 없이 동작합니다(JS 기준선과 비교하려면 `S_STRUCTURES_SHELL_WASM=0`으로 끌 수 있습니다).
+Node.js는 셸 WASM을 자동으로 불러옵니다. 아래 시험은 WASM을 활성화한 상태로 실행합니다. 별도 비교 실행에서는 `S_STRUCTURES_SHELL_WASM=0`으로 JavaScript 경로를 선택할 수 있습니다. 브라우저에서는 이 커널의 자동 초기화를 전제로 하지 않습니다.
 
 ```sh
 # 셸 24×24 JS↔Rust 비트 일치 패리티 및 1,000요소 속도 실측
@@ -180,9 +187,9 @@ node tests/p12-m2-wall-opening-pier.mjs
 | `sstructures_run_modal` | 희소 모달 해석(고유주기·진동수·질량참여율·잔차) |
 | `sstructures_run_design` | 강재/RC 부재 검토(지배조합·최대 D/C 비·OK/NG) |
 | `sstructures_compare_branches` | 다중 단면/모델 대안 분기 평가 · 중량/변위/D/C 비교표 및 추천안 |
-| `sstructures_run_goal_loop` | 목표 D/C 비 이하로 수렴할 때까지 엔진 내부 자동 업사이즈 루프 실행 |
+| `sstructures_run_goal_loop` | 목표 D/C 비에 맞춰 단면을 반복 검토하고 수렴 여부와 중단 사유 반환 |
 | `sstructures_verify_receipt` | Engineering Receipt 위변조(`tampered`) 및 `stale` 검증 |
-| `sstructures_publish_proposal` | 검증된 제안과 Receipt를 실행 중인 브라우저 서버(SSE)로 실시간 전송 |
+| `sstructures_publish_proposal` | 로컬 서버를 통해 브라우저에 제안과 Receipt 전송(SSE) |
 | `sstructures_mesh_wall_panels` | 개구부 포함 벽체 패널 → 호환 사각 메시 및 `Pier`/`Spandrel` 자동 생성 |
 | `sstructures_review_wall_piers` | 벽체 자동 메시 → 3D 셸 해석 → Pier `P-V-M` 평형 적분 → RC 벽체 검토 |
 
@@ -192,27 +199,29 @@ node tests/p12-m2-wall-opening-pier.mjs
 
 ## 🧪 검증은 어떻게 했나요?
 
-S-Structures는 **이론해 · OpenSees 교차검증 · 자동 회귀 게이트**의 3중 체계로 검증합니다.
+### 1. OpenSees 3.8.0과 대조한 이전 버전 기록
 
-### 1. OpenSees 3.8.0 동일 모델 교차검증
-앱의 **일반구조설계 → OpenSees 검증** 또는 웹 보고서에서 두 프로그램의 동일 모델 결과를 직접 비교할 수 있습니다.
-- **SB1 외팔보 (탄성 정적)**: 길이 3 m 고정 외팔보 자유단 1 kN 집중하중 → 두 프로그램 모두 끝 처짐 **−0.108 mm** 일치.
-- **SP1 비선형 푸시오버**: 하중 단계별 탄성 변위와 소성힌지 회전이 전체 변위에 기여하는 비중까지 단계별 대조.
-- **막 · 판(ShellMITC4) · 탄성지반 · P–Δ · 모달 · 응답스펙트럼 · 선형 시간이력**: 이론해 및 OpenSees 원출력 대조 기록을 저장소와 보고서에 함께 보존합니다.
+**일반구조설계 → OpenSees 검증**에서 공개 보고서를 엽니다. 이 기록의 S-Structures 버전은 `af1eadc`입니다. 51건 중 17건은 통과했고 3건은 일부만 대조했습니다. 28건은 원문값만 있으며 2건은 미검증, 1건은 대상 외입니다.
+
+- **SB1 외팔보**는 길이 3 m인 외팔보의 자유단에 집중하중 1 kN을 적용해 끝 처짐을 비교합니다.
+- **SP1 비선형 푸시오버**는 하중 단계별로 탄성 변위와 소성힌지 회전이 전체 변위에 기여하는 비중을 비교합니다.
 - [**SB1 외팔보 보기**](https://m-ill.github.io/s-structures/reports/opensees/index.html#SB1) · [**SP1 단계별 변위 보기**](https://m-ill.github.io/s-structures/reports/opensees/index.html#SP1) · [**OpenSees 통합보고서 PDF**](https://m-ill.github.io/s-structures/reports/opensees/report.pdf) · [재실행 안내](verification/opensees/README.md)
 
-### 2. 자동 회귀 · 수치 · 아키텍처 게이트
-모든 주요 변경은 아래 자동 검증과 GitHub Actions(Ubuntu · Windows)를 통과해야 반영됩니다.
+### 2. 현재 개발판의 배포 검사와 회귀 시험
+
+`main`의 같은 커밋에서 Ubuntu·Windows 공개 검증이 성공하고 프리뷰 검사와 Phase 21 결과 대조를 마치면 [GitHub Pages에 배포](https://github.com/m-ill/s-structures/actions/workflows/pages.yml)합니다. 아래 표에는 배포와 별도로 실행하는 검증도 포함합니다.
 
 | 검증 게이트 | 확인 범위 |
 |---|---|
-| **공개 검증 CI** (`tools/run-public-validation.mjs`) | WebMCP 보안·통합, 공개 API 계약, 스키마 검증, 엔진 핵심 회귀와 `tests/elastic-*.mjs` 전체 |
-| **배포 프리뷰 게이트** (`tools/check-pages-preview.mjs`) | 벡터 PDF 출력, Pages 자산 무결성, 강재/RC UI·에이전트 워크플로우 (**16/16 PASS**) |
-| **아키텍처·모듈 경계 감사** (`check-phase15`, `p20-m4`) | 순환 의존성 0, UI↔수치 코어 경계(**15/15 PASS**), 모듈 경계(**22/22 PASS**) |
+| **공개 검증 CI** ([실행 목록](tools/run-public-validation.mjs)) | WebMCP 보안·통합, 공개 API, 스키마, 엔진 회귀 및 `tests/elastic-*.mjs` 전부 |
+| **배포 프리뷰** ([실행 목록](tools/check-pages-preview.mjs)) | PDF 출력, Pages 자산, 화면·해석·에이전트 동작, Phase 21 증거 대조 |
+| **아키텍처·모듈 경계** (`check-phase15`, `p20-m4`) | 순환 의존성, UI와 수치 코어의 경계, 공개 API 사용과 호환 정책 |
 | **Rust/WASM 솔버 & 셸 커널** (`p8-m2`, `p9-m2`, `p12-m1`) | Zero-import WASM, `f64` 결정론, 셸 24×24 비트 일치, 메모리 `balanced: true` |
 | **벽체 자동 메시 & 비선형 MVLEM** (`p12-m2`, `p13-m1`) | 자유물체 평형 `~10⁻¹⁴`, FD 접선 `2.76×10⁻¹⁰`, 롤백 비트 일치, Pushover/NLTH 수렴 |
-| **Native-AI Agent E2E** (`tests/native-agent-*.mjs`) | CLI · Stdio MCP(11도구) · 다중 분기 · 자동 수렴 · 위변조(`422`) · 권한(`403`) · 동시 승인(`409`) |
-| **전체 테스트 레지스트리** (`verification/tests/taxonomy.json`) | 단위·통합·E2E·자격 검증 총 **891개** 테스트 체계 관리 |
+| **AI 에이전트 통합 시험** (`tests/native-agent-*.mjs`) | CLI, Stdio MCP, 대안 비교, 반복 검토, 위변조(`422`)·권한(`403`)·동시 승인(`409`) 처리 |
+| **[시험 레지스트리](verification/tests/taxonomy.json)** | 기본·장기 시험의 등록 목록입니다. 실제 실행 범위와 결과는 개별 실행 로그에서 확인합니다. |
+
+**과거 원본 미확보** · Phase 17의 `p17-m0-source-lock.mjs`와 `p17-m2-terminal-gates.mjs`는 별도 보관 자료 `STRIX-verification-21`이 필요합니다. 이 자료가 없는 환경에서는 `npm test`가 실패합니다. 공개 배포 검사가 통과해도 이 두 시험은 미검증으로 남습니다.
 
 ---
 
@@ -221,10 +230,10 @@ S-Structures는 **이론해 · OpenSees 교차검증 · 자동 회귀 게이트*
 | 영역 | 제공 기능 |
 |---|---|
 | **3D 구조 모델링** | 절점·부재, 재료·단면 라이브러리, 지점 구속·단부 해제, 층 복사, 하중·조합 편집, 개구부 벽체 자동 메시, DXF/DWG/포인트클라우드 |
-| **탄성 · 동적 해석** | 3D 프레임, P–Δ, 모달(희소 조립), 응답스펙트럼(CQC/SRSS), 고유치 좌굴, 선형 시간이력 |
+| **탄성 · 동적 해석** | 1차 정적, Direct 2차, 고유진동, 선형 좌굴, 응답스펙트럼(CQC/SRSS), 선형 시간이력 |
 | **확장 · 비선형 엔진** | 막(QM6)·판(MITC4)·셸(Rust 배치), 탄성지반, 강체격막, 탄성링크, 3D 유한회전(Corotational), 집중/섬유 소성힌지, **MVLEM 비선형 전단벽**, Pushover, NLTH |
 | **결과 검토 · 설계** | 변형도, 부재력·반력, Pier/Spandrel `P-V-M` 적분, 하중조합 포락, 모드·시간 스텝, 평형 잔차, 강재·RC 검토 및 계산 근거 추적 |
-| **보고서 · AI 협업** | 내장 글꼴 A4 벡터 PDF 계산서, JSON 모델 저장, WebMCP(94도구) + Headless CLI/Stdio MCP(11도구) + 라이브 브라우저 SSE 승인 |
+| **보고서 · AI 협업** | 단비 탄성 계산서(HTML·인쇄·PDF), JSON 모델 저장, WebMCP, 로컬 CLI·Stdio MCP, 로컬 서버의 실시간 제안과 승인 |
 
 ---
 
@@ -238,8 +247,8 @@ S-Structures는 **이론해 · OpenSees 교차검증 · 자동 회귀 게이트*
 - [OpenSees 검증 입력과 재실행 방법](verification/opensees/README.md)
 - [구현 상태](docs/phase29/IMPLEMENTATION_STATUS.md) · [후속 계획](docs/phase30/README.md) · [폴더 구조와 운영 규칙](docs/WORKSPACE_LAYOUT.md)
 - [RC 검토 실행 안내](docs/phase25/USAGE.md) · [WebMCP 안내](docs/WEBMCP.md) · [개발 공개판 정책](docs/releases/DEVELOPMENT_PREVIEW.md)
-- **Rust/WASM 재빌드** (`wasm32-unknown-unknown` 타깃 필요): `node tools/build-phase8-wasm.mjs`
-- **독립 실행물 내보내기**: `python tools/export-runtime.py <새 출력 폴더>`
+- **Rust/WASM 재빌드**는 `wasm32-unknown-unknown` 타깃이 필요합니다. 부분 복제본은 `git sparse-checkout add tools native/phase8-solver`를 실행한 뒤 `node tools/build-phase8-wasm.mjs`로 빌드합니다.
+- **Windows 실행 폴더 내보내기**는 소스에서 `python tools/export-runtime.py <저장소 외부의 새 폴더>`를 실행합니다. 부분 복제본은 먼저 `git sparse-checkout add tools docs/elastic`을 실행합니다. 이 방식으로 만든 폴더에는 `Start-S-Structures.cmd`와 `npm start`가 포함됩니다.
 
 </details>
 
