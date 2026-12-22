@@ -1,5 +1,6 @@
 import { materialOf, sectionOf } from '../core/catalogs.js';
 import { resolveCriterion } from '../core/analysisCriteria.js';
+import { assertSupportedRcStiffness } from '../core/rcStiffnessContract.js';
 import { resolveRigidDiaphragms } from '../core/diaphragmGroups.js';
 import { buildMassSourceTrace } from '../loads/loadsV2.js';
 import { assembleSparseStiffness3D } from '../solver/linear3dAssembly.js';
@@ -14,6 +15,7 @@ import {
 } from '../results/rsa/memberForces.js';
 import { applyBaseShearScaling } from '../results/rsa/baseShearScale.js';
 import { buildModalConstraintDomain } from './modalDiaphragm.js';
+import { resolveDynamicMassSource } from './dynamicMassSource.js';
 import { buildCanonicalAnalysisDomain } from '../solver/domain/canonicalDomain.js';
 import { buildDomainAdapterIdentity } from '../solver/domain/compatibility.js';
 import { createCscFromTriplets, cscDiagonal, cscToCsr, cscToDense, extractCscSubmatrix } from '../compute/sparse/matrix.js';
@@ -22,7 +24,7 @@ import {
   createSymmetricSparseOperatorFromDense,
 } from '../compute/eigen/sparseOperator.js';
 import { solveRequestedGeneralizedEigen } from '../compute/eigen/requestedModes.js';
-import { condenseMasslessDynamicDofs } from './dynamicCondensation.js';
+import { condenseMasslessDynamicDofs, createResidualRefinement } from './dynamicCondensation.js';
 import { combineModalResponseValues, combineModalScalars, normalizeModalCombinationMethod } from './modalCombination.js';
 
 export { combineModalResponseValues } from './modalCombination.js';
@@ -64,6 +66,19 @@ const RSA_DIMENSIONS = Object.freeze({
 });
 
 export function analyzeDynamics(model, options = {}) {
+  return solveDynamics(model, options, null);
+}
+
+// On-demand recovery reuses the exact assembly, support transform and mass
+// vector of this eigenanalysis. Never serialize these matrices into a job.
+export function assembleDynamicRecovery(model, options = {}) {
+  const context = {};
+  const result = solveDynamics(model, { ...options, responseSpectrum: { enabled: false } }, context);
+  return { result, ...context };
+}
+
+function solveDynamics(model, options, recovery) {
+  const originalModel = model;
   const domain = buildCanonicalAnalysisDomain(model, {
     analysisCase: options.analysisCase || null,
     strictCapabilities: false,
@@ -74,7 +89,47 @@ export function analyzeDynamics(model, options = {}) {
   });
   model = domain.solverModel;
   const settings = { ...(model.analysisSettings || {}), ...(options || {}) };
-  const modeCount = Math.max(1, settings.modalModeCount | 0 || 6);
+  if (model.nodes.some((n) => n.prescribed || n.prescribedDisplacement || Object.values(n.settlement || {}).some(Number))
+    || model.constraints?.some((c) => Number(c.d || 0) !== 0)) {
+    return blockedModalResult('DYNAMIC_IMPOSED_DISPLACEMENT_UNSUPPORTED', {analysisDomain:domainIdentity});
+  }
+  // The elastic eigensolver has no active-set state for a unilateral member.
+  // Checking only member.type misses a frame carrying a separate behavior.
+  if (model.members?.some((m) => [m.behavior, m.type].some((v) => ['tensionOnly','compressionOnly'].includes(v)))) {
+    return blockedModalResult('DYNAMIC_UNILATERAL_MEMBER_UNSUPPORTED', { analysisDomain: domainIdentity });
+  }
+  if (model.members?.some((m) => [m.behavior,m.type].some((v) => v != null && !['frame','truss'].includes(v)))) {
+    return blockedModalResult('DYNAMIC_MEMBER_TYPE_UNSUPPORTED', {analysisDomain:domainIdentity});
+  }
+  if (!settings.responseSpectrum) settings.responseSpectrum = {enabled:false};
+  if (settings.responseSpectrum.enabled !== false) {
+    const spectrum = settings.responseSpectrum;
+    const fallback = model.analysisSettings?.responseSpectrum;
+    // Activating a named case is independent of the automatic RSA switch.
+    // A disabled automatic case can still store the model's spectrum points.
+    const points = spectrum.points === undefined ? fallback?.points : spectrum.points;
+    settings.responseSpectrum = {...spectrum, points};
+    const issue = spectrumInputIssue(settings.responseSpectrum, model);
+    if (issue) return blockedModalResult(issue,{analysisDomain:domainIdentity});
+  }
+  let massSourceSpec;
+  try {
+    assertSupportedRcStiffness(model,options);
+    // Legacy modal cases can register a single source without an active id.
+    // Consume that definition instead of falling back to implicit masses.
+    const implicitSingle = options.massSourceId == null && options.massSource == null
+      && model.analysisSettings?.massSourceId == null && model.analysisSettings?.massSource == null
+      && model.massSources?.length === 1;
+    massSourceSpec = resolveDynamicMassSource(model, implicitSingle ? {massSourceId:model.massSources[0].id} : options);
+  } catch (error) {
+    return blockedModalResult(error.code || 'DYNAMIC_MASS_SOURCE_INVALID', {
+      analysisDomain: domainIdentity, detail: error.detail ?? null,
+    });
+  }
+  const modeCount = Number(settings.modalModeCount ?? 6);
+  if (!(Number.isSafeInteger(modeCount) && modeCount > 0)) return blockedModalResult('DYNAMIC_MODE_COUNT_INVALID', {
+    analysisDomain:domainIdentity,
+  });
   const rigidGroups = resolveRigidDiaphragms(model, model.nodes || []);
   const elasticSystem = assembleSparseStiffness3D(model.nodes || [], model.members || [], {
     model,
@@ -125,12 +180,21 @@ export function analyzeDynamics(model, options = {}) {
   }
   const system = tangentStiffness ? { ...elasticSystem, K: tangentStiffness } : elasticSystem;
 
-  const massSourceSpec = settings.massSource || null;
   const massSourceTrace = massSourceSpec
-    ? buildMassSourceTrace(model, massSourceSpec, { shellData: elasticSystem.shellData || [] })
+    ? buildMassSourceTrace({
+      ...model, loads: originalModel.loads || [], loadCases: originalModel.loadCases || [],
+    }, massSourceSpec, { shellData: elasticSystem.shellData || [], memData: elasticSystem.memData })
     : null;
+  if (massSourceTrace?.ignored.length) {
+    return blockedModalResult('DYNAMIC_MASS_INPUT_IGNORED', {
+      analysisDomain: domainIdentity, detail: massSourceTrace.review.ignoredReasons,
+    });
+  }
   const mass = buildLumpedMass(model, system, massSourceSpec, massSourceTrace);
   const constraintDomain = buildModalConstraintDomain(model, system, mass, rigidGroups);
+  if (constraintDomain.ok === false) return blockedModalResult(constraintDomain.reason || 'MODAL_CONSTRAINT_SYSTEM_INVALID', {
+    analysisDomain: domainIdentity,
+  });
   const modalSystem = constraintDomain.system;
   const physicalModalDofs = system.free.filter((dof) => mass[dof] > 0);
   const reducedMass = constraintDomain.massMatrix;
@@ -209,8 +273,12 @@ export function analyzeDynamics(model, options = {}) {
   const coordinateStiffness = modalSystem.K.format === 'csc' && residualDofs.length
     ? cscToCsr(modalSystem.K)
     : modalSystem.K;
-  const modes = eig.modes
-    .map((eigenMode) => modeFromEigen({
+  const refinement = modalSystem.K.format === 'csc' && residualDofs.length
+    ? createResidualRefinement(modalSystem.K, residualDofs) : null;
+  let recoveredModes;
+  try {
+    recoveredModes = eig.modes.map((eigenMode) => modeFromEigen({
+      refinement,
       lambda: eigenMode.eigenvalue,
       eigenvector: eigenMode.vector,
       coordinateDofs,
@@ -222,7 +290,11 @@ export function analyzeDynamics(model, options = {}) {
       condensation,
       coordinateDofCount: modalSystem.ndof,
       expandVector: constraintDomain.expandVector,
-    }))
+    }));
+  } finally {
+    refinement?.dispose();
+  }
+  const modes = recoveredModes
     .filter((mode) => mode && Number.isFinite(mode.frequencyHz) && mode.frequencyHz > 0)
     .sort((a, b) => a.omega - b.omega)
     .slice(0, modeCount)
@@ -261,10 +333,8 @@ export function analyzeDynamics(model, options = {}) {
   }
 
   const rsaScalingPolicy = {
-    enabled: resolveCriterion(model, 'rsa.applyBaseShearScaling', true),
-    minimumBaseShear: settings.rsa?.minimumBaseShear
-      ?? settings.responseSpectrum?.minimumBaseShear
-      ?? {},
+    enabled: settings.responseSpectrum?.applyBaseShearScaling ?? resolveCriterion(model, 'rsa.applyBaseShearScaling', true),
+    minimumBaseShear: { ...settings.rsa?.minimumBaseShear, ...settings.responseSpectrum?.minimumBaseShear },
   };
   const rsa = settings.responseSpectrum?.enabled === false
     ? null
@@ -322,6 +392,16 @@ export function analyzeDynamics(model, options = {}) {
     rsa,
     prestress: prestressRequested ? settings.prestressTrace || null : null,
   };
+  if (recovery) Object.assign(recovery, {
+    model, system: elasticSystem, mass, constraintDomain, rigidGroups,
+    memberContext(members) {
+      return createRsaMemberRecoveryContext({
+        model, members, stationCount: 21,
+        diaphragmAssembly: constraintDomain.summary,
+        system: { ...elasticSystem, K: stiffnessRowView(elasticSystem.K) },
+      });
+    },
+  });
   // Direct integration consumes dense matrices. Ordinary modal and RSA callers only need modes.
   let directSystem;
   Object.defineProperty(result, 'dynamicSystem', {
@@ -496,7 +576,8 @@ export function buildLumpedMass(model, system, massSource = null, preparedTrace 
   const idx = system.idx || Object.fromEntries((model.nodes || []).map((node, i) => [node.id, i]));
 
   if (massSource) {
-    const trace = preparedTrace || buildMassSourceTrace(model, massSource, { shellData: system.shellData || [] });
+    if (!preparedTrace) massSource = resolveDynamicMassSource(model, {massSource});
+    const trace = preparedTrace || buildMassSourceTrace(model, massSource, { shellData: system.shellData || [], memData: system.memData });
     for (const row of trace.rows || []) {
       const base = idx[row.node] * 6;
       if (!Number.isFinite(base)) continue;
@@ -505,7 +586,9 @@ export function buildLumpedMass(model, system, massSource = null, preparedTrace 
         : [row.mass, row.mass, row.mass];
       for (let i = 0; i < 3; i += 1) mass[base + i] += Math.max(0, Number(vector[i]) || 0);
     }
-    addDirectNodeMass6Dof(mass, model.nodes || [], idx, { translationOwnedElsewhere: true });
+    if (massSource.includeNodeMass !== false) {
+      addDirectNodeMass6Dof(mass, model.nodes || [], idx, { translationOwnedElsewhere: true });
+    }
   } else {
     for (const member of model.members || []) {
       if (member.generated === true || member.massless === true) continue;
@@ -537,6 +620,32 @@ export function buildLumpedMass(model, system, massSource = null, preparedTrace 
     addDirectNodeMass6Dof(mass, model.nodes || [], idx);
   }
   return mass;
+}
+
+function spectrumInputIssue(spectrum, model) {
+  const {method = 'SRSS', directions = ['x','y'], points, dampingRatio = 0.05, scale = 9.80665} = spectrum;
+  if (normalizedCombinationMethod(method) === 'SRSS' && String(method).trim().toUpperCase() !== 'SRSS') return 'DYNAMIC_COMBINATION_UNSUPPORTED';
+  if (!Array.isArray(directions) || !directions.length || !Array.from(directions).every((axis) => DOF_DIR.includes(axis))
+    || new Set(directions).size !== directions.length) return 'DYNAMIC_DIRECTIONS_INVALID';
+  if (!(Number.isFinite(scale) && scale > 0 && Number.isFinite(dampingRatio) && dampingRatio >= 0 && dampingRatio <= 1)) {
+    return 'DYNAMIC_SPECTRUM_PARAMETERS_INVALID';
+  }
+  // Historical automatic runs use {enabled:true} alone to select the built-in
+  // spectrum. The on-demand packet always requires an explicit point list.
+  if (points !== undefined && (!Array.isArray(points) || !points.length || !Array.from(points).every((p,i) =>
+    Number.isFinite(p?.period) && p.period >= 0 && Number.isFinite(p.sa) && p.sa >= 0 && Number.isFinite(p.sa * scale)
+      && (i === 0 || p.period > points[i-1].period)))) return 'DYNAMIC_SPECTRUM_POINTS_INVALID';
+  const minima = spectrum.minimumBaseShear;
+  if (minima != null && (typeof minima !== 'object' || Array.isArray(minima)
+    || !Object.entries(minima).every(([key,value]) => DOF_DIR.includes(key) && Number.isFinite(value) && value >= 0))) {
+    return 'DYNAMIC_MINIMUM_BASE_SHEAR_INVALID';
+  }
+  if (spectrum.applyBaseShearScaling != null && (typeof spectrum.applyBaseShearScaling !== 'boolean'
+    || (spectrum.applyBaseShearScaling !== resolveCriterion(model, 'rsa.applyBaseShearScaling', true)
+      && Object.values({...model.analysisSettings?.rsa?.minimumBaseShear, ...minima}).some((v) => v > 0)))) {
+    return 'DYNAMIC_SCALING_POLICY_CONFLICT';
+  }
+  return null;
 }
 
 export function runResponseSpectrum(modes, modalDofs, mass, totalMass, spectrum = {}, context = {}) {
@@ -1201,6 +1310,7 @@ function eigenSummary(result) {
 }
 
 function modeFromEigen({
+  refinement,
   lambda,
   eigenvector,
   coordinateDofs,
@@ -1217,7 +1327,12 @@ function modeFromEigen({
   const omega = Math.sqrt(lambda);
   const coordinateVector = new Array(coordinateDofCount).fill(0);
   for (let i = 0; i < coordinateDofs.length; i += 1) coordinateVector[coordinateDofs[i]] = eigenvector[i];
-  const residualCheck = residualEquilibriumCheck(coordinateStiffness, coordinateVector, condensation);
+  let residualCheck = residualEquilibriumCheck(coordinateStiffness, coordinateVector, condensation);
+  let corrected = false;
+  if (!residualCheck.passed && refinement?.refine(coordinateVector)) {
+    corrected = true;
+    residualCheck = residualEquilibriumCheck(coordinateStiffness, coordinateVector, condensation);
+  }
   const vector = expandVector(coordinateVector);
   const initialModalMass = physicalModalDofs.reduce(
     (sum, dof) => sum + physicalMass[dof] * vector[dof] ** 2,
@@ -1267,6 +1382,7 @@ function modeFromEigen({
       displayScale,
     },
     residualRecovery: {
+      ...(corrected ? { refinement: 'Krr-residual-correction' } : {}),
       status: condensation.status === 'available' && residualCheck.passed ? 'available' : 'failed',
       method: condensation.method,
       residualDofCount: condensation.residualDofs.length,
@@ -1386,7 +1502,7 @@ function totalDirectionalMass(mass, free) {
   return total;
 }
 
-function spectralAcceleration(period, spectrum = {}) {
+export function spectralAcceleration(period, spectrum = {}) {
   const scale = Number(spectrum.scale ?? 9.80665);
   const points = (spectrum.points || [{ period: 0, sa: 0.4 }, { period: 5, sa: 0.4 }])
     .map((point) => ({ period: Number(point.period), sa: Number(point.sa) }))

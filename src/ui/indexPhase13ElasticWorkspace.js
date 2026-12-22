@@ -1,5 +1,7 @@
 import { createPhase13ElasticWorkspace, PHASE13_WORKSPACES } from './phase13ElasticWorkspace.js';
 import { phase7ModelHash } from './phase7AnalysisRecords.js';
+import { requiresElasticReanalysis } from '../core/elasticDemandSources.js';
+import { analysisRunCanTransferToDesign } from '../core/analysisRunRecord.js';
 import { stableHash } from '../core/stableHash.js';
 import {
   applyPhase13RepairPreview,
@@ -18,8 +20,7 @@ import {
   previewPhase13ManualCombinationChangeSet,
   previewPhase13SlabPanelChangeSet,
 } from '../loads/phase13LoadWorkspace.js';
-import { buildPhase13ShellLab } from '../compute/product/shellLab.js';
-import { buildPhase13ShellContainmentAudit } from '../compute/product/shellLab.js';
+import { buildPhase13ShellLab, buildPhase13ShellContainmentAudit } from '../compute/product/shellLab.js';
 import {
   createPhase13KdsApproval,
   createPhase13KdsSourceSnapshot,
@@ -78,6 +79,7 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
   let editorPreview = null;
   let editorTransaction = null;
   let editorMessage = null;
+  let editorSelection = null;
   let kdsOpen = false;
   let kdsSource = createPhase13KdsSourceSnapshot({});
   let kdsProcedure = null;
@@ -89,6 +91,7 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
   let shellLab = buildPhase13ShellLab({ meshResults: [], phase10EvidenceStatus: 'unknown' });
   let open = false;
   let busy = false;
+  let runError = null;
 
   const launch = element(doc, 'button', 'ss-p13-launch', '실무 워크벤치');
   launch.type = 'button';
@@ -109,8 +112,7 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
 
   const header = element(doc, 'header', 'ss-p13-header');
   const title = element(doc, 'div', 'ss-p13-title');
-  title.appendChild(element(doc, 'strong', '', 'S-Structures 실무 워크벤치'));
-  title.appendChild(element(doc, 'span', '', '현재 모델 · 해석 · 검토 결과'));
+  title.appendChild(element(doc, 'strong', '', '실무 워크벤치'));
   const nav = element(doc, 'nav', 'ss-p13-nav');
   nav.setAttribute('aria-label', '워크스페이스 이동');
   const navButtons = new Map();
@@ -145,15 +147,21 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
   actions.appendChild(status);
   actions.appendChild(runButton);
   actions.appendChild(runAllButton);
-  const modelingButton = element(doc, 'button', 'ss-p13-close', '모델링으로 돌아가기');
+  const modelingButton = element(doc, 'button', 'ss-p13-close', '모델링');
+  modelingButton.appendChild(element(doc, 'span', 'ss-p13-long', '으로 돌아가기'));
+  modelingButton.setAttribute('aria-label', '모델링으로 돌아가기');
   modelingButton.type = 'button';
   modelingButton.id = 'ssPhase13ReturnToModel';
   modelingButton.addEventListener?.('click', () => api.showModel());
   actions.appendChild(modelingButton);
-  actions.appendChild(closeButton);
+  const casePicker = element(doc, 'select', 'ss-p13-case-picker');
+  casePicker.setAttribute('aria-label', '실행할 탄성해석 케이스');
+  casePicker.addEventListener?.('change', () => api.selectCase(casePicker.value));
+  title.appendChild(casePicker);
   header.appendChild(title);
   header.appendChild(nav);
   header.appendChild(actions);
+  header.appendChild(closeButton);
 
   const body = element(doc, 'div', 'ss-p13-body');
   const tree = element(doc, 'aside', 'ss-p13-tree');
@@ -175,7 +183,11 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
   function updateLayout() {
     if (!open) return;
     const top = doc.getElementById?.('main')?.getBoundingClientRect?.().top;
-    if (Number.isFinite(top)) root.style.top = `${Math.max(0, top) + 4}px`;
+    if (Number.isFinite(top)) {
+      const cover = target.innerWidth < 600 || target.innerHeight - top < 400;
+      root.style.top = cover ? '6px' : `${Math.max(0, top) + 4}px`;
+      root.classList?.toggle('is-overlay', cover);
+    }
   }
   function resizeCanvas() {
     const EventCtor = target.Event || globalThis.Event;
@@ -186,6 +198,8 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
   const api = {
     version: INDEX_PHASE13_ELASTIC_WORKSPACE_VERSION,
     open() {
+      bridge.designInputPanel?.close?.();
+      bridge.designReviewPanel?.close?.();
       open = true;
       root.hidden = false;
       doc.body?.classList?.add('ss-p13-workspace-open');
@@ -213,10 +227,17 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
     setWorkspace(workspace) {
       state.setWorkspace(workspace);
       api.refresh();
+      body.scrollTop = 0;
       return api.getState();
+    },
+    createStaticCase() {
+      if (typeof bridge.designInputPanel?.openStaticCase !== 'function') return;
+      api.close();
+      bridge.designInputPanel.openStaticCase();
     },
     selectCase(caseId) {
       selectedCaseId = String(caseId || '');
+      runError = null;
       const analysisCase = elasticCases(bridge).find((item) => item.id === selectedCaseId);
       if (analysisCase) {
         state.selectObject('analysis-case', selectedCaseId, 'case-tree');
@@ -433,14 +454,22 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
     },
     selectEditorObjects(type, ids = []) {
       const values = [...new Set(ids.map(String))];
+      editorSelection = { collection: type === 'node' ? 'nodes' : 'members', ids: values };
+      editorPreview = null;
+      editorMessage = null;
       if (values[0]) state.selectObject(type, values[0], 'p13-practical-editor');
-      if (type === 'member') target.SStructuresNativeModeler?.executeCommand?.('selectMembersByFilter', { ids: values });
-      if (type === 'node') target.SStructuresNativeModeler?.executeCommand?.('selectNodesByFilter', { ids: values });
+      if (target.SStructuresSelection?.selectByIds && ['member', 'node'].includes(type)) {
+        target.SStructuresSelection.selectByIds({ kind: type, ids: values, source: 'workbench' });
+      } else {
+        if (type === 'member') target.SStructuresNativeModeler?.executeCommand?.('selectMembersByFilter', { ids: values });
+        if (type === 'node') target.SStructuresNativeModeler?.executeCommand?.('selectNodesByFilter', { ids: values });
+      }
       target.draw?.();
       api.refresh();
       return api.getState();
     },
     previewEditorEdit(input = {}) {
+      editorSelection = { collection: input.collection, ids: input.ids || [] };
       editorPreview = { kind: 'table-edit', value: previewPhase13TableEdit(bridge.getCurrentModel?.() || {}, input) };
       editorMessage = editorPreview.value.status === 'ready'
         ? { tone: 'neutral', title: '일괄 편집 미리보기', text: `${editorPreview.value.changes.length}개 객체 변경을 검토한 뒤 적용하세요.` }
@@ -497,6 +526,10 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
       editorMessage = { tone: 'positive', title: '편집 Undo 완료', text: '마지막 실무 편집 transaction을 복원했습니다.' };
       api.refresh();
       return api.getState();
+    },
+    invalidateEditorPreview() {
+      editorPreview = null;
+      editorMessage = null;
     },
     clearEditorPreview() {
       editorPreview = null;
@@ -581,13 +614,20 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
       if (busy) return api.getState();
       const analysisCase = selectedCase(bridge, selectedCaseId);
       if (!analysisCase) return api.getState();
+      runError = null;
+      const popup = target.SStructuresElasticResultPopup;
+      const alreadyOpen = popup?.getState?.().open;
       busy = true;
       state.setRunState({ execution: 'running', runId: null, current: false, stale: false });
       api.refresh();
       try {
         await bridge.runAnalysisCaseAsync?.({ caseId: analysisCase.id });
+      } catch (error) {
+        runError = String(error?.message || error);
       } finally {
         busy = false;
+        const after = popup?.getState?.();
+        if (open && !alreadyOpen && after?.open && after.selectedCaseId === analysisCase.id) popup.close?.();
         target.SStructuresElasticAnalysisRibbon?.refresh?.();
         api.refresh();
       }
@@ -595,6 +635,7 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
     },
     async runAll() {
       if (busy) return api.getState();
+      runError = null;
       busy = true;
       state.setRunState({ execution: 'running', runId: null, current: false, stale: false });
       api.refresh();
@@ -609,6 +650,8 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
         target.SStructuresAnalysisCenter?.close?.();
         target.SStructuresElasticSetupWorkflow?.refresh?.();
         target.SStructuresElasticAnalysisRibbon?.refresh?.();
+      } catch (error) {
+        runError = String(error?.message || error);
       } finally {
         busy = false;
         api.refresh();
@@ -621,17 +664,27 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
       const model = bridge.getCurrentModel?.() || {};
       const cases = elasticCases(bridge);
       if (!cases.some((item) => item.id === selectedCaseId)) {
-        selectedCaseId = target.SStructuresAnalysisCenter?.getState?.().selectedCaseId || cases[0]?.id || null;
+        const active = target.SStructuresAnalysisCenter?.getState?.().selectedCaseId;
+        selectedCaseId = cases.find((item) => item.id === active)?.id || cases[0]?.id || null;
       }
+      clear(casePicker);
+      for (const item of cases) {
+        const option = element(doc, 'option', '', item.name || item.id);
+        option.value = item.id;
+        casePicker.appendChild(option);
+      }
+      casePicker.hidden = !cases.length;
+      casePicker.value = selectedCaseId || '';
+      casePicker.disabled = busy;
       const analysisCase = selectedCase(bridge, selectedCaseId);
-      const runState = deriveRunState(bridge, model, analysisCase, busy);
+      const runState = deriveRunState(bridge, model, analysisCase, busy, { runError });
       state.setRunState(runState);
       const modelCheck = currentModelCheck(target, model);
       if (selectedIssueId && !modelCheck.issues.some((item) => item.issueId === selectedIssueId)) selectedIssueId = null;
       const modelCheckUi = {
         selectedIssueId, repairPreview, repairTransaction, issueFilters, modelCheckMessage, modelCheck,
         loadTab, loadPreview, loadTransaction, loadMessage, loadPasteReview,
-        modelSurface, editorPreview, editorTransaction, editorMessage,
+        modelSurface, editorPreview, editorTransaction, editorMessage, editorSelection, runError,
         kdsOpen, kdsSource, kdsProcedure, kdsApproval,
         resultTab, reviewTab, mgtCandidate, mgtDraftRevision, shellLab,
       };
@@ -641,6 +694,11 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
       renderInspector(doc, inspector, model, analysisCase, bridge, runState, modelCheckUi);
       renderDrawer(doc, drawer, bridge, cases, runState);
       renderStatus(status, runState);
+      if (runError) {
+        status.textContent = '실행 오류';
+        status.className = 'ss-p13-status is-failed';
+        body.scrollTop = 0;
+      }
       runButton.disabled = busy || !analysisCase;
       runAllButton.disabled = busy || !bridge.getCurrentModel?.();
       launch.setAttribute('data-run-status', runState.execution);
@@ -658,7 +716,7 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
         selectedCaseId: analysisCase?.id || null,
         elasticCaseCount: elasticCases(bridge).length,
         workspace: state.getState(),
-        runState: deriveRunState(bridge, model, analysisCase, busy),
+        runState: deriveRunState(bridge, model, analysisCase, busy, { runError }),
         modelCheck: {
           summary: currentModelCheck(target, model).summary,
           selectedIssueId,
@@ -725,7 +783,13 @@ export function installIndexPhase13ElasticWorkspace(target = globalThis, options
   launch.addEventListener?.('click', () => api.open());
   const unsubscribe = target.SStructuresResultSelection?.subscribe?.(() => { if (open) api.refresh(); });
   const onModeChange = event => { if (open && event.detail?.activeMode !== 'elastic') api.close(); };
-  const onEscape = event => { if (open && event.key === 'Escape') api.close(); };
+  const onEscape = event => {
+    if (!open || event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+    if (doc.querySelector?.('dialog[open]') || doc.getElementById?.('menuDrop')?.classList?.contains('show')) return;
+    api.close();
+    event.preventDefault?.();
+    launch.focus?.({ preventScroll: true });
+  };
   target.addEventListener?.('sstructures:native-mode-change', onModeChange);
   target.addEventListener?.('keydown', onEscape);
   target.addEventListener?.('resize', updateLayout);
@@ -758,8 +822,6 @@ function renderTree(doc, root, model, cases, selectedCaseId, api) {
   root.appendChild(sectionTitle(doc, '모델 / 케이스 트리', `${(model.nodes || []).length}절점 · ${(model.members || []).length}부재`));
   const modelGroup = element(doc, 'div', 'ss-p13-tree-group');
   modelGroup.appendChild(element(doc, 'h4', '', '모델'));
-  modelGroup.appendChild(metricRow(doc, '절점', (model.nodes || []).length));
-  modelGroup.appendChild(metricRow(doc, '부재', (model.members || []).length));
   modelGroup.appendChild(metricRow(doc, '하중', (model.loads || []).length));
   root.appendChild(modelGroup);
   const caseGroup = element(doc, 'div', 'ss-p13-tree-group');
@@ -781,6 +843,7 @@ function renderTree(doc, root, model, cases, selectedCaseId, api) {
 
 function renderCenter(doc, root, workspace, model, analysisCase, bridge, runState, api, modelCheckUi) {
   clear(root);
+  if (modelCheckUi.runError) root.appendChild(notice(doc, '해석 실행 오류', modelCheckUi.runError, 'warning'));
   const renderers = {
     project: renderProject,
     model: renderModelCheck,
@@ -911,18 +974,21 @@ function renderModelCheck(doc, root, model, _analysisCase, _bridge, _runState, a
 }
 
 function renderPracticalEditors(doc, root, model, api, ui) {
-  root.appendChild(sectionTitle(doc, '실무 모델·층·다이어프램 편집기', '선택 범위와 변경 내용을 먼저 검토한 뒤 한 transaction으로 적용합니다.'));
+  root.appendChild(sectionTitle(doc, '실무 모델·층·다이어프램 편집기', '선택 범위와 변경 내용을 먼저 검토한 뒤 한 번에 적용합니다.'));
   const cards = element(doc, 'div', 'ss-p13-card-grid compact');
-  cards.appendChild(summaryCard(doc, '층', String((model.stories || []).length), 'geometry 이동과 metadata 편집 분리'));
+  cards.appendChild(summaryCard(doc, '층', String((model.stories || []).length), '층 정보와 형상 이동은 별도 편집'));
   const diaphragmValidation = validatePhase13Diaphragms(model);
-  cards.appendChild(summaryCard(doc, '다이어프램', String((model.diaphragms || []).length), diaphragmValidation.ok ? '배정 검증 PASS' : `${diaphragmValidation.issues.length}개 blocker`));
+  cards.appendChild(summaryCard(doc, '다이어프램', String((model.diaphragms || []).length), diaphragmValidation.ok ? '배정 검증 통과' : `${diaphragmValidation.issues.length}개 오류`));
   root.appendChild(cards);
   const history = element(doc, 'div', 'ss-p13-inline-actions');
-  const undo = element(doc, 'button', 'ss-p13-secondary', '마지막 실무 편집 Undo');
+  const undo = element(doc, 'button', 'ss-p13-secondary', '마지막 실무 편집 취소');
   undo.type = 'button'; undo.disabled = !ui.editorTransaction; undo.setAttribute('data-testid', 'p13-editor-undo'); undo.addEventListener?.('click', () => api.undoEditorChange());
   history.appendChild(undo); root.appendChild(history);
-  if (ui.editorMessage) root.appendChild(notice(doc, ui.editorMessage.title, ui.editorMessage.text, ui.editorMessage.tone));
-  if (ui.editorPreview) root.appendChild(renderEditorPreview(doc, ui.editorPreview, api));
+  const feedback = element(doc, 'div');
+  feedback.setAttribute('role', 'status');
+  if (ui.editorMessage) feedback.appendChild(notice(doc, ui.editorMessage.title, ui.editorMessage.text, ui.editorMessage.tone));
+  if (ui.editorPreview) feedback.appendChild(renderEditorPreview(doc, ui.editorPreview, api));
+  root.appendChild(feedback);
 
   const objectList = element(doc, 'div', 'ss-p13-inline-actions');
   for (const member of (model.members || []).slice(0, 20)) {
@@ -936,14 +1002,25 @@ function renderPracticalEditors(doc, root, model, api, ui) {
   batch.appendChild(element(doc, 'strong', '', '선택 객체 일괄 편집'));
   batch.appendChild(element(doc, 'p', 'ss-p13-help', '지원 필드만 적용하며 ID·version 변경과 비정상 숫자는 차단합니다.'));
   const batchRow = element(doc, 'div', 'ss-p13-form-grid');
-  const collection = selectControl(doc, 'p13EditorCollection', '컬렉션', [['members', '부재'], ['nodes', '절점']], 'members');
-  const ids = inputControl(doc, 'p13EditorIds', 'text', '객체 ID (쉼표 구분)', (model.members || []).slice(0, 2).map((row) => row.id).join(','));
-  const field = inputControl(doc, 'p13EditorField', 'text', '필드', 'secId');
-  const value = inputControl(doc, 'p13EditorValue', 'text', '새 값', model.members?.[0]?.secId || '');
+  const collection = selectControl(doc, 'p13EditorCollection', '대상 종류', [['members', '부재'], ['nodes', '절점']], ui.editorSelection?.collection === 'nodes' ? 'nodes' : 'members');
+  const ids = inputControl(doc, 'p13EditorIds', 'text', '객체 ID (쉼표 구분)');
+  const field = inputControl(doc, 'p13EditorField', 'text', '변경 필드');
+  const value = inputControl(doc, 'p13EditorValue', 'text', '새 값');
+  function resetSelection(selection, patch) {
+    const rows = model[collection.value] || [];
+    const selected = selection?.length ? selection : rows.slice(0, 2).map((row) => row.id);
+    ids.value = selected.join(',');
+    field.value = Object.keys(patch || {})[0] || (collection.value === 'members' ? 'secId' : 'support');
+    const row = rows.find((item) => String(item.id) === String(selected[0]));
+    const current = patch ? patch[field.value] : row?.[field.value];
+    value.value = typeof current === 'object' ? JSON.stringify(current) : String(current ?? '');
+  }
+  resetSelection(ui.editorSelection?.ids, ui.editorPreview?.kind === 'table-edit' ? ui.editorPreview.value.patch : null);
+  collection.addEventListener?.('change', () => resetSelection());
   const preview = element(doc, 'button', 'ss-p13-primary', '일괄 편집 미리보기');
   preview.type = 'button'; preview.setAttribute('data-testid', 'p13-editor-batch-preview');
   preview.addEventListener?.('click', () => api.previewEditorEdit({ collection: collection.value, ids: ids.value.split(',').map((row) => row.trim()).filter(Boolean), patch: { [field.value.trim()]: parseEditorValue(value.value) } }));
-  [collection, ids, field, value, preview].forEach((node) => batchRow.appendChild(node)); batch.appendChild(batchRow); root.appendChild(batch);
+  [collection, ids, field, value, preview].forEach((node) => batchRow.appendChild(labeledControl(doc, node))); batch.appendChild(batchRow); root.appendChild(batch);
 
   const stories = element(doc, 'section', 'ss-p13-editor');
   stories.appendChild(element(doc, 'strong', '', '층 관리자'));
@@ -953,24 +1030,55 @@ function renderPracticalEditors(doc, root, model, api, ui) {
   storyText.value = (model.stories || []).map((row) => `${row.id},${row.name || row.id},${row.elevation ?? row.z ?? row.level ?? ''}`).join('\n');
   const storyPreview = element(doc, 'button', 'ss-p13-secondary', '층 편집 미리보기');
   storyPreview.type = 'button'; storyPreview.setAttribute('data-testid', 'p13-story-preview'); storyPreview.addEventListener?.('click', () => api.previewStoryEditor(storyText.value));
-  stories.appendChild(storyText); stories.appendChild(storyPreview); root.appendChild(stories);
+  stories.appendChild(labeledControl(doc, storyText)); stories.appendChild(storyPreview); root.appendChild(stories);
 
   const diaphragm = element(doc, 'section', 'ss-p13-editor');
   diaphragm.appendChild(element(doc, 'strong', '', '다이어프램 관리자'));
   const diaphragmRow = element(doc, 'div', 'ss-p13-form-grid');
-  const did = inputControl(doc, 'p13DiaphragmId', 'text', 'ID', 'D1');
-  const master = inputControl(doc, 'p13DiaphragmMaster', 'text', 'Master 절점', model.nodes?.[0]?.id || '');
-  const slaves = inputControl(doc, 'p13DiaphragmSlaves', 'text', 'Slave 절점 (쉼표)', (model.nodes || []).slice(1).map((row) => row.id).join(','));
+  const planes = new Map();
+  for (const node of model.nodes || []) {
+    if (!Number.isFinite(node.z) || node.support) continue;
+    if (!planes.has(node.z)) planes.set(node.z, []);
+    planes.get(node.z).push(node.id);
+  }
+  const plane = [...planes.values()].find((ids) => ids.length > 1) || [];
+  let index = 1;
+  const used = new Set((model.diaphragms || []).map((row) => row.id));
+  while (used.has('D' + index)) index++;
+  const draft = ui.editorPreview?.kind === 'diaphragm' ? ui.editorPreview.value.value : null;
+  const did = inputControl(doc, 'p13DiaphragmId', 'text', '다이어프램 ID', draft?.id || 'D' + index);
+  const master = inputControl(doc, 'p13DiaphragmMaster', 'text', '주 절점', draft?.masterNodeId || plane[0] || '');
+  const slaves = inputControl(doc, 'p13DiaphragmSlaves', 'text', '종속 절점 (쉼표 구분)', (draft?.nodeIds || plane.slice(1)).join(','));
   const diaphragmPreview = element(doc, 'button', 'ss-p13-secondary', '다이어프램 미리보기');
   diaphragmPreview.type = 'button'; diaphragmPreview.setAttribute('data-testid', 'p13-diaphragm-preview');
   diaphragmPreview.addEventListener?.('click', () => api.previewDiaphragmEditor({ id: did.value, masterNodeId: master.value, nodeIds: slaves.value.split(',').map((row) => row.trim()).filter(Boolean) }));
-  [did, master, slaves, diaphragmPreview].forEach((node) => diaphragmRow.appendChild(node)); diaphragm.appendChild(diaphragmRow); root.appendChild(diaphragm);
+  [did, master, slaves, diaphragmPreview].forEach((node) => diaphragmRow.appendChild(labeledControl(doc, node))); diaphragm.appendChild(diaphragmRow); root.appendChild(diaphragm);
+  if (ui.editorPreview) {
+    const discard = () => {
+      api.invalidateEditorPreview();
+      clear(feedback);
+      feedback.appendChild(notice(doc, '입력 변경', '새 값을 미리 보고 적용하세요.', 'neutral'));
+    };
+    for (const input of [collection, ids, field, value, storyText, did, master, slaves]) {
+      input.addEventListener?.(input === collection ? 'change' : 'input', discard, { once: true });
+    }
+  }
+}
+
+function labeledControl(doc, control) {
+  const caption = control.getAttribute?.('aria-label');
+  if (!caption || control.type === 'button') return control;
+  const wrap = element(doc, 'label', 'ss-p13-field', caption);
+  wrap.appendChild(control);
+  return wrap;
 }
 
 function renderEditorPreview(doc, holder, api) {
   const preview = holder.value || {};
   const node = element(doc, 'section', 'ss-p13-repair-preview'); node.setAttribute('data-testid', 'p13-editor-preview');
-  node.appendChild(element(doc, 'strong', '', `${holder.kind} · ${preview.status || 'blocked'} · ${preview.changes?.length || 0}개 변경`));
+  const description = { 'table-edit': '일괄 편집', stories: '층 편집', diaphragm: '다이어프램 배정' }[holder.kind];
+  node.appendChild(element(doc, 'strong', '', `${description} · ${preview.status === 'ready' ? '적용 가능' : '차단'} · ${preview.changes?.length || 0}개 변경`));
+  if (preview.patch) node.appendChild(element(doc, 'p', 'ss-p13-help', `${preview.selection.ids.join(', ')} → ${JSON.stringify(preview.patch)}`));
   if (preview.errors?.length) node.appendChild(element(doc, 'code', 'ss-p13-preview-error', preview.errors.map((row) => row.code).join(' · ')));
   const actions = element(doc, 'div', 'ss-p13-preview-actions');
   const apply = element(doc, 'button', 'ss-p13-primary', '검토한 편집 적용'); apply.type = 'button'; apply.disabled = preview.status !== 'ready'; apply.setAttribute('data-testid', 'p13-editor-apply'); apply.addEventListener?.('click', () => api.applyEditorPreview());
@@ -1088,7 +1196,7 @@ function renderKdsProcedures(doc, root, model, api, ui) {
     formulaVersion: formulaVersion.value, reviewer: reviewer.value, approvedAt: approvedAt.value, reviewStatus: sourceReview.value,
     branchCoverageApproved: branchCoverage.value === 'true', clauseMap: { 'wind-story-transfer': windClause.value, 'seismic-story-distribution': seismicClause.value, 'snow-project-input': snowClause.value },
   }));
-  [sourceId, code, edition, effectiveDate, locator, sourceHash, fixtureHash, formulaVersion, reviewer, approvedAt, windClause, seismicClause, snowClause, sourceReview, branchCoverage, saveSource].forEach((node) => grid.appendChild(node));
+  [sourceId, code, edition, effectiveDate, locator, sourceHash, fixtureHash, formulaVersion, reviewer, approvedAt, windClause, seismicClause, snowClause, sourceReview, branchCoverage, saveSource].forEach((node) => grid.appendChild(labeledControl(doc, node)));
   form.appendChild(grid); root.appendChild(form);
 
   const procedures = element(doc, 'section', 'ss-p13-editor');
@@ -1100,7 +1208,7 @@ function renderKdsProcedures(doc, root, model, api, ui) {
   const wind = element(doc, 'button', 'ss-p13-secondary', '풍 층전달 검토'); wind.type = 'button'; wind.addEventListener?.('click', () => api.runKdsProcedure('wind-story-transfer', { pressure: Number(pressure.value), direction: 'x', units: { pressure: 'project-force/area' } }));
   const seismic = element(doc, 'button', 'ss-p13-secondary', '지진 층분포 검토'); seismic.type = 'button'; seismic.addEventListener?.('click', () => api.runKdsProcedure('seismic-story-distribution', { baseShear: Number(baseShear.value), units: { baseShear: 'project-force' } }));
   const snow = element(doc, 'button', 'ss-p13-secondary', '적설 프로젝트값 검토'); snow.type = 'button'; snow.addEventListener?.('click', () => api.runKdsProcedure('snow-project-input', { pressure: Number(pressure.value), area: Number(area.value), units: { pressure: 'project-force/area', area: 'project-area' } }));
-  [pressure, area, baseShear, wind, seismic, snow].forEach((node) => params.appendChild(node)); procedures.appendChild(params); root.appendChild(procedures);
+  [pressure, area, baseShear, wind, seismic, snow].forEach((node) => params.appendChild(labeledControl(doc, node))); procedures.appendChild(params); root.appendChild(procedures);
 
   if (ui.kdsProcedure) {
     const procedure = ui.kdsProcedure;
@@ -1119,10 +1227,16 @@ function renderKdsProcedures(doc, root, model, api, ui) {
   }
 }
 
-function renderAnalysis(doc, root, _model, analysisCase, _bridge, runState) {
-  root.appendChild(sectionTitle(doc, '탄성해석 실행', '선택 케이스와 불변 실행기록을 기준으로 상태를 판정합니다.'));
+function renderAnalysis(doc, root, _model, analysisCase, bridge, runState, api) {
+  root.appendChild(sectionTitle(doc, '탄성해석 실행', '설계 검토에는 하중 조합을 지정한 정적 케이스를 사용하세요.'));
+  if (bridge.designInputPanel?.openStaticCase) {
+    const button = element(doc, 'button', 'ss-p13-secondary', '정적 케이스 만들기');
+    button.type = 'button';
+    button.addEventListener?.('click', () => api.createStaticCase());
+    root.appendChild(button);
+  }
   if (!analysisCase) {
-    root.appendChild(notice(doc, '해석 케이스 없음', '왼쪽 트리에서 케이스를 만들거나 일반구조설계 리본을 사용하세요.', 'warning'));
+    root.appendChild(notice(doc, '해석 케이스 없음', '설계 입력에서 정적 케이스를 만들거나 전체 탄성해석을 실행해 기본 케이스를 준비하세요.', 'warning'));
     return;
   }
   const cards = element(doc, 'div', 'ss-p13-card-grid');
@@ -1135,10 +1249,16 @@ function renderAnalysis(doc, root, _model, analysisCase, _bridge, runState) {
 }
 
 function renderResults(doc, root, _model, analysisCase, bridge, runState, api, ui = {}) {
-  root.appendChild(sectionTitle(doc, 'Elastic Results Dashboard', '동일 Run ID와 immutable result hash를 표·3D·API·보고서에서 공유합니다.'));
+  root.appendChild(sectionTitle(doc, '탄성해석 결과', '표·3D·API·보고서에서 같은 실행 ID와 결과 해시를 사용합니다.'));
   const dashboard = currentResultsDashboard(bridge, analysisCase, runState, null);
   if (!dashboard) {
-    root.appendChild(notice(doc, '표시할 결과 없음', '선택한 탄성해석 케이스를 실행하세요. Stale 또는 실패 결과를 정상 0으로 표시하지 않습니다.', 'warning'));
+    root.appendChild(notice(doc, '표시할 결과 없음', analysisCase ? '선택한 케이스를 실행하세요. 이전 결과와 실패한 결과는 구분해 표시합니다.' : '탄성해석 탭에서 먼저 해석 케이스를 준비하세요.', 'warning'));
+    if (!analysisCase) {
+      const button = element(doc, 'button', 'ss-p13-secondary', '탄성해석으로 이동');
+      button.type = 'button';
+      button.addEventListener?.('click', () => api.setWorkspace('analysis'));
+      root.appendChild(button);
+    }
     return;
   }
   const cards = element(doc, 'div', 'ss-p13-card-grid');
@@ -1160,7 +1280,7 @@ function renderResults(doc, root, _model, analysisCase, bridge, runState, api, u
 }
 
 function renderReport(doc, root, model, analysisCase, bridge, runState, api, ui = {}) {
-  root.appendChild(sectionTitle(doc, '검토·보고서 Hub', 'Immutable package, Revision Diff, 제한 MGT, Experimental Shell과 Release Gate를 분리 관리합니다.'));
+  root.appendChild(sectionTitle(doc, '검토·보고서', '검토 패키지와 변경 내역, 가져오기, 시험 기능, 배포 조건을 확인합니다.'));
   const tabs = element(doc, 'div', 'ss-p13-load-tabs');
   for (const [id, label] of [['package', '검토 패키지'], ['revision', 'Revision Diff'], ['mgt', 'MGT Import'], ['shell', 'Shell Lab'], ['release', 'Release Gate']]) {
     const button = element(doc, 'button', `ss-p13-load-tab${ui.reviewTab === id ? ' active' : ''}`, label);
@@ -1242,7 +1362,7 @@ function renderReleaseGate(doc, root, snapshot) {
 
 function renderInspector(doc, root, model, analysisCase, bridge, runState, modelCheckUi = {}) {
   clear(root);
-  root.appendChild(sectionTitle(doc, 'Inspector', '선택 객체와 실행 출처'));
+  root.appendChild(sectionTitle(doc, '상세 정보', '선택 객체와 실행 출처'));
   const selectedIssue = modelCheckUi.modelCheck?.issues?.find((item) => item.issueId === modelCheckUi.selectedIssueId) || null;
   if (selectedIssue) {
     root.appendChild(detail(doc, 'Issue ID', selectedIssue.issueId));
@@ -1289,14 +1409,22 @@ function renderInspector(doc, root, model, analysisCase, bridge, runState, model
 }
 
 function renderDrawer(doc, root, bridge, cases, runState) {
+  const expanded = root.querySelector?.('details')?.open === true;
   clear(root);
-  const heading = element(doc, 'div', 'ss-p13-drawer-heading');
-  heading.appendChild(element(doc, 'strong', '', 'Analysis Drawer'));
-  heading.appendChild(element(doc, 'span', '', `전체 ${cases.length} · Current ${cases.filter((item) => deriveRunState(bridge, bridge.getCurrentModel?.() || {}, item, false).current).length}`));
-  root.appendChild(heading);
-  const rows = element(doc, 'div', 'ss-p13-run-list');
+  const details = element(doc, 'details');
+  details.open = expanded;
+  const heading = element(doc, 'summary', 'ss-p13-drawer-heading');
+  heading.appendChild(element(doc, 'strong', '', '실행 기록'));
   const store = bridge.getAnalysisRunStore?.() || { attempts: {} };
-  const attempts = Object.values(store.attempts || {}).flat().slice(-8).reverse();
+  const model = bridge.getCurrentModel?.() || {};
+  const context = { store, modelHash: phase7ModelHash(model), countOnly: true };
+  const currentCount = cases.filter((item) => deriveRunState(bridge, model, item, false, context).current).length;
+  heading.appendChild(element(doc, 'span', '', `케이스 ${cases.length} · 현재 모델 일치 ${currentCount}`));
+  details.appendChild(heading);
+  root.appendChild(details);
+  const rows = element(doc, 'div', 'ss-p13-run-list');
+  const attempts = Object.values(store.attempts || {}).flat()
+    .sort((a, b) => String(b.finishedAt || '').localeCompare(String(a.finishedAt || ''))).slice(0, 8);
   if (!attempts.length) rows.appendChild(element(doc, 'span', 'ss-p13-empty', '아직 실행기록이 없습니다.'));
   for (const record of attempts) {
     const row = element(doc, 'div', 'ss-p13-run-row');
@@ -1306,7 +1434,7 @@ function renderDrawer(doc, root, bridge, cases, runState) {
     row.appendChild(element(doc, 'small', '', record.finishedAt || record.id));
     rows.appendChild(row);
   }
-  root.appendChild(rows);
+  details.appendChild(rows);
   root.setAttribute('data-current-run-id', runState.runId || '');
 }
 
@@ -1520,14 +1648,15 @@ function parseShellLabText(text) {
 function currentPhase13DashboardRun(bridge, analysisCase) {
   if (!analysisCase) return null;
   const result = bridge.getAnalysisCaseResult?.(analysisCase.id) || null;
-  if (!result) return null;
+  if (!result || result.ok === false || result.status === 'failed') return null;
   const record = bridge.getAnalysisRunRecord?.({ caseId: analysisCase.id }) || null;
+  if (record?.id && result.runRecordId && record.id !== result.runRecordId) return null;
   return {
     id: result.runId || result.runRecordId || record?.id || `${analysisCase.id}:current`,
     caseId: analysisCase.id,
     status: 'completed',
     qualification: result.qualification || record?.qualification || 'candidate',
-    designTransferAllowed: result.designTransferAllowed === true || record?.designTransferAllowed === true,
+    designTransferAllowed: record?.designTransferAllowed === true && analysisRunCanTransferToDesign(record),
     integrityHash: record?.recordHash || record?.integrityHash || stableHash({ analysisCase, result }).slice(0, 24),
     result: result.payload || result,
   };
@@ -1664,18 +1793,28 @@ function phase13ProjectId(model) {
   return String(model?.meta?.id || model?.meta?.projectId || model?.id || 'LOCAL-PROJECT');
 }
 
-function deriveRunState(bridge, model, analysisCase, busy) {
+function deriveRunState(bridge, model, analysisCase, busy, options = {}) {
   if (busy) return { execution: 'running', current: false, stale: false, runId: null, qualification: 'pending', designTransferAllowed: false, staleReasons: [] };
   if (!analysisCase) return { execution: 'not-run', current: false, stale: false, runId: null, qualification: null, designTransferAllowed: false, staleReasons: [] };
-  const latest = bridge.getAnalysisRunRecord?.({ caseId: analysisCase.id, latestAttempt: true }) || null;
-  const successful = bridge.getAnalysisRunRecord?.({ caseId: analysisCase.id }) || null;
+  const latest = options.store?.attempts?.[analysisCase.id]?.at(-1)
+    || bridge.getAnalysisRunRecord?.({ caseId: analysisCase.id, latestAttempt: true }) || null;
+  const successful = options.store?.lastSuccessful?.[analysisCase.id]
+    || bridge.getAnalysisRunRecord?.({ caseId: analysisCase.id }) || null;
+  if (options.runError || latest?.runStatus === 'failed' || analysisCase.status === 'failed') {
+    return { execution: 'failed', current: false, stale: !!successful, runId: latest?.id || null,
+      qualification: latest?.qualification || null, designTransferAllowed: false,
+      staleReasons: [options.runError || latest?.failure?.code || '최근 해석 실패'] };
+  }
   if (!successful) {
     const execution = latest?.runStatus === 'failed' ? 'failed' : analysisCase.status === 'running' ? 'running' : 'not-run';
     return { execution, current: false, stale: false, runId: latest?.id || null, qualification: latest?.qualification || null, designTransferAllowed: false, staleReasons: latest?.failure?.code ? [latest.failure.code] : [] };
   }
   const staleReasons = [];
-  if (successful.modelHash !== phase7ModelHash(model)) staleReasons.push('모델이 실행 이후 변경됨');
+  if (successful.modelHash !== (options.modelHash ?? phase7ModelHash(model))) staleReasons.push('모델이 실행 이후 변경됨');
   if (analysisCase.status === 'stale') staleReasons.push('케이스가 재해석 필요 상태임');
+  if (analysisCase.kind === 'static' && requiresElasticReanalysis(model, successful.result?.payload || successful.result)) {
+    staleReasons.push('구속반력 복원을 포함한 재해석이 필요합니다.');
+  }
   const stale = staleReasons.length > 0;
   return {
     execution: stale ? 'stale' : 'current',
@@ -1683,7 +1822,7 @@ function deriveRunState(bridge, model, analysisCase, busy) {
     stale,
     runId: successful.id,
     qualification: successful.qualification,
-    designTransferAllowed: !stale && successful.designTransferAllowed === true,
+    designTransferAllowed: !options.countOnly && !stale && successful.designTransferAllowed === true && analysisRunCanTransferToDesign(successful),
     staleReasons,
   };
 }
@@ -1815,26 +1954,63 @@ function injectStyle(doc) {
 .ss-p13-table{border:1px solid #dbe4eb;border-radius:9px;overflow:hidden;background:#fff}.ss-p13-table-row{display:grid;grid-template-columns:1fr 2fr 1fr;border-top:1px solid #edf1f4}.ss-p13-table-row:first-child{border-top:0}.ss-p13-table-row>*{padding:9px 12px;font-size:12px}.ss-p13-table-row.is-header{background:#eaf0f5;color:#29465e}
 .ss-p13-detail{padding:9px 0;border-bottom:1px solid #e9eef2}.ss-p13-detail span{display:block;color:#6e8192;font-size:10px;margin-bottom:4px}.ss-p13-detail code{font-family:ui-monospace,Consolas,monospace;font-size:11px;overflow-wrap:anywhere;color:#1d405d}.ss-p13-empty{font-size:12px;color:#758594}
 .ss-p13-drawer{min-width:0;background:#172d42;color:#dfeaf3;border-top:1px solid #0d2032;padding:12px 16px;overflow:auto}.ss-p13-drawer-heading{display:flex;justify-content:space-between;margin-bottom:9px}.ss-p13-drawer-heading span{font-size:11px;color:#a9bdce}.ss-p13-run-list{display:flex;flex-direction:column;gap:4px}.ss-p13-run-row{display:grid;grid-template-columns:140px 80px 110px minmax(0,1fr);gap:8px;align-items:center;background:rgba(255,255,255,.06);border-radius:5px;padding:6px 9px;font-size:11px}.ss-p13-run-row small{color:#9fb5c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:1180px){.ss-p13-header{grid-template-columns:1fr auto}.ss-p13-title{display:none}.ss-p13-nav{justify-content:flex-start;overflow:auto}.ss-p13-body{grid-template-columns:220px minmax(0,1fr)}.ss-p13-inspector{display:none}.ss-p13-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-p13-issue-toolbar{grid-template-columns:140px minmax(160px,1fr) auto}.ss-p13-issue-toolbar>*:nth-child(n+4){grid-row:2}.ss-p13-issue{grid-template-columns:1fr}.ss-p13-issue-actions{justify-content:flex-start;flex-wrap:wrap}.ss-p13-form-grid{grid-template-columns:repeat(2,minmax(140px,1fr))}}
-@media(max-width:760px){.ss-p13-workspace{grid-template-rows:auto minmax(0,1fr) 150px}.ss-p13-header{grid-template-columns:1fr;padding:8px}.ss-p13-actions{justify-content:flex-start;overflow:auto}.ss-p13-body{grid-template-columns:1fr}.ss-p13-tree{display:none}.ss-p13-center{padding:14px}.ss-p13-card-grid,.ss-p13-card-grid.compact{grid-template-columns:1fr}.ss-p13-run-row{grid-template-columns:90px 60px 80px minmax(0,1fr)}.ss-p13-issue-toolbar{grid-template-columns:1fr}.ss-p13-issue-toolbar>*{grid-row:auto!important}.ss-p13-issue-main{grid-template-columns:1fr}.ss-p13-repair-summary{grid-template-columns:1fr}.ss-p13-data-row{min-width:620px}.ss-p13-table{overflow:auto}.ss-p13-form-grid{grid-template-columns:1fr}}
-/* Reserve model space; the canvas resize event recenters its projection. */
-@media(min-width:1000px){body.ss-p13-workspace-open #main{margin-right:min(calc(55vw + 16px),1116px)}}
-/* Keep the model and main mode tabs accessible beside the workbench. */
-.ss-p13-header{grid-template-columns:1fr;min-height:0;gap:8px;padding:10px}.ss-p13-title{display:flex}.ss-p13-nav{min-width:0;justify-content:flex-start;flex-wrap:wrap}.ss-p13-actions{justify-content:flex-start;flex-wrap:wrap}.ss-p13-body{grid-template-columns:170px minmax(0,1fr)}.ss-p13-inspector{display:block;grid-column:1/-1;border-top:1px solid #dbe4eb}.ss-p13-body{overflow:auto}.ss-p13-center,.ss-p13-tree{overflow:visible}.ss-p13-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:760px){.ss-p13-workspace{left:8px;width:auto;top:96px}.ss-p13-body{grid-template-columns:1fr}.ss-p13-card-grid{grid-template-columns:1fr}.ss-p13-actions button{padding:0 8px;font-size:12px}}
-@media screen and (min-width:600px) and (max-width:1024px),
-       screen and (min-width:600px) and (max-width:1400px) and (pointer:coarse){
-  body.ss-p13-workspace-open #main{margin-right:0;}
-  body.ss-p13-workspace-open #subbar{display:none;}
-  .ss-p13-workspace{left:8px;right:8px;width:auto;grid-template-rows:auto minmax(0,1fr) clamp(60px,9dvh,90px);}
-  .ss-p13-header{grid-template-columns:minmax(0,1fr);padding:8px 12px;gap:5px;}
-  .ss-p13-nav,.ss-p13-actions{flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:thin;}
-  .ss-p13-nav > *,.ss-p13-actions > *{flex:none;}
-  .ss-p13-body{grid-template-columns:clamp(140px,21vw,210px) minmax(0,1fr);}
-  .ss-p13-tree{display:block;padding:10px;}
-  .ss-p13-center{padding:12px;}
-  .ss-p13-card-grid,.ss-p13-card-grid.compact{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));}
-  .ss-p13-table{max-width:100%;overflow-x:auto;}
+.ss-p13-workspace{box-sizing:border-box;grid-template-rows:auto minmax(0,1fr) auto;container-type:inline-size}
+.ss-p13-workspace.is-overlay{z-index:11020}
+.ss-p13-header{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"title actions close" "nav nav nav";min-height:0;gap:6px;padding:8px 10px}
+.ss-p13-title{grid-area:title;min-width:0;flex-direction:row;align-items:center;gap:8px}
+.ss-p13-title strong{font-size:15px;white-space:nowrap}
+.ss-p13-nav{grid-area:nav;justify-content:flex-start;overflow-x:auto;scrollbar-width:thin}
+.ss-p13-nav-button{height:32px;flex:1 0 auto}
+.ss-p13-actions{grid-area:actions;gap:6px;min-width:0}
+.ss-p13-actions button,#ssPhase13WorkspaceClose{height:32px;flex:none;white-space:nowrap;font-size:12px;padding:0 9px}
+#ssPhase13WorkspaceClose{grid-area:close;border-radius:7px;font-weight:700}
+.ss-p13-case-picker{display:none;min-width:0;width:100%;height:32px;padding:0 6px;border:1px solid #91acbf;border-radius:6px;background:#fff;color:#17364d}
+.ss-p13-body{overflow:auto;overflow-wrap:anywhere;grid-template-columns:clamp(145px,22cqi,210px) minmax(0,1fr)}
+.ss-p13-center,.ss-p13-tree{overflow:visible;padding:13px}
+.ss-p13-inspector{grid-column:1/-1;border-top:1px solid #dbe4eb}
+.ss-p13-tree{padding:12px 10px}
+.ss-p13-card-grid,.ss-p13-card-grid.compact{gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
+.ss-p13-card,.ss-p13-card>*{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.ss-p13-table{max-width:100%;overflow-x:auto}
+.ss-p13-form-grid{margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}
+.ss-p13-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:12px;color:#36536b}
+.ss-p13-field :is(input,select){min-width:0;width:100%}
+.ss-p13-issue-toolbar{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+.ss-p13-issue{grid-template-columns:minmax(0,1fr)}
+.ss-p13-issue-actions,.ss-p13-preview-actions{justify-content:flex-start;flex-wrap:wrap}
+.ss-p13-drawer{padding:0 12px;max-height:min(28dvh,220px)}
+.ss-p13-drawer-heading{display:list-item;cursor:pointer;padding:9px 0;margin:0;font-size:12px}
+.ss-p13-drawer-heading span{float:right}
+.ss-p13-run-list{padding-bottom:9px;overflow-wrap:anywhere}
+.ss-p13-run-row{grid-template-columns:1fr .75fr 1fr 1.5fr}
+@container(max-width:625px){
+  .ss-p13-header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title close" "nav nav" "actions actions";padding:7px;gap:5px}
+  .ss-p13-actions{justify-content:flex-start;overflow-x:auto;scrollbar-width:thin}
+  .ss-p13-actions button,.ss-p13-nav-button{padding:0 8px;font-size:12px}
+  .ss-p13-issue-main,.ss-p13-repair-summary{grid-template-columns:minmax(0,1fr)}
+}
+@container(max-width:540px){
+  .ss-p13-body{grid-template-columns:minmax(0,1fr)}
+  .ss-p13-tree{display:none}
+  .ss-p13-case-picker:not([hidden]){display:block}
+  .ss-p13-center{padding:11px}
+  .ss-p13-nav-button{padding:0 4px}
+  .ss-p13-long{display:none}
+  .ss-p13-actions button{padding:0 7px}
+  .ss-p13-status{padding:0 7px}
+  .ss-p13-run-row{grid-template-columns:1fr 1fr}
+  .ss-p13-card-grid,.ss-p13-card-grid.compact{grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr))}
+}
+@container(max-width:355px){
+  .ss-p13-nav,.ss-p13-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ss-p13-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ss-p13-status{justify-content:center}
+}
+@media(min-width:1025px){body.ss-p13-workspace-open #main{margin-right:min(calc(55vw + 16px),1116px)}}
+@media(max-width:1024px),screen and (max-width:1400px) and (pointer:coarse){
+  body.ss-p13-workspace-open #main{margin-right:0}
+  body.ss-p13-workspace-open #subbar{display:none}
+  .ss-p13-workspace{left:8px;right:8px;width:auto}
 }
 `;
   (doc.head || doc.documentElement || doc.body)?.appendChild?.(style);

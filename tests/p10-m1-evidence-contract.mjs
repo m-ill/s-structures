@@ -8,10 +8,12 @@ import {
   parseXvalReferenceArtifact,
   runPathologicalModelBattery,
   runXvalSuite,
+  xvalScalarRelativeError,
   xv01HandCalculation,
   xv02HandCalculation,
 } from '../verification/index.js';
 import { stableHash } from '../src/core/stableHash.js';
+import { assertM1RuntimeParity, verifiedM1CrossValidation } from '../verification/runners/p10M1RuntimeParity.mjs';
 
 const evidenceRoot = path.resolve('verification', 'evidence', 'validation', 'phase10');
 const xvalRoot = path.join(evidenceRoot, 'xv');
@@ -31,7 +33,7 @@ for (const [index, definition] of cases.entries()) {
 }
 
 const committedCrossValidation = await readJson('p10-m1-cross-validation.json');
-const liveCrossValidation = runXvalSuite({ cases, artifacts: liveArtifacts });
+const liveCrossValidation = verifiedM1CrossValidation(runXvalSuite({ cases, artifacts: liveArtifacts }));
 assert.deepEqual(committedCrossValidation, liveCrossValidation, 'cross-validation aggregate evidence is stale');
 assert.equal(committedCrossValidation.status, 'OK');
 assert.equal(committedCrossValidation.milestoneGate.ok, true);
@@ -43,6 +45,32 @@ assert.deepEqual(committedCrossValidation.releaseQualification.missingGreenCaseI
 assert.deepEqual(committedCrossValidation.releaseQualification.pendingCaseIds, [
   'XV-03', 'XV-04', 'XV-05', 'XV-06', 'XV-07', 'XV-08',
 ]);
+
+// Recompute the aggregate hash so each negative case exercises the intended
+// comparison even if the changed value still meets its engineering tolerance.
+function changedRecord(metric, change) {
+  const { artifactHash, ...core } = structuredClone(liveCrossValidation);
+  const record = core.cases.find(entry => entry.caseId === 'XV-02').records.find(row => row.metric === metric);
+  change(record);
+  return { ...core, artifactHash: stableHash(core).slice(0, 24) };
+}
+function driftBy(relative) {
+  return row => {
+    row.computed *= 1 + relative;
+    row.relError = xvalScalarRelativeError(row.computed, row.reference, row.details.scale);
+    assert.ok(row.relError < row.tolerance);
+  };
+}
+assert.throws(() => assertM1RuntimeParity({ ...liveCrossValidation, artifactHash: '' }, liveCrossValidation),
+  /Invalid M1 report hash/);
+assert.throws(() => assertM1RuntimeParity(changedRecord('modal.period1', row => { row.relError = 0; }), liveCrossValidation),
+  /modal\.period1 error/);
+assert.throws(() => assertM1RuntimeParity(changedRecord('modal.massRatioX3', driftBy(1e-10)), liveCrossValidation),
+  /diverge for modal\.massRatioX3/);
+assert.throws(() => assertM1RuntimeParity(changedRecord('static.baseReactionX', driftBy(Number.EPSILON)), liveCrossValidation),
+  /M1 production and canonical evidence differ/);
+assert.throws(() => assertM1RuntimeParity(changedRecord('modal.period2', row => { row.tolerance *= 2; }), liveCrossValidation),
+  /M1 production and canonical evidence differ/);
 
 const committedBattery = await readJson('p10-m1-pathological-battery.json');
 const liveBattery = runPathologicalModelBattery();

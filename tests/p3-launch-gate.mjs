@@ -17,12 +17,16 @@ import {
   PERFORMANCE_BUDGETS,
 } from '../src/index.js';
 import { createIndexAgentApi } from '../src/ui/indexBridge.js';
+import { availableAgentActions } from '../src/ui/indexAgentActionCatalog.js';
 
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
 const agentContract = JSON.parse(readFileSync('docs/user-manual/agent-contract.json', 'utf8'));
 const launchManual = readFileSync('docs/user-manual/PHASE3_LAUNCH_MANUAL.md', 'utf8');
 const completionAudit = readFileSync('docs/archive/phase3/P3_COMPLETION_AUDIT_2026-07-02.md', 'utf8');
-const manifest = buildAgentManifest();
+// agent-contract.json documents the connected browser, including actions
+// that a host-independent manifest cannot claim are installed.
+const manifest = buildAgentManifest({ availableActions: availableAgentActions() });
+assert.ok(buildAgentManifest().readApis.every(name => manifest.readApis.includes(name)));
 const practiceValidationReview = buildPhase3PracticeValidationReview();
 const ownerSignoffReview = buildPhase3OwnerSignoffReview();
 const evidenceRegister = buildPhase3EvidenceRegister();

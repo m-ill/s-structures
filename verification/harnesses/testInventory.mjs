@@ -16,6 +16,7 @@ export async function collectTestInventory() {
       if (/^test:m\d+$/.test(name)) directTestFiles(script).forEach((file) => covered.add(file));
     }
   }
+  addDynamicCoverage(covered, files, defaultScript, 'tools/elastic/run-tests.mjs', /^elastic-.+\.mjs$/);
   addDynamicCoverage(covered, files, defaultScript, 'tools/run-phase7-tests.mjs', /^p7-m\d+-.+\.mjs$/i);
   addDynamicCoverage(covered, files, defaultScript, 'tools/run-phase8-tests.mjs', /^p8-m\d+-.+\.mjs$/i);
   addDynamicCoverage(covered, files, defaultScript, 'tools/run-phase9-tests.mjs', /^p9-m\d+-.+\.mjs$/i);

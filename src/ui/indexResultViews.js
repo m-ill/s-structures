@@ -1,3 +1,4 @@
+import { linearThaResponsePoint } from '../core/linearThaResponse.js';
 import { selectStaticResult, resultCanDisplay } from './resultSelectionProjection.js';
 import { buildIndexResultVisuals } from './indexResultVisuals.js';
 
@@ -32,6 +33,15 @@ export function buildAnalysisCaseResultView(model = {}, result = null, options =
   else if (result.kind === 'buckling') view = bucklingResultView(model, result, selectedIndex);
   else if (result.kind === 'pushover') view = pushoverResultView(model, result, selectedIndex);
   else if (result.kind === 'static') view = staticResultView(model, result, selection);
+  else if (result.kind === 'linearTha') {
+    const point = linearThaResponsePoint(result.payload,model);
+    if (!point) return buildAnalysisCaseResultView(model,null,options);
+    const sliderMax=result.payload.rows.length-1;
+    const index=Math.min(selectedIndex,sliderMax);
+    const {time,response}=result.payload.rows[index];
+    view=baseView(result,{selectedIndex:index,sliderMax,
+      overlayData:{visualKind:'지반 대비 상대응답',point:{...point},time,response:{...response}}});
+  }
   else view = genericResultView(result, selectedIndex);
   return { ...view, selection };
 }
@@ -87,6 +97,11 @@ function modalResultView(model, result, selectedIndex) {
 function bucklingResultView(model, result, selectedIndex) {
   const payload = result.payload || {};
   const modes = payload.modes || [];
+  const comparison=payload.preloadBasis==='explicit-reference-forces' && payload.comparisonOnly && payload.designBlocked;
+  if ((!comparison && payload.preloadBasis!=='current-model-first-order') || payload.status!=='available'
+    || !modes.length || !Number.isFinite(payload.criticalLoadFactor)) {
+    return buildAnalysisCaseResultView(model,null);
+  }
   const index = Math.max(0, Math.min(Math.max(0, modes.length - 1), selectedIndex));
   const mode = modes[index] || payload.primaryMode || null;
   return baseView(result, {
@@ -95,6 +110,7 @@ function bucklingResultView(model, result, selectedIndex) {
     overlayState: { showUtilization: true },
     overlayData: {
       visualKind: 'buckling-trace',
+      comparisonOnly:!!comparison,
       criticalLoadFactor: mode?.loadFactor ?? payload.criticalLoadFactor ?? null,
       mode: mode?.mode ?? index + 1,
       fullModeShape: mode?.fullModeShape || payload.fullModeShape || null,

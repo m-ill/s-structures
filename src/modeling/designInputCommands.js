@@ -5,6 +5,7 @@ import { previewMassSourceChangeSet, applyMassSourceChangeSet } from '../loads/m
 import { previewLoadCombinationChangeSet, applyLoadCombinationChangeSet } from '../loads/loadCombinationChangeSet.js';
 import { KDS_41_12_00_2022_RULE_PACK } from '../core/kdsLoadCombinations.js';
 import { createAnalysisCase } from '../core/analysisCase.js';
+import { normalizeNodeMass6Dof } from '../core/massSchema.js';
 import { resolveMaterialRecord, resolveSectionRecord } from '../materials/registry.js';
 import { applyModelChangeSet } from './transaction.js';
 import { PRACTICAL_DESIGN_TYPES } from './practicalInputContract.js';
@@ -59,6 +60,22 @@ function refs(model,factors) {
 
 // Inputs are deliberately narrower than the legacy permissive normalizers.
 // Unsupported fields never disappear into a successful response.
+export function existingNodalMassSummary(model) {
+  let count = 0;
+  const totals = [0, 0, 0, 0, 0, 0];
+  for (const node of model.nodes || []) {
+    if (node.mass == null) continue;
+    const values = Array.isArray(node.mass) ? Array.from(node.mass) : [node.mass];
+    if (!values.every(v => Number.isFinite(v) && v >= 0)) fail('NODE_MASS_COMPONENT_INVALID', { nodeId: node.id });
+    const mass = normalizeNodeMass6Dof(node.mass, { label: node.id + '.mass' });
+    if (mass.some(v => v > 0)) ++count;
+    mass.forEach((v,i) => { totals[i] += v; });
+  }
+  if (!totals.every(Number.isFinite)) fail('NODE_MASS_COMPONENT_INVALID');
+  if (!totals.slice(0,3).some(v => v > 0)) fail('TRANSLATIONAL_MASS_REQUIRED');
+  return { count, totals };
+}
+
 export function stageDesignInputCommand(model,c,context,warnings) {
   one(c.type,DESIGN_INPUT_TYPES);
   if(PRACTICAL_DESIGN_TYPES.includes(c.type)){stagePracticalDesignInput(model,c,warnings);return;}
@@ -87,12 +104,25 @@ export function stageDesignInputCommand(model,c,context,warnings) {
     object(c,['type','nodeIds','mass','unit']);one(c.unit,['kN.s2/m']);list(c.mass,3);if(c.mass.length!==3) fail('TRANSLATIONAL_MASS_REQUIRED');c.mass.forEach(v=>num(v));
     for(const row of ids(model,'nodes',c.nodeIds)) row.mass=[...c.mass,...(Array.isArray(row.mass)&&row.mass.length===6?row.mass.slice(3):[])];
   } else if(c.type==='mass-source') {
-    object(c,['type','id','entries','includeNodeMass','includeMemberMass','includeSelfWeight','gravity','activate']);text(c.id);list(c.entries);
+    object(c,['type','id','entries','includeNodeMass','includeMemberMass','includeSelfWeight','gravity','activate']);text(c.id);
+    const nodeOnly = Array.isArray(c.entries) && !c.entries.length && c.includeNodeMass === true &&
+      c.includeMemberMass === false && c.includeSelfWeight === false && c.activate === false;
+    if (nodeOnly) {
+      existingNodalMassSummary(model);
+      if ((model.massSources || []).some(row => row.id === c.id)) fail('DUPLICATE_ID');
+    } else list(c.entries);
     const seen=new Set();for(const entry of c.entries) {object(entry,['case','factor']);target(model,'loadCases',entry.case);num(entry.factor,0,100);if(seen.has(entry.case)) fail('DUPLICATE_ID');seen.add(entry.case);}
     for(const key of ['includeNodeMass','includeMemberMass','includeSelfWeight','activate']) if(own(c,key)&&typeof c[key]!=='boolean') fail('BOOLEAN_REQUIRED');
     if(own(c,'gravity')) positive(c.gravity,100);
     const {type,activate,...input}=c;
-    const p=previewMassSourceChangeSet(model,{...input,origin:'template',sourceId:'p19-design-input'},{activate:activate!==false});previewOK(p,warnings);applyMassSourceChangeSet(model,p);
+    const previousSettings = model.analysisSettings;
+    const p=previewMassSourceChangeSet(model,{...input,origin:'template',sourceId:'p19-design-input',
+      ...(nodeOnly && {name:'기존 절점 질량'})},{activate:activate!==false});previewOK(p,warnings);applyMassSourceChangeSet(model,p);
+    if (nodeOnly) {
+      if (previousSettings === undefined) delete model.analysisSettings;
+      else model.analysisSettings = previousSettings;
+      return;
+    }
     for(const row of model.analysisCases||[]) if(row.settings?.massSource?.id===c.id) row.settings.massSource=structuredClone(target(model,'massSources',c.id));
   } else if(c.type==='load-case') {
     object(c,['type','mode','id','name','loadType']);text(c.id);text(c.name);one(c.loadType,['dead','live','roofLive','wind','seismic','snow','rain','temperature','other']);

@@ -7,12 +7,30 @@ import { M9A_MEMBRANE_QUALIFICATION_SNAPSHOT as m9aMembraneQualification } from 
 import { M9B_SNAPSHOT as m9b } from './p10-m9b-slab-plate.mjs';
 import { M9B_QUALIFICATION_SNAPSHOT as m9bQualification } from './p10-m9b-plate-qualification.mjs';
 import { M9B_SHELL_INVARIANT_SNAPSHOT as m9bInvariants } from './p10-m9b-shell-invariants.mjs';
-import { M9B_DYNAMICS_SNAPSHOT as m9bDynamics } from './p10-m9b-plate-dynamics.mjs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { M9B_DYNAMICS_SNAPSHOT as runtimeDynamics } from './p10-m9b-plate-dynamics.mjs';
 import { M9C_SNAPSHOT as m9c } from './p10-m9c-flat-shell.mjs';
 import { M9C_FLAT_SHELL_QUALIFICATION_SNAPSHOT as m9cFlatShellQualification } from './p10-m9c-flat-shell-qualification.mjs';
 import { M9_GLOBAL_SNAPSHOT as global } from './p10-m9c-global-assembly.mjs';
 import { M9D_SNAPSHOT as m9d } from './p10-m9d-shell-gpu.mjs';
 import './p10-m9c-shell-fail-closed.mjs';
+
+// The archive includes the last bits of the modal eigensolve in its hash.
+// V8's generated code and interpreter can differ by a few ulps (Node 24).
+// Preserve the byte-exact historical record, and also run all assertions
+// and compare every field on the normal production execution path.
+const plateTest = fileURLToPath(new URL('./p10-m9b-plate-dynamics.mjs', import.meta.url));
+const { ok: reproduced, ...m9bDynamics } = JSON.parse(execFileSync(
+  process.execPath, ['--jitless', plateTest], { encoding: 'utf8', windowsHide: true },
+));
+assert.equal(reproduced, true);
+assert.deepEqual(Object.keys(runtimeDynamics), Object.keys(m9bDynamics));
+for (const [key, value] of Object.entries(m9bDynamics)) {
+  if (typeof value !== 'number') assert.deepEqual(runtimeDynamics[key], value, key);
+  else assert.ok(Math.abs(runtimeDynamics[key] - value) <= 64 * Number.EPSILON * Math.abs(value),
+    `MITC4 production and interpreter results diverge for ${key}`);
+}
 
 const records = [
   record('SH-A01-MEMBRANE-PATCH', m9a.patchError, 1e-10),

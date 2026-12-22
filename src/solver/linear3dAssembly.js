@@ -11,7 +11,6 @@ import {
   matVec,
   maxAbs,
   memberReleaseDofs,
-  solveLinear,
   solveLinearDetailed,
 } from './linear3dElement.js';
 import { buildFixedEndLoad, fixedEndTraceRow } from '../loads/fixedEnd/index.js';
@@ -23,6 +22,7 @@ import { recoverMemberResult } from './linear3dRecovery.js';
 import { buildSolverWarningDiagnostics } from './sparse/diagnostics.js';
 import { cscMatVec } from '../compute/sparse/matrix.js';
 import { buildFixedDofs, collectPrescribedDofs } from './domain/supportConstraints.js';
+import { grossReactionScales, recoverConstraintReactions } from './domain/constraintReactions.js';
 import {
   resolveUnloadedRigidRotationGauges,
   translationFreeRigidRotationComponents,
@@ -40,8 +40,8 @@ import {
 } from './domain/constraintSystem.js';
 import { buildShellElements } from './shell/shellBatch.js';
 import { buildSlabPressureLoad } from './shell/slabPlateMitc4.js';
-import { recoverWallMembraneQm6 } from './shell/wallMembraneQm6.js';
-import { buildElasticLink6dofMatrix } from './link/elasticLink6dof.js';
+import { recoverElasticShellResult } from './shell/elasticSection.js';
+import { buildElasticLinkRecords, recoverElasticLinkRecords } from './link/elasticLinkRecords.js';
 import {
   buildUnsupportedRotationFloorPlan,
   stabilizeUnsupportedRotations,
@@ -69,7 +69,7 @@ function memberBehavior(member = {}) {
   return ['truss', 'tensionOnly', 'compressionOnly'].includes(value) ? 'truss' : 'frame';
 }
 
-function resolveMemberElasticStiffness(model, member, section, material, length, timoshenko, behavior) {
+export function resolveMemberElasticStiffness(model, member, section, material, length, timoshenko, behavior) {
   const taper = resolveMemberTaper(model || {}, member, section);
   if (taper?.ok === false) return taper;
   if (taper) {
@@ -180,7 +180,11 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
     }) });
   }
 
-  if (!Object.keys(memData).length && !shellData.length) return { ok: false, reason: 'NO_VALID_MEMBERS' };
+  const linkBuild = buildElasticLinkRecords(ctx.links || foundationModel.links,
+    ctx.linkProperties || foundationModel.linkProperties, nodeMap, idx);
+  if (!linkBuild.ok) return linkBuild;
+  const linkData = linkBuild.records;
+  if (!Object.keys(memData).length && !shellData.length && !linkData.length) return { ok: false, reason: 'NO_VALID_MEMBERS' };
 
   for (const load of loads) {
     if (load.type === 'nodal') {
@@ -258,6 +262,12 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
     for (let i = 0; i < 12; i += 1) F[md.dof[i]] += feq[i];
   }
 
+  if (assembleStiffness) for (const { built, dof } of linkData) {
+    for (let i = 0; i < 12; i += 1) for (let j = 0; j < 12; j += 1) {
+      if (sparseDecision.useSparse) addSparseValue(sparseAccumulator, dof[i], dof[j], built.globalStiffness[i][j]);
+      else K[dof[i]][dof[j]] += built.globalStiffness[i][j];
+    }
+  }
   if (assembleStiffness) for (const shell of shellData) {
     for (let i = 0; i < 24; i += 1) for (let j = 0; j < 24; j += 1) {
       if (sparseDecision.useSparse) addSparseValue(sparseAccumulator, shell.dof[i], shell.dof[j], shell.built.matrix[i][j]);
@@ -552,9 +562,6 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
     solver.diaphragmCount = diaphragmGroups.length;
     solver.generalConstraintCount = generalConstraints.length;
     solver.generalConstraintEquationCount = reduced?.constraintContract?.generalConstraintEquationCount || 0;
-    solver.constraintForces = reduced?.constraintContract || diaphragmGroups.length
-      ? recoverGeneralConstraintForces(nodes, K, F, D, fixedDofs, reduced?.constraintContract, diaphragmGroups)
-      : { applied: false, method: 'not-applicable', rows: [] };
     solver.reducedDofCount = systemDofCount;
     solver.prescribedDofCount = prescribed.dofs.length;
     solver.prescribedDofs = prescribed.dofs;
@@ -587,10 +594,19 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
       disp[node.id] = D.slice(i * 6, i * 6 + 6);
     });
 
-    const reactionRecovery = reduced && !reduced.constraintContract
-      ? buildReducedReactionRecovery(Ks, Fs, Q, fixedDofs, reduced.map)
-      : null;
+    const internalForces = matrixMatVec(K, D);
+    const reactionRecovery = reduced ? recoverConstraintReactions({
+      nodes,
+      residual: internalForces.map((value, i) => value - F[i]),
+      gross: grossReactionScales(K, D, F),
+      fixedDofs: restrainedDofs,
+      constraint: reduced.constraintContract,
+      rigidDiaphragms: diaphragmGroups,
+    }) : null;
     if (reactionRecovery?.ok === false) return reactionRecovery;
+    solver.constraintForces = reactionRecovery
+      ? { applied: true, method: 'separated-support-and-constraint-actions', ...reactionRecovery.constraintActions }
+      : { applied: false, method: 'not-applicable', rows: [] };
     solver.reactionRecovery = reactionRecovery?.trace || {
       applied: false,
       method: 'full-system-residual',
@@ -604,6 +620,7 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
       fixedDofs,
       reactionRecovery?.overrides,
       new Set(prescribedConstraints.entries.map((entry) => entry.fullDof)),
+      internalForces,
     );
     if (!recoveredReactions.ok) return recoveredReactions;
     const reactions = recoveredReactions.reactions;
@@ -620,18 +637,7 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
     const shellResults = Object.create(null);
     for (const shell of shellData) {
       const displacements = shell.dof.map((dof) => D[dof]);
-      shellResults[shell.id] = shell.formulation === 'membrane'
-        ? recoverWallMembraneQm6(shell.built, displacements)
-        : {
-            ok: true,
-            formulation: shell.formulation,
-            elementFormulation: shell.built.elementFormulation || null,
-            displacement: displacements,
-            pressureLoadSupported: true,
-            qualification: shell.built.qualification || null,
-            designEligibility: shell.built.designEligibility || { allowed: false, reasonCodes: ['SHELL_NUMERICAL_QUALIFICATION_REQUIRED'] },
-            limitations: shell.built.limitations || [],
-          };
+      shellResults[shell.id] = recoverElasticShellResult(shell.built, displacements);
     }
 
     const shellBlockers = [...new Set(shellData.flatMap((item) => shellElementQualificationBlockers(item.built)))];
@@ -643,7 +649,8 @@ export function analyzeComponent3D(nodes, members, loads, ctx = {}) {
       blockers: shellBlockers,
     };
 
-    return { ok: true, disp, reactions, memberResults, foundationResults, shellResults, solver };
+    return { ok: true, disp, reactions, memberResults, foundationResults, shellResults, solver,
+      ...(linkData.length ? { linkResults: recoverElasticLinkRecords(linkData, D) } : {}) };
   }
 }
 
@@ -711,37 +718,6 @@ function reduceWithCanonicalConstraintsSparse(K, F, nodes, groups, constraints) 
     constraintResolution: { ok: true },
     constraintContract: contract,
     map: { rows: contract.rows, ncols: contract.reducedDofCount, columnKeys: contract.reducedDofs.map((row) => row.key) },
-  };
-}
-
-function recoverGeneralConstraintForces(nodes, K, F, D, fixedDofs, contract, diaphragmGroups = []) {
-  const residual = matrixMatVec(K, D).map((value, index) => value - F[index]);
-  const dofs = new Set();
-  // Constraint actions within one constraint are self-equilibrating, so the
-  // equilibrium audit must include or exclude a group as a whole.
-  const groupOf = new Map();
-  const tag = (fullDof, key) => { dofs.add(fullDof); if (!groupOf.has(fullDof)) groupOf.set(fullDof, key); };
-  (contract?.generalConstraintEquations || []).forEach((equation, index) => {
-    const key = `eq:${equation.id ?? index}`;
-    tag(equation.slave.fullDof, key);
-    for (const term of equation.terms || []) tag(term.fullDof, key);
-  });
-  const nodeIndex = new Map(nodes.map((node,index)=>[node.id,index]));
-  diaphragmGroups.forEach((group,groupPos)=>{const key=`dia:${group.id??groupPos}`;for(const id of group.nodeIds||[]){const index=nodeIndex.get(id);if(index!==undefined)for(const d of [0,1,5])tag(index*6+d,key);}});
-  const rows = [...dofs].sort((a, b) => a - b).map((fullDof) => ({
-    nodeId: nodes[Math.floor(fullDof / 6)]?.id || null,
-    dof: ['ux', 'uy', 'uz', 'rx', 'ry', 'rz'][fullDof % 6],
-    fullDof,
-    force: residual[fullDof],
-    supportCoupled: fixedDofs.has(fullDof),
-    constraintGroup: groupOf.get(fullDof) || null,
-  }));
-  return {
-    applied: rows.length > 0,
-    version: 'p25-constraint-actions-v1',
-    method: 'full-system-residual-on-constraint-participating-dofs',
-    signConvention: 'force applied by constraint to structural DOF',
-    rows,
   };
 }
 
@@ -939,7 +915,6 @@ function assembleStiffnessSystem(nodes, members, ctx, sparse) {
   let K = sparse ? null : Array.from({ length: ndof }, () => new Array(ndof).fill(0));
   const memData = {};
   const shellData = [];
-  const linkData = [];
   const foundationModel = ctx.model || ctx.criteriaModel || {};
   const foundationRegistry = validateWinklerFoundationRegistry(foundationModel);
   if (!foundationRegistry.ok) {
@@ -950,45 +925,12 @@ function assembleStiffnessSystem(nodes, members, ctx, sparse) {
     return { ...shellIdentity, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, ndof };
   }
 
-  const links = ctx.links || foundationModel.links || [];
-  const linkProperties = new Map((ctx.linkProperties || foundationModel.linkProperties || []).map((item) => [item.id, item]));
-  const linkIds = new Set();
-  for (const link of links) {
-    const id = typeof link?.id === 'string' ? link.id.trim() : '';
-    if (!id) return { ok: false, reason: 'ELASTIC_LINK_ID_REQUIRED', linkId: null, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, linkData, ndof };
-    if (linkIds.has(id)) return { ok: false, reason: 'ELASTIC_LINK_ID_DUPLICATE', linkId: id, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, linkData, ndof };
-    linkIds.add(id);
-    const nodeI = nodeMap[link.n1];
-    const nodeJ = nodeMap[link.n2];
-    if (!nodeI || !nodeJ) return { ok: false, reason: 'ELASTIC_LINK_NODE_REFERENCE_MISSING', linkId: id, nodeId: !nodeI ? link.n1 : link.n2, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, linkData, ndof };
-    const property = link.property || linkProperties.get(link.propertyId || link.linkPropertyId || link.propId) || {};
-    const parameters = property.parameters || property;
-    let built;
-    try {
-      built = buildElasticLink6dofMatrix({
-        nodeI,
-        nodeJ,
-        stiffness: link.stiffness || parameters.stiffness,
-        betaDeg: link.betaDeg ?? parameters.betaDeg ?? 0,
-        shearDist: link.shearDist ?? parameters.shearDist ?? 0.5,
-        nearVerticalTolerance: link.nearVerticalTolerance ?? parameters.nearVerticalTolerance,
-      });
-    } catch (error) {
-      return { ok: false, reason: error?.code || 'ELASTIC_LINK_PROPERTY_INVALID', message: error?.message || null, linkId: id, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, linkData, ndof };
-    }
-    if (!built.ok) return { ...built, linkId: id, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, linkData, ndof };
-    const i1 = idx[link.n1] * 6;
-    const i2 = idx[link.n2] * 6;
-    linkData.push({
-      id,
-      n1: link.n1,
-      n2: link.n2,
-      propertyId: property.id || link.propertyId || link.linkPropertyId || link.propId || null,
-      dof: [i1, i1 + 1, i1 + 2, i1 + 3, i1 + 4, i1 + 5, i2, i2 + 1, i2 + 2, i2 + 3, i2 + 4, i2 + 5],
-      built,
-    });
+  const linkBuild = buildElasticLinkRecords(ctx.links || foundationModel.links,
+    ctx.linkProperties || foundationModel.linkProperties, nodeMap, idx);
+  if (!linkBuild.ok) {
+    return { ...linkBuild, K, free: [], fixedDofs: new Set(), nodeMap, idx, memData, shellData, linkData: [], ndof };
   }
-
+  const linkData = linkBuild.records;
   for (const member of members) {
     if (member.source === 'shellFemConnectivity') continue;
     const a = nodeMap[member.n1];
@@ -1032,7 +974,8 @@ function assembleStiffnessSystem(nodes, members, ctx, sparse) {
       foundation,
       T,
       dof,
-      f0: new Array(12).fill(0),
+      f0: elastic.initialFixedEnd ? [...elastic.initialFixedEnd] : new Array(12).fill(0),
+      initialFixedEnd: elastic.initialFixedEnd || null,
       section,
       material,
       timoshenko,
@@ -1082,6 +1025,10 @@ function assembleStiffnessSystem(nodes, members, ctx, sparse) {
   }
 
   const fixedDofs = buildFixedDofs(nodes);
+  if (ctx.includePrescribedDofs) {
+    const prescribed = collectPrescribedDofs(nodes, fixedDofs);
+    if (!prescribed.ok) return prescribedConstraintFailure(prescribed.errors[0]);
+  }
   const F = new Array(ndof).fill(0);
   if (sparse) {
     applyNodeSpringsSparse(nodes, idx, accumulator, F);
@@ -1398,9 +1345,9 @@ function recoverReactionsDetailed(
   fixedDofs,
   overrides = null,
   prescribedDofs = new Set(),
+  internalForces = matrixMatVec(K, D),
 ) {
   const reactions = {};
-  const internalForces = matrixMatVec(K, D);
   const reactionKeys = ['rx', 'ry', 'rz', 'rmx', 'rmy', 'rmz'];
   nodes.forEach((node, i) => {
     const base = i * 6;
@@ -1455,114 +1402,6 @@ function recoverReactionsDetailed(
     }
   }
   return { ok: true, reactions };
-}
-
-function buildReducedReactionRecovery(K, F, Q, fullFixedDofs, map) {
-  const reducedResidual = matrixMatVec(K, Q).map((value, index) => value - F[index]);
-  const candidates = [];
-  for (const fullDof of [...fullFixedDofs].sort((a, b) => a - b)) {
-    const terms = (map.rows[fullDof] || []).filter(([, coefficient]) => Math.abs(coefficient) > 1e-12);
-    if (terms.length) candidates.push({ fullDof, terms });
-  }
-
-  const overrides = new Map();
-  const rowsByColumn = new Map();
-  candidates.forEach((candidate, rowIndex) => candidate.terms.forEach(([column]) => {
-    if (!rowsByColumn.has(column)) rowsByColumn.set(column, []);
-    rowsByColumn.get(column).push(rowIndex);
-  }));
-  const visited = new Set();
-  let ambiguousCoordinateCount = 0;
-  let maximumClosureResidual = 0;
-  let componentCount = 0;
-  for (let seed = 0; seed < candidates.length; seed += 1) {
-    if (visited.has(seed)) continue;
-    const rowIndices = [];
-    const columns = new Set();
-    const queue = [seed];
-    visited.add(seed);
-    while (queue.length) {
-      const rowIndex = queue.shift();
-      rowIndices.push(rowIndex);
-      for (const [column] of candidates[rowIndex].terms) {
-        if (!columns.has(column)) columns.add(column);
-        for (const neighbor of rowsByColumn.get(column) || []) {
-          if (visited.has(neighbor)) continue;
-          visited.add(neighbor);
-          queue.push(neighbor);
-        }
-      }
-    }
-
-    const orderedColumns = [...columns].sort((a, b) => a - b);
-    const columnIndex = new Map(orderedColumns.map((column, index) => [column, index]));
-    const columnScales = orderedColumns.map((column) => Math.sqrt(rowIndices.reduce((sum, rowIndex) => {
-      const coefficient = candidates[rowIndex].terms.find(([candidateColumn]) => candidateColumn === column)?.[1] || 0;
-      return sum + coefficient * coefficient;
-    }, 0)));
-    const normal = Array.from({ length: orderedColumns.length }, () => new Array(orderedColumns.length).fill(0));
-    for (const rowIndex of rowIndices) {
-      const terms = candidates[rowIndex].terms;
-      for (const [leftColumn, leftCoefficient] of terms) {
-        for (const [rightColumn, rightCoefficient] of terms) {
-          const left = columnIndex.get(leftColumn);
-          const right = columnIndex.get(rightColumn);
-          normal[left][right] += (leftCoefficient / columnScales[left]) * (rightCoefficient / columnScales[right]);
-        }
-      }
-    }
-    const rhs = orderedColumns.map((column, index) => reducedResidual[column] / columnScales[index]);
-    const dual = solveLinear(normal, rhs, { pivotTolerance: 1e-12 });
-    if (!dual) {
-      return {
-        ok: false,
-        reason: 'REDUCED_REACTION_RECOVERY_SINGULAR',
-        message: 'Rigid-diaphragm support reactions could not be recovered from the reduced residual.',
-      };
-    }
-    for (const rowIndex of rowIndices) {
-      const candidate = candidates[rowIndex];
-      const reaction = candidate.terms.reduce(
-        (sum, [column, coefficient]) => {
-          const index = columnIndex.get(column);
-          return sum + (coefficient / columnScales[index]) * dual[index];
-        },
-        0,
-      );
-      overrides.set(candidate.fullDof, reaction);
-    }
-    for (const column of orderedColumns) {
-      const recovered = rowIndices.reduce((sum, rowIndex) => {
-        const coefficient = candidates[rowIndex].terms.find(([candidateColumn]) => candidateColumn === column)?.[1] || 0;
-        return sum + coefficient * overrides.get(candidates[rowIndex].fullDof);
-      }, 0);
-      maximumClosureResidual = Math.max(maximumClosureResidual, Math.abs(recovered - reducedResidual[column]));
-    }
-    if (rowIndices.length > orderedColumns.length) ambiguousCoordinateCount += 1;
-    componentCount += 1;
-  }
-  const residualScale = Math.max(1, ...reducedResidual.map((value) => Math.abs(value)));
-  if (maximumClosureResidual > residualScale * 1e-8) {
-    return {
-      ok: false,
-      reason: 'REDUCED_REACTION_RECOVERY_RESIDUAL',
-      value: maximumClosureResidual / residualScale,
-      message: 'Rigid-diaphragm reaction recovery does not close the reduced residual.',
-    };
-  }
-  return {
-    ok: true,
-    overrides,
-    trace: {
-      applied: overrides.size > 0,
-      method: 'reduced-residual-minimum-norm-restraint-allocation',
-      recoveredDofCount: overrides.size,
-      ambiguousCoordinateCount,
-      ambiguousDistribution: ambiguousCoordinateCount > 0 ? 'minimum-norm' : null,
-      componentCount,
-      maximumClosureResidual,
-    },
-  };
 }
 
 function springReaction(node, d) {

@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
+import { createResourceBudget } from '../src/core/resourceBudget.js';
+import { createWorkflowInputIdentity } from '../src/core/workflowIdentity.js';
+import { createWebMcpTools } from '../src/ui/webmcp/tools.js';
+import { reconstructionBook } from '../tools/p21/browser-pilot-input.mjs';
+import { createElasticAccess, buildElasticDynamicPacket, dynamicElasticReport } from '../src/elastic.js';
+const model=reconstructionBook().pages[0].model;
+const spectrum={directions:['x','y'],method:'SRSS',scale:9.80665,dampingRatio:0.05,points:[{period:0,sa:0.5},{period:5,sa:0.1}]};
+const motion={dt:0.02,accelerations:[0,0.2,-0.4,0.75,-0.25,0],accelerationUnit:'m/s2',direction:'x',integration:'modal',modalModeCount:6};
+model.analysisCases=[
+  {id:'RSA',kind:'responseSpectrum',settings:{spectrum,modalModeCount:5,_elasticCommand:'rsa',prestressed:false,gravityCombinationId:null},input:{modalModeCount:6},inputRefs:{massSourceId:'MS-D'}},
+  {id:'TH',kind:'linearTha',settings:{massSource:'MS-D',modeCount:6,direction:'y',_elasticCommand:'linear-tha',
+    record:{dt:motion.dt,accelerations:motion.accelerations,unit:'m/s2',id:'sample'}},input:{direction:'x'}},
+  {id:'bad',kind:'linearTha',settings:motion,inputRefs:{recordId:'r1',gravityCombinationId:'D-ONLY'}},
+  {id:'ambiguous',kind:'responseSpectrum',settings:{spectrum,massSourceId:'MS-D'},inputRefs:{massSourceId:'other'}},
+  {id:'unitless-input',kind:'responseSpectrum',settings:{spectrum:{method:'CQC'}}},
+].map(item=>({status:'not-run',name:item.id,...item}));
+const original=structuredClone(model), identity=()=>createWorkflowInputIdentity({model});
+const budget=createResourceBudget(), session=()=>({sessionId:'S1',modelId:'M1'});
+const bridge={getCurrentModel:()=>model,getWorkflowInputIdentity:identity,getResourceBudget:()=>budget};
+const setup={bridge,budget,catalog:{listElasticCandidates:()=>[]},session,native:()=>null};
+const access=createElasticAccess(setup);
+const binding={...session(),modelInputHash:identity().inputHash};
+const run=(caseId,input={})=>access.dynamic({...binding,caseId,input});
+const ctx=access.context();
+assert.equal(ctx.dynamicCaseCount,5);
+assert.equal(ctx.massSources[0].id,'MS-D');
+assert.equal((await run('bad')).code,'DYNAMIC_CASE_REFERENCE_UNSUPPORTED');
+assert.equal((await run('ambiguous')).code,'DYNAMIC_CASE_ARGUMENT_CONFLICT');
+assert.equal((await run('unitless-input')).code,'DYNAMIC_SPECTRUM_REQUIRED');
+assert.equal((await run('TH',{dt:0.2})).code,'DYNAMIC_CASE_ARGUMENT_CONFLICT');
+assert.equal((await run('TH',{model:1})).code,'DYNAMIC_ARGUMENT_INVALID');
+assert.equal((await run('missing')).code,'DYNAMIC_CASE_REQUIRED');
+for (const id of ['', ' ', 0, false]) {
+  assert.equal((await run(id,{kind:'linearTha',...motion})).code,'DYNAMIC_CASE_REQUIRED');
+}
+assert.equal((await access.dynamic({...binding,caseId:'RSA',direction:'y'})).code,'DYNAMIC_ARGUMENT_INVALID');
+model.analysisCases[0].settings._elasticCommand='linear-tha';
+assert.equal((await access.dynamic({...binding,modelInputHash:identity().inputHash,caseId:'RSA'})).code,'DYNAMIC_CASE_ARGUMENT_CONFLICT');
+model.analysisCases[0].settings._elasticCommand='rsa';
+const changedDuring = run('RSA');
+model.analysisCases[0].settings.spectrum.scale = 2;
+assert.equal((await changedDuring).code,'STALE_INPUT');
+assert.equal((await run('RSA')).code,'STALE_INPUT');
+model.analysisCases[0].settings.spectrum.scale = 9.80665;
+const invalidDuring = run('RSA');
+model.analysisCases[0].status='invalid';
+assert.equal((await invalidDuring).code,'STALE_INPUT');
+model.analysisCases[0].status='not-run';
+assert.equal((await access.dynamic({...binding,modelId:'old'})).code,'STALE_INPUT');
+assert.equal((await access.dynamic({...binding,input:{accelerations:Array(65000).fill(0)}})).code,'REQUEST_TOO_LARGE');
+
+const jobs=access.dynamicDocument({...binding,caseId:'RSA',input:{}});
+assert.ok(access.context().dynamicBusy);
+assert.equal((await run('TH')).code,'ELASTIC_DYNAMIC_BUSY');
+const document=await jobs;
+assert.equal(document.ok,true,JSON.stringify([document.reason,document.detail]));
+assert.equal(document.summary.modeCount,6);
+assert.equal(document.summary.massSource,'MS-D');
+assert.equal(document.page.total,540);
+assert.equal(document.page.nextOffset,null);
+assert.equal(document.rows.length,540);
+assert.equal(document.source.caseId,'RSA');
+const changing = {...binding,caseId:'RSA',input:{memberIds:[]}};
+const captured = access.dynamic(changing);
+changing.caseId = 'TH';
+changing.input.memberIds.push('not-a-member');
+const retained = await captured;
+assert.equal(retained.ok,true);
+assert.equal(retained.source.caseId,'RSA');
+const supportsOnly = await run('RSA',{memberIds:[]});
+assert.equal(retained.binding.analysisId,supportsOnly.binding.analysisId);
+assert.deepEqual(retained.rows,supportsOnly.rows);
+const small=buildElasticDynamicPacket(model,{kind:'responseSpectrum',massSourceId:'MS-D',spectrum,modalModeCount:6,offset:240,limit:25});
+assert.equal(small.binding.analysisId,document.binding.analysisId);
+assert.deepEqual(document.rows.slice(240,265),small.rows);
+assert.equal(buildElasticDynamicPacket(model,{kind:'responseSpectrum',spectrum,limit:1200}).reason,'DYNAMIC_PAGE_INVALID');
+assert.ok(dynamicElasticReport(document,'모드조합').pages[0].includes('전체 응답'));
+const history=await access.dynamicDocument({...binding,caseId:'TH',input:{}});
+assert.equal(history.ok,true,history.reason);
+assert.equal(history.summary.history.recordId,'sample');
+assert.equal(history.rows.length,270);
+assert.deepEqual(history.summary.directions,['x']);
+const reference=buildElasticDynamicPacket(model,{kind:'linearTha',...motion,massSourceId:'MS-D',recordId:'sample',limit:270});
+assert.deepEqual(history.rows,reference.rows);
+assert.ok(history.documentHash && history.documentHash!==document.documentHash);
+assert.equal(dynamicElasticReport(history).documentHash,history.documentHash);
+const atStep=await access.dynamicDocument({...binding,caseId:'TH',input:{step:2}});
+assert.equal(atStep.summary.history.selectedStep,2);
+assert.notEqual(atStep.documentHash,history.documentHash);
+assert.equal(history.concurrent,false);
+assert.equal(history.designTransferAllowed,false);
+assert.ok(dynamicElasticReport(history).pages[0].includes('시간이력'));
+assert.equal(budget.snapshot().totalBytes,0);
+const agent={getModel:()=>model,getElasticContext:access.context,computeElasticResponse:access.dynamic};
+const tools=createWebMcpTools({agent,bridge});
+const call=(name,args={})=>tools.find(t=>t.name===name).execute(args);
+try {
+  const request={...binding,caseId:'RSA',input:{offset:502,limit:25}};
+  const answer=await call('compute_elastic_response',request);
+  assert.equal(answer.ok,true,answer.reason);
+  assert.deepEqual(answer.rows,document.rows.slice(502,527));
+  assert.equal(answer.page.nextOffset,527);
+  assert.ok(!answer.summary.cases[0].modes);
+  assert.ok(JSON.stringify(answer).length<=48000);
+  await assert.rejects(call('compute_elastic_response',{...binding,input:{kind:'linearTha',limit:26}}),{code:'INVALID_INPUT'});
+  await assert.rejects(call('compute_elastic_response',{...request,upload:true}),{code:'INVALID_INPUT'});
+  assert.deepEqual(model,original);
+} finally {tools.dispose?.();}
+assert.equal(budget.snapshot().totalBytes,0);
+const interrupt=new AbortController();
+const cancel=access.dynamic({...binding,caseId:'RSA'},interrupt.signal);
+interrupt.abort();
+assert.equal((await cancel).code,'CANCELLED');
+assert.equal(budget.snapshot().totalBytes,0);
+const later=run('TH',{step:1});
+model.nodes.at(-1).x+=0.5;
+assert.equal((await later).code,'STALE_INPUT');
+model.nodes.at(-1).x-=0.5;
+assert.equal(budget.snapshot().totalBytes,0);
+const tiny=createElasticAccess({...setup,budget:createResourceBudget({maxBytes:1000})});
+assert.equal((await tiny.dynamic({...binding,caseId:'TH'})).code,'MANAGED_MEMORY_BUDGET_EXCEEDED');
+tiny.dispose();
+const stalled=createElasticAccess({...setup,timeoutMs:15,workerFactory:()=>Object.assign(new EventEmitter(),{terminate(){},postMessage(){}})});
+assert.equal((await stalled.dynamic({...binding,caseId:'TH'})).code,'TASK_TIMEOUT');
+stalled.dispose();
+const shutdown=run('RSA');
+access.dispose();
+assert.equal((await shutdown).code,'CANCELLED');
+assert.equal(access.context().code,'RUNTIME_DISPOSED');
+assert.equal(budget.snapshot().totalBytes,0);
+console.log('PASS named inputs, 540 RSA and 270 history rows, paged WebMCP, staleness, cancellation, timeout and budget release');

@@ -13,6 +13,10 @@ import {
   connectedComponentGroups,
 } from './linear3dPost.js';
 import { buildExpandedAnalysisDomain } from './pdelta/analysisDomain.js';
+import {
+  buildUnilateralTrials, isUnilateral, nextUnilateralState, unilateralConfig,
+  unilateralIssue, unilateralTrace, unilateralTrialForces,
+} from './elastic/unilateral.js';
 
 export const LINEAR3D_FIRST_ORDER_VERSION = 'p15-m8-linear3d-first-order-v1';
 
@@ -22,7 +26,7 @@ export const LINEAR3D_FIRST_ORDER_VERSION = 'p15-m8-linear3d-first-order-v1';
  * removes import-order registration and prevents a linear3d <-> P-Delta cycle.
  */
 export function analyzeAll(model, factors = null, options = {}) {
-  if (!options.skipUnilateral && hasUnilateralMembers(model)) {
+  if (!options.skipUnilateral && (model.members || []).some(isUnilateral)) {
     return analyzeUnilateralMembers(model, factors, options);
   }
   return analyzeAllOnce(model, factors, options);
@@ -51,7 +55,8 @@ function analyzeAllOnce(model, factors = null, options = {}) {
       }),
     };
   }
-  if (!members.length) return {
+  const links = domain.links || [];
+  if (!members.length && !links.length) return {
     ok: false,
     empty: true,
     anyOk: false,
@@ -94,12 +99,13 @@ function analyzeAllOnce(model, factors = null, options = {}) {
   const groups = connectedComponentGroups(nodes, members, [
     ...diaphragms.map((group) => group.nodeIds),
     ...constraintGroups,
-  ]);
+  ], links);
   const out = {
     ok: true,
     disp: {},
     reactions: {},
     memberResults: {},
+    ...(links.length ? { linkResults: Object.create(null) } : {}),
     foundationResults: {},
     shellResults: Object.create(null),
     solver: {
@@ -121,8 +127,10 @@ function analyzeAllOnce(model, factors = null, options = {}) {
 
   for (const group of Object.values(groups)) {
     const ns = nodes.filter((node) => group.nids.has(node.id));
-    const ms = members.filter((member) => group.mids.has(member.id));
-    const groupShellIds = new Set(ctx.shells.filter((shell) => (shell.nodeIds || []).every((id) => group.nids.has(id))).map((shell) => shell.id));
+    const ms = members.filter((member) => group.mids.has(member.id) && !options.slackMemberIds?.has(member.id));
+    const activeLinks = group.linkIds ? links.filter(link => group.linkIds.has(link.id)) : [];
+    const activeShells = ctx.shells.filter((shell) => (shell.nodeIds || []).every((id) => group.nids.has(id)));
+    const groupShellIds = new Set(activeShells.map((shell) => shell.id));
     const ls = loads.filter((load) => (
       (load.node && group.nids.has(load.node)) ||
       (load.member && group.mids.has(load.member)) ||
@@ -130,10 +138,12 @@ function analyzeAllOnce(model, factors = null, options = {}) {
     ));
     const componentKey = stableHash({
       nodeIds: [...group.nids].map(String).sort(),
-      memberIds: [...group.mids].map(String).sort(),
+      memberIds: (options.slackMemberIds ? ms.map(member => member.id) : [...group.mids]).map(String).sort(),
+      ...(group.linkIds ? { linkIds: [...group.linkIds].sort() } : {}),
     });
     const constraints = ctx.constraints.filter((constraint) => constraintNodeIds(constraint).every((id) => group.nids.has(id)));
-    const result = analyzeComponent3D(ns, ms, ls, { ...ctx, constraints, componentKey });
+    const result = analyzeComponent3D(ns, ms, ls, { ...ctx, constraints, componentKey, shells: activeShells,
+      links: activeLinks, linkProperties: solverModel.linkProperties });
     if (result.capture) {
       out.anyOk = true;
       out.systemCaptures.push(result.capture);
@@ -145,6 +155,7 @@ function analyzeAllOnce(model, factors = null, options = {}) {
       out.failedComponents.push({
         reason: result.reason || 'COMPONENT_SOLVE_FAILED',
         memberIds: [...group.mids],
+        ...(group.linkIds ? { linkIds: [...group.linkIds] } : {}),
         nodeIds: [...group.nids],
         solver: result.solver || null,
         location: result.entityType === 'dof'
@@ -163,6 +174,7 @@ function analyzeAllOnce(model, factors = null, options = {}) {
     out.solver.components.push(result.solver);
     Object.assign(out.disp, result.disp);
     Object.assign(out.reactions, result.reactions);
+    if (result.linkResults) Object.assign(out.linkResults, result.linkResults);
     Object.assign(out.foundationResults, result.foundationResults || {});
     Object.assign(out.shellResults, result.shellResults || {});
     Object.entries(result.memberResults).forEach(([id, row]) => {
@@ -180,6 +192,7 @@ function analyzeAllOnce(model, factors = null, options = {}) {
       out.disp = {};
       out.reactions = {};
       out.memberResults = {};
+      if (links.length) out.linkResults = Object.create(null);
       out.foundationResults = {};
       out.shellResults = Object.create(null);
       out.unstableMembers = new Set();
@@ -197,6 +210,7 @@ function analyzeAllOnce(model, factors = null, options = {}) {
           out.failedComponents.push({
             reason: result.reason || 'COMPONENT_SOLVE_FAILED',
             memberIds: [...row.group.mids],
+            ...(row.group.linkIds ? { linkIds: [...row.group.linkIds] } : {}),
             nodeIds: [...row.group.nids],
             solver: result.solver || null,
             location: result.entityType === 'dof'
@@ -215,6 +229,7 @@ function analyzeAllOnce(model, factors = null, options = {}) {
         out.solver.components.push(result.solver);
         Object.assign(out.disp, result.disp);
         Object.assign(out.reactions, result.reactions);
+        if (result.linkResults) Object.assign(out.linkResults, result.linkResults);
         Object.assign(out.foundationResults, result.foundationResults || {});
         Object.assign(out.shellResults, result.shellResults || {});
         Object.entries(result.memberResults).forEach(([id, memberResult]) => {
@@ -254,13 +269,22 @@ function analyzeAllOnce(model, factors = null, options = {}) {
     if (!out.anyOk) {
       out.ok = false;
       out.reason = 'NO_SOLVED_COMPONENT';
-    } else if (out.unstableMembers.size) {
+    } else if (out.unstableMembers.size || out.failedComponents.length) {
       out.ok = false;
       out.reason = 'UNSTABLE_COMPONENT';
     }
     const componentShellBlockers = out.solver.components.flatMap((component) => component?.shellFem?.blockers || []);
     out.solver = summarizeSolverDiagnostics(out.solver.components);
-    out.constraintActions={version:'p25-constraint-actions-v1',signConvention:'force applied by constraint to structural DOF',units:{force:'kN',moment:'kN.m'},rows:out.solver.constraintForces.flatMap(group=>group.rows||[])};
+    // Component-local DOF numbers are not unique once the result is merged.
+    const globalIndex = out.solver.constraintForces.length ? new Map(nodes.map((n, i) => [n.id, i])) : null;
+    out.constraintActions = {
+      version: 'p25-constraint-actions-v1', signConvention: 'force applied by constraint to structural DOF',
+      units: { force: 'kN', moment: 'kN.m' },
+      rows: out.solver.constraintForces.flatMap(group => group.rows.map(row => {
+        const fullDof = 6 * globalIndex.get(row.nodeId) + row.fullDof % 6;
+        return fullDof === row.fullDof ? row : { ...row, fullDof };
+      })),
+    };
     out.shellFem = summarizeShellResultQualification(out.shellResults, {
       expectedElementCount: domain.shellAssembly?.femElementCount || 0,
       inheritedBlockers: componentShellBlockers,
@@ -321,61 +345,60 @@ function cachedCatalogValue(cache, id, resolve) {
   return cache.get(id);
 }
 
-function analyzeUnilateralMembers(model, factors = null, options = {}) {
-  const unilateral = (model.members || []).filter((member) => ['tensionOnly', 'compressionOnly'].includes(member.behavior || member.type));
-  const maxIterations = Math.max(1, model.analysisSettings?.unilateralMaxIterations | 0 || 10);
-  const tolerance = Number(model.analysisSettings?.unilateralTolerance) >= 0 ? Number(model.analysisSettings.unilateralTolerance) : 1e-7;
-  const active = new Set((model.members || []).map((member) => member.id));
-  const iterations = [];
-  let result = null;
-  let converged = false;
+function analyzeUnilateralMembers(model, factors, options) {
+  const config = unilateralConfig(model);
+  const domain = options.expandedDomain || buildExpandedAnalysisDomain(model, factors, options);
+  if (!domain.ok) return analyzeAllOnce(model, factors, { ...options, expandedDomain: domain });
+  const issue = unilateralIssue(config, domain);
+  const trials = issue || buildUnilateralTrials(config, domain);
+  if (!trials.ok) return {
+    ok: false, anyOk: false, reason: trials.code || trials.reason,
+    domainErrors: [trials], unstableMembers: new Set(), failedComponents: [],
+    unilateral: unilateralTrace(config, new Set(), [], false),
+  };
 
-  for (let iteration = 1; iteration <= maxIterations; iteration += 1) {
-    result = analyzeAllOnce(model, factors, { ...options, skipUnilateral: true, activeMemberIds: active });
-    const newlyInactive = [];
-    if (result.ok) {
-      for (const member of unilateral) {
-        if (!active.has(member.id)) continue;
-        const axial = signedAxial(result.memberResults?.[member.id]);
-        const behavior = member.behavior || member.type;
-        if (behavior === 'tensionOnly' && axial < -tolerance) newlyInactive.push({ memberId: member.id, axial, reason: 'compression-in-tension-only' });
-        if (behavior === 'compressionOnly' && axial > tolerance) newlyInactive.push({ memberId: member.id, axial, reason: 'tension-in-compression-only' });
-      }
+  // Keep the same groups and nodal loads, including support movements and
+  // gravity on slack members, while reassembling only the active stiffness.
+  const solve = slackMemberIds => analyzeAllOnce(model, factors,
+    { ...options, expandedDomain: domain, slackMemberIds });
+  let inactive = new Set();
+  let isolated = null;
+  const iterations = [];
+  let result, converged = false;
+  for (let iteration = 1; iteration <= config.maxIterations; iteration += 1) {
+    result = solve(inactive);
+    const omitted = [...(result.solver?.autoFixedDofs || []), ...(result.solver?.autoFixedReducedDofs || [])];
+    isolated ||= new Set(omitted);
+    // Only DOFs absent in the original model may be suppressed. Losing a
+    // previously supported coordinate on release signals a mechanism.
+    if (result.ok && omitted.some(label => !isolated.has(label))) {
+      result.ok = false;
+      result.reason = 'UNILATERAL_MECHANISM';
     }
-    for (const row of newlyInactive) active.delete(row.memberId);
-    iterations.push({
-      iteration,
-      ok: !!result.ok,
-      activeMemberIds: [...active].sort(),
-      newlyInactive,
-      inactiveMemberIds: unilateral.map((member) => member.id).filter((id) => !active.has(id)).sort(),
-    });
-    if (!result.ok || !newlyInactive.length) {
-      converged = !!result.ok;
+    const update = result.ok && nextUnilateralState(config, inactive, unilateralTrialForces(trials.rows, result.disp));
+    if (!update?.ok) {
+      result.ok = false;
+      result.anyOk = false;
+      result.reason = update?.reason || result.failedComponents?.[0]?.reason || result.reason;
+      iterations.push({ iteration, ok: false, reason: result.reason });
       break;
     }
+    iterations.push({ iteration, ok: true, ...update.trace });
+    inactive = update.next;
+    if (!update.changed) {
+      converged = true;
+      break;
+    }
+    if (iteration === config.maxIterations) {
+      // Retain the attempted active set for diagnostics only.
+      result = solve(inactive);
+      result.ok = false;
+      result.anyOk = false;
+      result.reason = 'UNILATERAL_NOT_CONVERGED';
+    }
   }
-
-  const lastIteration = iterations[iterations.length - 1];
-  if (!result || (!converged && lastIteration?.newlyInactive?.length)) {
-    result = analyzeAllOnce(model, factors, { ...options, skipUnilateral: true, activeMemberIds: active });
-  }
-  result.unilateral = {
-    version: 'p3-m11-unilateral-member-iteration',
-    enabled: true,
-    converged,
-    maxIterations,
-    iterationCount: iterations.length,
-    activeMemberIds: [...active].sort(),
-    inactiveMemberIds: unilateral.map((member) => member.id).filter((id) => !active.has(id)).sort(),
-    iterations,
-    warning: converged ? null : 'UNILATERAL_NOT_CONVERGED',
-  };
+  result.unilateral = unilateralTrace(config, inactive, iterations, converged);
   return result;
-}
-
-function hasUnilateralMembers(model = {}) {
-  return (model.members || []).some((member) => ['tensionOnly', 'compressionOnly'].includes(member.behavior || member.type));
 }
 
 export function signedAxial(memberResult) {

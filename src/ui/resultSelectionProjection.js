@@ -1,11 +1,12 @@
 // Pure selection contract shared by numbers, plots, and the native canvas.
 export function resultCanDisplay(result) {
-  return !!result && result.ok !== false && !['failed','cancelled','stale','running','unsupported','not-run','interrupted'].includes(result.status);
+  return !!result && result.ok !== false && !['failed','cancelled','stale','running','blocked','unsupported','not-run','interrupted'].includes(result.status);
 }
 export function latestDisplayResult(target, caseId) {
   const analysisCase = target.SStructuresEngine?.getAnalysisCases?.().find(row => row.id === caseId);
   const latest = target.__SStructuresAnalysisLatestAttempts?.[caseId] || target.__SStructuresAnalysisResults?.[caseId] || null;
-  if (['running','stale','cancelled','interrupted'].includes(analysisCase?.status)) return {caseId,kind:analysisCase.kind,status:analysisCase.status,ok:false};
+  if (['running','stale','cancelled','interrupted'].includes(analysisCase?.status)
+    || (['failed','blocked','unsupported'].includes(analysisCase?.status) && latest?.status !== analysisCase.status)) return {caseId,kind:analysisCase.kind,status:analysisCase.status,ok:false};
   return latest;
 }
 export function selectStaticResult(payload = {}, comboId = null) {

@@ -4,13 +4,22 @@ export const STORY_DRIFT_TRACE_VERSION = 'p6-m4-story-drift-trace-v1';
 export const STORY_DRIFT_RSA_VERSION = 'p7-m9-rsa-story-drift-v1';
 
 export function buildStoryDriftTrace(model, analysis, options = {}) {
-  const response = buildRsaStoryResponse(model, analysis, options);
+  let response = buildRsaStoryResponse(model, analysis, options);
   const driftLimitRatio = positive(options.driftLimitRatio, 1 / 200);
   const warnRatio = positive(options.warnRatio, 0.8);
+  const invalidCriteria = !driftLimitRatio || !warnRatio || !Number.isFinite(1 / driftLimitRatio)
+    || !Number.isFinite(driftLimitRatio * warnRatio) || response.rows.some((row) =>
+      !Number.isFinite(row.driftRatio / driftLimitRatio)
+      || !Number.isFinite(row.provenance.scaling.beforeValue.driftRatio / driftLimitRatio));
+  if (response.status === 'available' && invalidCriteria) {
+    const reason = 'RSA_STORY_DRIFT_CRITERIA_INVALID';
+    response = { ...response, status: 'unsupported', designBlocked: true, reason,
+      warnings: [reason], rows: [], summary: { ...response.summary, directionCount: 0 } };
+  }
   const rows = response.rows.map((row) => {
-    const demandToLimit = driftLimitRatio > 0 ? row.driftRatio / driftLimitRatio : 0;
+    const demandToLimit = row.driftRatio / driftLimitRatio;
     const beforeDriftRatio = row.provenance?.scaling?.beforeValue?.driftRatio ?? row.driftRatio;
-    const beforeDemandToLimit = driftLimitRatio > 0 ? beforeDriftRatio / driftLimitRatio : 0;
+    const beforeDemandToLimit = beforeDriftRatio / driftLimitRatio;
     return {
       responseId: row.responseId,
       comboId: row.comboId,
@@ -66,20 +75,21 @@ export function buildStoryDriftTrace(model, analysis, options = {}) {
     criteria: {
       driftLimitRatio,
       warnRatio,
-      limitText: `H/${Math.round(1 / driftLimitRatio)}`,
+      limitText: invalidCriteria ? null : `H/${Math.round(1 / driftLimitRatio)}`,
     },
     dimensions: response.dimensions,
     units: response.units,
     provenance: response.provenance,
     warnings: response.warnings,
+    blockedDirections: response.blockedDirections,
     rows,
     summary: {
       storyCount: response.summary.storyCount,
       comboCount: response.summary.directionCount,
       directionCount: response.summary.directionCount,
       rowCount: rows.length,
-      maxDrift: governing?.drift || 0,
-      maxDriftRatio: governing?.driftRatio || 0,
+      maxDrift: rows.length ? Math.max(...rows.map((row) => row.drift)) : null,
+      maxDriftRatio: governing?.driftRatio ?? null,
       governing,
       staticReferenceCount: 0,
       status: governing ? driftStatus(governing.driftRatio, driftLimitRatio, warnRatio) : response.status,
@@ -114,6 +124,6 @@ function driftStatus(driftRatio, limitRatio, warnRatio) {
 }
 
 function positive(value, fallback) {
-  const number = Number(value);
-  return Number.isFinite(number) && number > 0 ? number : fallback;
+  if (value === undefined) return fallback;
+  return Number.isFinite(value) && value > 0 ? value : null;
 }

@@ -580,7 +580,8 @@ export function buildAgentManifest(options = {}) {
       'getViewerState',
       // The host-independent manifest keeps its published API. Advertise
       // viewer queries when the connected runtime registers those actions.
-      ...['getSelection','getDisplayedResult','getMemberForces','getLayerState']
+      ...['getSelection','getDisplayedResult','getMemberForces','getLayerState',
+        'getElasticContext','getElasticResult','getElasticReportPage']
         .filter(name => options.availableActions?.includes(name)),
       'getReport',
       'getDetailedReport',

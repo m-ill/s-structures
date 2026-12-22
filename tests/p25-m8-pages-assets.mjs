@@ -4,7 +4,7 @@ const script=`
 import sys, hashlib, json
 from pathlib import Path
 sys.path.insert(0, 'tools')
-from pages_asset_validation import validate_pages_assets, PHASE25_REQUIRED
+from pages_asset_validation import validate_pages_assets, PHASE25_REQUIRED, DANB_ASSETS
 files={p.as_posix():p.read_bytes() for p in Path('src').rglob('*') if p.is_file()}
 files.update({name:Path(name).read_bytes() for name in PHASE25_REQUIRED})
 files.update({name:Path(name).read_bytes() for name in ['index.html','app.html','m3.html','help.html','manual.html','guide.html']})
@@ -36,6 +36,12 @@ broken=dict(files);broken[font]=files[font][:-1]+bytes([files[font][-1]^1])
 try: validate_pages_assets(broken)
 except ValueError as e: assert 'HASH' in str(e)
 else: raise AssertionError('modified font accepted')
+for name in DANB_ASSETS:
+    font='assets/fonts/danb/'+name
+    broken=dict(files);broken[font]=files[font][:-1]+bytes([files[font][-1]^1])
+    try: validate_pages_assets(broken)
+    except ValueError as e: assert 'PAGES_DANB_FONT_INVALID' in str(e)
+    else: raise AssertionError('modified report asset accepted: '+name)
 print(json.dumps({'toolHashes':{name:hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in ['tools/build-pages.py','tools/pages_asset_validation.py']}}))
 print('PASS current worktree critical Pages assets, missing entries and font provenance integrity')
 `;

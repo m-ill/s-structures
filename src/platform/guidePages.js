@@ -22,6 +22,7 @@ export const GUIDE_GROUPS = [
     name: '핵심 작업',
     pages: [
       page('02-modeling-and-elastic-analysis', '모델링과 탄성해석'),
+      page('02a-elastic-review', '탄성해석 결과 확인과 계산서'),
       page('03-loads-design-and-reports', '하중·설계 검토·계산서'),
     ],
   },
@@ -56,6 +57,7 @@ export const GUIDE_GROUPS = [
     name: '참고',
     pages: [
       page('STATUS_AND_LIMITS', '기능 상태와 한계'),
+      page('VIEWER_INTEGRATION', '3D 선택과 해석 결과 연동'),
       page('AI_AGENT_GUIDE', 'AI 에이전트 가이드'),
     ],
   },

@@ -13,7 +13,7 @@
     "solverVersion": "p10-m5-general-constraint-v1",
     "metrics": {
       "rigidLinkError": 1.4210854715202004e-14,
-      "equilibriumResidual": 7.401486830834377e-17,
+      "equilibriumResidual": 1.480297366166875e-16,
       "diaphragmError": 0,
       "modalError": 0,
       "pDeltaResidual": 1.1842378929335002e-15
@@ -51,8 +51,8 @@
     {
       "caseId": "CN-M02-MPC-EQUILIBRIUM",
       "reference": 0,
-      "computed": 7.401486830834377e-17,
-      "relError": 7.401486830834377e-17,
+      "computed": 1.480297366166875e-16,
+      "relError": 1.480297366166875e-16,
       "tolerance": 1e-10,
       "modelHash": "936d760fdf95bffd",
       "solverVersion": "p10-m5-general-constraint-v1",
@@ -103,5 +103,5 @@
     "releaseQualified": false,
     "releaseGate": "P10-M11"
   },
-  "artifactHash": "249d4ea934e35fd03a9c4822"
+  "artifactHash": "1535d8cbe01b80af38d97901"
 }

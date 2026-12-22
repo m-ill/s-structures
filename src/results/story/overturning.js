@@ -19,7 +19,8 @@ export function buildStoryOverturningTrace(model, analysis, options = {}) {
     z: row.z,
     overturningX: row.overturningX,
     overturningY: row.overturningY,
-    overturning: Math.hypot(row.overturningX || 0, row.overturningY || 0),
+    overturning: Math.hypot(row.overturningX, row.overturningY),
+    sectionResultants: row.sectionResultants,
     scaleFactor: row.scaleFactor,
     dimensions: {
       lowerZ: 'length',
@@ -31,7 +32,7 @@ export function buildStoryOverturningTrace(model, analysis, options = {}) {
     },
     units: response.units,
     provenance: withDerivedScalingValues(row.provenance, {
-      overturning: Math.hypot(before.overturningX || 0, before.overturningY || 0),
+      overturning: Math.hypot(before.overturningX, before.overturningY),
     }),
   };
   });
@@ -48,12 +49,14 @@ export function buildStoryOverturningTrace(model, analysis, options = {}) {
     units: response.units,
     provenance: response.provenance,
     warnings: response.warnings,
+    blockedDirections: response.blockedDirections,
+    sectionResultants: response.sectionResultants,
     rows,
     summary: {
       rowCount: rows.length,
       storyCount: response.summary.storyCount,
       directionCount: response.summary.directionCount,
-      maxOverturning: Math.max(0, ...rows.map((row) => row.overturning)),
+      maxOverturning: rows.length ? Math.max(...rows.map((row) => row.overturning)) : null,
       comboIds: [...new Set(rows.map((row) => row.comboId))],
       responseIds: [...new Set(rows.map((row) => row.responseId))],
       staticReferenceCount: 0,

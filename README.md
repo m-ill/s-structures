@@ -1,5 +1,7 @@
 # S-Structures
 
+[탄성해석과 단비 계산서 사용법](docs/elastic/README.md)에서 1차·Direct, 고유진동, 좌굴, 응답스펙트럼, 선형 시간이력의 지원 범위와 AI 조회 예시를 확인할 수 있습니다. 해석 결과와 설계 승인 여부는 별도로 표시합니다.
+
 [Phase 21 개발판 검증 기록](docs/releases/PHASE21_VALIDATION.md)에서 3층 복원 모델, 브라우저별 시험 범위, Node.js 24 회귀 결과와 설계 검토의 한계를 확인할 수 있습니다.
 
 > **설치 없이 브라우저에서 바로 여는 Rust/WebAssembly 기반 3D 구조해석 · 벽체 2D/비선형 FEM · KDS 설계 · Native-AI 에이전트 플랫폼**
@@ -21,7 +23,7 @@
    - 문·창문 개구부가 있는 전단벽을 자동 호환 메시로 분할하고, `Pier`/`Spandrel` 단면력(`P-V-M`)을 응력 적분과 자유물체 평형 2가지 경로로 교차검증해 RC 벽체 검토까지 연결합니다.
    - 2절점 12DOF **비선형 MVLEM 전단벽 요소**(다중 수직 콘크리트·철근 섬유 + 비선형 전단 스프링)로 RC 전단벽의 균열 → 항복 → Pushover 포락선과 반복 지진 NLTH 소산 에너지까지 해석합니다.
 3. **단순 채팅 연동(WebMCP)을 넘어선 Native-AI 에이전트 플랫폼**
-   - 브라우저 탭 안의 WebMCP(96개 기능 카탈로그)는 물론, 브라우저 없이 동작하는 **Headless CLI**와 **표준 Stdio MCP 서버(11개 도구)**를 내장했습니다.
+   - 브라우저 탭 안의 WebMCP(100개 기능 카탈로그)는 물론, 브라우저 없이 동작하는 **Headless CLI**와 **표준 Stdio MCP 서버(13개 도구)**를 내장했습니다.
    - AI가 여러 단면 대안을 메모리에서 분기해 물량·변위·D/C 비를 비교하고, NG 부재는 엔진 내부 자동 수렴 루프로 해결한 뒤, **평형 잔차와 해시가 봉인된 Engineering Receipt**와 함께 브라우저 화면으로 실시간 제안(SSE)을 보냅니다.
 4. **공학적 안전장치 (Fail-Closed) & 투명한 계산 근거**
    - 특이 행렬, 부적격 야코비안, 개구부 겹침, 비수렴, `stale` 모델, 위변조된 Receipt는 조용히 넘기지 않고 즉시 차단합니다.
@@ -51,7 +53,7 @@
 - **비선형 MVLEM 전단벽 요소** ([`mvlemWall3d.js`](src/nonlinear/elements/mvlemWall3d.js)): 다중 수직 콘크리트·철근 섬유 + 비선형 전단 스프링(FD 접선 오차 `2.76×10⁻¹⁰`, 롤백 비트 일치)을 기존 Pushover·NLTH 파이프라인에 통합.
 
 ### 3. Native-AI Agent 플랫폼 신설 (WebMCP → Headless + Live Sync)
-- **Headless CLI** ([`tools/sstructures-agent.mjs`](tools/sstructures-agent.mjs)) & **Zero-Dependency Stdio MCP 서버** ([`tools/sstructures-mcp.mjs`](tools/sstructures-mcp.mjs), 11개 도구).
+- **Headless CLI** ([`tools/sstructures-agent.mjs`](tools/sstructures-agent.mjs)) & **Zero-Dependency Stdio MCP 서버** ([`tools/sstructures-mcp.mjs`](tools/sstructures-mcp.mjs), 13개 도구).
 - **다중 대안 분기 비교** ([`branchSession.js`](src/agentHarness/branchSession.js)), **엔진 내장 자동 설계 수렴 루프** ([`goalLoop.js`](src/agentHarness/goalLoop.js)), **Engineering Receipt** ([`receipt.js`](src/agentHarness/receipt.js)), **라이브 브라우저 SSE 승인 브리지** ([`agentSession.mjs`](server/routes/agentSession.mjs)).
 
 ---
@@ -166,13 +168,15 @@ node tests/p12-m2-wall-opening-pier.mjs
 ```
 
 <details>
-<summary>제공되는 Native-AI MCP 도구 11종 전체 목록 보기</summary>
+<summary>제공되는 Native-AI MCP 도구 13종 전체 목록 보기</summary>
 
 | MCP 도구 | 역할 |
 |---|---|
 | `sstructures_capabilities` | 엔진 버전, WASM SHA-256, `p10`/`p12` 가용 상태 조회 |
 | `sstructures_inspect_model` | 모델 해시(`modelHash`) 산출 및 구조 유효성 사전 점검 |
 | `sstructures_run_elastic` | 3D 탄성 정적해석(Rust `p10` `LDLᵀ` + `p12` 셸) 및 잔차·반력 요약 |
+| `sstructures_elastic_result` | 1차·Direct 단일 조합 또는 저장된 고유진동·좌굴 케이스의 결과 표와 단비 계산서 한 쪽 조회 |
+| `sstructures_elastic_response` | 방향별 응답스펙트럼 또는 선형 시간이력의 선택 응답과 검산 결과 조회 |
 | `sstructures_run_modal` | 희소 모달 해석(고유주기·진동수·질량참여율·잔차) |
 | `sstructures_run_design` | 강재/RC 부재 검토(지배조합·최대 D/C 비·OK/NG) |
 | `sstructures_compare_branches` | 다중 단면/모델 대안 분기 평가 · 중량/변위/D/C 비교표 및 추천안 |
@@ -202,7 +206,7 @@ S-Structures는 **이론해 · OpenSees 교차검증 · 자동 회귀 게이트*
 
 | 검증 게이트 | 확인 범위 |
 |---|---|
-| **공개 검증 CI** (`tools/run-public-validation.mjs`) | WebMCP 보안·통합, 공개 API 계약, 스키마 검증, 엔진 핵심 회귀 (**13/13 PASS**) |
+| **공개 검증 CI** (`tools/run-public-validation.mjs`) | WebMCP 보안·통합, 공개 API 계약, 스키마 검증, 엔진 핵심 회귀와 `tests/elastic-*.mjs` 전체 |
 | **배포 프리뷰 게이트** (`tools/check-pages-preview.mjs`) | 벡터 PDF 출력, Pages 자산 무결성, 강재/RC UI·에이전트 워크플로우 (**16/16 PASS**) |
 | **아키텍처·모듈 경계 감사** (`check-phase15`, `p20-m4`) | 순환 의존성 0, UI↔수치 코어 경계(**15/15 PASS**), 모듈 경계(**22/22 PASS**) |
 | **Rust/WASM 솔버 & 셸 커널** (`p8-m2`, `p9-m2`, `p12-m1`) | Zero-import WASM, `f64` 결정론, 셸 24×24 비트 일치, 메모리 `balanced: true` |

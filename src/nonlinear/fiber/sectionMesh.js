@@ -1,6 +1,7 @@
 import { FIBER_SECTION_MESH_VERSION } from '../../metadata/numericVersions.js';
 export { FIBER_SECTION_MESH_VERSION };
 import { stableHash } from '../../core/stableHash.js';
+import { addHRootFibers, catalogRootFillet } from './hSectionFillets.js';
 
 
 
@@ -35,7 +36,7 @@ export function buildSteelSectionMesh(sectionSnapshot = {}, options = {}) {
   const refinement = normalizeRefinement(options.refinement, options.maxCellSize, options.maxCellSizeUnit);
   const materialId = requiredId(options.materialId || sectionSnapshot.materialId || 'steel', 'steel material');
   const fibers = [];
-  if (source.shape === 'H') meshH(source.params, refinement, materialId, fibers);
+  if (source.shape === 'H') meshH(source.params, refinement, materialId, fibers, source.rootFillet);
   if (source.shape === 'BOX') meshBox(source.params, refinement, materialId, fibers);
   if (source.shape === 'PIPE') meshPipe(source.params, refinement, materialId, fibers);
   return finishMesh({
@@ -45,7 +46,7 @@ export function buildSteelSectionMesh(sectionSnapshot = {}, options = {}) {
     fibers,
     materialIds: { steel: materialId },
     qualification: normalizeQualification(options.qualification || sectionSnapshot.qualification || 'candidate'),
-    topology: steelTopology(source.shape, fibers),
+    topology: { ...steelTopology(source.shape, fibers), ...(source.rootFillet && { rootFillet: source.rootFillet }) },
   });
 }
 
@@ -143,10 +144,14 @@ export function validateFiberSectionMesh(mesh = {}) {
   return deepFreeze({ ok: errors.length === 0, errors: [...new Set(errors)] });
 }
 
-function meshH(params, refinement, materialId, fibers) {
+function meshH(params, refinement, materialId, fibers, rootFillet) {
   const { H, B, tw, tf } = requireGeometry('H', params, ['H', 'B', 'tw', 'tf']);
   if (2 * tf >= H) throw meshError('FIBER_GEOMETRY_OVERLAP', 'H-section flanges overlap.');
   if (tw >= B) throw meshError('FIBER_GEOMETRY_OVERLAP', 'H-section web overlaps the full flange width.');
+  const r = rootFillet?.radius || 0;
+  if (r > Math.min((B - tw) / 2, H / 2 - tf)) {
+    throw meshError('FIBER_GEOMETRY_OVERLAP', 'H-section root fillet exceeds the available flange or web.');
+  }
   const flangeLong = divisionsFor(B, refinement.longitudinal, refinement.maxCellSize);
   const flangeThick = divisionsFor(tf, refinement.thickness, refinement.maxCellSize);
   const webThick = divisionsFor(tw, refinement.thickness, refinement.maxCellSize);
@@ -154,6 +159,7 @@ function meshH(params, refinement, materialId, fibers) {
   addRectZone(fibers, [H / 2 - tf, H / 2, -B / 2, B / 2], flangeThick, flangeLong, materialId, 'top-flange');
   addRectZone(fibers, [-H / 2, -H / 2 + tf, -B / 2, B / 2], flangeThick, flangeLong, materialId, 'bottom-flange');
   addRectZone(fibers, [-H / 2 + tf, H / 2 - tf, -tw / 2, tw / 2], webLong, webThick, materialId, 'web');
+  if (r > 0) addHRootFibers(params, r, divisionsFor(r, refinement.thickness, refinement.maxCellSize), materialId, fibers);
 }
 
 function meshBox(params, refinement, materialId, fibers) {
@@ -297,9 +303,23 @@ function normalizeSource(sectionSnapshot, options) {
     return [key, number * factor];
   }));
   if (shape === 'SQUARE') params.H = params.B;
+  let rootFillet = null;
+  if (shape === 'H') {
+    if (Object.hasOwn(raw, 'r')) {
+      if (typeof raw.r !== 'number' || !Number.isFinite(raw.r) || raw.r < 0) {
+        throw meshError('FIBER_GEOMETRY_INVALID_RADIUS', 'H-section root radius r must be finite and nonnegative.');
+      }
+      params.r = raw.r * factor;
+      rootFillet = { radius: params.r, origin: 'explicit' };
+    } else {
+      rootFillet = catalogRootFillet(snapshot, inputLengthUnit);
+      if (rootFillet) params.r = rootFillet.radius;
+    }
+  }
   return deepFreeze({
     shape,
     params,
+    rootFillet,
     inputLengthUnit,
     snapshot,
     sourceSnapshotHash: stableHash(snapshot),

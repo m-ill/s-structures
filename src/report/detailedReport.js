@@ -292,14 +292,14 @@ function renderFoundationResponse(report) {
 
 function renderLinearTha(report) {
   if (!report?.caseCount) return '<div class="note">No linear time-history result is attached to this report.</div>';
-  return `${renderTable(['Case', 'Status', 'Integration', 'Damping', 'Samples', 'dt', 'Max displacement', 'Energy error', 'Energy', 'Run hash'], report.rows.map((row) => [
+  return `${renderTable(['Case', 'Status', 'Integration', 'Damping', 'Samples', 'dt', 'Node, component, peak |u|', 'Energy error', 'Energy', 'Run hash'], report.rows.map((row) => [
     row.caseId,
     row.status,
     row.integration || '-',
     row.dampingType || '-',
     row.sampleCount,
     format(row.dt),
-    formatLength(row.maxDisplacement),
+    row.formattedPeak || '-',
     formatRatio(row.energyError),
     row.energyQualified == null ? '-' : row.energyQualified ? 'PASS' : 'FAIL',
     row.runHash || '-',

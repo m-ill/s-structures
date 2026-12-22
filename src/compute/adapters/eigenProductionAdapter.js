@@ -1,6 +1,8 @@
 import { stableHash } from '../../core/stableHash.js';
+import { checkBucklingPreloadInput } from '../../core/bucklingPreload.js';
+import { resolvePrestress } from '../../dynamics/prestress.js';
 import { analyzeDynamics } from '../../dynamics/modal.js';
-import { estimateGlobalBucklingTrace } from '../../dynamics/globalBuckling.js';
+import { blockedBucklingInput, estimateGlobalBucklingTrace } from '../../dynamics/globalBuckling.js';
 import {
   analysisResultParityHash,
   prepareAnalysisContracts,
@@ -48,15 +50,23 @@ export async function executeProductionEigen(operation, payload = {}, context = 
   }
   context.throwIfCancelled?.();
   context.reportProgress?.({ value: 0.05, stage: 'contract-ready' });
-  const settings = payload.settings || payload.analysisCase || {};
+  const requested = payload.caseId ?? payload.analysisCase?.id;
+  const saved = kind === PRODUCTION_EIGEN_OPERATIONS.globalBuckling
+    ? inputModel.analysisCases?.find(c => c.id === requested)
+      ?? (payload.analysisCase?.kind ? payload.analysisCase : null)
+    : null;
+  const settings = saved ? { ...saved.settings, ...saved.input, ...payload.settings }
+    : payload.settings || payload.analysisCase || {};
   const model = applySettings(inputModel, settings);
   let result;
   if (kind === PRODUCTION_EIGEN_OPERATIONS.modalRsa) {
     context.reportProgress?.({ value: 0.2, stage: 'modal-operator-assembly' });
     await context.yieldControl?.();
     context.throwIfCancelled?.();
-    result = analyzeDynamics(model, {
-      ...settings,
+    const prestress = resolvePrestress(inputModel,settings);
+    context.throwIfCancelled?.();
+    result = prestress.blocked || analyzeDynamics(inputModel, {
+      ...settings, ...prestress.options,
       signal: context.signal,
       onEigenProgress: (progress) => context.reportProgress?.({
         ...progress,
@@ -67,10 +77,17 @@ export async function executeProductionEigen(operation, payload = {}, context = 
     context.reportProgress?.({ value: 0.2, stage: 'buckling-preload-qualification' });
     await context.yieldControl?.();
     context.throwIfCancelled?.();
-    result = estimateGlobalBucklingTrace(model, {
+    const original = saved && checkBucklingPreloadInput(saved.settings, saved.input, { inputRefs:saved.inputRefs });
+    const basis = checkBucklingPreloadInput(settings, payload.options, { solver:true });
+    const reason = (saved && (saved.kind !== 'buckling' || saved.enabled === false) ? 'EIGEN_CASE_UNAVAILABLE' : null)
+      || original?.reason || basis.reason ||
+      (original?.preloadCombinationId && basis.preloadCombinationId !== original.preloadCombinationId
+        ? 'BUCKLING_PRELOAD_COMBINATION_CONFLICT' : null);
+    result = reason ? blockedBucklingInput(reason) : estimateGlobalBucklingTrace(model, {
       ...settings,
       ...(payload.options || {}),
-      preloadResult: payload.preloadResult || payload.options?.preloadResult,
+      preloadCombinationId: basis.preloadCombinationId,
+      preloadResult: payload.preloadResult ?? payload.options?.preloadResult ?? settings.preloadResult,
       signal: context.signal,
       onEigenProgress: (progress) => context.reportProgress?.({
         ...progress,
@@ -127,7 +144,9 @@ export function createProductionEigenExecutor() {
     if (job.operation?.backendId !== backend.id) {
       throw eigenAdapterError('ANALYSIS_BACKEND_ROUTE_MISMATCH', 'Execution plan selected an unavailable production eigen adapter.');
     }
-    return backend.execute(job.operation.kind, job.payload, context);
+    const payload = job.operation.kind === PRODUCTION_EIGEN_OPERATIONS.globalBuckling
+      ? { ...job.payload, caseId:job.plan.caseId ?? job.payload.caseId } : job.payload;
+    return backend.execute(job.operation.kind, payload, context);
   };
 }
 

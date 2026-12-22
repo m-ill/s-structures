@@ -55,6 +55,7 @@ for name in sorted(filter(None, files)):
     elif '/references/' in name and p.suffix not in {'.json', '.md'}: reason = 'third-party-source'
     elif p.suffix.lower() not in extensions and name not in {
         '.gitignore', '.gitattributes', '.lfsconfig', 'assets/fonts/phase24/SStructuresSans.ttf',
+        'assets/fonts/danb/regular.woff2', 'assets/fonts/danb/bold.woff2', 'assets/fonts/danb/extra-bold.woff2',
         # One reviewed synthetic capture report required by the Phase 21 gate.
         'verification/evidence/phase21/current/pilot-report.pdf',
     }: reason = 'binary-or-unreviewed-format'
@@ -63,7 +64,7 @@ for name in sorted(filter(None, files)):
     else:
         source[name] = committed[name]
 source['SOURCE-IDENTITY.json'] = (json.dumps(identity, indent=2) + '\n').encode()
-runtime = {k: v for k, v in source.items() if k.startswith(('src/', 'server/', 'docs/user-manual/', 'assets/fonts/phase24/')) or k in {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'package.json', 'README.md', 'LICENSE.txt', 'config.sample.json', 'SOURCE-IDENTITY.json', 'docs/WEBMCP.md', 'docs/PUBLICATION.md', 'docs/releases/PHASE21_VALIDATION.md', 'docs/releases/DEVELOPMENT_PREVIEW.md', 'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs'}}
+runtime = {k: v for k, v in source.items() if k.startswith(('src/', 'server/', 'docs/user-manual/', 'assets/fonts/phase24/', 'assets/fonts/danb/')) or k in {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'package.json', 'README.md', 'LICENSE.txt', 'config.sample.json', 'SOURCE-IDENTITY.json', 'docs/WEBMCP.md', 'docs/PUBLICATION.md', 'docs/releases/PHASE21_VALIDATION.md', 'docs/releases/DEVELOPMENT_PREVIEW.md', 'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs'}}
 def archive(label, content):
     manifest = {'schema': 'sstructures-package-v1', 'source': identity, 'profile': label, 'files': [{'path': p, 'bytes': len(b), 'sha256': digest(b)} for p, b in sorted(content.items())]}
     content = dict(content)

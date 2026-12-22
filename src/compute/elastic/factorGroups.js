@@ -84,6 +84,10 @@ function stiffnessIdentity(model) {
       y: node.y,
       z: node.z || 0,
       support: node.support || null,
+      ...(node.fix ? { fix: node.fix } : {}),
+      ...(node.prescribedDisplacement || node.prescribed ? {
+        imposedDofs: Object.keys(node.prescribedDisplacement || node.prescribed).sort(),
+      } : {}),
       spring: node.spring || null,
       panelZone: node.panelZone || null,
     })),
@@ -106,6 +110,7 @@ function stiffnessIdentity(model) {
     materials: model.materials || [],
     sections: model.sections || [],
     foundationProperties: model.foundationProperties || [],
+    ...(model.links?.length ? { links: model.links, linkProperties: model.linkProperties || [] } : {}),
     rigidDiaphragms: model.rigidDiaphragms || [],
     constraints: model.constraints || [],
     semiRigidDiaphragms: model.semiRigidDiaphragms || [],

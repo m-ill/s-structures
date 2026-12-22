@@ -1,3 +1,4 @@
+import { defaultMassReference, displayedCaseSettings } from './analysisCaseForm.js';
 import { createRibbonGroup } from './indexNativeRibbonDom.js';
 
 export const ELASTIC_ANALYSIS_RIBBON_VERSION = 'p9-m9-elastic-analysis-ribbon-v4';
@@ -117,23 +118,43 @@ export function installElasticAnalysisRibbon(target = globalThis, panel = null) 
   const api = {
     version: ELASTIC_ANALYSIS_RIBBON_VERSION,
     commands: ELASTIC_ANALYSIS_COMMANDS.map((item) => ({ ...item, settings: clone(item.settings) })),
-    select(commandKey) {
+    select(commandKey, { openCenter = true } = {}) {
       const command = ELASTIC_ANALYSIS_COMMANDS.find((item) => item.key === commandKey);
       if (!command) return api.getState();
       const analysisCase = ensureAnalysisCase(target, command);
       if (analysisCase) {
         target.SStructuresAnalysisCenter?.select?.(analysisCase.id);
-        target.SStructuresAnalysisCenter?.open?.();
+        if (openCenter) target.SStructuresAnalysisCenter?.open?.();
       }
       api.refresh();
       return api.getState();
     },
-    async runSelected() {
+    async runSelected({ openResult = true } = {}) {
       const selected = selectedAnalysisCase(target);
-      if (!selected || !ELASTIC_KINDS.has(selected.kind)) return api.getState();
-      await target.SStructuresAnalysisCenter?.run?.(selected.id);
-      target.SStructuresAnalysisCenter?.close?.();
-      target.SStructuresElasticResultPopup?.openForCase?.(selected.id);
+      const center = target.SStructuresAnalysisCenter;
+      const blocked = runError => ({ ...api.getState(), runError });
+      if (!selected || !ELASTIC_KINDS.has(selected.kind) || !center?.run) return blocked('실행할 해석 케이스가 없습니다.');
+      if (selected.enabled === false) return blocked('사용 중지한 해석 케이스입니다.');
+      if (target.__SStructuresElasticBatchState?.running || center.state?.pending || center.state?.batch
+        || ['queued','running','cancelling','paused'].includes(center.state?.currentJob?.status)) {
+        return blocked('진행 중인 해석이 끝난 뒤 다시 실행하세요.');
+      }
+      const model = target.SStructuresEngine?.getCurrentModel?.();
+      const run = await center.run(selected.id);
+      if (run?.inputError) return blocked(run.inputError);
+      if (run?.preflight?.ok === false) return blocked(run.preflight.blocking?.[0]?.message || '해석 실행 전 검토가 필요합니다.');
+      if (model !== target.SStructuresEngine?.getCurrentModel?.() || selectedAnalysisCase(target)?.id !== selected.id) {
+        return blocked('해석 중 대상 모델이나 선택한 케이스가 바뀌었습니다.');
+      }
+      const job = run?.currentJob;
+      if (['failed','cancelled','blocked','interrupted'].includes(job?.status)) {
+        api.refresh();
+        return blocked(job.progressMessage || center.state?.message || statusLabel(job.status));
+      }
+      if (openResult) {
+        center.close?.();
+        target.SStructuresElasticResultPopup?.openForCase?.(selected.id);
+      }
       api.refresh();
       return api.getState();
     },
@@ -141,7 +162,8 @@ export function installElasticAnalysisRibbon(target = globalThis, panel = null) 
       const bridge = target?.SStructuresEngine;
       const batch = target.__SStructuresElasticBatchState || {};
       if (!bridge?.getCurrentModel?.() || batch.running) return api.getState();
-      target.SStructuresAnalysisCenter?.save?.();
+      const center=target.SStructuresAnalysisCenter;
+      if (center?.state?.pending || center?.state?.batch || (center?.state?.open && center.save?.()?.inputError)) return api.getState();
       const cases = ensureElasticAnalysisCases(target);
       const previousStatuses = new Map(cases.map((item) => [item.id, item.status || 'not-run']));
       for (const item of cases) item.status = 'running';
@@ -158,12 +180,15 @@ export function installElasticAnalysisRibbon(target = globalThis, panel = null) 
       target.SStructuresAnalysisCenter?.close?.();
       api.refresh();
 
+      const activeBatch=target.__SStructuresElasticBatchState;
       const execute = async () => {
+        if (target.__SStructuresElasticBatchState !== activeBatch) return api.getState();
         let results = [];
         try {
           const computeTarget = target.SStructuresAnalysisCenter?.getState?.().computeTarget || 'auto';
           results = await bridge.runAnalysisCasesAsync?.({ cases, computeTarget }) || [];
         } catch (error) {
+          if (target.__SStructuresElasticBatchState !== activeBatch) return api.getState();
           for (const item of cases) {
             if (item.status === 'running') item.status = previousStatuses.get(item.id) || 'not-run';
           }
@@ -179,7 +204,13 @@ export function installElasticAnalysisRibbon(target = globalThis, panel = null) 
           return api.getState();
         }
 
-        target.__SStructuresElasticBatchState = summarizeBatchResults(cases, results, target.__SStructuresElasticBatchState);
+        if (target.__SStructuresElasticBatchState !== activeBatch) return api.getState();
+        for (const item of cases) {
+          if (item.status !== 'running') continue;
+          const result=results.find(row=>row?.caseId===item.id);
+          item.status=result?.status || 'failed';
+        }
+        target.__SStructuresElasticBatchState = summarizeBatchResults(cases, results, activeBatch);
         const preferred = preferredResultCase(cases, results);
         if (preferred) {
           target.SStructuresAnalysisCenter?.select?.(preferred.id);
@@ -383,9 +414,17 @@ export function ensureElasticAnalysisCases(target) {
 }
 
 function summarizeBatchResults(cases, results, previous = {}) {
-  const failedCount = cases.filter((item) => item.status === 'failed' || item.status === 'running').length;
-  const reviewCount = cases.filter((item) => ['review-required', 'preliminary', 'designBlocked'].includes(item.status)).length;
-  const okCount = cases.filter((item) => item.status === 'ok').length;
+  // Include unreturned, cancelled and blocked attempts in the denominator.
+  const statuses = cases.map(item => {
+    const status = results.find(result=>result?.caseId===item.id)?.status;
+    if (!status || !['ok','review-required','preliminary','designBlocked'].includes(status)) return 'failed';
+    // The product route can finish successfully while the qualification
+    // record marks the output preliminary. Match the case list in that case.
+    return status === 'ok' && item.status ? item.status : status;
+  });
+  const reviewCount = statuses.filter(status => ['review-required','preliminary','designBlocked'].includes(status)).length;
+  const okCount = statuses.filter(status => status === 'ok').length;
+  const failedCount = cases.length - okCount - reviewCount;
   const status = failedCount === cases.length
     ? 'failed'
     : failedCount > 0
@@ -408,7 +447,8 @@ function summarizeBatchResults(cases, results, previous = {}) {
 }
 
 function preferredResultCase(cases, results) {
-  const resultIds = new Set(results.map((result) => result?.caseId).filter(Boolean));
+  const resultIds = new Set(results.filter(result=>result && !['failed','blocked','cancelled','stale','unsupported'].includes(result.status))
+    .map(result => result.caseId));
   const firstOrder = cases.find((item) => item.settings?._elasticCommand === 'static' || item.id === 'EL-STATIC');
   if (firstOrder && resultIds.has(firstOrder.id)) return firstOrder;
   return cases.find((item) => resultIds.has(item.id)) || null;
@@ -443,7 +483,7 @@ function ensureAnalysisCase(target, command) {
     settings.preloadCombinationId = model.loadCombinations?.[0]?.id || null;
   }
   if (['modal', 'responseSpectrum', 'linearTha'].includes(command.kind) && !settings.massSource) {
-    settings.massSource = clone(model.analysisSettings?.massSource || model.massSources?.[0] || null);
+    settings.massSource = defaultMassReference(model);
   }
   const idAvailable = !cases.some((item) => item.id === command.caseId);
   return bridge.addAnalysisCase?.({
@@ -455,7 +495,7 @@ function ensureAnalysisCase(target, command) {
 }
 
 function findCommandCase(cases, command) {
-  const tagged = cases.find((item) => item.settings?._elasticCommand === command.key);
+  const tagged = cases.find(item => item.settings?._elasticCommand === command.key && matchesCommand(item, command));
   if (tagged) return tagged;
   const byId = cases.find((item) => item.id === command.caseId && matchesCommand(item, command));
   if (byId) return byId;
@@ -474,9 +514,10 @@ function findDisplayCase(target, command) {
 }
 
 function matchesCommand(item, command) {
-  if (item?.kind !== command.kind) return false;
+  if (item?.kind !== command.kind || item.enabled === false) return false;
   if (command.kind !== 'static') return true;
-  const method = item.settings?.pDeltaMethod || (item.settings?.pDelta ? 'legacy' : 'off');
+  const actual = displayedCaseSettings(item);
+  const method = actual.pDeltaMethod || (actual.pDelta ? 'legacy' : 'off');
   return method === command.settings.pDeltaMethod;
 }
 

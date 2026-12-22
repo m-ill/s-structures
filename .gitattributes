@@ -1,5 +1,9 @@
 # Sealed evidence uses byte hashes, not normalized text hashes.
 verification/** -text
+# Preserve the original CRLF bytes of the two maintenance registers.
+verification/harnesses/check-test-gate-coverage.mjs whitespace=trailing-space,space-before-tab,cr-at-eol
+verification/specs/phase20/compatibility.json whitespace=trailing-space,space-before-tab,cr-at-eol
+assets/fonts/danb/** -text
 # Preserve the complete PDF, including its fixed-width cross-reference table.
 verification/evidence/phase21/current/*.pdf binary
 # Browser measurements record tool hashes from canonical LF sources.

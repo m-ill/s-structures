@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FEATURE_CATEGORIES } from '../src/platform/featureCatalog.js';
 import { GUIDE_GROUPS, listGuidePages } from '../src/platform/guidePages.js';
@@ -9,6 +9,28 @@ import { renderFeatureArticle, escapeHtml } from '../src/platform/manualRender.j
 export const HELP_BUILD_VERSION = 'p4-help-build-v1';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// These public source files are deliberately absent from the local runtime
+// and the static Pages bundle. Link the checked revision, without fetching it.
+const archiveUrl = 'https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/';
+const archiveFiles = new Set([
+  'docs/archive/phase19/M0_M1_CONTRACT.md',
+  'docs/archive/phase19/M2_CONTRACT.md',
+  'docs/archive/phase19/M3_CONTRACT.md',
+  'docs/archive/phase19/M4_CONTRACT.md',
+  'docs/archive/phase19/M5_M10_CANDIDATE.md',
+  'verification/evidence/phase19/m3/README.md',
+  'verification/evidence/phase19/m4/README.md',
+]);
+
+function renderGuide(source, file, guideIds) {
+  return renderMarkdown(source).replace(/<a href="([^"]+\.md)">([^\n]*?)<\/a>/g, (html, href, label) => {
+    const dest = posix.join(posix.dirname(file), href.replace(/^#/, ''));
+    if (guideIds.has(dest)) return `<a href="#${escapeHtml(guideIds.get(dest))}">${label}</a>`;
+    if (!archiveFiles.has(dest)) return html;
+    return `<a href="${archiveUrl}${dest}" target="_blank" rel="noopener noreferrer">${label} (GitHub 외부 링크 ↗)</a>`;
+  });
+}
 
 /**
  * 통합 도움말(help.html) 생성기.
@@ -32,14 +54,16 @@ function collectPages() {
   const seen = new Set();
   const pages = [];
 
-  for (const page of listGuidePages()) {
+  const guides = listGuidePages();
+  const guideIds = new Map(guides.map(page => [page.file, page.id]));
+  for (const page of guides) {
     const source = readFileSync(resolve(repoRoot, page.file), 'utf8');
     pages.push({
       id: page.id,
       title: page.title,
       crumb: `사용 안내서 · ${page.groupName}`,
       search: `${page.title} ${page.id}`.toLowerCase(),
-      html: renderMarkdown(source),
+      html: renderGuide(source, page.file, guideIds),
     });
   }
   for (const category of FEATURE_CATEGORIES) {
@@ -143,7 +167,7 @@ body.searching a.leaf{ display:none; }
 body.searching a.leaf.match{ display:block; }
 .nav-empty{ font-size:13px; color:#789; padding:10px; display:none; }
 body.no-results .nav-empty{ display:block; }
-main.content{ padding:26px 36px 90px; max-width:880px; }
+main.content{ min-width:0; padding:26px 36px 90px; max-width:880px; overflow-wrap:anywhere; }
 .crumb-bar{ font-size:12px; color:#789; margin-bottom:10px; }
 main.content h1{ font-size:22px; color:var(--dku); border-bottom:2px solid var(--dku); padding-bottom:6px; margin:4px 0 14px; }
 main.content h2{ font-size:18px; color:var(--dku2); margin:24px 0 8px; }
@@ -169,7 +193,12 @@ article.feature .description{ font-size:14px; line-height:1.75; }
 footer.control-key{ margin-top:14px; padding-top:9px; border-top:1px dashed var(--line); font-size:12px; color:#678; }
 footer.control-key code{ background:#f4f0e4; border:1px solid #e4d9b8; border-radius:4px; padding:1px 6px; }
 @media print{ header.app, nav.sidebar{ display:none; } .layout{ display:block; } }
-@media (max-width:760px){ .layout{ grid-template-columns:1fr; } nav.sidebar{ position:static; height:auto; max-height:320px; } }
+@media (max-width:760px){
+  .layout{ grid-template-columns:1fr; }
+  nav.sidebar{ position:static; height:auto; max-height:320px; }
+  main.content{ padding:20px 16px 64px; }
+  main.content table{ display:block; max-width:100%; overflow-x:auto; }
+}
 `;
 
 const HELP_SCRIPT = `
@@ -272,7 +301,8 @@ function renderHelpHtml(pages) {
   <div class="logo">S-<span>Structures</span> 도움말</div>
   <input id="helpSearch" type="search" placeholder="검색 — 기능·페이지·액션 (예: pushover, 스프링, addLoad)">
   <div class="meta">안내서 ${listGuidePages().length} · 기능 ${FEATURE_CATEGORIES.reduce((sum, category) => sum + category.features.length, 0)}</div>
-  <a class="home" href="./app.html">앱으로</a>
+  <a class="home" href="./index.html">모델링</a>
+  <a class="home" href="./app.html">계정·프로젝트</a>
 </header>
 <div class="layout">
   <nav class="sidebar" id="helpNav" aria-label="도움말 목차">${renderTree()}

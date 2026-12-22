@@ -1,8 +1,8 @@
 # WebMCP — 일반구조설계·보고서·비선형 연결
 
-## 브라우저 연결 도구 (2026-12-21)
+## 브라우저 연결 도구 (2026-12-22)
 
-브라우저에 등록한 도구 4개로 카탈로그의 기능 96개를 조회할 수 있습니다. Phase 21에서 저장·복원 작업 시작과 진행 조회 기능을 추가했습니다. 처음에는 `get_agent_start_context`의 명세를 읽고 호출해 작업 절차·현재 입력·도구 선택·공통 보고서 계약을 확인합니다. 자세한 변경과 제한은 [보고서·에이전트 일관성](ux/REPORT_AGENT_PORTABILITY_20260915.md)을 참고합니다.
+브라우저에 등록한 도구 4개로 카탈로그의 기능 100개를 조회할 수 있습니다. Phase 21에서 저장·복원 작업 시작과 진행 조회 기능을 추가했습니다. 처음에는 `get_agent_start_context`의 명세를 읽고 호출해 작업 절차·현재 입력·도구 선택·공통 보고서 계약을 확인합니다. 자세한 변경과 제한은 [보고서·에이전트 일관성](ux/REPORT_AGENT_PORTABILITY_20260915.md)을 참고합니다.
 
 브라우저에는 `list_sstructures_tools`, `describe_sstructures_tool`, `read_sstructures_tool`, `execute_sstructures_tool` 4개만 등록합니다. 전체 기능은 검색·페이지 조회로 탐색하고 명세를 읽은 뒤 `invokeWith`에 표시된 도구에 `{name, arguments}`를 전달합니다. 아래 문서의 기존 기능 이름은 `name` 값이며 기능 삭제나 API 변경을 뜻하지 않습니다. 입력 해시·미리보기·승인·세션 검증은 그대로 적용됩니다.
 
@@ -11,6 +11,17 @@
 과거 Phase20 배포는 **36개 도구**를 제공했다. [배포 소스·검증 기록](archive/phase20/PAGES_DEPLOYMENT.md)을 확인한다. [M5~M10 지원 범위](archive/phase19/M5_M10_CANDIDATE.md) · [개발 PR](https://github.com/m-ill/s-structures/pull/3). 아래 M4 기록은 이전 단계의 검증 이력이다.
 
 2026-09-07 로컬 M4는 기존 9개에 18개를 추가한 총 27개 도구를 제공한다. 입력 preview/apply, 탄성 workflow, 설계 검토, 보고서 artifact, 화면 전환을 M2·M3 공통 서비스에 연결했다. 직접 모델러와 같은 출처 app 호스트에서 실제 Site tools를 검증했다. [M4 계약·사용법](archive/phase19/M4_CONTRACT.md) · [39개 고정 회귀와 브라우저 증거](../verification/evidence/phase19/m4/README.md). 이 문단은 M4 당시 기록이며, 후속 Phase19·20은 main/Pages에 반영했다.
+
+## 탄성해석 조회와 계산서
+
+| 기능 이름 | 입력과 결과 |
+|---|---|
+| `get_elastic_context` | 현재 세션·모델·입력 식별자, 사용 가능한 결과와 저장된 동적 케이스, 질량원을 확인합니다. |
+| `read_elastic_result` | `sourceId`와 `channel`로 부호 있는 정적 결과 또는 모드 목록과 상대 형상을 조회합니다. 단면에는 `memberId`, 모드 형상에는 1부터 시작하는 `mode`를 지정합니다. |
+| `get_elastic_report_page` | 같은 결과의 단비 계산서 HTML 한 쪽과 `documentHash`를 조회합니다. `page`는 1부터 시작합니다. |
+| `compute_elastic_response` | 현재 입력에서 응답스펙트럼 또는 선형 시간이력의 범위를 지정해 계산합니다. 저장된 케이스를 덮어쓰지 않습니다. |
+
+조회 식별자는 현재 세션에서 발행한 것만 사용합니다. 입력 변경, 재실행 실패 또는 프로젝트 재개방 후에는 결과를 다시 조회합니다. 예비 결과와 성분별 극값은 설계 자동 전달에 사용하지 않습니다. [자료 형식과 실행 예시](elastic/README.md)에 브라우저와 로컬 명령의 차이, 한도와 오류 처리 방법이 있습니다.
 
 ## 공개 v1 호환 계약 — 2026-09-05
 

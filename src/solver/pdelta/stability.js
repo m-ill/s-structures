@@ -106,7 +106,7 @@ export function* criticalLoadScaleSteps(matrixAtScale, freeDofs = [], options = 
       bracket: null,
     };
   }
-  if (!(freeDofs || []).length) {
+  if (!(freeDofs || []).length && !options.hasInternalDofs) {
     return {
       version: PDELTA_STABILITY_VERSION,
       method: 'scaled-ldlt-bracket-bisection',
@@ -129,7 +129,7 @@ export function* criticalLoadScaleSteps(matrixAtScale, freeDofs = [], options = 
         reason: built?.reason || 'TANGENT_BUILD_FAILED',
         lowestStabilityIndicator: null,
       }
-      : evaluateConstrainedTangentStability(built.constrainedKt || built.Kt || built, freeDofs, {
+      : evaluateConstrainedTangentStability(built.stabilityKt || built.constrainedKt || built.Kt || built, freeDofs, {
         tolerance,
         referenceMatrix: options.referenceMatrix,
         dofKinds: options.dofKinds,

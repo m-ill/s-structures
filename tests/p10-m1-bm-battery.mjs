@@ -44,10 +44,13 @@ assert.ok(byId['BM-04'].details.validationHealth.errorCodes.includes('MECHANISM_
 assert.deepEqual(byId['BM-05'].locations.map((row) => row.component), ['rx', 'ry', 'rz']);
 assert.equal(byId['BM-06'].details.condensation.status, 'available');
 assert.ok(byId['BM-06'].details.condensation.residualDofCount > 0);
+assert.equal(byId['BM-07'].actualCode, 'SOLVER_CONDITION_WARN');
+assert.equal(byId['BM-07'].details.warning.limit, 1e12);
 assert.ok(byId['BM-07'].details.conditionEstimate > 1e12);
 assert.equal(byId['BM-07'].details.fixtureLevel, 'assembled-product-model');
 assert.equal(byId['BM-07'].details.analysisOk, false);
-assert.equal(byId['BM-07'].details.failureReason, 'SINGULAR');
+assert.equal(byId['BM-07'].details.solveOk, false);
+assert.equal(byId['BM-07'].details.failureReason, 'SINGULAR_PIVOT');
 assert.ok(byId['BM-08'].details.strainDifference < 1e-9);
 assert.ok(byId['BM-08'].details.reactionRatioDifference < 1e-9);
 assert.equal(byId['BM-08'].details.fixtureLevel, 'assembled-product-model-after-explicit-normalization');

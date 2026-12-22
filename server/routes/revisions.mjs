@@ -1,12 +1,18 @@
 import { authenticate, requireProjectRole } from '../auth/guard.mjs';
 import { ApiError, ok } from '../router.mjs';
 import { optionalText, TEXT_LIMITS } from '../validation.mjs';
+import { RevisionHistoryError } from '../store/projectStore.mjs';
+
+function mapHistoryError(error) {
+  if (error instanceof RevisionHistoryError) throw new ApiError(409, error.code, error.message);
+  throw error;
+}
 
 export function registerRevisionRoutes(router, ctx) {
   router.get('/api/projects/:id/revisions', async (req, res, params) => {
     const user = await authenticate({ req, userStore: ctx.userStore });
     await requireProjectRole(ctx, params.id, user.id, 'viewer');
-    const revisions = await ctx.projectStore.listRevisions(params.id);
+    const revisions = await ctx.projectStore.listRevisions(params.id).catch(mapHistoryError);
     return ok({ revisions });
   }, { auth: { project: true, role: 'viewer' } });
 
@@ -22,7 +28,8 @@ export function registerRevisionRoutes(router, ctx) {
       note: optionalText(body?.note, 'Revision note', TEXT_LIMITS.revisionNote),
       author: user.id,
       parentRev: body?.parentRev ?? null,
-    });
+    }).catch(mapHistoryError);
+    if (!result) throw new ApiError(404, 'NOT_FOUND', 'Project not found.');
     return ok({
       revision: result.entry,
       lineageWarning: result.lineageWarning,

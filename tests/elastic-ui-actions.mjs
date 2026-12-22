@@ -1,0 +1,171 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { installDetailedReportMenuHook } from '../src/ui/indexReportHooks.js';
+import { installIndexNativeResultControls } from '../src/ui/indexNativeResultControls.js';
+import { buildNativeIndexShell, createFakeIndexDocument } from './helpers/fakeIndexDom.mjs';
+
+function shell() {
+  const document = createFakeIndexDocument();
+  buildNativeIndexShell(document);
+  const target = { document, getComputedStyle: node => node.style };
+  document.defaultView = target;
+  return { document, target, id: name => document.getElementById(name) };
+}
+
+test('one detailed report per click, no legacy or stale view after failure', t => {
+  const { target, id } = shell();
+  const button = id('mDesignReport'), body = id('reportBody'), menu = id('menuDrop');
+  let legacy = 0, builds = 0, fail = false;
+  const click = () => { button.onclick?.(); button.click(); };
+  button.onclick = () => { legacy++; body.innerHTML = 'legacy'; };
+  assert.equal(installDetailedReportMenuHook(target, {}), null);
+  click();
+  assert.equal(legacy, 1);
+  const bridge = { prepareResultView(name, options) {
+    builds++;
+    assert.equal(name, 'getDetailedReport');
+    assert.equal(options.source, 'native-menu');
+    if (fail) throw Error('BUILDER_FAILED');
+    return { html: '<h2>Current result</h2>' };
+  } };
+  const hook = installDetailedReportMenuHook(target, bridge);
+  assert.equal(installDetailedReportMenuHook(target, bridge), hook);
+  assert.equal(button.eventHandlers.click.length, 1);
+  menu.classList.add('show');
+  click();
+  assert.equal(builds, 1);
+  assert.equal(legacy, 1);
+  assert.equal(menu.classList.contains('show'), false);
+  assert.equal(body.innerHTML, '<h2>Current result</h2>');
+  assert.equal(id('reportModal').classList.contains('show'), true);
+  const warning = t.mock.method(console, 'warn', () => {});
+  fail = true;
+  id('reportModal').classList.remove('show');
+  click();
+  assert.equal(builds, 2);
+  assert.equal(legacy, 1);
+  assert.equal(target.SStructuresDetailedReport, null);
+  assert.match(body.textContent, /보고서를 생성하지 못했습니다/);
+  assert.doesNotMatch(body.innerHTML, /legacy|Current result/);
+  assert.equal(id('reportModal').classList.contains('show'), true);
+  assert.equal(warning.mock.calls.length, 1);
+  installDetailedReportMenuHook(target, { getDetailedReport: () => ({ html: '' }) });
+  click();
+  assert.equal(warning.mock.calls.length, 2);
+  assert.equal(target.SStructuresDetailedReport, null);
+  installDetailedReportMenuHook(target, { getDetailedReport: () => ({ html: '<b>Recovered</b>' }) });
+  click();
+  assert.equal(body.innerHTML, '<b>Recovered</b>');
+  assert.equal(legacy, 1);
+  assert.equal(builds, 2);
+});
+
+test('the P-Delta and load-step players transfer the shared controls and timers', t => {
+  const { document, target, id } = shell();
+  const player = id('playerBar'), slider = id('plSlider'), play = id('plPlay'), info = id('plInfo');
+  const load = document.createElement('button');
+  load.id = 'playerToggle';
+  document.body.appendChild(load);
+  slider.min = '0'; slider.max = '1000'; slider.value = '345';
+  play.textContent = '▶';
+  const live = new Map(), events = new Map(), stops = [], visualSteps = [];
+  let timer = 0, loading = false, playingLoad = false;
+  t.mock.method(globalThis, 'setInterval', fn => { const key = timer++; live.set(key, fn); return key; });
+  t.mock.method(globalThis, 'clearInterval', key => { live.delete(key); });
+  const model = { analysisSettings: {} };
+  let result = {};
+  target.addEventListener = (name, fn) => events.set(name, fn);
+  target.SStructuresResultVisuals = { setPDeltaStep: step => visualSteps.push(step) };
+  target.reanalyze = () => {
+    result = model.analysisSettings.includeGeometricStiffness ?
+      { pDelta: { byCombo: { S: { iterations: [{}, {}, {}] } } } } : {};
+  };
+  target.stopPlayer = reanalyze => {
+    assert.equal(loading, true, 'stop only an active load player');
+    stops.push(reanalyze);
+    loading = playingLoad = false;
+    player.style.display = 'none';
+    if (reanalyze) target.reanalyze();
+  };
+  const bridge = { getCurrentModel: () => model, getLastResult: () => result };
+  const controls = installIndexNativeResultControls(target, { bridge });
+  const state = () => controls.getState();
+  load.addEventListener('click', () => {
+    assert.equal(slider.max, '1000', 'legacy range restored before start');
+    assert.equal(live.size, 0);
+    loading = true;
+    player.style.display = 'flex';
+    slider.value = '0';
+    info.textContent = 'Load 0%';
+  });
+  id('plNext').addEventListener('click', () => {
+    if (loading) { slider.value = '1000'; info.textContent = 'Load 100%'; }
+  });
+  play.addEventListener('click', () => { if (loading) playingLoad = !playingLoad; });
+  id('plClose').addEventListener('click', () => { if (loading) target.stopPlayer(true); });
+
+  controls.setPDeltaEnabled(true);
+  assert.equal(state().player.owned, true);
+  assert.equal(slider.max, '2');
+  play.click();
+  assert.equal(live.size, 1);
+  const tick = [...live.values()][0];
+  tick();
+  assert.deepEqual(visualSteps, [1]);
+  load.click();
+  assert.equal(live.size, 0);
+  tick();
+  assert.deepEqual(visualSteps, [1], 'a queued iteration cannot reclaim a load step');
+  play.click();
+  assert.equal(playingLoad, true);
+  assert.equal(state().pDelta.playing, false);
+  assert.equal(state().player.owned, false);
+  id('plNext').click();
+  slider.dispatchEvent({ type: 'input' });
+  controls.refresh();
+  assert.equal(info.textContent, 'Load 100%');
+  assert.equal(slider.value, '1000');
+  assert.deepEqual(visualSteps, [1]);
+
+  controls.setPDeltaStep(2);
+  assert.deepEqual(stops, [true]);
+  assert.equal(playingLoad, false);
+  assert.equal(state().player.owned, true);
+  assert.equal(slider.value, '2');
+  play.click();
+  events.get('pagehide')({ persisted: true });
+  assert.equal(live.size, 0);
+  assert.equal(state().pDelta.playing, false);
+  play.click();
+  id('plClose').click();
+  assert.equal(live.size, 0);
+  assert.equal(state().player.owned, false);
+  assert.equal(state().player.visible, false);
+  assert.equal(slider.max, '1000');
+  assert.equal(play.textContent, '▶');
+  load.click();
+  play.click();
+  controls.setPDeltaEnabled(true);
+  assert.deepEqual(stops, [true, false]);
+  assert.equal(playingLoad, false);
+  play.click();
+  controls.setPDeltaEnabled(false);
+  assert.equal(live.size, 0);
+  assert.equal(state().pDelta.enabled, false);
+  assert.equal(state().player.owned, false);
+  load.click();
+  id('plNext').click();
+  assert.equal(state().player.visible, true);
+  assert.equal(slider.max, '1000');
+  assert.equal(slider.value, '1000');
+  id('plClose').click();
+  assert.equal(state().player.visible, false);
+  assert.equal(loading, false);
+  controls.setPDeltaEnabled(true);
+  play.click();
+  result = {};
+  controls.refresh();
+  assert.equal(state().player.owned, false);
+  assert.equal(live.size, 0);
+  assert.equal(slider.max, '1000');
+});

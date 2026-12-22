@@ -4,10 +4,14 @@ import { DOMAIN_BINARY_VERSION, validateDomainBinary } from './domainBinary.js';
 export const SPARSE_PATTERN_VERSION = 'p9-sparse-pattern-v1';
 
 export function createSparsePattern(input = {}) {
+  return buildPattern(input, false);
+}
+
+function buildPattern(input, fullyRestrained) {
   const format = String(input.format || 'csr').toLowerCase();
   if (format !== 'csr' && format !== 'csc') throw patternError('SPARSE_FORMAT_UNSUPPORTED', 'Sparse pattern format must be CSR or CSC.');
-  const rowCount = positiveInteger(input.rowCount ?? input.rows, 'rowCount');
-  const colCount = positiveInteger(input.colCount ?? input.cols, 'colCount');
+  const rowCount = fullyRestrained ? 0 : positiveInteger(input.rowCount ?? input.rows, 'rowCount');
+  const colCount = fullyRestrained ? 0 : positiveInteger(input.colCount ?? input.cols, 'colCount');
   const majorCount = format === 'csr' ? rowCount : colCount;
   const minorCount = format === 'csr' ? colCount : rowCount;
   const pointerSource = input.pointers ?? input.rowPtr ?? input.colPtr;
@@ -40,6 +44,11 @@ export function createSparsePatternFromDomain(domain, options = {}) {
   if (!validation.ok) throw patternError('DOMAIN_BINARY_INVALID', validation.errors.join(', '));
   if (domain.version !== DOMAIN_BINARY_VERSION) throw patternError('DOMAIN_BINARY_VERSION_UNSUPPORTED', String(domain.version));
   const dofCount = domain.metadata.counts.activeDof;
+  // A supported domain may have only imposed displacements. There is no
+  // factorization, but reactions still require a real (empty) CSR contract.
+  const fullyRestrained = dofCount === 0 && domain.metadata.counts.nodes > 0
+    && domain.buffers.dofMap.length === 6 * domain.metadata.counts.nodes
+    && domain.buffers.dofMap.every((dof) => dof === -1);
   const rowSets = Array.from({ length: dofCount }, (_item, index) => new Set([index]));
   const elementDofs = [];
   for (let member = 0; member < domain.metadata.counts.members; member += 1) {
@@ -80,7 +89,7 @@ export function createSparsePatternFromDomain(domain, options = {}) {
       }
     }
   });
-  return createSparsePattern({
+  return buildPattern({
     format: 'csr',
     rowCount: dofCount,
     colCount: dofCount,
@@ -89,7 +98,7 @@ export function createSparsePatternFromDomain(domain, options = {}) {
     scatter,
     sourceDomainHash: domain.domainHash,
     factorGroupKey: options.factorGroupKey || domain.domainHash,
-  });
+  }, fullyRestrained);
 }
 
 export function validateSparsePattern(pattern) {
@@ -101,6 +110,12 @@ export function validateSparsePattern(pattern) {
     errors.push('pattern:buffers');
   } else {
     try {
+      if ((pattern.rowCount === 0 || pattern.colCount === 0)
+          && !(pattern.rowCount === 0 && pattern.colCount === 0 && pattern.sourceDomainHash
+            && pattern.format === 'csr' && pattern.pointers.length === 1 && pattern.indices.length === 0
+            && pattern.nnz === 0 && pattern.scatter.every((slot) => slot === -1))) {
+        errors.push('SPARSE_DIMENSION_INVALID');
+      }
       validatePointers(pattern.pointers, pattern.indices.length);
       validateIndices(pattern.indices, pattern.format === 'csr' ? pattern.colCount : pattern.rowCount);
     } catch (error) {

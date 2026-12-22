@@ -16,6 +16,8 @@ header{ background:var(--dku); color:#fff; padding:10px 16px; font-weight:700; d
 header .help-links{ display:flex; gap:6px; }
 header a.manual-link{ color:#d7e5f2; font-size:13px; font-weight:400; text-decoration:none; border:1px solid rgba(255,255,255,.35); padding:3px 10px; border-radius:6px; }
 #app{ padding:16px; max-width:720px; margin:0 auto; }
+body:has(#app > [data-view="modeler-host"]){ display:grid; grid-template-rows:auto minmax(0,1fr); height:100vh; height:100dvh; }
+#app:has(> [data-view="modeler-host"]){ max-width:none; margin:0; padding:0; min-width:0; min-height:0; }
 input,button{ font-size:14px; padding:6px 8px; margin:4px 4px 4px 0; }
 li{ list-style:none; padding:8px; border:1px solid var(--line); border-radius:6px; margin-bottom:6px; background:#fff; cursor:pointer; }
 [data-role="status"]{ min-height:1.4em; color:#555; }

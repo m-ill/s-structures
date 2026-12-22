@@ -1,6 +1,7 @@
 import {
   clampFloatingRect,
   dockFloatingRect,
+  getFloatingBounds,
   installFloatingPanel,
   snapFloatingRect,
   snapFloatingRectToPeers,
@@ -378,19 +379,8 @@ function injectWorkspaceStyles(doc) {
 }
 
 function panelBounds(entry) {
-  const padding = Number(entry.definition.viewportPadding || 8);
-  const boundsElement = entry.definition.boundsElement;
-  if (boundsElement?.getBoundingClientRect) {
-    const rect = boundsElement.getBoundingClientRect();
-    return { left: padding, top: padding, width: Math.max(0, Number(rect.width || 0) - padding * 2), height: Math.max(0, Number(rect.height || 0) - padding * 2) };
-  }
   const target = entry.element.ownerDocument?.defaultView || globalThis;
-  return {
-    left: padding,
-    top: padding,
-    width: Math.max(0, Number(target.innerWidth || entry.element.ownerDocument?.documentElement?.clientWidth || 1024) - padding * 2),
-    height: Math.max(0, Number(target.innerHeight || entry.element.ownerDocument?.documentElement?.clientHeight || 768) - padding * 2),
-  };
+  return getFloatingBounds(target, { ...entry.definition, position: entry.definition.position || 'fixed' });
 }
 
 function readRect(element, options = {}) {

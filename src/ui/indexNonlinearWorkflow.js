@@ -1,6 +1,9 @@
 import { createProductionNonlinearCase, NONLINEAR_PRODUCT_STAGES } from '../nonlinear/product/preflight.js';
 import { installFloatingPanel } from './floatingPanel.js';
 import { createRibbonGroup } from './indexNativeRibbonDom.js';
+import { bindMotionFields, parseNonlinearMotion, readMotionFields } from './indexNonlinearMotion.js';
+import { nonlinearStopMessage } from './indexNonlinearStatus.js';
+import { renderNodalMassRegistration } from './indexNonlinearMass.js';
 
 export const NONLINEAR_WORKFLOW_UI_VERSION = 'p9-m9-nonlinear-workflow-ui-v2';
 
@@ -30,6 +33,9 @@ export function installNonlinearWorkflow(target = globalThis, options = {}) {
     mode: 'pushover',
     step: 0,
     drafts: {},
+    jobs: {},
+    fieldErrors: {},
+    motionInput: null,
     preflight: null,
     currentJobId: null,
     currentJob: null,
@@ -39,13 +45,30 @@ export function installNonlinearWorkflow(target = globalThis, options = {}) {
     computeTarget: readComputeTarget(target),
   };
 
+  const closeResults = () => {
+    const popup = target.SStructuresNonlinearResultPopup;
+    if (popup?.getState?.().open) popup.close();
+  };
+  const selectMode = (mode) => {
+    const next = normalizeMode(mode);
+    if (next === state.mode) return;
+    closeResults();
+    if (state.currentJob) state.jobs[state.mode] = state.currentJob;
+    state.mode = next;
+    state.currentJob = state.jobs[next] || null;
+    state.currentJobId = state.currentJob?.id || null;
+    state.message = null;
+  };
   const api = {
     version: NONLINEAR_WORKFLOW_UI_VERSION,
     root,
     state,
     open(input = {}) {
       if (typeof input === 'string') input = { mode: input };
-      if (input.mode) state.mode = normalizeMode(input.mode);
+      closeResults();
+      target.SStructuresSelection?.checkProject?.();
+      readVisibleForm(target, state, root);
+      if (input.mode) selectMode(input.mode);
       if (input.step != null) state.step = clampStep(input.step);
       state.open = true;
       ensureDraft(target, bridge, state);
@@ -62,7 +85,7 @@ export function installNonlinearWorkflow(target = globalThis, options = {}) {
     },
     setMode(mode) {
       readVisibleForm(target, state, root);
-      state.mode = normalizeMode(mode);
+      selectMode(mode);
       state.step = 0;
       ensureDraft(target, bridge, state);
       state.message = null;
@@ -77,19 +100,25 @@ export function installNonlinearWorkflow(target = globalThis, options = {}) {
       return api.getState();
     },
     refresh() {
+      readVisibleForm(target, state, root);
       ensureDraft(target, bridge, state);
       render(target, bridge, service, state, root, api);
       return api.getState();
     },
     run() {
+      closeResults();
+      target.SStructuresSelection?.checkProject?.();
       readVisibleForm(target, state, root);
       const draft = ensureDraft(target, bridge, state);
-      state.preflight = service.validate({
-        analysisCase: draft,
-        requireWorker: true,
-        computeTarget: state.computeTarget,
-        previousDomainHashes: latestDomainHashes(bridge, draft.id),
-      });
+      if (jobInProgress(state)) {
+        state.open = true;
+        state.step = 5;
+        state.message = '이 해석은 이미 진행 중입니다. 실행 상태를 확인하세요.';
+        state.messageTone = 'info';
+        render(target, bridge, service, state, root, api);
+        return api.getState();
+      }
+      state.preflight = validateDraft(state, service, bridge, draft);
       if (!state.preflight.ok) {
         state.open = true;
         state.step = firstBlockedStep(state.preflight);
@@ -98,12 +127,27 @@ export function installNonlinearWorkflow(target = globalThis, options = {}) {
         render(target, bridge, service, state, root, api);
         return api.getState();
       }
-      const job = (bridge.startAnalysisRun || bridge.startNonlinearRun).call(bridge, {
-        analysisCase: draft,
-        requireWorker: true,
-        computeTarget: state.computeTarget,
-        previousDomainHashes: latestDomainHashes(bridge, draft.id),
-      });
+      let job;
+      try {
+        // Register the case before the worker snapshots its model. Otherwise the
+        // first result publication adds the case and immediately looks stale.
+        const stored = currentModel(target).analysisCases?.find(row => row.id === draft.id);
+        if (stored && stored.engineId !== draft.engineId) throw new Error('같은 ID의 다른 해석 케이스가 있습니다. 케이스 설정을 확인하세요.');
+        const analysisCase = bridge.createProductionNonlinearCase?.(draft) || draft;
+        job = (bridge.startAnalysisRun || bridge.startNonlinearRun).call(bridge, {
+          analysisCase,
+          requireWorker: true,
+          computeTarget: state.computeTarget,
+          previousDomainHashes: latestDomainHashes(bridge, draft.id),
+        });
+      } catch (error) {
+        state.open = true;
+        state.step = 5;
+        state.message = error.message || '비선형해석 실행을 시작하지 못했습니다.';
+        state.messageTone = 'error';
+        render(target, bridge, service, state, root, api);
+        return api.getState();
+      }
       state.currentJobId = job.id;
       state.currentJob = job;
       state.step = 5;
@@ -162,10 +206,11 @@ export function installNonlinearWorkflow(target = globalThis, options = {}) {
     },
     openResults() {
       if (state.currentJobId) target.SStructuresNonlinearResultPopup?.openJob?.(state.currentJobId);
-      else target.SStructuresNonlinearResultPopup?.open?.();
+      else target.SStructuresNonlinearResultPopup?.open?.({ mode: state.mode });
       return api.getState();
     },
     setComputeTarget(computeTarget) {
+      readVisibleForm(target, state, root);
       state.computeTarget = ['auto', 'cpu', 'gpu'].includes(computeTarget) ? computeTarget : 'auto';
       target.localStorage?.setItem?.('s-structures:compute-target', state.computeTarget);
       render(target, bridge, service, state, root, api);
@@ -190,34 +235,64 @@ export function installNonlinearWorkflow(target = globalThis, options = {}) {
 
   target.SStructuresNonlinearWorkflow = api;
   installRibbon(target, api);
+  target.addEventListener?.('modelChanged', event => {
+    if (event.detail?.source !== 'project') return;
+    Object.assign(state, {
+      open: false, step: 0, drafts: {}, jobs: {}, fieldErrors: {}, motionInput: null,
+      preflight: null, currentJobId: null, currentJob: null, message: null,
+    });
+    render(target, bridge, service, state, root, api);
+  });
   api.unsubscribe = service.subscribe((job, event) => {
+    for (const mode of Object.keys(state.jobs)) {
+      if (state.jobs[mode]?.id === job.id) state.jobs[mode] = job;
+    }
     if (job.id !== state.currentJobId) return;
     state.currentJob = job;
+    // Background progress must not replace an input control while it is being edited.
+    if (state.open && state.step < 5) return syncRibbon(target, state);
     if (event === 'completed') {
       state.step = 6;
       state.message = '해석이 완료되었습니다. 결과의 검증등급과 설계전달 차단 상태를 확인하세요.';
       state.messageTone = 'ok';
       target.SStructuresNonlinearResultPopup?.openJob?.(job.id);
-    } else if (['failed', 'blocked'].includes(event)) {
-      state.message = job.error?.message || job.progressMessage;
-      state.messageTone = 'error';
+    } else if (['failed', 'blocked', 'cancelled'].includes(event)) {
+      state.message = nonlinearStopMessage(job);
+      state.messageTone = event === 'cancelled' ? 'warning' : 'error';
     }
-    queueRender(target, () => render(target, bridge, service, state, root, api), state);
+    queueRender(target, () => {
+      if (state.currentJobId === job.id && (!state.open || state.step >= 5)) render(target, bridge, service, state, root, api);
+    }, state);
   });
   ensureDraft(target, bridge, state);
   render(target, bridge, service, state, root, api);
   return api;
 }
 
-function render(target, bridge, service, state, root, api) {
-  const doc = root.ownerDocument;
-  const draft = ensureDraft(target, bridge, state);
-  state.preflight = service.validate({
+function jobInProgress(state) {
+  return ['queued', 'running', 'pausing', 'paused', 'cancelling', 'starting'].includes(state.currentJob?.status);
+}
+
+function validateDraft(state, service, bridge, draft) {
+  const preflight = service.validate({
     analysisCase: draft,
     requireWorker: true,
     computeTarget: state.computeTarget,
     previousDomainHashes: latestDomainHashes(bridge, draft.id),
   });
+  const errors = Object.values(state.fieldErrors[state.mode] || {});
+  if (!errors.length) return preflight;
+  const stages = preflight.stages.map(stage => {
+    const extra = errors.filter(row => row.stage === stage.id);
+    return extra.length ? { ...stage, status: 'blocked', blockingCount: stage.blockingCount + extra.length, issues: [...extra, ...stage.issues] } : stage;
+  });
+  return { ...preflight, ok: false, status: 'blocked', stages, blocking: [...errors, ...preflight.blocking] };
+}
+
+function render(target, bridge, service, state, root, api) {
+  const doc = root.ownerDocument;
+  const draft = ensureDraft(target, bridge, state);
+  state.preflight = validateDraft(state, service, bridge, draft);
   clear(root);
   root.style.display = state.open ? 'flex' : 'none';
   root.classList?.toggle?.('is-open', state.open);
@@ -239,8 +314,15 @@ function render(target, bridge, service, state, root, api) {
   body.appendChild(purpose);
   const stageState = state.preflight.stages.find((row) => row.id === stage.id);
   if (stageState?.issues?.length) body.appendChild(renderIssues(doc, stageState.issues, api, target, state));
-  if (state.message) body.appendChild(note(doc, state.message, state.messageTone));
+  if (state.message && !(stage.id === 'run' && state.message === nonlinearStopMessage(state.currentJob))) body.appendChild(note(doc, state.message, state.messageTone));
   body.appendChild(renderStage(doc, target, bridge, state, stage.id, api));
+  for (const [id, error] of Object.entries(state.fieldErrors[state.mode] || {})) {
+    const field = body.querySelector?.('#' + id);
+    if (field && error.raw != null) {
+      field.value = error.raw;
+      field.setAttribute('aria-invalid', 'true');
+    }
+  }
   root.appendChild(body);
   root.appendChild(renderFooter(doc, state, api));
 
@@ -258,8 +340,13 @@ function render(target, bridge, service, state, root, api) {
     storageKey: PANEL_STORAGE_KEY,
     snapThreshold: 18,
     viewportPadding: 10,
-    suspendClamp: (runtime) => Number(runtime?.innerWidth) <= 760,
+    suspendClamp: (runtime) => Number(runtime?.innerWidth) <= 760 || Number(runtime?.innerHeight) <= 600,
   });
+  const selected = root.querySelector?.('.ss-nl-steps .active');
+  if (selected && state.open) {
+    const nav = selected.parentNode;
+    if (selected.offsetLeft + selected.offsetWidth > nav.clientWidth) nav.scrollLeft = selected.offsetLeft - (nav.clientWidth - selected.offsetWidth) / 2;
+  }
   syncRibbon(target, state);
 }
 
@@ -307,7 +394,7 @@ function renderStage(doc, target, bridge, state, stage, api) {
   if (stage === 'gravity') return renderGravityStage(doc, target, state);
   if (stage === 'properties') return renderPropertyStage(doc, target, state, api);
   if (stage === 'control') return renderControlStage(doc, bridge, state, api);
-  if (stage === 'groundMotion') return renderGroundMotionStage(doc, target, state);
+  if (stage === 'groundMotion') return renderGroundMotionStage(doc, target, bridge, state, api);
   if (stage === 'run') return renderRunStage(doc, state, api);
   return renderResultStage(doc, bridge, state, api);
 }
@@ -340,7 +427,7 @@ function renderGravityStage(doc, target, state) {
     ['선택', state.preflight?.gravity?.combinationId || '-'],
     ['Load-set', shortHash(state.preflight?.gravity?.loadSetHash)],
   ]));
-  section.appendChild(actionButton(doc, 'ssNlOpenLoadMassEditor', '기존 하중·질량 편집 열기', () => target.SStructuresElasticSetupWorkflow?.open?.(1)));
+  section.appendChild(actionButton(doc, 'ssNlOpenLoadMassEditor', '기존 하중·질량 편집 열기', () => openLoadMassEditor(target)));
   return section;
 }
 
@@ -408,7 +495,7 @@ function renderComputeTargets(doc, bridge, state, api) {
   return wrap;
 }
 
-function renderGroundMotionStage(doc, target, state) {
+function renderGroundMotionStage(doc, target, bridge, state, api) {
   const section = band(doc);
   if (state.mode === 'pushover') {
     section.appendChild(note(doc, 'Pushover에는 지진파 입력이 필요하지 않습니다.', 'ok'));
@@ -416,12 +503,28 @@ function renderGroundMotionStage(doc, target, state) {
   }
   const model = currentModel(target);
   const settings = state.drafts.nlth.settings;
-  const record = settings.groundMotionRecords?.[0] || {};
+  const records = settings.groundMotionRecords || [];
+  const record = records[0] || {};
+  const raw = state.motionInput;
   section.appendChild(selectField(doc, 'ssNlMassSource', '질량원', model.massSources || [], settings.massSourceId, (row) => row.id, (row) => row.name ? `${row.id} · ${row.name}` : row.id));
-  section.appendChild(textField(doc, 'ssNlGroundId', '지진파 ID', record.id || 'GM-X'));
-  section.appendChild(selectValuesField(doc, 'ssNlGroundDirection', '방향', ['x', 'y', 'z'], record.direction || 'x'));
-  section.appendChild(selectValuesField(doc, 'ssNlGroundUnit', '가속도 단위', ['m/s2', 'g', 'gal'], record.unit || 'm/s2'));
-  section.appendChild(numberField(doc, 'ssNlGroundDt', '기록 Δt (s)', record.dt || settings.newmark?.outputDt || 0.02, 0.001));
+  renderNodalMassRegistration(section, model, bridge, api);
+  const storedFunctions = state.drafts.nlth.inputRefs?.functionIds || [];
+  if (records.length > 1 || record.version || typeof record === 'string' ||
+      !['x','y','z'].includes(record.direction || 'x') || !['m/s2','g','gal'].includes(record.unit || 'm/s2') ||
+      storedFunctions.length || (record.values || record.accelerations || []).join(' ').length > 64000) {
+    section.appendChild(note(doc, '등록 함수·다성분·변환된 기록 또는 장문 기록은 원본 설정을 유지합니다. 이 화면에서는 단일 방향의 원시 가속도만 편집할 수 있습니다.', 'info'));
+    for (const id of storedFunctions) section.appendChild(note(doc, '등록 함수 · ' + id));
+    for (const row of records) section.appendChild(note(doc, [row.id || '저장된 기록', row.direction, row.unit, row.dt && 'Δt ' + row.dt + ' s'].filter(Boolean).join(' · ')));
+    return section;
+  }
+  section.appendChild(textField(doc, 'ssNlGroundId', '지진파 ID', raw?.id ?? record.id ?? 'GM-X'));
+  section.appendChild(selectValuesField(doc, 'ssNlGroundDirection', '방향', ['x', 'y', 'z'], raw?.direction || record.direction || 'x'));
+  section.appendChild(selectValuesField(doc, 'ssNlGroundUnit', '가속도 단위', ['m/s2', 'g', 'gal'], raw?.unit || record.unit || 'm/s2'));
+  section.appendChild(selectField(doc, 'ssNlGroundFormat', '입력 형식', [
+    ['values', '가속도 한 열 또는 한 줄 여러 값'],
+    ['pairs', '시간(초)과 가속도 두 열 · Δt 자동'],
+  ], raw?.format || 'values', row => row[0], row => row[1]));
+  section.appendChild(numberField(doc, 'ssNlGroundDt', '기록 Δt (s)', raw?.dt ?? record.dt ?? settings.newmark?.outputDt ?? 0.02, 0.001));
   const label = doc.createElement('label');
   label.className = 'ss-nl-field ss-nl-field-stack';
   const title = doc.createElement('span');
@@ -431,7 +534,7 @@ function renderGroundMotionStage(doc, target, state) {
   textarea.id = 'ssNlGroundValues';
   textarea.setAttribute('id', textarea.id);
   textarea.rows = 7;
-  textarea.value = (record.values || record.accelerations || []).join(' ');
+  textarea.value = raw?.text ?? (record.values || record.accelerations || []).join(' ');
   textarea.placeholder = '0.0  0.12  -0.08  ...';
   label.appendChild(textarea);
   section.appendChild(label);
@@ -441,9 +544,14 @@ function renderGroundMotionStage(doc, target, state) {
   file.setAttribute('id', file.id);
   file.accept = '.txt,.csv,.dat';
   file.setAttribute('aria-label', '지진파 텍스트 파일 불러오기');
-  file.addEventListener?.('change', () => loadGroundMotionFile(target, file, textarea));
   section.appendChild(file);
-  section.appendChild(note(doc, `${parseNumbers(textarea.value).length}개 값 · 기준선 보정 none · 원본 단위와 Δt는 실행기록에 고정됩니다.`, 'info'));
+  const status = note(doc, '');
+  status.setAttribute('aria-live', 'polite');
+  status.setAttribute('id', 'ssNlGroundStatus');
+  textarea.setAttribute('aria-describedby', 'ssNlGroundStatus');
+  section.appendChild(status);
+  section.appendChild(note(doc, `기준선 보정 ${record.baseline ?? record.baselineCorrection ?? 'none'} · 배율 ${record.scale ?? 1} · 부호 ${record.sign ?? 1}${record.targetPga ? ' · 목표 PGA ' + record.targetPga : ''}`, 'info'));
+  bindMotionFields(section, textarea, file, status, raw?.fileError);
   return section;
 }
 
@@ -463,11 +571,14 @@ function renderRunStage(doc, state, api) {
   if (state.currentJob) section.appendChild(renderJobProgress(doc, state.currentJob));
   const actions = doc.createElement('div');
   actions.className = 'ss-nl-actions';
-  if (!state.currentJob || ['failed', 'blocked', 'cancelled'].includes(state.currentJob.status)) {
-    actions.appendChild(actionButton(doc, 'ssNlRunNow', state.currentJob ? '다시 실행' : '전체 비선형 준비/실행', () => state.currentJob ? api.retry() : api.run(), 'primary'));
+  if (!jobInProgress(state)) {
+    actions.appendChild(actionButton(doc, 'ssNlRunNow', state.currentJob ? '현재 설정으로 다시 실행' : '전체 비선형 준비/실행', () => api.run(), 'primary'));
+    if (state.currentJob?.resultAvailable && state.currentJob.status !== 'completed') {
+      actions.appendChild(actionButton(doc, 'ssNlInspectStop', '종료 기록 확인', () => api.openResults()));
+    }
   }
-  if (state.currentJob?.status === 'running') {
-    actions.appendChild(actionButton(doc, 'ssNlPause', '일시정지', () => api.pause()));
+  if (['queued', 'running'].includes(state.currentJob?.status)) {
+    if (state.currentJob.status === 'running') actions.appendChild(actionButton(doc, 'ssNlPause', '일시정지', () => api.pause()));
     actions.appendChild(actionButton(doc, 'ssNlCancel', '취소', () => api.cancel(), 'danger'));
   }
   if (state.currentJob?.status === 'paused') actions.appendChild(actionButton(doc, 'ssNlResume', state.currentJob.checkpoint ? '체크포인트에서 재개' : '원점부터 재실행', () => api.resume(), 'primary'));
@@ -485,12 +596,12 @@ function renderResultStage(doc, bridge, state, api) {
     ['상태', state.currentJob.status],
     ['검증등급', state.currentJob.qualification],
     ['설계전달', state.currentJob.designBlocked ? '차단' : '허용'],
-    ['Stale', state.currentJob.stale ? '재실행 필요' : '현재 모델'],
+    ['모델 상태', state.currentJob.stale ? '재실행 필요' : '현재 모델'],
   ]));
   const actions = doc.createElement('div');
   actions.className = 'ss-nl-actions';
   actions.appendChild(actionButton(doc, 'ssNlOpenResults', '결과 팝업 열기', () => api.openResults(), 'primary'));
-  actions.appendChild(actionButton(doc, 'ssNlOpenReport', '계산서 보기', () => openReport(bridge, state.currentJobId)));
+  if (state.currentJob.status === 'completed') actions.appendChild(actionButton(doc, 'ssNlOpenReport', '계산서 보기', () => openReport(bridge, state.currentJobId)));
   section.appendChild(actions);
   const runs = bridge.listNonlinearRuns?.({ caseId: state.currentJob.caseId }) || [];
   if (runs.length) section.appendChild(runHistoryTable(doc, runs));
@@ -586,48 +697,61 @@ function refreshDraftFromStoredCase(target, state) {
 
 function readVisibleForm(target, state, root) {
   const draft = state.drafts[state.mode];
-  if (!draft) return;
-  const value = (id, fallback) => root.querySelector?.(`#${id}`)?.value ?? fallback;
-  const checked = (id, fallback) => root.querySelector?.(`#${id}`)?.checked ?? fallback;
+  if (!draft || !state.open) return;
+  const get = id => root.querySelector?.('#' + id);
+  const value = (id, fallback) => get(id)?.value ?? fallback;
+  const errors = state.fieldErrors[state.mode] ||= {};
   const settings = clone(draft.settings || {});
+  function control(id, key, config, rule, message) {
+    const input = get(id);
+    if (!input) return;
+    const raw = input.value.trim();
+    const parsed = key === 'controlNodeId' ? raw : Number(raw);
+    if (!raw || !rule(parsed)) {
+      errors[id] = { severity: 'blocking', stage: 'control', code: 'NL_CONTROL_INVALID', message, raw };
+      return;
+    }
+    delete errors[id];
+    config[key] = parsed;
+  }
+  const positive = n => Number.isFinite(n) && n > 0;
+  const integer = n => Number.isSafeInteger(n) && n > 0;
+  const nonnegative = n => Number.isFinite(n) && n >= 0;
   settings.gravityCombinationId = value('ssNlGravityCombo', settings.gravityCombinationId);
-  if (state.mode === 'pushover') {
+  if (state.mode === 'pushover' && get('ssNlDirection')) {
     settings.direction = value('ssNlDirection', settings.direction);
     settings.pattern = value('ssNlPattern', settings.pattern);
-    settings.controlNodeId = value('ssNlControlNode', settings.controlNodeId);
-    settings.targetDisplacement = numberValue(value('ssNlTargetDisplacement', settings.targetDisplacement), settings.targetDisplacement);
-    settings.steps = Math.max(1, Math.trunc(numberValue(value('ssNlSteps', settings.steps), settings.steps)));
-    settings.arcLength = { ...(settings.arcLength || {}), enabled: checked('ssNlArcEnabled', settings.arcLength?.enabled === true) };
+    control('ssNlControlNode', 'controlNodeId', settings, Boolean, '제어절점 ID를 입력하세요.');
+    control('ssNlTargetDisplacement', 'targetDisplacement', settings, positive, '목표변위는 양수여야 합니다.');
+    control('ssNlSteps', 'steps', settings, integer, '기본 증분 수는 양의 정수여야 합니다.');
+    settings.arcLength = { ...(settings.arcLength || {}), enabled: get('ssNlArcEnabled')?.checked === true };
     settings.control = settings.arcLength.enabled ? 'arcLength' : 'displacement';
-  } else {
+    if (settings.controlStrategy) settings.controlStrategy = settings.control;
+  } else if (state.mode === 'nlth') {
     settings.massSourceId = value('ssNlMassSource', settings.massSourceId);
-    settings.newmark = {
-      ...(settings.newmark || {}),
-      outputDt: numberValue(value('ssNlOutputDt', settings.newmark?.outputDt), settings.newmark?.outputDt),
-      initialDt: numberValue(value('ssNlInitialDt', settings.newmark?.initialDt), settings.newmark?.initialDt),
-      minDt: numberValue(value('ssNlMinDt', settings.newmark?.minDt), settings.newmark?.minDt),
-      maxIterations: Math.max(1, Math.trunc(numberValue(value('ssNlMaxIterations', settings.newmark?.maxIterations), settings.newmark?.maxIterations))),
-    };
-    settings.damping = {
-      ...(settings.damping || {}),
-      coefficients: {
-        ...(settings.damping?.coefficients || {}),
-        alpha: numberValue(value('ssNlDampingAlpha', settings.damping?.coefficients?.alpha), settings.damping?.coefficients?.alpha),
-        beta: numberValue(value('ssNlDampingBeta', settings.damping?.coefficients?.beta), settings.damping?.coefficients?.beta),
-      },
-    };
-    settings.gpuEnabled = false;
-    const values = parseNumbers(value('ssNlGroundValues', (settings.groundMotionRecords?.[0]?.values || []).join(' ')));
-    if (values.length) {
-      settings.groundMotionRecords = [{
-        ...(settings.groundMotionRecords?.[0] || {}),
-        id: value('ssNlGroundId', settings.groundMotionRecords?.[0]?.id || 'GM-X'),
-        values,
-        dt: numberValue(value('ssNlGroundDt', settings.groundMotionRecords?.[0]?.dt || 0.02), 0.02),
-        unit: value('ssNlGroundUnit', settings.groundMotionRecords?.[0]?.unit || 'm/s2'),
-        direction: value('ssNlGroundDirection', settings.groundMotionRecords?.[0]?.direction || 'x'),
-        baseline: 'none',
-      }];
+    control('ssNlOutputDt', 'outputDt', settings.newmark, positive, '출력 간격은 양수여야 합니다.');
+    control('ssNlInitialDt', 'initialDt', settings.newmark, positive, '초기 시간간격은 양수여야 합니다.');
+    control('ssNlMinDt', 'minDt', settings.newmark, positive, '최소 시간간격은 양수여야 합니다.');
+    control('ssNlMaxIterations', 'maxIterations', settings.newmark, integer, 'Newton 반복 수는 양의 정수여야 합니다.');
+    control('ssNlDampingAlpha', 'alpha', settings.damping.coefficients, nonnegative, 'Rayleigh α는 0 이상이어야 합니다.');
+    control('ssNlDampingBeta', 'beta', settings.damping.coefficients, nonnegative, 'Rayleigh β는 0 이상이어야 합니다.');
+    const raw = readMotionFields(root);
+    if (raw) {
+      const motion = parseNonlinearMotion(raw);
+      state.motionInput = raw;
+      delete errors.ssNlGroundValues;
+      if (!motion.ok || !raw.id.trim()) {
+        errors.ssNlGroundValues = {
+          severity: 'blocking', stage: 'groundMotion', code: motion.code || 'NLTH_GROUND_ID_REQUIRED',
+          message: motion.ok ? '지진파 ID를 입력하세요.' : motion.message,
+        };
+      } else {
+        const { accelerations, ...record } = settings.groundMotionRecords?.[0] || {};
+        settings.groundMotionRecords = [{
+          ...record, id: raw.id.trim(), values: motion.accelerations,
+          dt: motion.dt, unit: raw.unit, direction: raw.direction,
+        }];
+      }
     }
   }
   state.drafts[state.mode] = clone(createProductionNonlinearCase(currentModel(target), {
@@ -644,21 +768,29 @@ function readVisibleForm(target, state, root) {
 
 function runRemediation(action, api, target, state) {
   if (action === 'open-model-editor' || action === 'focus-entity') return openModelEditor(target);
-  if (action === 'open-load-mass-editor') return target.SStructuresElasticSetupWorkflow?.open?.(1);
+  if (action === 'open-load-mass-editor') return openLoadMassEditor(target);
   if (action === 'open-property-editor') return openPropertyEditor(target);
   if (action === 'preview-auto-assignment') return api.go(2);
   if (action === 'edit-control' || action === 'select-control-node') return api.go(3);
   if (action === 'edit-ground-motion') {
-    state.mode = 'nlth';
-    ensureDraft(target, target.SStructuresEngine, state);
-    return api.go(4);
+    return api.open({ mode: 'nlth', step: 4 });
   }
   return api.open();
 }
 
 function openModelEditor(target) {
+  target.SStructuresNonlinearWorkflow?.close?.();
   target.SStructuresNativeUI?.setMode?.('modeling');
-  target.document?.getElementById?.('palette')?.classList?.add?.('show');
+  const palette = target.document?.getElementById?.('palette');
+  if (palette && (!palette.classList.contains('show') || palette.classList.contains('collapsed'))) {
+    target.document?.querySelector?.('[data-ss-palette-toggle]')?.click?.();
+  }
+}
+
+function openLoadMassEditor(target) {
+  target.SStructuresNonlinearWorkflow?.close?.();
+  target.SStructuresNativeUI?.setMode?.('elastic');
+  return target.SStructuresElasticSetupWorkflow?.open?.(1);
 }
 
 function openPropertyEditor(target) {
@@ -680,14 +812,6 @@ function openReport(bridge, jobId) {
 function latestDomainHashes(bridge, caseId) {
   const result = bridge.getAnalysisCaseResult?.(caseId) || null;
   return result?.payload?.dependencies?.canonical || result?.payload?.provenance?.domainHashes || null;
-}
-
-function loadGroundMotionFile(target, input, textarea) {
-  const file = input?.files?.[0];
-  if (!file || typeof FileReader === 'undefined') return;
-  const reader = new FileReader();
-  reader.onload = () => { textarea.value = String(reader.result || ''); };
-  reader.readAsText(file);
 }
 
 function renderJobProgress(doc, job) {
@@ -712,7 +836,7 @@ function renderJobProgress(doc, job) {
   track.appendChild(bar);
   wrap.appendChild(track);
   const message = doc.createElement('p');
-  message.textContent = job.progressMessage || '';
+  message.textContent = nonlinearStopMessage(job) || job.progressMessage || '';
   wrap.appendChild(message);
   return wrap;
 }
@@ -894,7 +1018,9 @@ function injectStyles(doc) {
     .ss-nl-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #d4e0e7}.ss-nl-metrics>div{min-width:0;padding:7px;border-right:1px solid #e0e8ed;background:#f9fbfc}.ss-nl-metrics>div:last-child{border-right:0}.ss-nl-metrics span,.ss-nl-metrics strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ss-nl-metrics span{color:#728593;font-size:9.5px}.ss-nl-metrics strong{margin-top:2px;color:#28495f;font-size:11px}.ss-nl-note{padding:7px 9px;border-left:3px solid #7b9bae;background:#f3f7f9;color:#536b7b;font-size:10.5px}.ss-nl-note.tone-ok{border-color:#419062;background:#edf8f1;color:#276543}.ss-nl-note.tone-warning{border-color:#d39a31;background:#fff8e7;color:#765400}.ss-nl-note.tone-error{border-color:#c65151;background:#fff1f1;color:#902d2d}
     .ss-nl-issues{display:grid;gap:4px;margin:0 0 9px}.ss-nl-issues>div{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:6px 7px;border-left:3px solid #c54c4c;background:#fff2f2;color:#862d2d;font-size:10.5px}.ss-nl-issues>div.tone-warning{border-color:#d39a31;background:#fff8e7;color:#765400}.ss-nl-table-wrap{max-height:220px;overflow:auto;border:1px solid #d5e0e7}.ss-nl-table-wrap table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:10.5px}.ss-nl-table-wrap th,.ss-nl-table-wrap td{padding:5px 6px;border-bottom:1px solid #e3eaef;text-align:left}.ss-nl-table-wrap th{position:sticky;top:0;background:#eef4f7;color:#50697b}.ss-nl-progress{display:grid;gap:5px;padding:8px;border:1px solid #ccd9e2;background:#f8fbfc}.ss-nl-progress>div:first-child{display:flex;justify-content:space-between}.ss-nl-progress p{margin:0;color:#5e7382;font-size:10.5px}.ss-nl-progress-track{height:8px;overflow:hidden;background:#dce6ec}.ss-nl-progress-track span{display:block;height:100%;background:#16836a;transition:width .18s ease}
     .ss-nl-workflow-footer{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #d8e2e9;background:#f8fafb;flex:none}.ss-nl-workflow-footer span{text-align:center;color:#6f8290;font-size:10.5px}.ss-nl-ribbon-segments{display:flex;gap:2px}
-    @media(max-width:760px){.ss-nl-workflow{position:fixed!important;left:6px!important;right:6px!important;top:6px!important;width:auto!important;height:calc(100% - 12px)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important}.ss-nl-workflow-header{align-items:center}.ss-nl-workflow-header h2{font-size:13px}.ss-nl-head-actions .tone-segment{min-width:45px}.ss-nl-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-nl-metrics>div:nth-child(2){border-right:0}.ss-nl-field{grid-template-columns:1fr}.ss-nl-purpose{font-size:10.5px}}
+    @media(max-width:520px){.ss-nl-steps{flex-wrap:wrap}.ss-nl-steps button{flex:1 0 auto}.ss-nl-field input,.ss-nl-field select{min-height:34px}.ss-nl-workflow-header span{overflow-wrap:anywhere}}
+    .ss-nl-workflow-body{flex:1 1 auto}.ss-nl-stage-band{grid-template-columns:minmax(0,1fr)}.ss-nl-workflow input[type=file]{max-width:100%}.ss-nl-field [aria-invalid="true"]{border-color:#b94242}.ss-nl-field input:read-only{background:#f2f6fa}.ss-nl-issues span{overflow-wrap:anywhere;min-width:0}.ss-nl-workflow-header>div:first-child{min-width:0;overflow-wrap:anywhere}
+    @media(max-width:760px), (max-height:600px){.ss-nl-workflow{position:fixed!important;z-index:10020!important;left:6px!important;right:6px!important;top:6px!important;width:auto!important;height:calc(100% - 12px)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important}.ss-nl-workflow-header{align-items:center}.ss-nl-workflow-header h2{font-size:13px}.ss-nl-head-actions .tone-segment{min-width:45px}.ss-nl-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-nl-metrics>div:nth-child(2){border-right:0}.ss-nl-field{grid-template-columns:1fr}.ss-nl-purpose{font-size:10.5px}.ss-nl-workflow [data-ss-floating-resize]{display:none!important}.ss-nl-workflow .ss-floating-handle{cursor:default}}
   `;
   (doc.head || doc.documentElement || doc.body)?.appendChild(style);
 }
@@ -931,15 +1057,6 @@ function statusLabel(status) {
     queued: '대기', running: '실행 중', pausing: '일시정지 중', paused: '일시정지',
     cancelling: '취소 중', cancelled: '취소', completed: '완료', failed: '실패', blocked: '차단',
   }[status] || status || '미실행';
-}
-
-function parseNumbers(text) {
-  return String(text || '').split(/[\s,;]+/).map(Number).filter(Number.isFinite);
-}
-
-function numberValue(value, fallback) {
-  const number = Number(value);
-  return Number.isFinite(number) ? number : fallback;
 }
 
 function formatBytes(value) {

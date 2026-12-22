@@ -16,6 +16,7 @@ export const toolNames = Object.freeze([
   'sstructures_run_modal', 'sstructures_run_design',
   'sstructures_compare_branches', 'sstructures_run_goal_loop', 'sstructures_verify_receipt', 'sstructures_publish_proposal',
   'sstructures_mesh_wall_panels', 'sstructures_review_wall_piers',
+  'sstructures_elastic_result', 'sstructures_elastic_response',
 ]);
 
 export function meshWallPanels({ panelSpec, loads, material }) {

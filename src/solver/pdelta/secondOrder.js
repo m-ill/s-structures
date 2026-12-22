@@ -16,8 +16,18 @@ import {
   evaluateStationEndClosure,
 } from '../foundation/index.js';
 import { recoverMemberResult, sectionCheck } from '../linear3dRecovery.js';
+import { buildMemberOffsetRecoveryTrace } from '../memberOffsets.js';
 import {geometricForceAt} from '../memberForceField.js';
-import { PARTIAL_FIXITY_LIMITATION_CODES } from '../partialFixity.js';
+import { collectPrescribedDofs, supportMotionIssue } from '../domain/supportConstraints.js';
+import { recoverElasticLinkRecords } from '../link/elasticLinkRecords.js';
+import { recoverConstraintReactions } from '../domain/constraintReactions.js';
+import {
+  DIRECT_CONNECTION_VERSION,
+  faceAxialForces,
+  geometricResistingForces,
+  recoverConnectionTrace,
+  tangentLoads,
+} from './connectionCondensation.js';
 import { buildExpandedAnalysisDomain } from './analysisDomain.js';
 import { buildPDeltaSplitTrace } from './split.js';
 import {
@@ -25,7 +35,8 @@ import {
   criticalLoadScaleSteps,
   evaluateConstrainedTangentStability,
 } from './stability.js';
-import { buildPDeltaTangentStiffness } from './tangentStiffness.js';
+import { activeTrussSystem, buildPDeltaTangentStiffness, directShellIssue } from './tangentStiffness.js';
+import { nextUnilateralState, unilateralConfig, unilateralIssue, unilateralTrace } from '../elastic/unilateral.js';
 import {
   expandConstraintDisplacements,
   reduceConstraintMatrix,
@@ -33,7 +44,7 @@ import {
 } from '../domain/constraintSystem.js';
 import { resolvePDeltaFirstOrderSeed } from './firstOrderSeed.js';
 import { compareFirstSecondOrderMoments } from './momentComparison.js';
-import { constraintCoordinateKinds, directDiaphragmIssues, directMemoryAdmission } from './constraintContext.js';
+import { compactIsolatedCoordinates, constraintCoordinateKinds, directDiaphragmIssues, directMemoryAdmission } from './constraintContext.js';
 
 export const PDELTA_SECOND_ORDER_VERSION = 'p6-m5-pdelta-second-order-v1';
 export const PDELTA_DIRECT_PRODUCT_VERSION = 'p21-m3-direct-pdelta-product-v5';
@@ -41,7 +52,6 @@ export const PDELTA_DIRECT_PRODUCT_VERSION = 'p21-m3-direct-pdelta-product-v5';
 const DIRECT_METHOD = 'geometric-stiffness-second-order-direct';
 const ITERATION_METHOD = 'picard-fixed-point-updated-axial-stiffness';
 const DISPLACEMENT_KEYS = ['ux', 'uy', 'uz', 'rx', 'ry', 'rz'];
-const LEGACY_SETTLEMENT_KEYS = ['kx', 'ky', 'kz', 'krx', 'kry', 'krz'];
 const SPRING_KEYS = ['kx', 'ky', 'kz', 'krx', 'kry', 'krz'];
 
 export function runSecondOrderPDelta(model = {}, factors = null, options = {}) {
@@ -87,6 +97,10 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
   const diaphragmIssues = directDiaphragmIssues(model);
   if (diaphragmIssues.length) return failedDirectResult(diaphragmIssues[0].code, { status: 'blocked', diaphragmIssues });
   const domain = options.domain || buildExpandedAnalysisDomain(model, factors, { ...options, domainAdapter: 'direct-pdelta' });
+  if (!domain.ok && domain.reason === 'PRESCRIBED_DISPLACEMENT_INVALID') {
+    const invalid = directCompatibility(model, domain);
+    if (!invalid.supported) return blockedDirectResult(invalid, domain);
+  }
   if (!domain.ok) return failedDirectResult(domain.reason || 'CANONICAL_DOMAIN_INVALID', {
     domain,
     message: 'The canonical analysis domain is invalid.',
@@ -108,8 +122,16 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
   yield { progress: { stage: 'direct-pdelta-seed' } };
 
   const directModel = { ...domain.solverModel, members: domain.members };
-  const constraint = domain.constraint?.diaphragmCount || domain.constraint?.generalConstraintCount ? domain.constraint : null;
-  const seedTangent = buildPDeltaTangentStiffness(directModel, { axialForces: {}, constraint });
+  const unilateral = unilateralConfig(directModel);
+  if (unilateral && !linear.unilateral?.converged) {
+    return failedDirectResult('DIRECT_PDELTA_UNILATERAL_SEED_REQUIRED', {
+      linear, compatibility, domain, status: 'blocked',
+      message: 'A converged first-order active set is required for this combination.',
+    });
+  }
+  let activeSet = unilateral ? activeTrussSystem(directModel, new Set()) : null;
+  const sourceConstraint = domain.constraint?.diaphragmCount || domain.constraint?.generalConstraintCount ? domain.constraint : null;
+  const seedTangent = buildPDeltaTangentStiffness(directModel, { axialForces: {}, constraint: sourceConstraint, activeSet });
   if (!seedTangent.ok) {
     return failedDirectResult(seedTangent.reason || 'TANGENT_ASSEMBLY_FAILED', {
       linear,
@@ -134,6 +156,16 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
       message: 'The factored member-load vector could not be conditioned for the connection springs.',
     });
   }
+  const compact = compactIsolatedCoordinates(seedTangent, loadState.F);
+  if (!compact.ok) return failedDirectResult(compact.reason, {
+    status: 'blocked', linear, compatibility, domain, message: `A load acts on the isolated coordinate ${compact.key}.`,
+  });
+  const constraint = compact.constraint;
+  if (compact.matrix) {
+    seedTangent.constraint = constraint;
+    seedTangent.constrainedKt = compact.matrix;
+    seedTangent.constrainedFreeDofs = compact.matrix.map((_, i) => i);
+  }
   const prescribed = buildPrescribedDisplacementState(domain.nodes, assembly);
   if (!prescribed.ok) {
     return failedDirectResult(prescribed.reason, {
@@ -148,8 +180,33 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
 
   const characteristicLength = modelCharacteristicLength(domain);
   const linearD = displacementVector(domain.nodes, linear, assembly);
-  const referenceAxialForces = axialForcesFromDisplacements(assembly, linearD);
-  const critical = yield* estimateCriticalStability(
+  if (unilateral) {
+    const inactive = new Set(linear.unilateral.inactiveMemberIds);
+    const ids = new Set(unilateral.members.map(m => m.id));
+    if ([...inactive].some(id => !ids.has(id))) return failedDirectResult('DIRECT_PDELTA_UNILATERAL_SEED_INVALID', {
+      linear, compatibility, domain, status: 'blocked',
+    });
+    activeSet = activeTrussSystem(directModel, inactive);
+    if (!activeSet.ok) return failedDirectResult('UNILATERAL_MECHANISM', {
+      linear, compatibility, domain, status: 'unstable', message: activeSet.reason,
+    });
+  }
+  // Rebuild the seed transform after applying the factored fixed-end loads.
+  // Otherwise affine end rotations would be missing from the axial seed.
+  const loadedSeed = seedTangent.connections || activeSet?.inactiveMemberIds.size
+    ? buildPDeltaTangentStiffness(directModel, { assembly, constraint, activeSet, axialForces: {}, stabilityTolerance: criteria.stabilityTolerance })
+    : seedTangent;
+  if (!loadedSeed.ok) return tangentFailure(loadedSeed, 'seed', 0, 0);
+  const referenceAxialForces = faceAxialForces(
+    assembly, loadedSeed, linearD, 1, axialForcesFromDisplacements(assembly, linearD),
+  );
+  for (const id of activeSet?.inactiveMemberIds || []) referenceAxialForces[id] = 0;
+  // A proportional axial-force scan is invalid across a change of activity.
+  // Still test positive definiteness at every actual trial and update.
+  const critical = unilateral ? {
+    status: 'not-available', reason: 'UNILATERAL_ACTIVE_SET_LOAD_DEPENDENT',
+    criticalLoadFactor: null, demandToCriticalRatio: null, loadFactorMargin: null,
+  } : yield* estimateCriticalStability(
     directModel,
     assembly,
     referenceAxialForces,
@@ -157,7 +214,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
     tangentMatrix(seedTangent),
     constraint,
   );
-  const initialStability = evaluateConstrainedTangentStability(tangentMatrix(seedTangent), tangentFreeDofs(seedTangent, assembly), {
+  const initialStability = evaluateConstrainedTangentStability(tangentMatrix(loadedSeed), tangentFreeDofs(loadedSeed, assembly), {
     tolerance: criteria.stabilityTolerance,
     referenceMatrix: tangentMatrix(seedTangent),
     dofKinds: constraint ? constraintCoordinateKinds(constraint) : null,
@@ -176,9 +233,10 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
 
   let currentD = new Array(linearD.length).fill(0);
   let currentAxial = {};
-  let finalTangent = seedTangent;
+  let finalTangent = loadedSeed;
   let finalStability = initialStability;
   let finalDiagnostics = null;
+  let finalCandidate = null;
   let finalF = new Array(loadState.F.length).fill(0);
   let finalLoadFactor = 0;
   let converged = true;
@@ -191,6 +249,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
     const targetF = loadState.F.map((value) => value * lambda);
     const targetDc = prescribed.values.map((value) => value * lambda);
     let stepConverged = false;
+    let setChanges = 0;
     const iterations = [];
 
     for (let iteration = 1; iteration <= criteria.maxIter; iteration += 1) {
@@ -205,9 +264,12 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
       const tangent = reuseUpdated ? finalTangent : buildPDeltaTangentStiffness(directModel, {
         assembly,
         constraint,
+        activeSet,
         axialForces,
+        stabilityTolerance: criteria.stabilityTolerance,
         includeTensionKg: criteria.includeTensionKg,
       });
+      if (!tangent.ok) return tangentFailure(tangent, 'trial', step, iteration);
       const trialStability = reuseUpdated ? finalStability : evaluateConstrainedTangentStability(tangentMatrix(tangent), tangentFreeDofs(tangent, assembly), {
         tolerance: criteria.stabilityTolerance,
         referenceMatrix: tangentMatrix(seedTangent),
@@ -232,7 +294,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
       const solved = yield {
         K: tangent.Kt,
         constrainedKt: tangent.constrainedKt,
-        F: targetF,
+        F: tangentLoads(tangent, targetF, lambda),
         Dc: targetDc,
         free: assembly.free,
         fixedDofs: assembly.fixedDofs,
@@ -258,15 +320,30 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
       }
 
       const nextD = solved.D;
-      const nextAxial = axialForcesFromDisplacements(assembly, nextD, {
-        fixedEndScale: lambda,
+      const nextAxial = faceAxialForces(assembly, tangent, nextD, lambda,
+        axialForcesFromDisplacements(assembly, nextD, { fixedEndScale: lambda }));
+      const update = unilateral && nextUnilateralState(unilateral, activeSet.inactiveMemberIds, nextAxial);
+      if (update && !update.ok) return failedDirectResult(update.reason, {
+        linear, compatibility, domain, memberId: update.memberId,
       });
+      if (update?.changed) {
+        setChanges += 1;
+        activeSet = activeTrussSystem(directModel, update.next);
+        if (!activeSet.ok) return failedDirectResult('UNILATERAL_MECHANISM', {
+          linear, compatibility, domain, status: 'unstable', message: activeSet.reason,
+        });
+      }
+      for (const id of activeSet?.inactiveMemberIds || []) nextAxial[id] = 0;
       const updatedTangent = buildPDeltaTangentStiffness(directModel, {
         assembly,
         constraint,
+        activeSet,
         axialForces: nextAxial,
+        stabilityTolerance: criteria.stabilityTolerance,
         includeTensionKg: criteria.includeTensionKg,
       });
+      if (!updatedTangent.ok) return tangentFailure(updatedTangent, 'updated', step, iteration);
+      const updatedF = tangentLoads(updatedTangent, targetF, lambda);
       const updatedStability = evaluateConstrainedTangentStability(tangentMatrix(updatedTangent), tangentFreeDofs(updatedTangent, assembly), {
         tolerance: criteria.stabilityTolerance,
         referenceMatrix: tangentMatrix(seedTangent),
@@ -274,8 +351,8 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
       });
       const incrementNorms = scaledIncrementNorms(nextD, currentD, assembly.free, characteristicLength);
       const residualNorms = updatedTangent.constraint
-        ? constrainedResidualNorms(updatedTangent.constraint, updatedTangent.Kt, nextD, targetF)
-        : scaledResidualNorms(updatedTangent.Kt, nextD, targetF, assembly.free);
+        ? constrainedResidualNorms(updatedTangent.constraint, updatedTangent.Kt, nextD, updatedF)
+        : scaledResidualNorms(updatedTangent.Kt, nextD, updatedF, assembly.free);
       const convergenceNorms = {
         translationIncrement: incrementNorms.translationIncrement,
         rotationIncrement: incrementNorms.rotationIncrement,
@@ -286,16 +363,36 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
           ...residualNorms.dimensions,
         },
       };
-      const iterationConverged = convergenceNorms.translationIncrement <= criteria.translationIncrement
+      let iterationConverged = !update?.changed
+        && convergenceNorms.translationIncrement <= criteria.translationIncrement
         && convergenceNorms.rotationIncrement <= criteria.rotationIncrement
         && convergenceNorms.forceResidual <= criteria.forceResidual
         && convergenceNorms.momentResidual <= criteria.momentResidual;
 
+      // A small normalized free residual may still leave an appreciable
+      // moment about the global origin. Use remaining iterations if the
+      // independent final check fails and the axial forces are still moving.
+      let recoveryRetry = null;
+      if (iterationConverged && updatedStability.stable && step === loadStepCount
+        && iteration < criteria.maxIter && Object.keys(nextAxial).some(id => nextAxial[id] !== axialForces[id])) {
+        const candidate = buildDirectResult({
+          model, domain, assembly, D: nextD, axialForces: nextAxial, F: updatedF,
+          loadState, tangent: updatedTangent, convergence: { finalLoadFactor: lambda },
+          stability: null, criteria, diagnostics: solved.diagnostics,
+        });
+        if (candidate.recovery.qualified) finalCandidate = candidate;
+        else {
+          recoveryRetry = candidate.recovery.reason;
+          iterationConverged = false;
+        }
+      }
       iterations.push({
         iteration,
         ok: updatedStability.stable,
         status: updatedStability.stable ? (iterationConverged ? 'converged' : 'iterating') : 'unstable',
         lambda,
+        ...(update ? { unilateral: update.trace } : {}),
+        ...(recoveryRetry ? { recoveryRetry } : {}),
         convergenceNorms,
         convergenceScales: {
           translation: incrementNorms.translationScale,
@@ -319,13 +416,19 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
       finalTangent = updatedTangent;
       finalStability = updatedStability;
       finalDiagnostics = solved.diagnostics;
-      finalF = targetF;
+      finalF = updatedF;
       finalLoadFactor = lambda;
 
       if (!updatedStability.stable) {
         converged = false;
         reason = 'TANGENT_INSTABILITY';
         instability = { stage: 'updated', step, iteration, lambda, ...updatedStability };
+        break;
+      }
+      if (update?.changed && setChanges >= unilateral.maxIterations) {
+        converged = false;
+        reason = 'UNILATERAL_NOT_CONVERGED';
+        Object.assign(iterations.at(-1), { status: 'failed', ok: false, reason });
         break;
       }
       if (iterationConverged) {
@@ -349,8 +452,20 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
   }
 
   const finalIteration = steps.at(-1)?.iterations?.at(-1) || null;
+  function tangentFailure(tangent, stage, step, iteration) {
+    const unstable = tangent.reason === 'DIRECT_PDELTA_CONNECTION_INSTABILITY';
+    return failedDirectResult(tangent.reason, {
+      linear, compatibility, domain, status: unstable ? 'unstable' : 'failed',
+      tangent: { reason: tangent.reason, memberId: tangent.memberId, stage, step, iteration },
+      stability: { status: unstable ? 'unstable' : 'not-qualified', stable: false,
+        internal: tangent.internal, memberId: tangent.memberId },
+      message: 'An internal end rotation could not be stably condensed.',
+    });
+  }
   const stability = {
     version: PDELTA_STABILITY_VERSION,
+    ...(finalTangent.summary?.stabilityBasis ? { basis: finalTangent.summary.stabilityBasis,
+      approximateMemberIds: finalTangent.summary.approximateStabilityMemberIds } : {}),
     status: instability ? 'unstable' : converged ? 'stable' : 'not-qualified',
     stable: !instability && converged,
     tolerance: criteria.stabilityTolerance,
@@ -372,7 +487,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
     finalLoadFactor,
     finalNorms: finalIteration?.convergenceNorms || null,
   };
-  const result = buildDirectResult({
+  const result = finalCandidate || buildDirectResult({
     model,
     domain,
     assembly,
@@ -387,8 +502,17 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
     diagnostics: finalDiagnostics,
   });
   const qualified = converged && stability.stable && result.recovery.qualified;
+  result.convergence = convergence;
+  result.stability = stability;
   result.ok = qualified;
   result.anyOk = qualified;
+  if (unilateral) {
+    const trials = steps.flatMap(row => row.iterations.map(iter => ({
+      step: row.step, lambda: row.lambda, iteration: iter.iteration, ok: iter.ok, ...iter.unilateral,
+    })));
+    result.unilateral = { ...unilateralTrace(unilateral, activeSet.inactiveMemberIds, trials, converged),
+      iterationLimitScope: 'active-set-solves-per-load-step' };
+  }
   result.pDelta = {
     enabled: true,
     method: 'direct',
@@ -423,7 +547,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
     ok: qualified,
     converged,
     status: instability ? 'unstable' : qualified ? 'converged' : 'failed',
-    reason,
+    reason: converged && !qualified ? designEligibility.reason || 'DIRECT_PDELTA_RECOVERY_NOT_QUALIFIED' : reason,
     method: DIRECT_METHOD,
     iterationMethod: ITERATION_METHOD,
     algorithm: 'load-step Picard fixed-point iteration with updated member axial geometric stiffness',
@@ -432,6 +556,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
     loadStepCount,
     linear,
     result,
+    ...(unilateral ? { unilateral: result.unilateral } : {}),
     amplification: amplificationTrace.value,
     amplificationTrace,
     steps,
@@ -485,9 +610,11 @@ function* estimateCriticalStability(model, assembly, referenceAxialForces, toler
     assembly,
     constraint,
     axialForces: scaleAxialForces(referenceAxialForces, scale),
+    stabilityTolerance: tolerance,
   }), constraint ? Array.from({ length: constraint.reducedDofCount }, (_, i) => i) : assembly.free, {
     tolerance,
     referenceCompression,
+    hasInternalDofs: Object.values(assembly.memData).some(md => md.rel.length || md.partialFixity?.enabled),
     referenceMatrix,
     dofKinds: constraint ? constraintCoordinateKinds(constraint) : null,
   });
@@ -511,7 +638,7 @@ function buildFactoredLoadState(domain, assembly) {
   const F = new Array(assembly.ndof).fill(0);
   const nodalExternal = new Array(assembly.ndof).fill(0);
   for (const md of Object.values(assembly.memData || {})) {
-    md.f0 = new Array(12).fill(0);
+    md.f0 = md.initialFixedEnd ? [...md.initialFixedEnd] : new Array(12).fill(0);
     md.fixedEndLoads = [];
   }
 
@@ -571,35 +698,20 @@ function addSpringSettlementLoads(nodes, idx, F) {
 }
 
 function buildPrescribedDisplacementState(nodes, assembly) {
-  const restrained = buildFixedDofs(nodes);
+  const prescribed = collectPrescribedDofs(nodes);
+  if (!prescribed.ok) {
+    const issue = prescribed.errors[0];
+    return { ok: false, reason: issue.code, message: issue.message };
+  }
   const values = new Array(assembly.ndof).fill(0);
   const dofs = [];
-  for (const [nodeIndex, node] of nodes.entries()) {
-    if (!node.settlement || node.support === 'spring') continue;
-    for (let dofIndex = 0; dofIndex < 6; dofIndex += 1) {
-      const key = DISPLACEMENT_KEYS[dofIndex];
-      const legacyKey = LEGACY_SETTLEMENT_KEYS[dofIndex];
-      const supplied = Object.hasOwn(node.settlement, key) || Object.hasOwn(node.settlement, legacyKey);
-      if (!supplied) continue;
-      const value = Number(node.settlement[legacyKey] ?? node.settlement[key]);
-      const globalDof = nodeIndex * 6 + dofIndex;
-      if (!Number.isFinite(value)) {
-        return {
-          ok: false,
-          reason: 'INVALID_PRESCRIBED_DISPLACEMENT',
-          message: `Cannot apply non-finite prescribed displacement at ${node.id}.${key}.`,
-        };
-      }
-      if (!restrained.has(globalDof) || !assembly.fixedDofs.has(globalDof)) {
-        return {
-          ok: false,
-          reason: 'PRESCRIBED_DOF_NOT_RESTRAINED',
-          message: `Cannot apply prescribed displacement at unrestrained DOF ${node.id}.${key}.`,
-        };
-      }
-      values[globalDof] = value;
-      dofs.push({ nodeId: node.id, dof: key, globalDof, value });
-    }
+  for (const { nodeId, component: dof, fullDof: globalDof, value, source } of prescribed.entries) {
+    if (!assembly.fixedDofs.has(globalDof)) return {
+      ok: false, reason: 'PRESCRIBED_DOF_NOT_RESTRAINED',
+      message: `Cannot apply prescribed displacement at unrestrained DOF ${nodeId}.${dof}.`,
+    };
+    values[globalDof] = value;
+    dofs.push({ nodeId, dof, globalDof, value, ...(source === 'prescribed' ? { source } : {}) });
   }
   return {
     ok: true,
@@ -612,7 +724,6 @@ function buildPrescribedDisplacementState(nodes, assembly) {
     },
   };
 }
-
 function solveCpuTangent({ K, F, Dc, free, fixedDofs, model, constraint, lambda, constrainedKt }) {
   const system = partitionedSystem(K, F, Dc, free, fixedDofs, constraint, lambda, constrainedKt);
   if (!system.free.length) return assemblePartitionedTangentSolution(system, [], null);
@@ -695,8 +806,10 @@ function buildDirectResult({
   const foundationResults = {};
   const allMemberResults = {};
   const missingMemberIds = [];
+  const inactiveMemberIds = new Set(tangent.inactiveMemberIds);
   const stationCount = Math.max(21, model.analysisSettings?.memberStations | 0 || 21);
   for (const member of domain.members) {
+    if (inactiveMemberIds.has(member.id)) continue;
     const md = assembly.memData?.[member.id];
     if (!md) {
       if (!member.generated) missingMemberIds.push(member.id);
@@ -709,6 +822,7 @@ function buildDirectResult({
       domain.loads,
       stationCount,
       tangent.geometric.memberData?.[member.id],
+      tangent.connections?.members[member.id],
     );
     allMemberResults[member.id] = recovered;
     if (!member.generated) {
@@ -717,6 +831,7 @@ function buildDirectResult({
     }
   }
 
+  const linkResults = recoverElasticLinkRecords(assembly.linkData, D);
   const reactionState = buildConsistentReactionState(
     domain,
     assembly,
@@ -724,28 +839,31 @@ function buildDirectResult({
     allMemberResults,
     loadState.nodalExternal.map((value) => value * convergence.finalLoadFactor),
     criteria.closureTolerance,
+    linkResults,
   );
+  const connectionFailures = Object.entries(allMemberResults)
+    .filter(([, row]) => row.connection && !(row.connection.maxRelativeClosureResidual <= criteria.closureTolerance))
+    .map(([id]) => id);
+  const recoveryQualified = missingMemberIds.length === 0 && reactionState.closure.qualified && !connectionFailures.length;
   const recovery = {
-    qualified: missingMemberIds.length === 0 && reactionState.closure.qualified,
-    status: missingMemberIds.length || !reactionState.closure.qualified ? 'blocked' : 'qualified',
+    qualified: recoveryQualified,
+    status: recoveryQualified ? 'qualified' : 'blocked',
     method: 'consistent-elastic-plus-geometric-member-end-force-recovery',
-    resistingForceEquation: tangent.summary?.partialFixityApproximationCount > 0
-      ? 'q_total = q_elastic(d_member_face, Ke_raw, f0_raw) + Kg_prismatic(N) * d_joint_local'
+    resistingForceEquation: tangent.connections
+      ? 'q_total = (Ke_raw + Kg_raw(N)) * d_member_face + f0_raw'
       : 'q_total = (Ke_local + Kg_local(N)) * d_local + f0_local',
-    equilibriumForceEquation: tangent.summary?.partialFixityApproximationCount > 0
-      ? 'q_equilibrium = q_elastic(d_member_face, Ke_raw, f0_raw) + Kg_prismatic(N) * d_joint_local + Kf*d_local'
+    equilibriumForceEquation: tangent.connections
+      ? 'q_equilibrium = q_total + Kf * d_member_face'
       : 'q_equilibrium = (Ke_local + Kg_local(N) + Kf) * d_local + f0_local',
-    connectionKinematics: tangent.summary?.partialFixityApproximationCount > 0
-      ? {
-          elastic: 'recovered-member-face-rotation',
-          geometric: 'joint-local-rotation',
-          limitationCode: PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION,
-        }
+    connectionKinematics: tangent.connections
+      ? { version: DIRECT_CONNECTION_VERSION, elastic: 'recovered-member-face-rotation',
+          geometric: 'recovered-member-face-rotation', failedMemberIds: connectionFailures }
       : null,
     memberCount: Object.keys(memberResults).length,
     generatedMemberCount: Object.keys(allMemberResults).length - Object.keys(memberResults).length,
     reactionNodeCount: Object.keys(reactionState.reactions).length,
     missingMemberIds,
+    ...(tangent.inactiveMemberIds ? { inactiveMemberIds: tangent.inactiveMemberIds } : {}),
     elementNodeClosure: reactionState.closure,
   };
   const out = {
@@ -756,6 +874,7 @@ function buildDirectResult({
     constraintActions: reactionState.constraintActions,
     memberResults,
     foundationResults,
+    ...(assembly.linkData.length ? { linkResults } : {}),
     axialForces,
     recovery,
     convergence,
@@ -785,21 +904,30 @@ function buildDirectResult({
     if (memberResult.check?.ok) out.okCount += 1;
     else out.ngCount += 1;
   }
-  out.summary = buildDirectEquilibriumSummary(domain, out, tangent.geometric.KG, D, model);
+  const geometricForces = tangent.connections
+    ? geometricResistingForces(assembly, tangent.geometric, allMemberResults)
+    : null;
+  out.summary = buildDirectEquilibriumSummary(domain, out, tangent.geometric.KG, D, model, geometricForces);
   recovery.globalEquilibriumQualified = out.summary.equilibriumOk === true;
   recovery.qualified = recovery.qualified && recovery.globalEquilibriumQualified;
   recovery.status = recovery.qualified ? 'qualified' : 'blocked';
-  if (!reactionState.closure.qualified) recovery.reason = 'DIRECT_PDELTA_ELEMENT_NODE_CLOSURE_FAILED';
+  if (connectionFailures.length) recovery.reason = 'DIRECT_PDELTA_CONNECTION_CLOSURE_FAILED';
+  else if (!reactionState.closure.qualified) recovery.reason = reactionState.closure.reason || 'DIRECT_PDELTA_ELEMENT_NODE_CLOSURE_FAILED';
   else if (!recovery.globalEquilibriumQualified) recovery.reason = 'DIRECT_PDELTA_GLOBAL_EQUILIBRIUM_FAILED';
   return out;
 }
 
-function recoverConsistentMemberResult(member, md, D, loads, stationCount, geometricData) {
-  const recovered = recoverMemberResult(member, md, D, loads, stationCount);
+function recoverConsistentMemberResult(member, md, D, loads, stationCount, geometricData, connection) {
+  // Prevent the elastic recovery helper from separately condensing a hinge
+  // already represented by the combined tangent's face transformation.
+  const recoveryData = connection
+    ? { ...md, rel: [], partialFixityApplication: connection.application }
+    : md;
+  const recovered = recoverMemberResult(member, recoveryData, D, loads, stationCount);
   const elasticEnd = (recovered.structuralEnd || recovered.end).slice();
   const jointLocalDisplacement = matVec(md.T, md.dof.map((dof) => Number(D[dof]) || 0));
   const geometricEnd = geometricData?.local
-    ? matVec(geometricData.local, jointLocalDisplacement)
+    ? matVec(geometricData.local, connection ? recovered.dl : jointLocalDisplacement)
     : new Array(12).fill(0);
   const totalEnd = elasticEnd.map((value, index) => value + geometricEnd[index]);
   const endActionContract = buildFoundationEndActionContract({
@@ -853,6 +981,7 @@ function recoverConsistentMemberResult(member, md, D, loads, stationCount, geome
     { basis: 'secondOrderEquilibriumEnd' },
   );
   recovered.globalEnd = matVec(matTrans(md.T), totalEnd);
+  if (md.offsetKinematics?.applied) recovered.offset = buildMemberOffsetRecoveryTrace(md.offsetKinematics, totalEnd);
   recovered.globalEquilibriumEnd = matVec(matTrans(md.T), equilibriumEnd);
   recovered.recoveryMethod = 'elastic-shared-recovery-plus-end-consistent-geometric-recovery';
   recovered.matrixOwnership = {
@@ -862,30 +991,12 @@ function recoverConsistentMemberResult(member, md, D, loads, stationCount, geome
     equilibriumEndForce: 'structuralEnd+foundationEnd',
     stationRecoveryStart: 'secondOrderEquilibriumEnd',
   };
-  recovered.geometricRecoveryKinematics = md.partialFixity?.enabled
-    ? 'joint-rotation-prismatic-kg-approximation'
+  recovered.geometricRecoveryKinematics = connection
+    ? 'combined-tangent-member-face-displacement'
     : 'member-joint-local-displacement';
-  if (recovered.partialFixity?.enabled) {
-    for (const row of recovered.partialFixity.rows || []) {
-      row.elasticMemberEndMoment = row.memberEndMoment;
-      row.geometricJointEndMoment = Number(geometricEnd[row.dof]) || 0;
-      row.totalReportedEndMoment = Number(totalEnd[row.dof]) || 0;
-      row.elasticClosureResidual = row.closureResidual;
-      row.closureBasis = 'elastic-condensed-ke';
-      row.geometricContributionAppliedToSpring = false;
-      row.totalEndClosure = 'not-applicable-under-prismatic-kg-approximation';
-      row.limitationCode = PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION;
-    }
-    recovered.partialFixity.maxElasticClosureResidual = Math.max(
-      0,
-      ...(recovered.partialFixity.rows || []).map((row) => Math.abs(row.elasticClosureResidual)),
-    );
-    recovered.partialFixity.secondOrderApproximation = {
-      code: PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION,
-      elasticClosurePreserved: true,
-      totalEndClosure: 'not-applicable-under-prismatic-kg-approximation',
-      message: 'Connection closure is exact for condensed elastic Ke; raw prismatic Kg is recovered separately at joint rotations.',
-    };
+  if (connection) {
+    recovered.matrixOwnership.releaseRecovery = 'klTotal+kg';
+    recoverConnectionTrace(connection, md, jointLocalDisplacement, recovered);
   }
   recovered.Nmax = maxAbsValues(recovered.N);
   recovered.Vymax = maxAbsValues(recovered.Vy);
@@ -921,68 +1032,103 @@ function geometricStationEndClosure(end, stations) {
   return { ok: maximumResidual <= 1e-12, maximumResidual, residuals };
 }
 
-function buildConsistentReactionState(domain, assembly, D, allMemberResults, nodalExternal, tolerance) {
+function buildConsistentReactionState(domain, assembly, D, allMemberResults, nodalExternal, tolerance, linkResults) {
   const memberNodal = new Array(assembly.ndof).fill(0);
+  const gross = Float64Array.from(nodalExternal, Math.abs);
+  let peakEndForce = 0, peakEndMoment = 0;
+  function addInternal(dof, force) {
+    memberNodal[dof] += force;
+    gross[dof] += Math.abs(force);
+    if (dof % 6 < 3) peakEndForce = Math.max(peakEndForce, Math.abs(force));
+    else peakEndMoment = Math.max(peakEndMoment, Math.abs(force));
+  }
   for (const [memberId, result] of Object.entries(allMemberResults)) {
     const md = assembly.memData[memberId];
     const equilibriumEnd = result.globalEquilibriumEnd || result.globalEnd;
     if (!md || !equilibriumEnd) continue;
-    for (let index = 0; index < 12; index += 1) memberNodal[md.dof[index]] += equilibriumEnd[index];
+    for (let index = 0; index < 12; index += 1) addInternal(md.dof[index], equilibriumEnd[index]);
+  }
+  for (const { id, dof } of assembly.linkData) {
+    const force = linkResults[id].globalEndForce;
+    dof.forEach((index, i) => addInternal(index, force[i]));
   }
   const restrained = buildFixedDofs(domain.nodes);
+  const prescribed = collectPrescribedDofs(domain.nodes, restrained);
   const reactions = {};
   const reactionVector = new Array(assembly.ndof).fill(0);
-  const constraintDofs = directConstraintDofs(domain);
   const constraintForces = new Array(assembly.ndof).fill(0);
-  for (const dof of constraintDofs) {
-    if (!restrained.has(dof)) constraintForces[dof] = memberNodal[dof] - nodalExternal[dof];
+  // memberNodal excludes the node springs. Subtract their physical reactions
+  // before decomposing the residual, then report each spring exactly once.
+  for (const [i, node] of domain.nodes.entries()) {
+    if (node.support !== 'spring') continue;
+    const base = 6 * i;
+    const values = springReactionValues(node, D.slice(base, base + 6));
+    values.forEach((value, j) => {
+      reactionVector[base + j] = value;
+      gross[base + j] += Math.abs(value);
+    });
   }
-  for (const [nodeIndex, node] of domain.nodes.entries()) {
-    if (!node.support) continue;
-    const base = nodeIndex * 6;
-    const values = node.support === 'spring'
-      ? springReactionValues(node, D.slice(base, base + 6))
-      : Array.from({ length: 6 }, (_item, dofIndex) => {
-          const dof = base + dofIndex;
-          return restrained.has(dof) ? memberNodal[dof] - nodalExternal[dof] : 0;
-        });
-    for (let index = 0; index < 6; index += 1) reactionVector[base + index] = values[index];
-    reactions[node.id] = reactionObject(values);
+  const separation = prescribed.ok ? recoverConstraintReactions({
+    nodes: domain.nodes,
+    residual: memberNodal.map((value, i) => value - nodalExternal[i] - reactionVector[i]),
+    gross,
+    fixedDofs: restrained,
+    constraint: domain.constraint,
+    rigidDiaphragms: domain.rigidDiaphragms,
+    tolerance,
+  }) : { ok: false, reason: prescribed.errors[0].code };
+  const constraintActions = separation.ok
+    ? separation.constraintActions
+    : { rows: [], recoveryFailure: separation.reason };
+  const hasActions = constraintActions.rows.length > 0;
+  if (separation.ok) {
+    for (const [dof, value] of separation.overrides) reactionVector[dof] += value;
+    for (const row of constraintActions.rows) constraintForces[row.fullDof] = row.force;
+    for (const [i, node] of domain.nodes.entries()) {
+      const base = i * 6;
+      if (!node.support && !DISPLACEMENT_KEYS.some((_, j) => restrained.has(base + j))) continue;
+      reactions[node.id] = reactionObject(reactionVector.slice(base, base + 6));
+    }
   }
-
   const closureResidual = memberNodal.map((value, dof) => (
     value - nodalExternal[dof] - reactionVector[dof] - constraintForces[dof]
   ));
   const forceIndices = closureResidual.map((_value, dof) => dof).filter((dof) => dof % 6 < 3);
   const momentIndices = closureResidual.map((_value, dof) => dof).filter((dof) => dof % 6 >= 3);
+  // Adjacent element end moments can almost exactly cancel at every joint
+  // of a continuous beam. Keep the unassembled end-action scale for each
+  // dimension without accumulating a larger allowance on a finer mesh.
   const forceScale = Math.max(
-    1,
+    1, peakEndForce,
     vectorNorm(forceIndices.map((dof) => memberNodal[dof])),
     vectorNorm(forceIndices.map((dof) => nodalExternal[dof])),
     vectorNorm(forceIndices.map((dof) => reactionVector[dof])),
   );
   const momentScale = Math.max(
-    1,
+    1, peakEndMoment,
     vectorNorm(momentIndices.map((dof) => memberNodal[dof])),
     vectorNorm(momentIndices.map((dof) => nodalExternal[dof])),
     vectorNorm(momentIndices.map((dof) => reactionVector[dof])),
   );
   const forceResidualNorm = vectorNorm(forceIndices.map((dof) => closureResidual[dof])) / forceScale;
   const momentResidualNorm = vectorNorm(momentIndices.map((dof) => closureResidual[dof])) / momentScale;
-  const constraintWork = domain.constraint && constraintDofs.size
+  const constraintWork = domain.constraint && hasActions
     ? reduceConstraintVector(domain.constraint, constraintForces) : [];
   const coordinateKinds = constraintWork.length ? constraintCoordinateKinds(domain.constraint) : [];
   const constraintWorkResidual = Math.max(
     vectorNorm(constraintWork.filter((_, i) => coordinateKinds[i] === 'translation')) / forceScale,
     vectorNorm(constraintWork.filter((_, i) => coordinateKinds[i] === 'rotation')) / momentScale,
   );
+  const qualified = separation.ok && forceResidualNorm <= tolerance && momentResidualNorm <= tolerance
+    && constraintWorkResidual <= tolerance;
   const closure = {
     version: 'p7-m8-element-node-closure-v1',
-    method: constraintDofs.size
+    method: hasActions
       ? 'assembled-member-forces-minus-nodal-loads-minus-reactions-minus-constraint-forces'
       : 'assembled-total-member-end-forces-minus-nodal-loads-minus-reactions',
-    qualified: forceResidualNorm <= tolerance && momentResidualNorm <= tolerance && constraintWorkResidual <= tolerance,
-    status: forceResidualNorm <= tolerance && momentResidualNorm <= tolerance && constraintWorkResidual <= tolerance ? 'PASS' : 'FAIL',
+    qualified,
+    status: qualified ? 'PASS' : 'FAIL',
+    ...(!separation.ok ? { reason: separation.reason } : {}),
     tolerance,
     forceResidualNorm,
     momentResidualNorm,
@@ -990,48 +1136,12 @@ function buildConsistentReactionState(domain, assembly, D, allMemberResults, nod
     momentScale,
     maximumForceResidual: Math.max(0, ...forceIndices.map((dof) => Math.abs(closureResidual[dof]))),
     maximumMomentResidual: Math.max(0, ...momentIndices.map((dof) => Math.abs(closureResidual[dof]))),
-    ...(constraintDofs.size ? { constraintWorkResidual } : {}),
+    ...(hasActions ? { constraintWorkResidual, reactionRecovery: separation.trace } : {}),
   };
-  // Direct P-Delta recovers reactions from member end forces, so the constraint
-  // term is a required part of its residual. The first-order path builds
-  // reactions from the reduced system, where that term is already inside the
-  // reaction and adding it double counts; linear3dPost therefore drops a
-  // constraint group whose force path ends at a support, using the group tag
-  // that linear3dAssembly attaches. Rows built here carry no group tag, which
-  // keeps that exclusion out of this path on purpose. Unifying the two reaction
-  // conventions is tracked as P26-S05.
-  const constraintActions={version:'p25-constraint-actions-v1',signConvention:'force applied by constraint to structural DOF',units:{force:'kN',moment:'kN.m'},rows:[...constraintDofs].sort((a,b)=>a-b).map(dof=>({nodeId:domain.nodes[Math.floor(dof/6)].id,dof:DISPLACEMENT_KEYS[dof%6],force:constraintForces[dof],supportCoupled:restrained.has(dof)}))};
   return { reactions, reactionVector, memberNodal, nodalExternal, constraintForces, constraintActions, closureResidual, closure };
 }
-
-function directConstraintDofs(domain) {
-  const nodes = domain.nodes || [];
-  const index = new Map(nodes.map((node, nodeIndex) => [String(node.id), nodeIndex]));
-  const out = new Set();
-  for (const group of domain.rigidDiaphragms || []) {
-    for (const id of group.nodeIds) {
-      const nodeIndex = index.get(String(id));
-      if (nodeIndex != null) for (const component of [0, 1, 5]) out.add(nodeIndex * 6 + component);
-    }
-  }
-  for (const constraint of domain.solverModel?.constraints || []) {
-    const endpoints = [constraint.slave, constraint.master, ...(constraint.terms || [])];
-    for (const endpoint of endpoints) {
-      const nodeIndex = index.get(String(endpoint?.node));
-      if (nodeIndex == null) continue;
-      if (endpoint?.dof) {
-        const component = DISPLACEMENT_KEYS.indexOf(endpoint.dof);
-        if (component >= 0) out.add(nodeIndex * 6 + component);
-      } else {
-        for (let component = 0; component < 6; component += 1) out.add(nodeIndex * 6 + component);
-      }
-    }
-  }
-  return out;
-}
-
 function tangentMatrix(tangent) {
-  return tangent.constrainedKt || tangent.Kt;
+  return tangent.stabilityKt || tangent.constrainedKt || tangent.Kt;
 }
 
 function tangentFreeDofs(tangent, assembly) {
@@ -1056,14 +1166,14 @@ function reactionObject(values) {
   };
 }
 
-function buildDirectEquilibriumSummary(domain, out, KG, D, criteriaModel = {}) {
+function buildDirectEquilibriumSummary(domain, out, KG, D, criteriaModel = {}, geometricForces = null) {
   const base = buildEquilibriumSummary(domain.nodes, domain.members, domain.loads, out, {
     equilibriumLimit: resolveCriterion(criteriaModel, 'audit.equilibriumRelative', 1e-8),
   });
   if (!Array.isArray(base.forceResidual) || !Array.isArray(base.momentResidual) || !Array.isArray(KG)) {
     return { ...base, equilibriumMethod: 'shared-static-audit-no-geometric-correction' };
   }
-  const geometric = nodalResultant(domain.nodes, matVec(KG, D));
+  const geometric = nodalResultant(domain.nodes, geometricForces || matVec(KG, D));
   const forceResidual = subtract3(base.forceResidual, geometric.force);
   const momentResidual = subtract3(base.momentResidual, geometric.moment);
   const forceScale = Math.max(base.forceScale || 1, maxAbs3(geometric.force));
@@ -1127,7 +1237,7 @@ function directCompatibility(model, domain) {
   const unilateralMemberIds = domain.members
     .filter((member) => ['tensionOnly', 'compressionOnly'].includes(member.behavior || member.type))
     .map((member) => member.id);
-  const prescribedIssues = prescribedCompatibilityIssues(domain.nodes);
+  const prescribedIssues = domain.nodes.map(supportMotionIssue).filter(Boolean);
   const partialFixityRows = domain.members
     .map((member) => ({ memberId: member.id, entries: memberRotationalSpringEntries(member) }))
     .filter((row) => row.entries.length);
@@ -1136,25 +1246,14 @@ function directCompatibility(model, domain) {
     .filter((row) => row.entries.some((entry) => entry.stiffness === 0))
     .map((row) => row.memberId);
   const blockers = [];
-  if (releaseMemberIds.length) blockers.push({
-    code: 'DIRECT_PDELTA_RELEASE_UNSUPPORTED',
-    message: 'Direct P-Delta requires combined elastic-geometric release condensation before recovery can be qualified.',
-    memberIds: releaseMemberIds,
-  });
-  if (unilateralMemberIds.length) blockers.push({
-    code: 'DIRECT_PDELTA_UNILATERAL_UNSUPPORTED',
-    message: 'Direct P-Delta does not yet combine tangent iteration with unilateral active-set iteration.',
-    memberIds: unilateralMemberIds,
-  });
-  if (partialFixityReleaseLimitMemberIds.length) blockers.push({
-    code: 'DIRECT_PDELTA_PARTIAL_FIXITY_RELEASE_LIMIT_UNSUPPORTED',
-    message: 'A zero-stiffness connection spring requires combined elastic-geometric release condensation.',
-    memberIds: partialFixityReleaseLimitMemberIds,
-  });
+  const shellIssue = directShellIssue({ ...domain.solverModel, members: domain.members });
+  if (shellIssue) blockers.push(shellIssue);
+  const loadIssue = unilateralIssue(unilateralConfig(domain.solverModel), domain);
+  if (loadIssue) blockers.push(loadIssue);
   blockers.push(...prescribedIssues);
-  const limitationCodes = partialFixityMemberIds.length
-    ? ['PARTIAL_FIXITY_PRISMATIC_KG_APPROXIMATION']
-    : [];
+  const limitationCodes = domain.links?.length ? ['ELASTIC_LINK_LINEAR_STIFFNESS_ONLY'] : [];
+  if (unilateralMemberIds.length) limitationCodes.push('UNILATERAL_ACTIVE_SET_LOAD_DEPENDENT');
+  if (domain.shellAssembly?.equivalentShellCount) limitationCodes.push('EQUIVALENT_SHELL_GLOBAL_RESPONSE_ONLY');
   return {
     supported: blockers.length === 0,
     status: blockers.length ? 'blocked' : limitationCodes.length ? 'supported-with-limitation' : 'supported',
@@ -1173,69 +1272,6 @@ function directCompatibility(model, domain) {
       loadCount: domain.loads.length,
     },
   };
-}
-
-function prescribedCompatibilityIssues(nodes) {
-  const issues = [];
-  const restrained = buildFixedDofs(nodes);
-  for (const [nodeIndex, node] of nodes.entries()) {
-    const explicit = node.prescribedDisplacement && typeof node.prescribedDisplacement === 'object' && !Array.isArray(node.prescribedDisplacement)
-      ? node.prescribedDisplacement
-      : node.prescribed && typeof node.prescribed === 'object' && !Array.isArray(node.prescribed)
-        ? node.prescribed
-        : null;
-    if (explicit) {
-      for (let dofIndex = 0; dofIndex < 6; dofIndex += 1) {
-        const key = DISPLACEMENT_KEYS[dofIndex];
-        const legacyKey = LEGACY_SETTLEMENT_KEYS[dofIndex];
-        if (!Object.hasOwn(explicit, key) && !Object.hasOwn(explicit, legacyKey)) continue;
-        issues.push({
-          code: 'DIRECT_PDELTA_EXPLICIT_PRESCRIBED_UNSUPPORTED',
-          message: `Direct P-Delta does not yet apply explicit prescribed displacement ${node.id}.${key}.`,
-          nodeId: node.id,
-          dof: key,
-        });
-      }
-    }
-    if (!node.settlement) continue;
-    for (let dofIndex = 0; dofIndex < 6; dofIndex += 1) {
-      const key = DISPLACEMENT_KEYS[dofIndex];
-      const legacyKey = LEGACY_SETTLEMENT_KEYS[dofIndex];
-      const supplied = Object.hasOwn(node.settlement, key) || Object.hasOwn(node.settlement, legacyKey);
-      if (!supplied) continue;
-      const value = Number(node.settlement[legacyKey] ?? node.settlement[key]);
-      if (!Number.isFinite(value)) {
-        issues.push({
-          code: 'INVALID_PRESCRIBED_DISPLACEMENT',
-          message: `Prescribed displacement ${node.id}.${key} is not finite.`,
-          nodeId: node.id,
-          dof: key,
-        });
-        continue;
-      }
-      if (node.support === 'spring') {
-        if (Math.abs(value) > 0 && !(Number(node.spring?.[SPRING_KEYS[dofIndex]]) > 0)) {
-          issues.push({
-            code: 'SPRING_SETTLEMENT_WITHOUT_STIFFNESS',
-            message: `Spring settlement ${node.id}.${key} has no positive support stiffness.`,
-            nodeId: node.id,
-            dof: key,
-          });
-        }
-        continue;
-      }
-      const globalDof = nodeIndex * 6 + dofIndex;
-      if (!restrained.has(globalDof)) {
-        issues.push({
-          code: 'PRESCRIBED_DOF_NOT_RESTRAINED',
-          message: `Prescribed displacement ${node.id}.${key} is not restrained.`,
-          nodeId: node.id,
-          dof: key,
-        });
-      }
-    }
-  }
-  return issues;
 }
 
 function blockedDirectResult(compatibility, domain) {
@@ -1478,6 +1514,7 @@ function directSolverSummary(tangent, D, F, free, diagnostics) {
     : scaledResidualNorms(K, D, F, free);
   return {
     type: 'pdelta-direct-geometric-tangent',
+    ...(tangent.constraint?.isolatedKeys ? { isolatedCoordinates: tangent.constraint.isolatedKeys } : {}),
     method: DIRECT_METHOD,
     iterationMethod: ITERATION_METHOD,
     forceResidualNorm: residuals.forceResidual,

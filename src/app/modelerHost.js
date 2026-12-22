@@ -5,6 +5,7 @@ import { createPersistenceClient } from './persistenceClient.js';
 import { createModelerBridge } from './modelerBridge.js';
 import { createAutosaveScheduler } from './autosaveScheduler.js';
 import { latestAutosave, pushAutosave, readEntries } from './autosaveRingBuffer.js';
+import { productModelSignature } from '../ui/indexNativePersistence.js';
 
 export const MODELER_HOST_VERSION = 'p4-m7-modeler-host-save-flow';
 
@@ -21,12 +22,15 @@ export function mountModelerHostView(container, ctx) {
   host.setAttribute('data-view', 'modeler-host');
   host.setAttribute('data-version', MODELER_HOST_VERSION);
   host.style.display = 'grid';
-  host.style.gridTemplateRows = 'auto 1fr';
-  host.style.minHeight = '100vh';
+  host.style.gridTemplateColumns = 'minmax(0, 1fr)';
+  host.style.gridTemplateRows = 'auto auto minmax(0, 1fr)';
+  host.style.height = '100%';
 
   const bar = document.createElement('div');
   bar.setAttribute('data-role', 'modeler-host-bar');
   bar.style.display = 'flex';
+  bar.style.flexWrap = 'wrap';
+  bar.style.overflowWrap = 'anywhere';
   bar.style.alignItems = 'center';
   bar.style.gap = '8px';
   bar.style.padding = '8px 10px';
@@ -37,18 +41,20 @@ export function mountModelerHostView(container, ctx) {
   heading.setAttribute('data-role', 'modeler-project-id');
   heading.textContent = projectId;
   heading.style.fontWeight = '600';
+  heading.style.fontSize = '12px';
   bar.appendChild(heading);
 
   const status = document.createElement('div');
   status.setAttribute('data-role', 'modeler-host-status');
-  status.textContent = projectBacked ? 'Project modeler ready for server save' : 'Local modeler iframe mounted';
+  status.setAttribute('role', 'status');
+  status.textContent = projectBacked ? 'Loading project...' : 'Local modeler iframe mounted';
   status.style.color = '#5f7285';
   status.style.fontSize = '12px';
   bar.appendChild(status);
 
   const unsaved = document.createElement('div');
   unsaved.setAttribute('data-role', 'modeler-unsaved-status');
-  unsaved.textContent = projectBacked ? 'Saved' : 'Local';
+  unsaved.textContent = projectBacked ? '' : 'Local';
   unsaved.style.fontSize = '12px';
   bar.appendChild(unsaved);
 
@@ -56,9 +62,16 @@ export function mountModelerHostView(container, ctx) {
   saveButton.type = 'button';
   saveButton.setAttribute('data-role', 'modeler-save');
   saveButton.textContent = projectBacked ? 'Save revision' : 'Local save only';
-  saveButton.disabled = !projectBacked;
+  saveButton.disabled = true;
   saveButton.style.marginLeft = 'auto';
   bar.appendChild(saveButton);
+
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.setAttribute('data-role', 'modeler-retry');
+  retry.textContent = 'Retry loading';
+  retry.hidden = true;
+  bar.appendChild(retry);
 
   const revisionsLink = document.createElement('button');
   revisionsLink.type = 'button';
@@ -72,10 +85,10 @@ export function mountModelerHostView(container, ctx) {
 
   const openStandalone = document.createElement('a');
   openStandalone.setAttribute('data-role', 'open-local-modeler');
-  openStandalone.href = frameUrl;
+  openStandalone.href = projectBacked ? './app.html' + buildHash('modeler', { projectId }) : frameUrl;
   openStandalone.target = '_blank';
   openStandalone.rel = 'noopener';
-  openStandalone.textContent = 'Open standalone';
+  openStandalone.textContent = projectBacked ? 'Open saved project in new tab' : 'Open standalone';
   bar.appendChild(openStandalone);
 
   const lineageBanner = document.createElement('div');
@@ -91,9 +104,12 @@ export function mountModelerHostView(container, ctx) {
   iframe.setAttribute('src', frameUrl);
   iframe.style.width = '100%';
   iframe.style.height = '100%';
+  iframe.style.gridRow = '3';
   iframe.style.border = '0';
   iframe.style.display = 'block';
   iframe.style.background = '#fff';
+  iframe.inert = projectBacked;
+  iframe.style.visibility = projectBacked ? 'hidden' : 'visible';
 
   host.appendChild(bar);
   host.appendChild(lineageBanner);
@@ -101,7 +117,6 @@ export function mountModelerHostView(container, ctx) {
   container.appendChild(host);
 
   const bridge = (modelerBridgeFactory || createModelerBridge)({ window, iframe });
-  const webmcpHost=installHostWebMcp({window,iframe,projectId,onActivity:name=>{status.textContent=`WebMCP: ${name}`;if(name.startsWith('apply_'))markUnsaved();}});
   const persistence = projectBacked ? createPersistenceClient(api) : null;
   const storage = window?.localStorage || null;
   const autosaveScope = `project-${projectId}`;
@@ -110,19 +125,106 @@ export function mountModelerHostView(container, ctx) {
   let dirty = false;
   let saving = null;
   let autosaveInFlight = null;
+  let mounted = true;
+  let generation = 0;
+  let ready = !projectBacked;
+  let webmcpHost = null;
+  let frameDocument = null;
+
+  function current(epoch) {
+    return mounted && epoch === generation && (!projectBacked
+      || (session.getState().currentProjectId === projectId && iframe.contentDocument === frameDocument));
+  }
+
+  function canSave(epoch) {
+    return projectBacked && ready && current(epoch);
+  }
+
+  function connectTools(epoch) {
+    webmcpHost = installHostWebMcp({ window, iframe, projectId, onActivity(name) {
+      if (!current(epoch)) return;
+      status.textContent = `WebMCP: ${name}`;
+      if (name.startsWith('apply_')) markUnsaved();
+    } });
+    if (projectBacked) webmcpHost.connect();
+  }
+
+  async function restoreProject() {
+    if (!mounted || !projectBacked || session.getState().currentProjectId !== projectId) return;
+    // Each frame document must establish its own baseline. Invalidate pending
+    // reads and writes before allowing a reloaded frame to register tools.
+    const epoch = ++generation;
+    frameDocument = iframe.contentDocument;
+    ready = false;
+    saving = null;
+    lastSavedRev = null;
+    dirty = false;
+    autosaveScheduler.dispose();
+    webmcpHost?.dispose();
+    webmcpHost = null;
+    iframe.inert = true;
+    iframe.style.visibility = 'hidden';
+    saveButton.disabled = true;
+    retry.hidden = true;
+    lineageBanner.hidden = true;
+    unsaved.textContent = '';
+    status.textContent = 'Loading project...';
+    try {
+      const frame = iframe.contentWindow;
+      if (frame && (!frame.SStructuresAgentCommandBridge || frame.location.origin !== window.location.origin
+        || new URL(frame.location.href).searchParams.get('project') !== projectId)) {
+        throw new Error('The project frame is not available.');
+      }
+      const latest = await persistence.latestRevision(projectId);
+      if (!current(epoch)) return;
+      if (latest) {
+        const saved = await persistence.loadFromServer(projectId, latest.rev, latest.modelHash);
+        if (!current(epoch)) return;
+        await bridge.setModel(saved.model);
+        if (!current(epoch)) return;
+        const applied = await bridge.getModel();
+        if (!current(epoch)) return;
+        if (!applied || productModelSignature(applied).digest !== saved.signature.digest) {
+          throw new Error('The modeler did not restore the saved model.');
+        }
+        lastSavedRev = latest.rev;
+      }
+      connectTools(epoch);
+      status.textContent = latest ? `Loaded rev ${latest.rev}` : 'New project';
+      unsaved.textContent = latest ? 'Saved' : 'No revisions';
+      iframe.inert = false;
+      iframe.style.visibility = 'visible';
+      ready = true;
+      saveButton.disabled = false;
+    } catch {
+      if (!current(epoch)) return;
+      status.textContent = 'Could not load the project. Editing and saving are disabled.';
+      retry.hidden = false;
+    }
+  }
+
+  if (projectBacked) {
+    iframe.addEventListener('load', restoreProject);
+    retry.addEventListener('click', () => { if (!retry.hidden) restoreProject(); });
+  } else {
+    connectTools(generation);
+  }
 
   async function saveProjectRevision() {
-    if (!projectBacked) return null;
+    const epoch = generation;
+    if (!canSave(epoch)) return null;
     if (saving) return saving;
     saveButton.disabled = true;
     status.textContent = 'Saving revision...';
     saving = (async () => {
       try {
         const model = await bridge.getModel();
+        if (!canSave(epoch)) return null;
         const result = await persistence.saveToServer(projectId, model, {
           note: 'Saved from modeler host',
           parentRev: lastSavedRev,
         });
+        if (!canSave(epoch)) return null;
         lastSavedRev = result.rev;
         dirty = false;
         status.textContent = `Saved rev ${result.rev}`;
@@ -133,18 +235,21 @@ export function mountModelerHostView(container, ctx) {
           : '';
         return result;
       } catch (error) {
+        if (!canSave(epoch)) return null;
         status.textContent = error.message || 'Failed to save revision.';
         throw error;
       } finally {
-        saveButton.disabled = false;
-        saving = null;
+        if (canSave(epoch)) {
+          saveButton.disabled = false;
+          saving = null;
+        }
       }
     })();
     return saving;
   }
 
   function markUnsaved() {
-    if (!projectBacked) return false;
+    if (!canSave(generation)) return false;
     dirty = true;
     updateUnsavedStatus();
     autosaveScheduler.notifyChange();
@@ -152,15 +257,16 @@ export function mountModelerHostView(container, ctx) {
   }
 
   function saveAutosave(reason = 'manual') {
-    if (!projectBacked || !storage) return Promise.resolve(null);
+    const epoch = generation;
+    if (!canSave(epoch) || !storage) return Promise.resolve(null);
     autosaveInFlight = bridge.getModel()
-      .then((model) => pushAutosave(storage, autosaveScope, { model, reason, savedAt: new Date().toISOString() }))
+      .then((model) => canSave(epoch) ? pushAutosave(storage, autosaveScope, { model, reason, savedAt: new Date().toISOString() }) : null)
       .then((entries) => {
-        updateUnsavedStatus();
+        if (canSave(epoch)) updateUnsavedStatus();
         return entries;
       })
       .catch((error) => {
-        status.textContent = error.message || 'Autosave failed.';
+        if (canSave(epoch)) status.textContent = error.message || 'Autosave failed.';
         return null;
       });
     return autosaveInFlight;
@@ -194,9 +300,12 @@ export function mountModelerHostView(container, ctx) {
     saveProjectRevision,
     getLastSavedRev() { return lastSavedRev; },
     unmount() {
+      if (!mounted) return;
+      mounted = false;
+      iframe.removeEventListener?.('load', restoreProject);
       window?.removeEventListener?.('keydown', onKeydown);
       autosaveScheduler.dispose();
-      webmcpHost.dispose();
+      webmcpHost?.dispose();
       bridge.dispose?.();
       clearElement(container);
     },

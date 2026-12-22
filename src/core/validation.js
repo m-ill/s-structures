@@ -1,3 +1,4 @@
+import { resolveElasticLinkProperty } from './elasticLinkProperty.js';
 import { MATERIALS, SECTIONS, materialOf, sectionOf } from './catalogs.js';
 import {
   COMBINATION_TYPES,
@@ -31,6 +32,7 @@ import { NONLINEAR_REGISTRY_COLLECTIONS, validateNonlinearRegistries } from './n
 import { resolveMemberOffsetKinematics } from '../solver/memberOffsets.js';
 import { validatePanelZoneInput } from '../solver/panelZone.js';
 import { normalizeGeneralConstraints } from './constraintDefinitions.js';
+import { supportMotionIssue } from '../solver/domain/supportConstraints.js';
 import { resolveMemberTaper } from '../solver/taperedMember.js';
 import { buildShellLocalFrame, q4GeometryQuality } from '../solver/shell/shellElementMath.js';
 import { validateFoundationModel } from './foundationSchema.js';
@@ -82,7 +84,8 @@ export function validateModel(model) {
 
   const memberCount = (model.members || []).length;
   const linkCount = (model.links || []).length;
-  if ((memberCount || linkCount) && !(model.nodes || []).some((node) => node.support)) {
+  if ((memberCount || linkCount) && !(model.nodes || []).some((node) => node.support
+    || ((node.prescribedDisplacement || node.prescribed) && !supportMotionIssue(node)))) {
     const message = memberCount && !linkCount
       ? 'Model has members but no support.'
       : !memberCount && linkCount
@@ -163,6 +166,8 @@ function validateNodes(model, error, warning) {
   const usedNodes = new Set([
     ...(model.members || []).flatMap((member) => [member.n1, member.n2]),
     ...(model.links || []).flatMap((link) => [link.n1, link.n2]),
+    ...(model.shells || []).flatMap(shell => shellNodeIds(shell)),
+    ...(model.slabs || []).filter(slab => slab?.type === 'shell').flatMap(slab => shellNodeIds(slab)),
   ]);
 
   for (const node of model.nodes || []) {
@@ -192,13 +197,11 @@ function validateNodes(model, error, warning) {
     if (node.support === 'spring' && !hasValidSpring(node.spring)) {
       error(ERROR_CODES.BAD_CUSTOM_SUPPORT, 'Spring support requires finite nonnegative stiffness values and at least one positive stiffness.', node.id);
     }
-    if (node.settlement) {
-      if (!['fixed', 'spring'].includes(node.support)) {
-        error(ERROR_CODES.BAD_CUSTOM_SUPPORT, 'Settlement requires fixed or spring support.', node.id);
-      }
-      if (!hasValidSettlement(node.settlement)) {
-        error(ERROR_CODES.BAD_CUSTOM_SUPPORT, 'Settlement must contain only finite displacement/rotation values and at least one nonzero value.', node.id);
-      }
+    const motionIssue = supportMotionIssue(node);
+    if (motionIssue) {
+      error(node.settlement != null ? ERROR_CODES.BAD_CUSTOM_SUPPORT : motionIssue.code, motionIssue.message, node.id);
+    } else if (node.settlement && !Object.values(node.settlement).some(value => value !== 0)) {
+      error(ERROR_CODES.BAD_CUSTOM_SUPPORT, 'Settlement must contain at least one nonzero displacement or rotation.', node.id);
     }
     const panelZone = validatePanelZoneInput(node.panelZone, node.id || null);
     if (!panelZone.ok) error(ERROR_CODES.BAD_PANEL_ZONE, panelZone.message, node.id || 'nodes');
@@ -444,7 +447,7 @@ function validateMembers(model, nodeIds, sectionIds, materialIds, error) {
 
 function validateLinks(model, nodeIds, error) {
   const ids = new Set();
-  const propertyIds = new Set((model.linkProperties || []).map((item) => item?.id).filter(Boolean));
+  const properties = new Map((Array.isArray(model.linkProperties) ? model.linkProperties : []).map((item) => [item?.id, item]));
   for (const link of model.links || []) {
     const id = typeof link?.id === 'string' ? link.id.trim() : '';
     if (!id) error('ELASTIC_LINK_ID_REQUIRED', 'Elastic link requires id.', 'links');
@@ -455,22 +458,8 @@ function validateLinks(model, nodeIds, error) {
       continue;
     }
     if (link.n1 === link.n2) error('ELASTIC_LINK_ZERO_LENGTH', 'Elastic link end nodes must be distinct.', id || 'links');
-    const propertyId = link.propertyId || link.linkPropertyId || link.propId;
-    if (!link.property && !link.stiffness && (!propertyId || !propertyIds.has(propertyId))) {
-      error('ELASTIC_LINK_PROPERTY_MISSING', 'Elastic link requires a valid propertyId, inline property, or stiffness vector.', id || 'links');
-    }
-    const parameters = link.property?.parameters || link.property || {};
-    const stiffness = link.stiffness || parameters.stiffness;
-    if (stiffness != null && (!Array.isArray(stiffness) || stiffness.length !== 6
-      || stiffness.some((value) => !Number.isFinite(Number(value)) || Number(value) < 0))) {
-      error('ELASTIC_LINK_STIFFNESS_INVALID', 'Elastic link stiffness must contain six finite nonnegative values.', id || 'links');
-    }
-    const betaDeg = link.betaDeg ?? parameters.betaDeg;
-    if (betaDeg != null && !Number.isFinite(Number(betaDeg))) error('ELASTIC_LINK_BETA_INVALID', 'Elastic link betaDeg must be finite.', id || 'links');
-    const shearDist = link.shearDist ?? parameters.shearDist;
-    if (shearDist != null && (!Number.isFinite(Number(shearDist)) || Number(shearDist) < 0 || Number(shearDist) > 1)) {
-      error('ELASTIC_LINK_SHEAR_DISTANCE_INVALID', 'Elastic link shearDist must be between zero and one.', id || 'links');
-    }
+    const resolved = resolveElasticLinkProperty(link, properties);
+    if (!resolved.ok) error(resolved.reason, resolved.message, id || 'links');
   }
 }
 
@@ -724,16 +713,6 @@ function hasValidSpring(spring = {}) {
   return supplied.length > 0
     && supplied.every((key) => typeof spring[key] === 'number' && Number.isFinite(spring[key]) && spring[key] >= 0)
     && supplied.some((key) => spring[key] > 0);
-}
-
-function hasValidSettlement(settlement = {}) {
-  const keys = ['ux', 'uy', 'uz', 'rx', 'ry', 'rz'];
-  if (!settlement || typeof settlement !== 'object' || Array.isArray(settlement)) return false;
-  if (Object.keys(settlement).some((key) => !keys.includes(key))) return false;
-  const supplied = keys.filter((key) => settlement[key] != null);
-  return supplied.length > 0
-    && supplied.every((key) => typeof settlement[key] === 'number' && Number.isFinite(settlement[key]))
-    && supplied.some((key) => settlement[key] !== 0);
 }
 
 function positiveFiniteNumber(value) {

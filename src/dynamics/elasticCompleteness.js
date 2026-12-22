@@ -1,6 +1,7 @@
 import { DYNAMIC_COMPLETENESS_VERSION } from '../metadata/numericVersions.js';
 export { DYNAMIC_COMPLETENESS_VERSION };
 import { estimateGlobalBucklingTrace } from './globalBuckling.js';
+import { observeModalRow, unitModalEnergyError } from './linearThaPoint.js';
 
 
 
@@ -234,7 +235,10 @@ export function runLinearSdofTha({
 export function runModalSuperpositionTha({
   modes = [],
   direction = 'x',
+  responsePoint,
+  energyTolerance = 1e-8,
   dampingRatio = 0.05,
+  modalDampingRatios = null,
   dt = 0.02,
   accelerations = [],
   timeUnit = 's',
@@ -251,7 +255,7 @@ export function runModalSuperpositionTha({
   const modal = validModes.map((mode, index) => {
     const trace = runLinearSdofTha({
       period: mode.period,
-      dampingRatio,
+      dampingRatio: modalDampingRatios?.[index] ?? dampingRatio,
       dt,
       accelerations: recordValues,
       initialDisplacement: mode.initialDisplacement ?? 0,
@@ -266,10 +270,19 @@ export function runModalSuperpositionTha({
     const gamma = Number(mode.participation?.[direction]?.gamma ?? mode.gamma ?? 1);
     return { mode: mode.id || `MODE${index + 1}`, period: mode.period, gamma, trace };
   });
+  // The standalone helper also supports synthetic SDOFs with no structure.
+  // Product runs always supply a point or explicit null (no participating mode).
+  const physical = responsePoint !== undefined;
+  const coefficients = responsePoint
+    ? validModes.map((mode,index) => mode.vector[responsePoint.dof] * modal[index].gamma) : null;
   const rows = recordValues.map((_, step) => {
+    if (coefficients) return observeModalRow(modal, coefficients, step, dt);
+    if (physical) return {step, time:step * dt, groundAcceleration:modal[0]?.trace.rows[step].groundAcceleration};
     const displacement = modal.reduce((sum, item) => sum + item.gamma * (item.trace.rows[step]?.displacement || 0), 0);
     return { step, time: step * dt, displacement };
   });
+  const error = physical ? modal.reduce((max, item, index) => Math.max(max,
+    unitModalEnergyError(item.trace.rows, validModes[index], modalDampingRatios?.[index] ?? dampingRatio)), 0) : null;
   const review = buildDynamicCompletenessReview({
     type: 'time-history',
     stepCount: rows.length,
@@ -317,7 +330,13 @@ export function runModalSuperpositionTha({
       dt: Number(dt),
       timeUnit,
     }),
-    responseScope: 'scalar-modal-coordinate-sum-without-full-structural-force-recovery',
+    responseScope: responsePoint ? 'fixed-relative-node-component'
+      : physical ? 'ground-motion-only' : 'scalar-modal-coordinate-sum-without-full-structural-force-recovery',
+    ...(physical ? {
+      responsePoint,
+      energy: { basis:'unit-modal-coordinate-midpoint-work', maxRelativeError:error,
+        tolerance:energyTolerance, qualified:Number.isFinite(error) && error <= energyTolerance },
+    } : {}),
     inputReview: {
       modeCount: (modes || []).length,
       validModeCount: modal.length,
@@ -330,7 +349,8 @@ export function runModalSuperpositionTha({
     },
     modal,
     rows,
-    maxDisplacement: Math.max(0, ...rows.map((row) => Math.abs(row.displacement))),
+    maxDisplacement: physical && !responsePoint ? null
+      : rows.reduce((peak, row) => Math.max(peak, Math.abs(row.displacement)), 0),
   };
 }
 

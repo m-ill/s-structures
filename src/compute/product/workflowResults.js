@@ -2,6 +2,8 @@ import {clearReusedDesignArtifacts} from './reusedAnalysisArtifacts.js';
 import { BudgetMap, createResourceBudget } from '../../core/resourceBudget.js';
 import { boundedResultSlice } from '../../core/boundedResultSlice.js';
 import { memberForceStations } from '../../core/memberForceStations.js';
+import { eigenCandidates, projectEigenDocument, projectEigenResult } from '../../core/elasticEigenPacket.js';
+import { staticCandidates, projectElasticResult, projectElasticDocument } from '../../core/elasticResultPacket.js';
 import { stableHash, cooperativeStableHash } from '../../core/stableHash.js';
 import { sameWorkflowInput, validIdentity } from '../../core/workflowIdentity.js';
 import { analysisRunCanTransferToDesign } from '../../core/analysisRunRecord.js';
@@ -121,6 +123,39 @@ export function createWorkflowResultStore({budget=createResourceBudget()} = {}) 
     getAnalysisSlice(id,identity,query) {
       const row=analyses.get(id);if(!row)return problem('RESULT_REQUIRED');
       return {ok:true,analysisRunId:id,stale:!sameWorkflowInput(row.identity,identity),slice:boundedResultSlice(row.result,query),designTransferAllowed:false};
+    },
+    listElasticCandidates(identity,model) {
+      const sources = [];
+      const cases=new Map((model.analysisCases || []).map(c=>[c.id,c]));
+      for (const row of analyses.values()) {
+        if (!['static','modal','buckling'].includes(row.kind) || row.executionStatus !== 'completed') continue;
+        // The catalog also contains historical successes. The last run is
+        // authoritative even if it failed with identical numerical inputs.
+        const current=cases.get(row.caseId);
+        if (!current || current.enabled===false || current.kind!==row.kind
+          || ['failed','blocked','cancelled','interrupted','unsupported','stale','running'].includes(current.status)
+          || (current.lastRun?.resultKey && current.lastRun.resultKey!==row.analysisRunId)) continue;
+        if (['modelHash', 'materialsHash', 'sectionsHash', 'designBasisHash', 'buildHash', 'rulePackHash'].some(key => row.identity[key] !== identity[key])) continue;
+        const origin={source:'workflow',caseId:row.caseId,analysisRunId:row.analysisRunId,
+          resultHash:row.resultHash,inputHash:row.identity.inputHash};
+        const candidates=row.kind==='static' ? staticCandidates(row.result?.payload,origin,model)
+          : eigenCandidates(row.result?.payload,{...origin,kind:row.kind},model);
+        sources.push(...candidates);
+      }
+      return sources;
+    },
+    projectElastic(id, identity, model, source, query, document = false) {
+      const row = analyses.get(id);
+      if (!row || !sameWorkflowInput(row.identity, identity) || row.resultHash !== source.resultHash ||
+          row.analysisRunId !== source.analysisRunId) return problem('STALE_INPUT');
+      if (row.executionStatus !== 'completed' || row.caseId !== source.caseId) return problem('ANALYSIS_NOT_COMPLETED');
+      if (['modal','buckling'].includes(row.kind)) {
+        if (source.method!==row.kind) return problem('EIGEN_SOURCE_MISMATCH');
+        return (document?projectEigenDocument:projectEigenResult)(model,row.result?.payload,source,query);
+      }
+      if (row.kind !== 'static') return problem('STATIC_RESULT_REQUIRED');
+      const project = document ? projectElasticDocument : projectElasticResult;
+      return project(model, row.result?.payload, source, query);
     },
     getMemberForces(id, identity, query) {
       const row = analyses.get(id);

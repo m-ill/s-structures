@@ -24,28 +24,32 @@ assert.ok(Math.abs(linear.reactions.MASTER.rx + 10) < 1e-10);
 assert.equal(linear.summary.equilibriumStatus, 'PASS');
 assert.equal(linear.summary.equilibriumResidual, 0);
 
-// Direct P-Delta currently partitions legacy support settlement only.  An
-// explicit prescribed displacement must therefore fail closed instead of
-// being silently solved as zero.
+// An explicit displacement on a formerly free DOF is a displacement boundary
+// condition. Check the partition, axial force and both reactions independently.
 const explicit = explicitPrescribedModel();
-const blocked = runSecondOrderPDelta(explicit, { D: 1 }, { loadSteps: 1 });
+const direct = runSecondOrderPDelta(explicit, { D: 1 }, { loadSteps: 1 });
+assert.equal(direct.ok, true, direct.reason);
+assert.equal(direct.converged, true);
+assert.equal(direct.compatibility.supported, true);
+assert.equal(direct.prescribedDisplacements.count, 1);
+assert.equal(direct.result.disp.B[0], 0.001);
+const axial = material().E * 1000 * section().A * 0.001;
+assert.ok(Math.abs(direct.result.reactions.A.rx + axial) < 1e-10);
+assert.ok(Math.abs(direct.result.reactions.B.rx - axial) < 1e-10);
+assert.equal(direct.result.summary.equilibriumStatus, 'PASS');
+
+// Unknown coordinates must not silently turn into a zero displacement.
+const invalid = explicitPrescribedModel();
+invalid.nodes[1].prescribedDisplacement = { uzx: 0.001 };
+const blocked = runSecondOrderPDelta(invalid, { D: 1 }, { loadSteps: 1 });
 assert.equal(blocked.ok, false);
 assert.equal(blocked.converged, false);
 assert.equal(blocked.status, 'blocked');
-assert.equal(blocked.reason, 'DIRECT_PDELTA_EXPLICIT_PRESCRIBED_UNSUPPORTED');
+assert.equal(blocked.reason, 'INVALID_PRESCRIBED_DISPLACEMENT');
 assert.equal(blocked.result, null);
 assert.equal(blocked.compatibility.supported, false);
-assert.equal(blocked.compatibility.status, 'blocked');
-assert.deepEqual(
-  blocked.compatibility.blockers.find((item) => item.code === blocked.reason),
-  {
-    code: 'DIRECT_PDELTA_EXPLICIT_PRESCRIBED_UNSUPPORTED',
-    message: 'Direct P-Delta does not yet apply explicit prescribed displacement B.ux.',
-    nodeId: 'B',
-    dof: 'ux',
-  },
-);
-
+assert.equal(blocked.designEligibility.eligible, false);
+assert.equal(blocked.compatibility.blockers[0].nodeId, 'B');
 console.log(JSON.stringify({
   ok: true,
   diaphragmComponentNodeIds: [...Object.values(groups)[0].nids].sort(),

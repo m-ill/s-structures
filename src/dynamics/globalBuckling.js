@@ -1,4 +1,7 @@
 import { GLOBAL_BUCKLING_TRACE_VERSION } from '../metadata/numericVersions.js';
+import { checkBucklingPreloadInput } from '../core/bucklingPreload.js';
+import { buildAnalysisDomainHashes } from '../core/analysisDomainHashes.js';
+import { migrateToV3 } from '../core/migration.js';
 export { GLOBAL_BUCKLING_TRACE_VERSION };
 import { assembleStiffness3D } from '../solver/linear3dAssembly.js';
 import { assembleGlobalGeometricStiffness } from '../solver/geometricStiffness.js';
@@ -14,6 +17,57 @@ import { buildConstraintSystem, reduceConstraintMatrix } from '../solver/domain/
 const DOF_COMPONENTS = ['ux', 'uy', 'uz', 'rx', 'ry', 'rz'];
 
 export function estimateGlobalBucklingTrace(model = {}, options = {}) {
+  const basis = checkBucklingPreloadInput(options, {}, { solver:true });
+  if (!basis.ok) return blockedBucklingInput(basis.reason);
+  return solveBuckling(model, { ...options, preloadCombinationId:basis.preloadCombinationId }, null);
+}
+
+export function blockedBucklingInput(reason) {
+  return {
+    ...baseTrace('blocked', reason, { guidance:{
+      code:'SELECT_CURRENT_PRELOAD_COMBINATION',
+      message:'Choose a single reference load combination. Its compression forces are scaled together.',
+    } }),
+    designBlocked:true, designTransferAllowed:false, designBlockReason:reason,
+  };
+}
+
+// Explicit axial-force patterns have no solved load-combination provenance.
+// Keep their results separate from the qualified preload entry point above.
+export function compareBucklingForcePattern(model, options) {
+  const basis = checkBucklingPreloadInput(options);
+  if (!basis.ok) return blockedBucklingInput(basis.reason);
+  const input = options.referenceAxialForces;
+  const members = new Set((model.members || []).map(member => member.id));
+  const flags = {
+    preloadBasis:'explicit-reference-forces', comparisonOnly:true, designBlocked:true,
+    designTransferAllowed:false, designBlockReason:'BUCKLING_COMPARISON_ONLY',
+  };
+  if (!isRecord(input) || !Object.keys(input).length || Object.entries(input).some(([id,force]) =>
+    !members.has(id) || !Number.isFinite(force) || force < 0)) {
+    return {...baseTrace('blocked','BUCKLING_REFERENCE_FORCE_INVALID'),...flags};
+  }
+  const unspecified = [...members].filter(id => !Object.hasOwn(input,id));
+  const pattern = Object.fromEntries([...members].map(id => [id, Object.hasOwn(input,id) ? input[id] : 0]));
+  const preload = {
+    ...preloadAvailable({
+      source:flags.preloadBasis, referenceAxialForces:pattern, memberResultCount:Object.keys(input).length,
+      qualification:{ok:false,status:'comparison-only',failures:['static-equilibrium-not-solved']},
+    }),
+    signConvention:'compression-positive', assumedZeroMemberIds:unspecified,
+  };
+  const result = solveBuckling(model, {modeCount:options.modeCount, maxIterations:options.maxIterations}, preload);
+  return {
+    ...result, ...flags,
+    ...(result.ok ? {maturity:'preliminary', qualification:'preliminary'} : {}),
+    limitations:[
+      'Comparison only. Explicit compression forces were used without a static equilibrium solution. Unspecified forces are zero.',
+      ...result.limitations,
+    ],
+  };
+}
+
+function solveBuckling(model, options, comparisonPreload) {
   const requestedModeCount = positiveInteger(
     options.modeCount ?? options.numberOfModes ?? model.analysisSettings?.dynamics?.bucklingModes,
     6,
@@ -26,13 +80,19 @@ export function estimateGlobalBucklingTrace(model = {}, options = {}) {
       domain: domainGuard.domain,
     });
   }
-  let preload = resolveBucklingPreload(model, options);
+  let preload = comparisonPreload || resolveBucklingPreload(model, options);
+  if (preload.combinationId && model.loadCombinations?.some(c => c.id === preload.combinationId && c.enabled === false)) {
+    return blockedBucklingInput('PRELOAD_COMBINATION_NOT_FOUND');
+  }
   if (preload.status === 'blocked') {
     return baseTrace('blocked', preload.reason, {
       preload,
       requestedModeCount,
       guidance: preload.guidance,
     });
+  }
+  if (!comparisonPreload && !preloadMatchesModel(model, options, preload.combinationId)) {
+    return blockedBucklingInput('BUCKLING_PRELOAD_MODEL_MISMATCH');
   }
 
   let assembly;
@@ -80,7 +140,6 @@ export function estimateGlobalBucklingTrace(model = {}, options = {}) {
   preload = preloadCoverage.preload;
 
   const geometricRaw = assembleGlobalGeometricStiffness(model, assembly, {
-    ...options,
     mode: 'buckling',
     referenceAxialForces: preload.referenceAxialForces,
   });
@@ -595,6 +654,26 @@ function bucklingEigenSummary(result) {
   };
 }
 
+// The low-level worker can receive a solved static result independently
+// of its model. A matching combination name alone does not prove that the
+// loads and stiffness belong to this model. The static runner migrates
+// legacy defaults before solving and may have solved just this combination.
+function preloadMatchesModel(model, options, id) {
+  const input = options.preloadResult || options.preload?.result || options.preload;
+  const root = input?.payload || input?.result || input;
+  const saved = root?.model ?? input?.model;
+  if (saved == null) return true; // Bare qualified traces carry no model snapshot.
+  const basis = value => {
+    const normalized = migrateToV3(value);
+    return buildAnalysisDomainHashes({ ...normalized,
+      loadCombinations:normalized.loadCombinations.filter(c => c.id === id) });
+  };
+  const current = basis(model), original = basis(saved);
+  const solved = (root.byCombo?.[id] ?? root).analysisDomain;
+  return ['topologyHash','propertyHash','constraintHash','loadHash'].every(key =>
+    current[key] === original[key] && (solved?.[key] == null || solved[key] === current[key]));
+}
+
 function resolveBucklingPreload(model, options) {
   const explicit = numericForceMap(options.referenceAxialForces);
   if (Object.keys(explicit).length) {
@@ -691,7 +770,7 @@ function selectPreloadResult(input, options) {
         guidance: preloadGuidance(availableCombinationIds),
       };
     }
-    const result = byCombo[requestedId];
+    const result = Object.hasOwn(byCombo,requestedId) ? byCombo[requestedId] : null;
     if (!result) {
       return {
         ok: false,
@@ -754,7 +833,9 @@ function qualifyPreloadResult(root, result, combinationId) {
   const completenessRow = (root.combinationCompleteness?.rows || []).find((row) => row?.comboId === combinationId);
   const unstable = collectionValues(result.unstableMembers);
   const checks = {
-    solved: result.ok === true && result.anyOk === true,
+    solved: result.ok === true && result.anyOk === true && !result.isEnvelope
+      && result.method !== 'direct' && result.pDelta?.method !== 'direct'
+      && [result.combo?.id, result.comboId, result.combinationId].every(id => id == null || id === combinationId),
     equilibrium: result.summary?.equilibriumStatus === 'PASS' && result.summary?.equilibriumOk === true && result.summary?.designBlocked === false,
     completeness: root.combinationCompleteness?.allComplete === true && completenessRow?.complete === true && completenessRow?.status === 'complete',
     audit: root.audit?.ok === true && root.audit?.status === 'PASS' && root.audit?.designBlocked === false

@@ -1,4 +1,8 @@
-import { latestDisplayResult } from './resultSelectionProjection.js';
+import { warningText } from '../report/danb/elasticWarnings.js';
+import { elasticMessage } from './elasticMessages.js';
+import { linearThaResponsePoint, formatLinearThaPeak } from '../core/linearThaResponse.js';
+import { defaultMassReference, massSourceOptions, readMassSource, caseFormPatch, displayedCaseSettings, computeText, formSignature, validateCaseFields, parseSpectrumPoints, parseNumberSeries } from './analysisCaseForm.js';
+import { latestDisplayResult, resultCanDisplay } from './resultSelectionProjection.js';
 import {
   ANALYSIS_CASE_KINDS,
 } from '../core/analysisCase.js';
@@ -50,8 +54,10 @@ export function installIndexAnalysisCenter(target = globalThis, options = {}) {
     currentJob: null,
     preflight: null,
     message: null,
+    drafts: new Map(),
   };
 
+  let projectGeneration = 0;
   const root = ensureAnalysisCenterRoot(doc);
   const toggle = ensureAnalysisCenterToggle(target, doc, state);
   ensureRatioToggle(target, doc);
@@ -70,17 +76,19 @@ export function installIndexAnalysisCenter(target = globalThis, options = {}) {
     select(caseId) {
       state.selectedCaseId = caseId || null;
       state.resultViewIndex = 0;
-      const selectedResult = target.__SStructuresAnalysisResults?.[state.selectedCaseId] || null;
+      const selectedResult = latestDisplayResult(target,state.selectedCaseId);
       selectionStore.set?.({
         activeCaseId: state.selectedCaseId,
         selectedComboId: null,
-        activeResultId: selectedResult?.runRecordId || null,
+        activeResultId: resultCanDisplay(selectedResult) ? selectedResult.runRecordId || null : null,
         modeOrStep: 0,
       }, 'analysis-center');
       renderAnalysisCenter(target, bridge, state, root);
       return api.getState();
     },
     open() {
+      if (target.SStructuresElasticResultPopup?.state?.open) target.SStructuresElasticResultPopup.close();
+      if (target.SStructuresElasticSetupWorkflow?.state?.open) target.SStructuresElasticSetupWorkflow.close();
       state.open = true;
       renderAnalysisCenter(target, bridge, state, root);
       syncAnalysisCenterToggle(toggle, state);
@@ -95,29 +103,57 @@ export function installIndexAnalysisCenter(target = globalThis, options = {}) {
       return api.getState();
     },
     toggleOpen() {
-      state.open = !state.open;
-      renderAnalysisCenter(target, bridge, state, root);
-      syncAnalysisCenterToggle(toggle, state);
-      target.SStructuresFloatingPanels?.recordVisibility?.('analysis-center', state.open);
-      return api.getState();
+      return state.open ? api.close() : api.open();
     },
     add(kind = null) {
       const selectedKind = kind || root.querySelector?.('#ssAcKind')?.value || 'static';
       const analysisCase = bridge.addAnalysisCase?.({
         kind: selectedKind,
+        name: ANALYSIS_CASE_KIND_LABELS[selectedKind] || selectedKind,
         settings: defaultSettingsForKind(selectedKind, currentModel(target)),
       });
-      state.selectedCaseId = analysisCase?.id || state.selectedCaseId;
+      if (analysisCase?.id) return api.select(analysisCase.id);
       renderAnalysisCenter(target, bridge, state, root);
       return api.getState();
     },
-    save(caseId = state.selectedCaseId) {
-      if (!caseId) return api.getState();
-      applyCaseSettingsFromPanel(root, bridge, caseId);
-      target.SStructuresElasticAnalysisRibbon?.refresh?.();
+    save(caseId = state.selectedCaseId, {focus=true} = {}) {
+      if (!caseId || caseId !== state.selectedCaseId || state.formCaseId !== caseId) return api.getState();
+      const signature = formSignature(root);
+      const alert = root.querySelector?.('#ssAcInputError');
+      state.inputError = null;
+      if (alert) { alert.hidden=true; alert.textContent=''; }
+      state.invalidField=null;
+      state.drafts.delete(caseId);
+      for (const field of root.querySelectorAll?.('[aria-describedby="ssAcInputError"]') || []) {
+        field.removeAttribute?.('aria-invalid');
+        field.removeAttribute?.('aria-describedby');
+      }
+      if (signature && signature === state.formSignature) return api.getState();
+      try {
+        validateCaseFields(root);
+        state.saving = true;
+        try { applyCaseSettingsFromPanel(root, bridge, caseId, state.formSignature, signature); }
+        finally { state.saving = false; }
+        state.formSignature = formSignature(root);
+        target.SStructuresElasticAnalysisRibbon?.refresh?.();
+      } catch (error) {
+        state.inputError = error.message || '설정을 저장할 수 없습니다.';
+        state.invalidField = error.fieldId || null;
+        if (alert) { alert.textContent=state.inputError;alert.hidden=false; }
+        const field = error.fieldId && root.querySelector?.('#'+error.fieldId);
+        field?.setAttribute?.('aria-invalid','true');
+        field?.setAttribute?.('aria-describedby','ssAcInputError');
+        // Refocusing during a native change event can cancel the user's
+        // next edit while the browser is still completing the blur.
+        if (focus) {
+          field?.focus?.();
+          field?.scrollIntoView?.({block:'center'});
+        }
+      }
       return api.getState();
     },
     delete(caseId = state.selectedCaseId) {
+      state.drafts.delete(caseId);
       bridge.deleteAnalysisCase?.(caseId);
       if (state.selectedCaseId === caseId) state.selectedCaseId = null;
       renderAnalysisCenter(target, bridge, state, root);
@@ -130,60 +166,106 @@ export function installIndexAnalysisCenter(target = globalThis, options = {}) {
       renderAnalysisCenter(target, bridge, state, root);
       return api.getState();
     },
-    async run(caseId = state.selectedCaseId) {
-      if (!caseId) return api.getState();
-      applyCaseSettingsFromPanel(root, bridge, caseId);
+    async run(caseId = state.selectedCaseId, batch = null) {
+      if (!caseId || target.__SStructuresElasticBatchState?.running || busy(state) || (state.batch && batch !== state.batch)) return api.getState();
+      if (caseId === state.selectedCaseId && api.save(caseId).inputError) return api.getState();
       const analysisCase = bridge.getAnalysisCases?.().find((item) => item.id === caseId);
-      state.preflight = bridge.validateAnalysisRun?.({ analysisCase, computeTarget: state.computeTarget }) || null;
-      if (state.preflight && !state.preflight.ok) {
-        state.message = state.preflight.blocking?.[0]?.message || '해석 실행 전 검토가 필요합니다.';
+      if (!analysisCase || analysisCase.enabled === false) return api.getState();
+      const generation = projectGeneration;
+      state.currentJobId = state.currentJob = state.message = state.preflight = null;
+      state.pending = true;
+      let result, started = false;
+      try {
+        state.preflight = bridge.validateAnalysisRun?.({ analysisCase, computeTarget: state.computeTarget }) || null;
+        if (state.preflight && !state.preflight.ok) {
+          state.message = state.preflight.blocking?.[0]?.message || '해석 실행 전 검토가 필요합니다.';
+          state.currentJob = {caseId,status:'blocked',progress:0};
+          setCaseStatus(target,caseId,'blocked');
+          if (caseId===state.selectedCaseId) selectionStore.set?.({activeResultId:null},'analysis-center');
+          return api.getState();
+        }
+        started = true;
+        setCaseStatus(target, caseId, 'running');
+        const job = bridge.startAnalysisRun?.({ analysisCase, computeTarget: state.computeTarget });
+        if (!job?.id) throw new Error('해석 작업을 시작할 수 없습니다.');
+        state.currentJobId = job.id;
+        state.currentJob = job;
         renderAnalysisCenter(target, bridge, state, root);
-        return api.getState();
+        const final = await bridge.getProductAnalysisService?.().wait?.(job.id);
+        if (generation !== projectGeneration || state.currentJobId !== job.id) return api.getState();
+        state.currentJob = bridge.getAnalysisRunStatus?.(job.id) || final || job;
+        result = bridge.getAnalysisRunResult?.(job.id);
+        if (!result && !['failed','cancelled','blocked'].includes(state.currentJob.status)) {
+          throw new Error('해석 결과를 받지 못했습니다. 입력을 확인하고 다시 실행하세요.');
+        }
+      } catch (error) {
+        if (generation !== projectGeneration) return api.getState();
+        state.message = error?.message || '해석 작업을 완료하지 못했습니다.';
+        state.currentJob = { id:state.currentJobId, caseId, status:'failed', progress:0, progressMessage:state.message };
+      } finally {
+        if (generation === projectGeneration) {
+          state.pending = false;
+          if (started) {
+            // A worker can stop before a result is published. Never leave the
+            // case running or reselect a retained success from another job.
+            const item = bridge.getAnalysisCases?.().find(row => row.id === caseId);
+            if (item?.status === 'running') {
+              const stopped = state.currentJob?.status;
+              item.status = result?.status || (['blocked','cancelled'].includes(stopped) ? stopped : 'failed');
+            }
+            if (item) {
+              state.selectedCaseId = caseId;
+              state.resultViewIndex = 0;
+              selectionStore.set?.({
+                activeCaseId: caseId, selectedComboId: null,
+                activeResultId: resultCanDisplay(latestDisplayResult(target,caseId)) && result?.ok !== false
+                  ? result?.runRecordId || null : null,
+                modeOrStep: 0,
+              }, 'analysis-center');
+            }
+          }
+          renderAnalysisCenter(target, bridge, state, root);
+        }
       }
-      setCaseStatus(target, caseId, 'running');
-      renderAnalysisCenter(target, bridge, state, root);
-      const job = bridge.startAnalysisRun?.({ analysisCase, computeTarget: state.computeTarget });
-      state.currentJobId = job?.id || null;
-      state.currentJob = job || null;
-      state.message = null;
-      renderAnalysisCenter(target, bridge, state, root);
-      if (job?.id) await bridge.getProductAnalysisService?.().wait?.(job.id);
-      state.currentJob = job?.id ? bridge.getAnalysisRunStatus?.(job.id) : null;
-      const result = job?.id ? bridge.getAnalysisCaseResult?.(caseId) || bridge.getAnalysisRunResult?.(job.id) : null;
-      state.selectedCaseId = result?.caseId || caseId;
-      state.resultViewIndex = 0;
-      selectionStore.set?.({
-        activeCaseId: state.selectedCaseId,
-        selectedComboId: null,
-        activeResultId: result?.status === 'failed'
-          ? null
-          : result?.runRecordId || null,
-        modeOrStep: 0,
-      }, 'analysis-center');
-      renderAnalysisCenter(target, bridge, state, root);
       return api.getState();
     },
     async runAll() {
+      if (busy(state) || state.batch || api.save().inputError) return api.getState();
       const cases = bridge.getAnalysisCases?.() || [];
-      for (const item of cases) await api.run(item.id);
-      const selected = selectionStore.getState?.() || {};
-      state.selectedCaseId = selected.activeCaseId || state.selectedCaseId;
-      state.resultViewIndex = Math.max(0, Math.trunc(Number(selected.modeOrStep) || 0));
-      renderAnalysisCenter(target, bridge, state, root);
+      const batch = state.batch = {};
+      try {
+        for (const item of cases) {
+          if (item.enabled === false) continue;
+          await api.run(item.id, batch);
+          if (state.batch !== batch || state.currentJob?.status === 'cancelled') break;
+        }
+      } finally {
+        if (state.batch === batch) {
+          state.batch = null;
+          renderAnalysisCenter(target, bridge, state, root);
+        }
+      }
       return api.getState();
     },
     cancel() {
-      if (!state.currentJobId) return api.getState();
+      if (!state.currentJobId || !busy(state)) return api.getState();
       state.currentJob = bridge.cancelAnalysisRun?.(state.currentJobId) || state.currentJob;
       renderAnalysisCenter(target, bridge, state, root);
       return api.getState();
     },
     retry() {
-      if (!state.currentJobId) return api.getState();
-      state.currentJob = bridge.retryAnalysisRun?.(state.currentJobId, { computeTarget: state.computeTarget }) || state.currentJob;
-      state.currentJobId = state.currentJob?.id || state.currentJobId;
+      // Read current inputs, not a snapshot retained by a failed worker.
+      return api.run(state.currentJob?.caseId || state.selectedCaseId);
+    },
+    resetProject() {
+      projectGeneration++;
+      state.batch = state.currentJob = state.currentJobId = state.preflight = state.message = null;
+      state.inputError = state.formCaseId = state.formSignature = state.selectedCaseId = null;
+      state.formItem = state.invalidField = null;
+      state.drafts.clear();
+      state.resultViewIndex = 0;
+      state.pending = false;
       renderAnalysisCenter(target, bridge, state, root);
-      return api.getState();
     },
     markStale(reason = 'model-changed') {
       markAnalysisCenterCasesStale(target, bridge, reason);
@@ -233,6 +315,7 @@ export function buildAnalysisCenterState(target = globalThis, state = {}) {
     caseCount: cases.length,
     resultCount: Object.keys(results).length,
     attemptCount: Object.values(runStore.attempts || {}).reduce((sum, rows) => sum + rows.length, 0),
+    inputError: state.inputError || null,
     computeTarget: state.computeTarget || 'auto',
     currentJob: clonePlain(state.currentJob),
     preflight: clonePlain(state.preflight),
@@ -336,31 +419,35 @@ function bindAnalysisCenter(root, api) {
     if (save) return api.save();
     const run = target?.closest?.('.ss-ac-run');
     if (run) return api.run(run.getAttribute?.('data-case-id'));
-    const slider = target?.closest?.('#ssPoStepSlider');
-    if (slider) return updatePushoverStepView(root, Number(slider.value || 0));
-    const resultSlider = target?.closest?.('#ssResModeSlider');
-    if (resultSlider) return updateResultCaseView(root, api, Number(resultSlider.value || 0));
     const item = target?.closest?.('.ss-ac-item');
     if (item) return api.select(item.getAttribute?.('data-case-id'));
     return null;
   });
-  root.addEventListener?.('input', (event) => {
-    const slider = event.target?.closest?.('#ssPoStepSlider');
-    if (slider) updatePushoverStepView(root, Number(slider.value || 0));
-    const resultSlider = event.target?.closest?.('#ssResModeSlider');
-    if (resultSlider) updateResultCaseView(root, api, Number(resultSlider.value || 0));
-  });
   root.addEventListener?.('change', (event) => {
-    const caseSelect = event.target?.closest?.('#ssResultCaseSel');
-    if (caseSelect) api.select(caseSelect.value);
     const setting = event.target?.closest?.('[data-ss-analysis-input]');
-    if (setting) api.save();
+    if (setting) {
+      if (setting.id==='ssLthaIntegration') {
+        const damping=root.querySelector?.('#ssLthaDampingType');
+        if (damping) damping.value=setting.value==='direct'?'rayleigh':'modal';
+      }
+      setting.removeAttribute?.('aria-invalid');
+      api.save(undefined,{focus:false});
+    }
   });
 }
 
 function renderAnalysisCenter(target, bridge, state, root) {
   if (!root?.ownerDocument) return;
   const doc = root.ownerDocument;
+  // Keep an unfinished edit across panel refreshes without writing it to
+  // the model or restoring it into a replacement case with the same ID.
+  if (state.formItem && state.formSignature && !state.saving) {
+    const signature=formSignature(root);
+    if (signature && signature!==state.formSignature) {
+      state.drafts.set(state.formCaseId,{owner:state.formItem,values:JSON.parse(signature),
+        error:state.inputError,invalidField:state.invalidField});
+    }
+  }
   clearChildren(root);
   root.classList?.toggle?.('is-open', state.open !== false);
   root.classList?.toggle?.('is-closed', state.open === false);
@@ -371,12 +458,39 @@ function renderAnalysisCenter(target, bridge, state, root) {
   const selected = cases.find((item) => item.id === state.selectedCaseId) || cases[0] || null;
   state.selectedCaseId = selected?.id || null;
 
-  root.appendChild(header(doc));
-  root.appendChild(toolbar(doc));
+  const savedDraft=state.drafts.get(state.selectedCaseId);
+  const draft=selected && savedDraft?.owner===selected ? savedDraft : null;
+  for (const [id,entry] of state.drafts) if (!cases.includes(entry.owner)) state.drafts.delete(id);
+  state.inputError = draft?.error || null;
+  state.invalidField = draft?.invalidField || null;
+  root.appendChild(header(doc,cases.length));
+  root.appendChild(toolbar(doc, selected, state));
   root.appendChild(computeControl(doc, bridge, state, selected));
-  root.appendChild(caseList(doc, cases, selected));
+  root.appendChild(caseList(doc, cases, selected, state));
   root.appendChild(resultSwitchPane(doc, target, state, cases, selected));
   root.appendChild(settingsPane(doc, selected, currentModel(target)));
+  if (busy(state) || state.batch) {
+    for (const control of root.querySelectorAll?.('[data-ss-analysis-input],[data-ss-compute-target]') || []) control.disabled = true;
+  }
+  state.formCaseId = state.selectedCaseId;
+  state.formItem = selected;
+  state.formSignature = formSignature(root);
+  for (const [id,value] of draft?.values || []) {
+    const control=root.querySelector?.('#'+id);
+    if (!control) continue;
+    control.value=value;
+    if (id===state.invalidField) {
+      control.setAttribute('aria-invalid','true');
+      control.setAttribute('aria-describedby','ssAcInputError');
+    }
+  }
+  const notice = doc.createElement('div');
+  notice.id='ssAcInputError';
+  notice.setAttribute('role','alert');
+  notice.className='ss-ac-input-error';
+  notice.hidden=!state.inputError;
+  notice.textContent=state.inputError || '';
+  root.appendChild(notice);
   root.appendChild(resultPane(doc, target, selected));
   installFloatingPanel(target, root, {
     allowPanelHandle: false,
@@ -396,7 +510,11 @@ function renderAnalysisCenter(target, bridge, state, root) {
   target.SStructuresElasticSetupWorkflow?.refresh?.();
 }
 
-function header(doc) {
+function busy(state) {
+  return state.pending === true || ['queued','running','cancelling','paused'].includes(state.currentJob?.status);
+}
+
+function header(doc,count) {
   const wrap = doc.createElement('div');
   wrap.className = 'ss-ac-header';
   const title = doc.createElement('h2');
@@ -404,7 +522,7 @@ function header(doc) {
   wrap.appendChild(title);
   const status = doc.createElement('span');
   status.className = 'ss-ac-caption';
-  status.textContent = 'Phase 7';
+  status.textContent = count + '개';
   wrap.appendChild(status);
   const close = doc.createElement('button');
   close.type = 'button';
@@ -417,12 +535,13 @@ function header(doc) {
   return wrap;
 }
 
-function toolbar(doc) {
+function toolbar(doc, selected, state) {
   const wrap = doc.createElement('div');
   wrap.className = 'ss-ac-toolbar';
   const select = doc.createElement('select');
   select.id = 'ssAcKind';
   select.setAttribute('id', 'ssAcKind');
+  select.setAttribute('aria-label', '추가할 해석 종류');
   for (const kind of ANALYSIS_CASE_KINDS) {
     const option = doc.createElement('option');
     option.value = kind;
@@ -430,10 +549,11 @@ function toolbar(doc) {
     select.appendChild(option);
   }
   wrap.appendChild(select);
-  wrap.appendChild(button(doc, 'ssAcAdd', '추가'));
-  wrap.appendChild(button(doc, 'ssAcRunAll', '전체 실행'));
-  wrap.appendChild(button(doc, 'ssAcSave', '설정 저장'));
-  wrap.appendChild(button(doc, 'ssAcDelete', '삭제'));
+  for (const [id,label] of [['ssAcAdd','케이스 추가'],['ssAcRunAll','전체 실행'],['ssAcSave','설정 저장'],['ssAcDelete','삭제']]) {
+    const control = button(doc,id,label);
+    control.disabled = busy(state) || !!state.batch || (id!=='ssAcAdd' && !selected);
+    wrap.appendChild(control);
+  }
   return wrap;
 }
 
@@ -446,11 +566,13 @@ function computeControl(doc, bridge, state, selected) {
   const segments = doc.createElement('div');
   segments.className = 'ss-ac-compute-segments';
   for (const target of capability?.targets || []) {
-    const control = button(doc, `ssAcCompute${target.id}`, target.label);
+    const caption = {auto:'자동',cpu:'CPU 정밀',gpu:target.candidate?'GPU 검토용':'GPU 가속'}[target.id];
+    const control = button(doc, `ssAcCompute${target.id}`, caption || target.label);
     control.setAttribute('data-ss-compute-target', target.id);
     control.className = target.id === state.computeTarget ? 'active' : '';
     control.disabled = target.available !== true;
-    control.title = target.available ? target.message : `${target.message} ${target.remediation || ''}`.trim();
+    control.title = computeText(target);
+    control.setAttribute('aria-pressed',String(target.id === state.computeTarget));
     segments.appendChild(control);
   }
   wrap.appendChild(segments);
@@ -458,13 +580,13 @@ function computeControl(doc, bridge, state, selected) {
   status.className = 'ss-ac-compute-status';
   const active = (capability?.targets || []).find((row) => row.id === state.computeTarget);
   status.textContent = active?.available
-    ? `${active.message} · Worker ${profile.workerSupported ? 'ON' : 'OFF'} · WebGPU ${profile.webgpuSupported ? '감지' : '미감지'}`
-    : `${active?.message || '계산 경로를 확인할 수 없습니다.'} ${active?.remediation || ''}`.trim();
+    ? `${computeText(active)} · 백그라운드 계산 ${profile.workerSupported ? '지원' : '미지원'}`
+    : active ? computeText(active) : '계산 경로를 확인할 수 없습니다.';
   wrap.appendChild(status);
   for (const unavailable of (capability?.targets || []).filter((row) => row.available !== true)) {
     const notice = doc.createElement('div');
     notice.className = 'ss-ac-compute-unavailable';
-    notice.textContent = `${unavailable.label} 사용 불가: ${unavailable.message || '지원되지 않는 계산 경로입니다.'} ${unavailable.remediation || ''}`.trim();
+    notice.textContent = computeText(unavailable) || '지원되지 않는 계산 경로입니다.';
     wrap.appendChild(notice);
   }
   if (state.currentJob) {
@@ -475,18 +597,18 @@ function computeControl(doc, bridge, state, selected) {
     meter.value = Number(state.currentJob.progress || 0);
     progress.appendChild(meter);
     const label = doc.createElement('span');
-    label.textContent = `${state.currentJob.status} · ${state.currentJob.progressMessage || state.currentJob.stage || ''}`;
+    label.textContent = `${analysisStatusLabel(state.currentJob.status)} · ${state.currentJob.caseId || ''} ${state.currentJob.error?.message || (busy(state) ? state.currentJob.progressMessage || state.currentJob.stage || '' : '')}`;
     progress.appendChild(label);
     if (['queued', 'running', 'cancelling'].includes(state.currentJob.status)) progress.appendChild(button(doc, 'ssAcCancel', '취소'));
     if (['failed', 'blocked', 'cancelled'].includes(state.currentJob.status)) progress.appendChild(button(doc, 'ssAcRetry', '재시도'));
     wrap.appendChild(progress);
   }
   if (state.preflight?.blocking?.length) wrap.appendChild(note(doc, state.preflight.blocking.map((row) => `${row.code}: ${row.message}`).join('\n')));
-  if (state.message) wrap.appendChild(note(doc, state.message));
+  if (state.message || state.currentJob?.status==='failed' && !state.currentJob?.error) wrap.appendChild(note(doc, state.message || state.currentJob.progressMessage || '작업을 완료할 수 없습니다.'));
   return wrap;
 }
 
-function caseList(doc, cases, selected) {
+function caseList(doc, cases, selected, state) {
   const list = doc.createElement('ul');
   list.id = 'ssAcList';
   list.setAttribute('id', 'ssAcList');
@@ -498,6 +620,13 @@ function caseList(doc, cases, selected) {
     const name = doc.createElement('span');
     name.className = 'ss-ac-name';
     name.textContent = `${item.name || item.id} (${ANALYSIS_CASE_KIND_LABELS[item.kind] || item.kind})`;
+    name.title = name.textContent;
+    name.tabIndex = 0;
+    name.setAttribute('role','button');
+    name.setAttribute('aria-pressed',String(item.id === selected?.id));
+    name.addEventListener?.('keydown',event=>{
+      if (event.key==='Enter' || event.key===' ') {event.preventDefault();name.click();}
+    });
     li.appendChild(name);
     const status = doc.createElement('span');
     status.className = `ss-ac-status status-${item.status || 'not-run'}`;
@@ -509,13 +638,16 @@ function caseList(doc, cases, selected) {
     run.className = 'ss-ac-run';
     run.setAttribute('data-case-id', item.id);
     run.textContent = '실행';
+    run.title = item.id + ' 실행';
+    run.setAttribute('aria-label',run.title);
+    run.disabled = item.enabled === false || item.status === 'running' || busy(state) || !!state.batch;
     li.appendChild(run);
     list.appendChild(li);
   }
   if (!cases.length) {
     const empty = doc.createElement('li');
     empty.className = 'ss-ac-empty';
-    empty.textContent = '해석 케이스가 없습니다';
+    empty.textContent = '해석 종류를 선택하고 케이스 추가를 누르세요.';
     list.appendChild(empty);
   }
   return list;
@@ -533,18 +665,19 @@ function settingsPane(doc, item, model = {}) {
     pane.appendChild(note(doc, '해석 케이스를 선택하거나 추가하세요.'));
     return pane;
   }
+  const formSettings = displayedCaseSettings(item);
   pane.appendChild(keyValueTable(doc, [
     ['ID', item.id],
     ['종류', ANALYSIS_CASE_KIND_LABELS[item.kind] || item.kind],
     ['상태', analysisStatusLabel(item.status || 'not-run')],
-    ['Settings', compactSettings(item.settings || {})],
-    ['Stale reason', item.staleReason || '-'],
+    ['설정 요약', compactSettings(formSettings)],
+    ...(item.staleReason ? [['재실행 사유', item.staleReason]] : []),
   ]));
-  if (item.kind === 'static') pane.appendChild(staticSettingsForm(doc, item.settings || {}, model));
-  if (item.kind === 'modal') pane.appendChild(modalSettingsForm(doc, item.settings || {}, model));
-  if (item.kind === 'responseSpectrum') pane.appendChild(responseSpectrumSettingsForm(doc, item.settings || {}, model));
-  if (item.kind === 'buckling') pane.appendChild(bucklingSettingsForm(doc, item.settings || {}, model));
-  if (item.kind === 'linearTha') pane.appendChild(linearThaSettingsForm(doc, item.settings || {}, model));
+  if (item.kind === 'static') pane.appendChild(staticSettingsForm(doc, formSettings, model));
+  if (item.kind === 'modal') pane.appendChild(modalSettingsForm(doc, formSettings, model));
+  if (item.kind === 'responseSpectrum') pane.appendChild(responseSpectrumSettingsForm(doc, formSettings, model));
+  if (item.kind === 'buckling') pane.appendChild(bucklingSettingsForm(doc, formSettings, model));
+  if (item.kind === 'linearTha') pane.appendChild(linearThaSettingsForm(doc, formSettings, model));
   if (item.kind === 'pushover') pane.appendChild(pushoverSettingsForm(doc, item.settings || {}));
   if (item.kind === 'nlth') pane.appendChild(nlthSettingsForm(doc, item.settings || {}));
   return pane;
@@ -569,9 +702,8 @@ function resultSwitchPane(doc, target, state, cases, selected) {
     select.appendChild(option);
   }
   select.value = selected?.id || '';
-  select.addEventListener?.('change', () => {
-    target.SStructuresAnalysisCenter?.select?.(select.value);
-  });
+  select.disabled = !cases.length;
+  select.addEventListener?.('change',()=>target.SStructuresAnalysisCenter?.select(select.value));
   selectWrap.appendChild(select);
   pane.appendChild(selectWrap);
 
@@ -588,9 +720,10 @@ function resultSwitchPane(doc, target, state, cases, selected) {
   slider.type = 'range';
   slider.min = '0';
   slider.max = String(view?.sliderMax || 0);
+  slider.disabled = !view?.available || !view.sliderMax;
   slider.step = '1';
   slider.value = String(Math.min(Number(slider.max) || 0, selectedIndex));
-  slider.addEventListener?.('input', () => updateResultCaseView(pane, target.SStructuresAnalysisCenter, Number(slider.value || 0)));
+  slider.addEventListener?.('input',()=>updateResultCaseView(pane,target.SStructuresAnalysisCenter,Number(slider.value)));
   sliderWrap.appendChild(slider);
   pane.appendChild(sliderWrap);
 
@@ -620,34 +753,53 @@ function resultPane(doc, target, item) {
   const result = target.__SStructuresAnalysisResults?.[item.id] || null;
   const latestAttempt = target.__SStructuresAnalysisLatestAttempts?.[item.id] || result;
   if (!result) {
-    pane.appendChild(note(doc, item.status === 'stale' ? '결과가 오래되었습니다. 케이스를 다시 실행하세요.' : '아직 실행하지 않았습니다.'));
+    const state = item.status;
+    pane.appendChild(note(doc, state === 'stale' ? '결과가 오래되었습니다. 케이스를 다시 실행하세요.'
+      : state && state !== 'not-run' ? analysisStatusLabel(state)+' · 현재 표시할 결과가 없습니다.' : '아직 실행하지 않았습니다.'));
     return pane;
   }
-  const retainedAfterFailure = latestAttempt?.status === 'failed' && latestAttempt !== result;
+  const historical = (latestAttempt?.status === 'failed' && latestAttempt !== result)
+    || ['stale','failed','running','cancelled','interrupted','blocked'].includes(item.status);
   const product = result.productProvenance || result.provenance?.product || {};
   const transferDecision = target.SStructuresEngine?.canTransferAnalysisResultToDesign?.({ runRecordId: result.runRecordId }) || {
     allowed: result.designTransferAllowed === true,
     code: result.designTransferAllowed === true ? null : 'ANALYSIS_RESULT_NOT_VERIFIED',
   };
-  if (retainedAfterFailure) pane.appendChild(note(doc, 'Latest attempt failed. Showing the last successful result.'));
+  if (historical) pane.appendChild(note(doc, '현재 유효한 결과가 없습니다. 아래는 이전 기록입니다. 다시 실행하고 결과를 확인하세요.'));
+  if (!historical && resultCanDisplay(result) && ['static','responseSpectrum','modal','buckling','linearTha'].includes(item.kind)) {
+    const inspect=button(doc,'ssAcViewResult','상세 결과 보기');
+    inspect.addEventListener?.('click',()=>target.SStructuresElasticResultPopup?.openForCase?.(item.id));
+    pane.appendChild(inspect);
+    if (target.SStructuresEngine?.elasticDesk) {
+      const report=button(doc,'ssAcReport','탄성 계산서');
+      report.addEventListener?.('click',()=>{
+        const view=target.SStructuresAnalysisCenter?.getState?.().resultView;
+        const mode=view?.caseId===item.id && ['modal','buckling'].includes(item.kind) ? view.selectedIndex+1 : undefined;
+        target.SStructuresEngine.elasticDesk.open({kind:item.kind,caseId:item.id,mode});
+      });
+      pane.appendChild(report);
+    }
+  }
   pane.appendChild(keyValueTable(doc, [
-    ['Latest attempt', latestAttempt?.status || result.status],
-    ['Displayed result', result.status],
-    ['Qualification', result.qualification || 'candidate'],
-    ['Engine', result.engine?.id || result.payload?.engine?.id || '-'],
-    ['Model bound', String(result.modelBound ?? result.payload?.modelBound ?? '-')],
-    ['Design blocked', (result.designBlocked || result.payload?.designBlocked) ? 'yes' : 'no'],
-    ['Design transfer', transferDecision.allowed ? 'Allowed' : `Blocked (${transferDecision.code || 'not-eligible'})`],
-    ['Run record', result.runRecordId || '-'],
-    ['Compute route', product.operationRoute?.backendId || result.routing?.operationRoute?.backendId || '-'],
-    ['Requested / actual', product.requestedTarget ? `${product.requestedTarget} / ${product.executedTarget || '-'}` : '-'],
+    ['최근 실행', analysisStatusLabel(item.status || latestAttempt?.status || result.status)],
+    ['표시 기록', analysisStatusLabel(result.status)],
+    ['검증 단계', result.qualification || 'candidate'],
+    ['해석 엔진', result.engine?.id || result.payload?.engine?.id || '-'],
+    ['모델 연결', String(result.modelBound ?? result.payload?.modelBound ?? '-')],
+    ['설계 차단', (result.designBlocked || result.payload?.designBlocked) ? 'yes' : 'no'],
+    ['설계 전달', historical ? '이전 기록 · 전달 차단' : transferDecision.allowed ? '가능' : `차단 (${transferDecision.code || 'not-eligible'})`],
+    ['실행 기록', result.runRecordId || '-'],
+    ['계산 경로', product.operationRoute?.backendId || result.routing?.operationRoute?.backendId || '-'],
+    ['요청 / 실행', product.requestedTarget ? `${product.requestedTarget} / ${product.executedTarget || '-'}` : '-'],
     ...(result.payload?.gpuCapability ? [['GPU 범위', `${result.payload.gpuCapability.scope} · 검토용 / 최종 설계 전이 미승인`]] : []),
-    ['Plan hash', result.planHash || product.planHash || '-'],
-    ['Audit', typeof product.audit === 'string' ? product.audit : compactSettings(product.audit || {})],
-    ['View', result.view],
-    ['Completed', result.completedAt || '-'],
-    ['Summary', compactSettings(result.summary || {})],
-    ['Message', result.error?.message || result.message || '-'],
+    ['계산 계획 ID', result.planHash || product.planHash || '-'],
+    ['검증 기록', typeof product.audit === 'string' ? product.audit : compactSettings(product.audit || {})],
+    ['표시 방식', result.view],
+    ['완료 시각', result.completedAt || '-'],
+    ['결과 요약', result.kind==='linearTha' ? historySummary(result)
+      : result.kind==='buckling' ? bucklingSummary(result.payload) : compactSettings(result.summary || {})],
+    ...(result.payload?.modeSpacingReview ? [['모드 간격',warningText(result.payload.modeSpacingReview.code)]] : []),
+    ['안내', productMessage(result)],
   ]));
   if (latestAttempt?.status === 'failed' || latestAttempt?.error?.message) {
     const log = doc.createElement('pre');
@@ -660,13 +812,14 @@ function resultPane(doc, target, item) {
   transfer.id = 'ssAcTransferDesign';
   transfer.setAttribute?.('id', 'ssAcTransferDesign');
   transfer.setAttribute?.('data-agent-id', 'ssAcTransferDesign');
-  transfer.textContent = 'Transfer to design';
-  transfer.disabled = transferDecision.allowed !== true;
+  transfer.textContent = '설계 검토에 전달';
+  transfer.disabled = historical || transferDecision.allowed !== true;
   transfer.setAttribute?.('title', transfer.disabled
-    ? transferDecision.message || 'A successful verified run matching the current model is required.'
-    : 'Transfer verified result to design.');
+    ? transferDecision.message || '현재 모델과 일치하는 검증된 해석 결과가 필요합니다.'
+    : '검증된 결과를 설계 검토에 전달합니다.');
   transfer.addEventListener?.('click', () => target.SStructuresEngine?.transferAnalysisResultToDesign?.({ runRecordId: result.runRecordId }));
   pane.appendChild(transfer);
+  if (historical) return pane;
   if (result.kind === 'pushover' && result.payload) pane.appendChild(pushoverResultView(doc, result.payload));
   if (result.kind === 'nlth' && result.payload) pane.appendChild(nlthResultView(doc, result.payload, result.settings || {}));
   const charts = resultChartsView(doc, result);
@@ -710,7 +863,7 @@ function keyValueTable(doc, rows) {
 }
 
 function defaultSettingsForKind(kind, model = {}) {
-  const massSource = clonePlain(model.analysisSettings?.massSource || model.massSources?.[0] || null);
+  const massSource = defaultMassReference(model);
   if (kind === 'static') return { pDeltaMethod: 'off' };
   if (kind === 'modal') return { modalModeCount: 12, massSource, prestressed: false, gravityCombinationId: null };
   if (kind === 'responseSpectrum') {
@@ -775,7 +928,7 @@ function staticSettingsForm(doc, settings = {}, model = {}) {
 
 function modalSettingsForm(doc, settings = {}, model = {}) {
   const form = analysisSettingsForm(doc, 'ssModalCaseSettings');
-  form.appendChild(selectField(doc, 'ssModalPrestressCombo', 'Prestress gravity combination', combinationOptions(model, true), settings.gravityCombinationId || ''));
+  form.appendChild(selectField(doc, 'ssModalPrestressCombo', '선행 중력하중 조합', combinationOptions(model, true), settings.gravityCombinationId || ''));
   form.appendChild(numberField(doc, 'ssModalModeCount', '모드 수', settings.modalModeCount ?? 12, { min: 1, max: 200, step: 1 }));
   form.appendChild(selectField(doc, 'ssModalMassSource', '질량원', massSourceOptions(model), settings.massSource?.id || ''));
   return form;
@@ -784,12 +937,15 @@ function modalSettingsForm(doc, settings = {}, model = {}) {
 function responseSpectrumSettingsForm(doc, settings = {}, model = {}) {
   const spectrum = settings.spectrum || {};
   const form = analysisSettingsForm(doc, 'ssRsaCaseSettings');
-  form.appendChild(selectField(doc, 'ssRsaPrestressCombo', 'Prestress gravity combination', combinationOptions(model, true), settings.gravityCombinationId || ''));
+  form.appendChild(selectField(doc, 'ssRsaPrestressCombo', '선행 중력하중 조합', combinationOptions(model, true), settings.gravityCombinationId || ''));
   form.appendChild(numberField(doc, 'ssRsaModeCount', '모드 수', settings.modalModeCount ?? 12, { min: 1, max: 200, step: 1 }));
   form.appendChild(selectField(doc, 'ssRsaMassSource', '질량원', massSourceOptions(model), settings.massSource?.id || ''));
   form.appendChild(selectField(doc, 'ssRsaMethod', '모드 조합', ['SRSS', 'CQC', 'ABS', 'NRC10'], spectrum.method || 'SRSS'));
   form.appendChild(selectField(doc, 'ssRsaDirections', '해석 방향', [
     { value: 'x,y', label: 'X + Y' },
+    { value: 'x,z', label: 'X + Z' },
+    { value: 'y,z', label: 'Y + Z' },
+    { value: 'x,y,z', label: 'X + Y + Z' },
     { value: 'x', label: 'X' },
     { value: 'y', label: 'Y' },
     { value: 'z', label: 'Z' },
@@ -810,18 +966,18 @@ function bucklingSettingsForm(doc, settings = {}, model = {}) {
 
 function linearThaSettingsForm(doc, settings = {}, model = {}) {
   const form = analysisSettingsForm(doc, 'ssLinearThaCaseSettings');
-  form.appendChild(selectField(doc, 'ssLthaIntegration', 'Integration', [
-    { value: 'modal', label: 'Modal superposition' },
-    { value: 'direct', label: 'Direct Newmark' },
+  form.appendChild(selectField(doc, 'ssLthaIntegration', '시간적분 방법', [
+    { value: 'modal', label: '모드중첩' },
+    { value: 'direct', label: '직접적분 (Newmark)' },
   ], settings.integration || 'modal'));
-  form.appendChild(numberField(doc, 'ssLthaEnergyTol', 'Energy tolerance', settings.energyTol ?? 1e-8, { min: 0, step: 1e-9 }));
+  form.appendChild(numberField(doc, 'ssLthaEnergyTol', '에너지 오차 허용치', settings.energyTol ?? 1e-8, { min: 0, step: 1e-9 }));
   form.appendChild(numberField(doc, 'ssLthaModeCount', '모드 수', settings.modalModeCount ?? 12, { min: 1, max: 200, step: 1 }));
   form.appendChild(selectField(doc, 'ssLthaMassSource', '질량원', massSourceOptions(model), settings.massSource?.id || ''));
   form.appendChild(selectField(doc, 'ssLthaDirection', '방향', ['x', 'y', 'z'], settings.direction || 'x'));
   form.appendChild(selectField(doc, 'ssLthaDampingType', '감쇠 모델', [
     { value: 'rayleigh', label: 'Rayleigh (initial K)' },
-    { value: 'modal', label: 'Modal damping' },
-  ], settings.dampingType || 'rayleigh'));
+    { value: 'modal', label: '모드 감쇠' },
+  ], settings.dampingType || (settings.integration==='direct' ? 'rayleigh' : 'modal')));
   form.appendChild(numberField(doc, 'ssLthaDamping', '감쇠비', settings.dampingRatio ?? 0.05, { min: 0, max: 1, step: 0.01 }));
   form.appendChild(numberField(doc, 'ssLthaDt', '시간간격 dt', settings.dt ?? 0.02, { min: 0.00001, step: 0.001 }));
   form.appendChild(selectField(doc, 'ssLthaAccelerationUnit', '가속도 단위', ['g', 'm/s2', 'model'], settings.accelerationUnit || 'g'));
@@ -830,7 +986,7 @@ function linearThaSettingsForm(doc, settings = {}, model = {}) {
   form.appendChild(textAreaField(doc, 'ssLthaAccelerations', '가속도 기록', (settings.accelerations || []).join(', '), { rows: 4 }));
   const limitation = doc.createElement('div');
   limitation.className = 'ss-ac-note ss-analysis-method-note';
-  limitation.textContent = '선형 THA는 canonical 지진파·Newmark 평균가속도·Rayleigh/Modal 감쇠 경로를 제공하며, TH1 독립 자격 전에는 설계 전달이 차단됩니다.';
+  limitation.textContent = '예제 지진파는 연습용입니다. 한 행이나 한 열로 가속도만 입력하고 단위·간격을 확인하세요. 선형 시간이력의 설계 전달은 차단됩니다.';
   form.appendChild(limitation);
   return form;
 }
@@ -874,10 +1030,10 @@ function pushoverResultView(doc, pushover = {}) {
   view.setAttribute('id', 'ssPoResultView');
   view.className = 'ss-po-result';
   view.appendChild(keyValueTable(doc, [
-    ['Engine', pushover.engine?.id || '-'],
-    ['Qualification', pushover.qualification || 'legacy-preliminary'],
-    ['Model bound', String(pushover.modelBound ?? true)],
-    ['Design blocked', pushover.designBlocked ? 'yes' : 'no'],
+    ['해석 엔진', pushover.engine?.id || '-'],
+    ['검증 단계', pushover.qualification || 'legacy-preliminary'],
+    ['모델 연결', String(pushover.modelBound ?? true)],
+    ['설계 차단', pushover.designBlocked ? 'yes' : 'no'],
   ]));
 
   const curve = doc.createElement('div');
@@ -998,9 +1154,9 @@ function nlthResultView(doc, nlth = {}, settings = {}) {
   caption.textContent = `Record ${settings.record || '-'} | scale ${formatNumber(settings.scale ?? 1)}`;
   summary.appendChild(caption);
   summary.appendChild(keyValueTable(doc, [
-    ['Engine', nlth.engine?.id || '-'],
-    ['Qualification', nlth.qualification || 'legacy-preliminary'],
-    ['Model bound', String(nlth.modelBound ?? false)],
+    ['해석 엔진', nlth.engine?.id || '-'],
+    ['검증 단계', nlth.qualification || 'legacy-preliminary'],
+    ['모델 연결', String(nlth.modelBound ?? false)],
     ['Record', settings.record || '-'],
     ['Scale', formatNumber(settings.scale ?? 1)],
     ['dt', formatNumber(nlth.dt)],
@@ -1017,6 +1173,37 @@ function nlthResultView(doc, nlth = {}, settings = {}) {
   limitation.textContent = 'Preliminary: SDOF/bilinear Newmark response with scaling trace; frame-wide NLTH qualification remains a review item.';
   view.appendChild(limitation);
   return view;
+}
+
+function productMessage(result) {
+  const reason=result.payload?.reason || result.payload?.reasonCode || result.error?.code;
+  const advice=elasticMessage(reason,result.payload?.direction ?? result.payload?.detail);
+  if (advice) return advice+' ('+reason+')';
+  const notices={
+    DYNAMIC_MASS_SOURCE_STALE:'저장된 질량원이 현재 모델과 다릅니다. 질량원을 다시 선택해 저장한 뒤 실행하세요.',
+    DYNAMIC_MASS_SOURCE_SELECTION_REQUIRED:'여러 질량원 중 하나를 선택하세요.',
+    DYNAMIC_MASS_SOURCE_UNKNOWN:'등록된 질량원 중 하나를 선택하세요.',
+    PRESTRESS_GRAVITY_COMBINATION_NOT_FOUND:'선행 중력하중 조합이 없습니다. 현재 모델의 조합을 선택하세요.',
+    BUCKLING_EMBEDDED_PRELOAD_UNSUPPORTED:'외부 선행해석 결과를 사용할 수 없습니다. 현재 모델에서 하중조합을 지정해 다시 해석하세요.',
+    NO_COMPRESSIVE_PRELOAD:'선행하중에서 압축력이 발생하지 않아 좌굴 검토를 적용하지 않습니다.',
+  };
+  return (Object.hasOwn(notices,reason) ? notices[reason]+' ('+reason+')' : reason) || result.error?.message || result.message || '-';
+}
+
+function bucklingSummary(payload={}) {
+  if (payload.status==='not-applicable') return '좌굴 미적용 · '+(payload.reason||'선행하중 확인 필요');
+  const comparison=payload.preloadBasis==='explicit-reference-forces' && payload.comparisonOnly && payload.designBlocked;
+  if ((!comparison && payload.preloadBasis!=='current-model-first-order') || payload.status!=='available'
+    || !payload.modes?.length || !Number.isFinite(payload.criticalLoadFactor)) return '현재 모델로 선행해석을 다시 실행하세요.';
+  return (comparison?'지정 축력 비교 전용':'현재 모델의 1차 선행해석')+' · 임계하중계수 '+Number(payload.criticalLoadFactor.toPrecision(7));
+}
+
+function historySummary(result) {
+  const point=linearThaResponsePoint(result.payload);
+  if (!point) return '절점과 방향이 확인된 상대변위가 없습니다. 해석 조건을 확인한 뒤 재실행하세요.';
+  const peak=result.payload.responsePeaks.displacement.absolutePeak;
+  return '상대변위 절댓값 최대 · '+formatLinearThaPeak(point,result.payload.maxDisplacement)+
+    ' · '+peak.step+'번 ('+Number(peak.time.toPrecision(7))+' s)';
 }
 
 function resultChartsView(doc, result = {}) {
@@ -1039,7 +1226,11 @@ function chartForResult(kind, payload = {}) {
     return { id: 'ssChartCapacity', version: chart.version, svg: chart.svg };
   }
   if (kind === 'nlth' || kind === 'linearTha') {
-    const chart = buildTimeHistoryChart(payload.rows || []);
+    const point=kind==='linearTha' && linearThaResponsePoint(payload);
+    if (kind==='linearTha' && !point) return null;
+    const rows=point ? payload.rows.map(row=>({time:row.time,displacement:row.response.displacement})) : payload.rows || [];
+    const chart = buildTimeHistoryChart(rows,point
+      ? {title:point.nodeId+' · '+point.component+' 지반 대비 상대변위',xLabel:'t (s)',yLabel:point.displacementUnit} : {});
     return { id: 'ssChartTimeHistory', version: chart.version, svg: chart.svg };
   }
   if (kind === 'responseSpectrum') {
@@ -1138,11 +1329,11 @@ function renderCapacityCurveSvg(curve = [], firstYield = null) {
   return buildCapacityChart(curve, { id: 'ssPoCurveSvg', firstYield }).svg;
 }
 
-function applyCaseSettingsFromPanel(root, bridge, caseId) {
+function applyCaseSettingsFromPanel(root, bridge, caseId, before, after) {
   const cases = bridge.getAnalysisCases?.() || [];
   const item = cases.find((row) => row.id === caseId);
   if (!item) return null;
-  const previous = item.settings || {};
+  const previous = displayedCaseSettings(item);
   const model = bridge.getCurrentModel?.() || {};
   const readers = {
     static: () => readStaticSettings(root, previous),
@@ -1155,7 +1346,7 @@ function applyCaseSettingsFromPanel(root, bridge, caseId) {
   };
   const settings = readers[item.kind]?.();
   if (!settings) return null;
-  bridge.updateAnalysisCase?.(caseId, { settings });
+  bridge.updateAnalysisCase?.(caseId, caseFormPatch(item,settings,before,after));
   return settings;
 }
 
@@ -1220,7 +1411,7 @@ function readLinearThaSettings(root, previous = {}, model = {}) {
     dt: positiveNumber(root.querySelector?.('#ssLthaDt')?.value, previous.dt ?? 0.02),
     accelerationUnit: root.querySelector?.('#ssLthaAccelerationUnit')?.value || previous.accelerationUnit || 'g',
     accelerationScale: nonNegativeNumber(root.querySelector?.('#ssLthaScale')?.value, previous.accelerationScale ?? 1),
-    recordId: cleanOptionalString(root.querySelector?.('#ssLthaRecordId')?.value, previous.recordId),
+    recordId: cleanOptionalString(root.querySelector?.('#ssLthaRecordId')?.value, null),
     accelerations: parseNumberSeries(root.querySelector?.('#ssLthaAccelerations')?.value, previous.accelerations),
   };
 }
@@ -1272,6 +1463,12 @@ function selectField(doc, id, label, values, selected) {
     if (typeof entry === 'object' && entry.disabled) option.disabled = true;
     select.appendChild(option);
   }
+  if (selected && !values.some(entry=>(typeof entry==='object'?entry.value:entry)===selected)) {
+    const option = doc.createElement('option');
+    option.value = selected;
+    option.textContent = selected + ' · 저장된 값';
+    select.appendChild(option);
+  }
   select.value = selected;
   wrap.appendChild(select);
   return wrap;
@@ -1287,7 +1484,7 @@ function numberField(doc, id, label, value, options = {}) {
   input.value = value == null ? '' : String(value);
   if (options.min != null) input.min = String(options.min);
   if (options.max != null) input.max = String(options.max);
-  if (options.step != null) input.step = String(options.step);
+  if (options.step != null) input.step = options.step === 1 ? '1' : 'any';
   wrap.appendChild(input);
   return wrap;
 }
@@ -1362,8 +1559,12 @@ function updateResultCaseView(root, api, index) {
     { modeOrStep: api.state.resultViewIndex },
     'analysis-center',
   );
-  api.refresh?.();
-  return api.getState?.().resultView || null;
+  // Keep the live range input and its pointer capture throughout a drag.
+  const view = api.getState?.().resultView || null;
+  renderResultCaseSummary(root?.querySelector?.('#ssResultCaseView'),view);
+  const target = root?.ownerDocument?.defaultView;
+  if (target) target.SStructuresResultCaseView = view;
+  return view;
 }
 
 function renderResultCaseSummary(container, view) {
@@ -1371,20 +1572,34 @@ function renderResultCaseSummary(container, view) {
   clearChildren(container);
   const doc = container.ownerDocument;
   if (!view?.available) {
-    container.appendChild(note(doc, 'No case result selected.'));
+    container.appendChild(note(doc, '표시할 결과가 없습니다. 케이스를 실행하세요.'));
     return;
   }
   container.appendChild(keyValueTable(doc, [
-    ['Case', view.caseId],
-    ['Kind', view.kind],
-    ['View', view.overlayData?.visualKind || view.view || '-'],
-    ['Index', `${view.selectedIndex} / ${view.sliderMax}`],
+    ['케이스', view.caseId],
+    ['종류', ANALYSIS_CASE_KIND_LABELS[view.kind] || view.kind],
+    ['표시', view.overlayData?.visualKind || view.view || '-'],
+    ['modal','buckling'].includes(view.kind) ? ['모드',(view.selectedIndex+1)+' / '+(view.sliderMax+1)] :
+      ['스텝',view.selectedIndex+' / '+view.sliderMax],
   ]));
+  if (view.kind === 'linearTha' && view.overlayData?.point) {
+    const {point,time,response}=view.overlayData;
+    const unit=point.displacementUnit;
+    const show=value=>String(Number(value.toPrecision(7)));
+    container.appendChild(keyValueTable(doc,[
+      ['관측 절점',point.nodeId+' · '+point.component],
+      ['경과 시간',show(time)+' s'],
+      ['상대변위',show(response.displacement)+' '+unit],
+      ['상대속도',show(response.velocity)+' '+unit+'/s'],
+      ['상대가속도',show(response.acceleration)+' '+unit+'/s²'],
+      ['절대가속도',show(response.absoluteAcceleration)+' '+unit+'/s²'],
+    ]));
+  }
   if (view.kind === 'modal' && view.overlayData?.mode) {
-    container.appendChild(note(doc, `Mode ${view.overlayData.mode.index ?? view.selectedIndex}: T=${formatNumber(view.overlayData.mode.period)} s`));
+    container.appendChild(note(doc, `제${view.selectedIndex+1}모드 · 주기 ${formatNumber(view.overlayData.mode.period)} s`));
   }
   if (view.kind === 'buckling') {
-    container.appendChild(note(doc, `Critical load factor: ${formatNumber(view.overlayData?.criticalLoadFactor)}`));
+    container.appendChild(note(doc, (view.overlayData?.comparisonOnly?'지정 축력 비교 전용 · ':'')+'좌굴하중계수 '+formatNumber(view.overlayData?.criticalLoadFactor)));
   }
   if (view.kind === 'pushover') {
     container.appendChild(hingeStateSummary(doc, view.overlayData?.stateCounts || {}));
@@ -1482,52 +1697,11 @@ function combinationOptions(model = {}, includeAll = false) {
   return rows;
 }
 
-function massSourceOptions(model = {}) {
-  const sources = [...(model.massSources || [])];
-  const active = model.analysisSettings?.massSource;
-  if (active?.id && !sources.some((item) => item.id === active.id)) sources.unshift(active);
-  return [
-    { value: '', label: '노드·부재 질량' },
-    ...sources.map((item) => ({ value: item.id, label: item.name ? `${item.id} · ${item.name}` : item.id })),
-  ];
-}
-
-function readMassSource(id, model = {}, previous = null) {
-  const key = String(id || '').trim();
-  if (!key) return null;
-  const source = (model.massSources || []).find((item) => item.id === key)
-    || (model.analysisSettings?.massSource?.id === key ? model.analysisSettings.massSource : null)
-    || (previous?.id === key ? previous : null);
-  return clonePlain(source);
-}
-
 function formatSpectrumPoints(points = []) {
   const rows = Array.isArray(points) && points.length
     ? points
     : [{ period: 0, sa: 0.4 }, { period: 5, sa: 0.4 }];
   return rows.map((point) => `${Number(point.period) || 0}:${Number(point.sa) || 0}`).join(', ');
-}
-
-function parseSpectrumPoints(value, fallback = []) {
-  const rows = String(value || '')
-    .split(/[;,\n]+/)
-    .map((entry) => entry.trim())
-    .filter(Boolean)
-    .map((entry) => {
-      const [period, sa] = entry.split(/[:\s]+/).map(Number);
-      return Number.isFinite(period) && Number.isFinite(sa) && period >= 0 ? { period, sa } : null;
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.period - b.period);
-  return rows.length ? rows : clonePlain(fallback?.length ? fallback : [{ period: 0, sa: 0.4 }, { period: 5, sa: 0.4 }]);
-}
-
-function parseNumberSeries(value, fallback = []) {
-  const rows = String(value || '')
-    .split(/[,;\s]+/)
-    .map(Number)
-    .filter(Number.isFinite);
-  return rows.length ? rows : clonePlain(fallback || []);
 }
 
 function analysisStatusLabel(status) {
@@ -1536,6 +1710,13 @@ function analysisStatusLabel(status) {
     running: '실행 중',
     ok: '완료',
     failed: '실패',
+    cancelled: '취소됨',
+    interrupted: '중단됨',
+    blocked: '실행 차단',
+    queued: '대기 중',
+    cancelling: '취소 중',
+    completed: '실행 완료',
+    paused: '일시 정지',
     stale: '재실행 필요',
     'review-required': '검토 필요',
     preliminary: '예비 결과',

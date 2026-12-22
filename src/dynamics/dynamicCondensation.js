@@ -1,7 +1,29 @@
 import { createElasticFactorSession } from '../compute/elastic/factorSession.js';
 import { stableHash } from '../core/stableHash.js';
+import { cscMatVec, extractCscSubmatrix } from '../compute/sparse/matrix.js';
 
 export const DYNAMIC_CONDENSATION_VERSION = 'p14-m2-massless-dof-condensation-v1';
+
+// A Ritz vector can satisfy the global eigenpair residual while retaining
+// roundoff on a weak, massless rotation. Correct only those coordinates with
+// Krr * dr = -(K*u)r. Never move massive DOFs, perturb K, or relax the check.
+export function createResidualRefinement(K, residualDofs) {
+  let block, session;
+  return {
+    refine(u) {
+      const unbalanced = cscMatVec(K, u);
+      block ??= extractCscSubmatrix(K, residualDofs);
+      session ??= createElasticFactorSession();
+      const result = session.solve(block, residualDofs.map((i) => -unbalanced[i]), {
+        groupKey: 'dynamic-massless-refinement', componentKey: 'residual-block', matrixClass: 'spd',
+      });
+      if (!result.ok || !result.x.every(Number.isFinite)) return false;
+      residualDofs.forEach((dof, index) => { u[dof] += result.x[index]; });
+      return true;
+    },
+    dispose() { session?.dispose(); },
+  };
+}
 
 export function condenseMasslessDynamicDofs(input = {}) {
   const stiffness = input.stiffness || [];
@@ -21,7 +43,9 @@ export function condenseMasslessDynamicDofs(input = {}) {
     const session = createElasticFactorSession();
     for (let column = 0; column < active.length; column += 1) {
       const rhs = krm.map((row) => -row[column]);
-      const solved = session.solve(krr, rhs, { groupKey: 'dynamic-massless-condensation', componentKey: `column-${column}`, matrixClass: 'spd' });
+      // Krr is independent of the right-hand side. A key per column kept
+      // one identical factorization alive for each massive coordinate.
+      const solved = session.solve(krr, rhs, { groupKey: 'dynamic-massless-condensation', componentKey: 'residual-block', matrixClass: 'spd' });
       if (!solved.ok) {
         session.dispose();
         throw condensationError(solved.reason || 'DYNAMIC_RESIDUAL_CONDENSATION_FAILED');
@@ -54,8 +78,20 @@ export function condenseMasslessDynamicDofs(input = {}) {
 }
 
 function triple(T, matrix) {
-  const mT = matrix.map((row) => T[0].map((_value, column) => dot(row, T.map((item) => item[column]))));
-  return T[0].map((_value, row) => T[0].map((_other, column) => T.reduce((sum, item, index) => sum + item[row] * mT[index][column], 0)));
+  const size = T[0].length;
+  const mT = T.map(() => new Float64Array(size));
+  for (let i = 0; i < matrix.length; i++) for (let j = 0; j < matrix.length; j++) {
+    const value = matrix[i][j];
+    if (value === 0) continue;
+    for (let k = 0; k < size; k++) mT[i][k] += value * T[j][k];
+  }
+  const reduced = Array.from({ length: size }, () => new Array(size).fill(0));
+  for (let i = 0; i < T.length; i++) for (let j = 0; j < size; j++) {
+    const value = T[i][j];
+    if (value === 0) continue;
+    for (let k = 0; k < size; k++) reduced[j][k] += value * mT[i][k];
+  }
+  return reduced;
 }
 function transposeMultiply(T, values) { return T[0].map((_value, column) => T.reduce((sum, row, index) => sum + row[column] * (Number(values?.[index]) || 0), 0)); }
 function submatrix(matrix, rows, columns) { return rows.map((row) => columns.map((column) => Number(matrix[row]?.[column]) || 0)); }

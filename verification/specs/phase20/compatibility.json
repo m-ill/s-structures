@@ -396,7 +396,7 @@
       "role": "explicit-preparation-public-api",
       "owner": "result-preparation",
       "reason": "Public builder may prepare calculations; renderer consumes data only.",
-      "sourceHash": "445e36bf09f7caf9b00daf83aafa581ef544bb2946ce918610dbd6656e3d2789",
+      "sourceHash": "fb1d8e1a9462d6b0e534c879167115de12ee4bd53f22664ed3982dc06a449db0",
       "allowedCallers": [
         "src/compute/product/resultPreparationBuilders.js",
         "src/index.js",
@@ -409,8 +409,8 @@
       "removalGate": "Active canonical policy: no deletion without equivalent contract and consumer migration.",
       "historicalPolicyPreserved": false,
       "qualification": "unchanged",
-      "revalidatedAt": "P26-M2",
-      "revalidationNote": "Re-reviewed at Phase26 M2. The Phase24-25 integration touched these wrappers without refreshing the review record: indexResultCompatibility added design.practicalMemberResults to its path list and detailedReport added a provided-practical-checks rendering branch. Role, owner, reason, replacement and removal gate are unchanged; resultViewCache gained test callers only."
+      "revalidatedAt": "2026-12-22",
+      "revalidationNote": "Re-reviewed at Phase26 M2. The Phase24-25 integration touched these wrappers without refreshing the review record: indexResultCompatibility added design.practicalMemberResults to its path list and detailedReport added a provided-practical-checks rendering branch. Role, owner, reason, replacement and removal gate are unchanged; resultViewCache gained test callers only. 2026-12-22 elastic review: renderer consumes the prepared linear history peak including the actual node and component. Unqualified peaks are omitted. No change to preparation ownership or callers."
     },
     {
       "file": "src/report/calculationPackage.js",
@@ -428,6 +428,22 @@
       "reviewAt": "P20-M4",
       "nextReview": "Next consumer/API change or breaking release",
       "removalGate": "Active canonical policy: no deletion without equivalent contract and consumer migration.",
+      "historicalPolicyPreserved": false,
+      "qualification": "unchanged"
+    },
+    {
+      "file": "src/ui/legacyCombinationEditor.js",
+      "role": "legacy-ui-adapter",
+      "owner": "product-analysis-ui",
+      "reason": "The load case and combination dialog still uses the HTML controls. Stage edits, invalidate changed approvals and commit through the existing undo transaction.",
+      "sourceHash": "32062b52a717e5f9784cfbfb7c7c484d1b1932e5737a45dfea0f6e0eec091c8b",
+      "allowedCallers": [
+        "src/ui/indexElasticSetupWorkflow.js"
+      ],
+      "replacement": "Move the remaining load controls to the shared model editing commands when the HTML dialog is retired.",
+      "reviewAt": "2026-12-22",
+      "nextReview": "Next load editor or model command change",
+      "removalGate": "Replace the last UI caller and preserve cancel, undo, load family and approval invalidation coverage.",
       "historicalPolicyPreserved": false,
       "qualification": "unchanged"
     }

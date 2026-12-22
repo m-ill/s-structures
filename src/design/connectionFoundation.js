@@ -1,20 +1,24 @@
+import { elasticDemandSources } from '../core/elasticDemandSources.js';
 import { buildDesignDemandPackage } from './designDemandPackage.js';
 import { demandPackageHeader } from './designDemandTraceAttach.js';
 
 export const CONNECTION_FOUNDATION_VERSION = 'm41-connection-foundation';
 
 export function buildConnectionFoundationReport(model, analysis, options = {}) {
-  const result = options.resultSet || analysis?.pDelta?.envelope || analysis?.envelope || firstResult(analysis);
-  const demandPackage = options.demandPackage || buildDesignDemandPackage(model, analysis, { resultSet: result });
+  const selected = elasticDemandSources(model, analysis, options);
+  const demandPackage = selected.ok && !selected.direct && options.demandPackage
+    ? options.demandPackage : buildDesignDemandPackage(model, analysis, options);
   const assumptions = {
     allowableBearing: finite(options.allowableBearing, model?.foundationParams?.allowableBearing, 150),
     frictionCoefficient: finite(options.frictionCoefficient, model?.foundationParams?.frictionCoefficient, 0.45),
     nominalConnectionCapacity: finite(options.nominalConnectionCapacity, model?.connectionParams?.nominalCapacity, 250),
   };
-  const connectionRows = buildConnectionRows(model, result, assumptions);
-  const foundationRows = buildFoundationRows(model, result, assumptions);
+  const connectionRows = buildConnectionRows(model, selected.entries, assumptions);
+  const foundationRows = buildFoundationRows(model, selected.entries, assumptions);
   return {
     version: CONNECTION_FOUNDATION_VERSION,
+    designTransferAllowed: false,
+    ...(selected.ok ? {} : { code: selected.code, designBlocked: true }),
     summary: {
       connectionCount: connectionRows.length,
       foundationCount: foundationRows.length,
@@ -28,40 +32,42 @@ export function buildConnectionFoundationReport(model, analysis, options = {}) {
     demandPackage: demandPackageHeader(demandPackage),
     assumptions,
     limitations: [
-      'Connection rows are design-force envelopes, not final bolt, weld, plate, or rebar anchorage designs.',
+      'Each preliminary connection check uses concurrent forces at one station of one solved combination.',
       'Foundation rows are preliminary bearing/sliding screens based on support reactions.',
       'Soil report, settlement, uplift anchorage, punching, reinforcement, and constructability checks remain project-specific work.',
     ],
   };
 }
 
-function buildConnectionRows(model, result, assumptions) {
+function buildConnectionRows(model, entries, assumptions) {
   const rows = [];
   for (const member of model?.members || []) {
-    const forces = result?.memberResults?.[member.id];
-    if (!forces) continue;
-    const demands = {
-      axial: finite(forces.Nmax),
-      shearY: finite(forces.Vymax),
-      shearZ: finite(forces.Vzmax),
-      torsion: finite(forces.Tmax),
-      momentY: finite(forces.Mymax),
-      momentZ: finite(forces.Mzmax),
-    };
-    const equivalent = Math.hypot(demands.axial, demands.shearY, demands.shearZ)
-      + Math.hypot(demands.momentY, demands.momentZ) * 0.05;
-    const utilization = assumptions.nominalConnectionCapacity > 0 ? equivalent / assumptions.nominalConnectionCapacity : 0;
+    let governing, tension, shear;
+    for (const [comboId, result] of entries) {
+      const forces = result.memberResults?.[member.id];
+      if (!forces?.xs) continue;
+      for (let i = 0; i < forces.xs.length; i += 1) {
+        const x = forces.xs[i];
+        const values = ['N', 'Vy', 'Vz', 'Tq', 'My', 'Mz'].map(key => forces[key]?.[i]);
+        if (!Number.isFinite(x) || !values.every(Number.isFinite)) continue;
+        const [axial, shearY, shearZ, torsion, momentY, momentZ] = values;
+        const equivalentDemand = Math.hypot(axial, shearY, shearZ) + Math.hypot(momentY, momentZ) * 0.05;
+        const candidate = { comboId, station: i, x, concurrent: true, equivalentDemand,
+          demands: { axial, shearY, shearZ, torsion, momentY, momentZ } };
+        if (!governing || equivalentDemand > governing.equivalentDemand) governing = candidate;
+        if (!tension || axial > tension.demands.axial) tension = candidate;
+        if (!shear || Math.hypot(shearY, shearZ) > Math.hypot(shear.demands.shearY, shear.demands.shearZ)) shear = candidate;
+      }
+    }
+    if (!governing) continue;
+    const capacity = assumptions.nominalConnectionCapacity;
+    const utilization = capacity > 0 ? governing.equivalentDemand / capacity : null;
     rows.push({
-      memberId: member.id,
-      n1: member.n1,
-      n2: member.n2,
-      materialId: member.matId || null,
-      sectionId: member.secId || null,
-      demands,
-      equivalentDemand: equivalent,
-      utilization,
-      status: statusForRatio(utilization),
-      action: utilization > 1
+      memberId: member.id, n1: member.n1, n2: member.n2,
+      materialId: member.matId || null, sectionId: member.secId || null,
+      ...governing, governingCases: { shear, tension }, utilization,
+      status: utilization == null ? 'NOT_CHECKED' : statusForRatio(utilization),
+      action: utilization == null || utilization > 1
         ? 'Connection capacity must be explicitly designed.'
         : 'Carry forces to bolt/weld/plate design.',
     });
@@ -69,50 +75,47 @@ function buildConnectionRows(model, result, assumptions) {
   return rows;
 }
 
-function buildFoundationRows(model, result, assumptions) {
-  const allowableBearing = assumptions.allowableBearing;
-  const frictionCoefficient = assumptions.frictionCoefficient;
-  const supportedNodes = (model?.nodes || []).filter((node) => node.support);
-  return supportedNodes.map((node) => {
-    const reaction = result?.reactions?.[node.id] || {};
-    const vertical = Math.abs(finite(reaction.rz));
-    const horizontal = Math.hypot(finite(reaction.rx), finite(reaction.ry));
-    const moment = Math.hypot(finite(reaction.rmx), finite(reaction.rmy), finite(reaction.rmz));
-    const requiredArea = allowableBearing > 0 ? vertical / allowableBearing : 0;
-    const slidingCapacity = vertical * frictionCoefficient;
-    const slidingRatio = slidingCapacity > 0 ? horizontal / slidingCapacity : 0;
-    const bearingRatio = requiredArea > 0 ? 1 : 0;
-    const uplift = finite(reaction.rz) < 0;
-    const status = uplift || slidingRatio > 1 ? 'NG' : slidingRatio > 0.8 ? 'WARN' : 'OK';
-    return {
-      nodeId: node.id,
-      support: node.support,
-      reaction: {
-        vertical,
-        horizontal,
-        moment,
-        rx: finite(reaction.rx),
-        ry: finite(reaction.ry),
-        rz: finite(reaction.rz),
-      },
-      allowableBearing,
-      requiredArea,
-      equivalentSquareSize: Math.sqrt(Math.max(0, requiredArea)),
-      slidingRatio,
-      bearingRatio,
-      uplift,
-      status,
-      action: uplift
-        ? 'Check uplift anchorage and footing weight.'
-        : slidingRatio > 1
-          ? 'Increase footing weight, key, pile, or lateral resistance.'
-          : 'Carry reactions to footing and geotechnical design.',
-    };
-  });
-}
-
-function firstResult(analysis) {
-  return Object.values(analysis?.byCombo || {})[0] || null;
+function buildFoundationRows(model, entries, { allowableBearing, frictionCoefficient }) {
+  const rows = [];
+  const supports = (model?.nodes || []).filter(node => node.support || node.prescribed || node.prescribedDisplacement);
+  for (const node of supports) {
+    let bearing, sliding, uplift;
+    for (const [comboId, result] of entries) {
+      const r = result.reactions?.[node.id];
+      if (!r || !['rx', 'ry', 'rz', 'rmx', 'rmy', 'rmz'].every(key => Number.isFinite(r[key]))) continue;
+      const vertical = Math.max(0, r.rz);
+      const horizontal = Math.hypot(r.rx, r.ry);
+      const moment = Math.hypot(r.rmx, r.rmy, r.rmz);
+      const resistance = vertical * frictionCoefficient;
+      const slidingRatio = resistance > 0 ? horizontal / resistance : horizontal > 0 ? null : 0;
+      const row = { comboId, reaction: { ...r, vertical, horizontal, moment }, concurrent: true,
+        requiredArea: allowableBearing > 0 ? vertical / allowableBearing : null, slidingRatio };
+      if (!bearing || vertical > bearing.reaction.vertical) bearing = row;
+      if (!sliding || (slidingRatio ?? Infinity) > (sliding.slidingRatio ?? Infinity)) sliding = row;
+      if (r.rz < 0 && (!uplift || r.rz < uplift.reaction.rz)) uplift = row;
+    }
+    if (!bearing) continue;
+    // Keep each governing tuple intact. Peak compression, loss of contact
+    // and sliding need not occur under the same combination.
+    const { requiredArea } = bearing;
+    const { slidingRatio } = sliding;
+    const critical = uplift || (slidingRatio == null || slidingRatio > 0.8 ? sliding : bearing);
+    const status = uplift || slidingRatio == null || slidingRatio > 1 ? 'NG'
+      : requiredArea == null ? 'NOT_CHECKED' : slidingRatio > 0.8 ? 'WARN' : 'OK';
+    rows.push({
+      nodeId: node.id, support: node.support || 'prescribed', comboId: critical.comboId,
+      reaction: critical.reaction, governingCases: { bearing, sliding, uplift: uplift || null },
+      allowableBearing, requiredArea, requiredAreaComboId: bearing.comboId,
+      equivalentSquareSize: requiredArea == null ? null : Math.sqrt(requiredArea),
+      slidingRatio, slidingComboId: sliding.comboId, bearingRatio: requiredArea > 0 ? 1 : 0,
+      uplift: !!uplift, status,
+      action: uplift ? 'Check uplift anchorage and footing weight.'
+        : slidingRatio == null || slidingRatio > 1 ? 'Check lateral resistance and compression contact.'
+          : requiredArea == null ? 'Provide positive allowable bearing pressure.'
+            : 'Carry reactions to footing and geotechnical design.',
+    });
+  }
+  return rows;
 }
 
 function statusForRatio(ratio) {

@@ -15,6 +15,7 @@ import {
 } from '../design/designBasisInput.js';
 import { stableHash } from '../core/stableHash.js';
 import { modernizeLegacyDefaultCombinations } from '../core/schema.js';
+import { createLegacyCombinationEditor } from './legacyCombinationEditor.js';
 
 export const ELASTIC_SETUP_WORKFLOW_VERSION = 'p7-m11-elastic-setup-workflow-v1';
 
@@ -90,15 +91,37 @@ export function installElasticSetupWorkflow(target = globalThis, options = {}) {
 
   const ribbon = installWorkflowRibbon(target);
   const legacyLoadButton = doc.getElementById?.('mLoadCombos');
-  const legacyLoadHandler = typeof legacyLoadButton?.onclick === 'function'
-    ? legacyLoadButton.onclick
-    : null;
+  const manualEditor = createLegacyCombinationEditor(target, bridge, () => {
+    state.comboPreview = null;
+    state.validation = null;
+    state.draft.approvalChecked = false;
+    state.message = null;
+    target.SStructuresNativeRuntime?.clearAnalysisView?.();
+    target.SStructuresResultSelection?.reset?.();
+    bridge.markAnalysisCasesStale?.('load-combinations-changed');
+    try {
+      bridge.reanalyze?.();
+    } catch (error) {
+      state.messageKind = 'error';
+      state.message = '하중 변경은 적용됐지만 재해석에 실패했습니다. ' + error.message;
+      api.open(2);
+    }
+    target.SStructuresElasticResultPopup?.refresh?.();
+    target.SStructuresResultsPanel?.render?.();
+    target.SStructuresResultVisuals?.render?.();
+    refreshRibbon(target, ribbon);
+  });
 
+  let viewGeneration = 0;
   const api = {
     version: ELASTIC_SETUP_WORKFLOW_VERSION,
     state,
     panel,
     open(step = state.step) {
+      if (state.open) readDraft(panel, state);
+      if (target.SStructuresElasticResultPopup?.state?.open) target.SStructuresElasticResultPopup.close();
+      if (target.SStructuresAnalysisCenter?.state?.open) target.SStructuresAnalysisCenter.close();
+      viewGeneration++;
       state.open = true;
       state.step = clampStep(step);
       syncDraftFromModel(state, currentModel(target), target);
@@ -107,7 +130,8 @@ export function installElasticSetupWorkflow(target = globalThis, options = {}) {
       return api.getState();
     },
     close() {
-      readDraft(panel, state);
+      if (state.open) readDraft(panel, state);
+      viewGeneration++;
       state.open = false;
       render(target, bridge, state, panel, api);
       target.SStructuresFloatingPanels?.recordVisibility?.('elastic-workflow', false);
@@ -115,9 +139,12 @@ export function installElasticSetupWorkflow(target = globalThis, options = {}) {
     },
     go(step) {
       readDraft(panel, state);
+      viewGeneration++;
       state.step = clampStep(step);
       state.message = null;
       render(target, bridge, state, panel, api);
+      panel.scrollTop = 0;
+      panel.querySelector?.('.ss-ew-nav-step.active')?.focus?.({preventScroll:true});
       return api.getState();
     },
     applyBasis() {
@@ -240,18 +267,42 @@ export function installElasticSetupWorkflow(target = globalThis, options = {}) {
       return api.getState();
     },
     async runFirstOrder() {
-      target.SStructuresElasticAnalysisRibbon?.select?.('static');
-      target.SStructuresAnalysisCenter?.close?.();
-      await target.SStructuresElasticAnalysisRibbon?.runSelected?.();
+      if (state.runningFirstOrder) return api.getState();
+      if (!state.open || state.step !== 4) api.open(4);
+      const generation = viewGeneration;
       const model = currentModel(target);
-      const firstOrder = (model.analysisCases || []).find((item) => (
-        item.settings?._elasticCommand === 'static' || item.id === 'EL-STATIC'
-      ));
-      const result = firstOrder
-        ? bridge.getAnalysisLatestAttempt?.(firstOrder.id) || bridge.getAnalysisCaseResult?.(firstOrder.id)
-        : null;
-      const status = result?.status || firstOrder?.status || 'not-run';
-      if (status === 'ok') {
+      const ribbonApi = target.SStructuresElasticAnalysisRibbon;
+      state.runningFirstOrder = true;
+      state.message = null;
+      render(target, bridge, state, panel, api);
+      let runError, caseId;
+      try {
+        const beforeSelect = draftInputKey(target);
+        caseId = ribbonApi.select('static', { openCenter: false }).selectedCaseId;
+        // Creating the first static case is a synchronous part of this command.
+        // Keep the original draft values and still reject independent edits.
+        if (!state.conflict && beforeSelect === state.baseInputKey && model === currentModel(target)) {
+          state.baseInputKey = draftInputKey(target);
+          if (state.baseInputKey !== beforeSelect) state.comboPreview = null;
+        }
+        const run = await ribbonApi.runSelected({ openResult: false });
+        runError = run?.runError;
+      } catch (error) {
+        runError = error.message || '해석을 실행할 수 없습니다.';
+      } finally {
+        state.runningFirstOrder = false;
+      }
+      if (!state.open || generation !== viewGeneration || model !== currentModel(target)) {
+        if (state.open) api.refresh();
+        return api.getState();
+      }
+      const firstOrder = model.analysisCases?.find(item => item.id === caseId);
+      const result = firstOrder && bridge.getAnalysisLatestAttempt?.(caseId);
+      const status = caseDisplayStatus(target, firstOrder);
+      if (runError) {
+        state.message = '1차 정적해석 실행 실패. ' + runError;
+        state.messageKind = 'error';
+      } else if (status === 'ok' && result?.status === 'ok') {
         state.message = '1차 정적해석이 완료됐습니다. 평형, 최대변위, 실패 조합을 먼저 확인하세요.';
         state.messageKind = 'ok';
       } else if (status === 'failed') {
@@ -261,17 +312,16 @@ export function installElasticSetupWorkflow(target = globalThis, options = {}) {
         state.message = `1차 정적해석 상태: ${statusLabel(status)}. 결과 검토 후 다음 단계로 진행하세요.`;
         state.messageKind = 'review';
       }
-      state.open = true;
       render(target, bridge, state, panel, api);
       return api.getState();
     },
     selectAdvanced(key) {
-      state.open = false;
-      render(target, bridge, state, panel, api);
+      api.close();
       target.SStructuresElasticAnalysisRibbon?.select?.(key);
       return api.getState();
     },
     openAnalysisCenter() {
+      api.close();
       target.SStructuresAnalysisCenter?.open?.();
       return api.getState();
     },
@@ -280,10 +330,14 @@ export function installElasticSetupWorkflow(target = globalThis, options = {}) {
       return api.getState();
     },
     openLegacyEditor() {
-      state.open = false;
-      render(target, bridge, state, panel, api);
-      legacyLoadHandler?.call?.(legacyLoadButton);
-      decorateLegacyEditor(doc);
+      if (!manualEditor) {
+        state.messageKind = 'error';
+        state.message = '현재 화면에서 수동 편집기를 사용할 수 없습니다.';
+        render(target, bridge, state, panel, api);
+        return api.getState();
+      }
+      api.close();
+      manualEditor.open();
       return api.getState();
     },
     toggleRawControls() {
@@ -293,7 +347,10 @@ export function installElasticSetupWorkflow(target = globalThis, options = {}) {
       return api.getState();
     },
     refresh() {
-      if (state.open) render(target, bridge, state, panel, api);
+      if (state.open) {
+        readDraft(panel, state);
+        render(target, bridge, state, panel, api);
+      }
       refreshRibbon(target, ribbon);
       return api.getState();
     },
@@ -416,6 +473,7 @@ function render(target, bridge, state, panel, api) {
     const button = actionButton(doc, null, `${index + 1} ${item.label}`, () => api.go(index));
     button.className = `ss-ew-nav-step${index === state.step ? ' active' : ''}`;
     button.setAttribute('data-status', item.status);
+    if (index === state.step) button.setAttribute('aria-current', 'step');
     nav.appendChild(button);
   });
   panel.appendChild(nav);
@@ -498,7 +556,9 @@ function renderBasisStep(body, state, api) {
     { value: 'allowable', label: '허용응력설계' },
   ], state.draft.designMethod || 'strength'));
   grid.appendChild(selectField(doc, 'ssEwOccupancy', '주용도', Object.keys(OCCUPANCY_LOAD_PRESETS).map((value) => ({ value, label: OCCUPANCY_LABELS[value] || value })), state.draft.occupancy));
-  grid.appendChild(selectField(doc, 'ssEwRegion', '지역', ['seoul', 'central', 'southern', 'coastal'], state.draft.region));
+  grid.appendChild(selectField(doc, 'ssEwRegion', '지역', [
+    {value:'seoul',label:'서울'}, {value:'central',label:'중부'}, {value:'southern',label:'남부'}, {value:'coastal',label:'해안'},
+  ], state.draft.region));
   grid.appendChild(selectField(doc, 'ssEwSoil', '지반종류', ['S1', 'S2', 'S3', 'S4', 'S5'], state.draft.soil));
   grid.appendChild(selectField(doc, 'ssEwImportance', '중요도계수', ['1.0', '1.2', '1.5'], Number(state.draft.importance || 1).toFixed(1)));
   body.appendChild(grid);
@@ -603,10 +663,12 @@ function renderFirstOrderStep(target, body, api) {
   const item = (currentModel(target).analysisCases || []).find((row) => row.settings?._elasticCommand === 'static' || row.id === 'EL-STATIC');
   body.appendChild(summaryStrip(doc, [
     ['해석 케이스', item?.id || '미생성'],
-    ['상태', statusLabel(item?.status || 'not-run')],
+    ['상태', statusLabel(caseDisplayStatus(target, item))],
     ['방법', '1차 선형 정적'],
   ]));
-  body.appendChild(actionButton(doc, 'ssEwRunFirstOrder', '1차 정적해석 실행', () => api.runFirstOrder(), 'primary'));
+  const run = actionButton(doc, 'ssEwRunFirstOrder', api.state.runningFirstOrder ? '해석 중…' : '1차 정적해석 실행', () => api.runFirstOrder(), 'primary');
+  run.disabled = !!api.state.runningFirstOrder;
+  body.appendChild(run);
   body.appendChild(note(doc, '완료 후 전역 평형 잔차, 실패 조합, 최대변위와 비정상적으로 큰 부재력을 먼저 확인합니다.', 'info'));
 }
 
@@ -861,12 +923,20 @@ function isOnlyDeadLiveOne(factors = {}) {
     && Number(factors.L) === 1;
 }
 
+function caseDisplayStatus(target, item) {
+  if (!item) return 'not-run';
+  if (!['ok', 'preliminary', 'review-required'].includes(item.status)) return item.status || 'not-run';
+  const latest = target.SStructuresEngine?.getAnalysisLatestAttempt?.(item.id)
+    || target.SStructuresEngine?.getAnalysisCaseResult?.(item.id);
+  return latest?.status || 'not-run';
+}
+
 function workflowStepStatuses(target, model, state) {
   const validation = state.validation || target.SStructuresEngine?.validateModel?.(model);
   const comboAudit = auditCombinations(model);
   const cases = model.analysisCases || [];
   const firstOrder = cases.find((item) => item.settings?._elasticCommand === 'static' || item.id === 'EL-STATIC');
-  const latestFirstOrder = firstOrder ? target.SStructuresEngine?.getAnalysisLatestAttempt?.(firstOrder.id) : null;
+  const hasResult = item => ['ok', 'preliminary', 'review-required'].includes(caseDisplayStatus(target, item));
   const advanced = cases.filter((item) => item.id !== firstOrder?.id && item.kind !== 'static');
   const hasD = (model.loadCases || []).some((item) => item.family === 'D' || item.type === 'dead' || item.id === 'D');
   const hasL = (model.loadCases || []).some((item) => item.family === 'L' || item.type === 'live' || item.id === 'L');
@@ -878,9 +948,9 @@ function workflowStepStatuses(target, model, state) {
       && comboAudit.invalidStrengthCount === 0
       && comboAudit.reviewRequiredCount === 0 ? 'complete' : 'required',
     validation && !(validation.errors || []).length ? 'complete' : 'required',
-    firstOrder?.status === 'ok' && latestFirstOrder?.status !== 'failed' ? 'complete' : 'required',
-    advanced.some((item) => ['ok', 'preliminary', 'review-required'].includes(item.status)) ? 'complete' : 'optional',
-    cases.some((item) => ['ok', 'preliminary', 'review-required'].includes(item.status)) ? 'complete' : 'required',
+    caseDisplayStatus(target, firstOrder) === 'ok' ? 'complete' : 'required',
+    advanced.some(hasResult) ? 'complete' : 'optional',
+    cases.some(hasResult) ? 'complete' : 'required',
   ];
   return ELASTIC_SETUP_STEPS.map((step, index) => ({ ...step, status: statuses[index] }));
 }
@@ -921,17 +991,6 @@ function syncRawControls(doc, visible) {
   doc.body?.classList?.toggle('ss-elastic-raw-load-visible', visible === true);
   const button = doc.getElementById?.('ssElasticRawLoadToggle');
   button?.setAttribute('title', visible ? '상세 하중 입력 숨기기' : '상세 하중 입력 표시');
-}
-
-function decorateLegacyEditor(doc) {
-  const modal = doc.getElementById?.('lcModal');
-  const title = modal?.querySelector?.('h2');
-  if (title) title.textContent = '수동 하중케이스·조합 편집 (고급)';
-  const preset = doc.getElementById?.('coPreset');
-  if (preset) {
-    preset.textContent = '교육용 예비 프리셋';
-    preset.setAttribute('title', '공식 설계조합이 아니며 실무 적용 전 별도 검토가 필요합니다.');
-  }
 }
 
 function combinationTable(doc, rows) {
@@ -1077,6 +1136,7 @@ function summaryStrip(doc, rows) {
 function statusLabel(status) {
   const labels = {
     'not-run': '미실행', running: '실행 중', ok: '완료', failed: '실패', stale: '재실행 필요',
+    blocked: '실행 차단', cancelled: '실행 취소', interrupted: '실행 중단', unsupported: '지원 범위 밖',
     'review-required': '검토 필요', preliminary: '예비 결과', designBlocked: '설계전달 차단',
   };
   return labels[status] || status || '미실행';

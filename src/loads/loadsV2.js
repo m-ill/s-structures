@@ -1,6 +1,7 @@
 import { expandAdvancedLoads } from '../solver/elasticExpansion.js';
 import { materialOf, sectionOf } from '../core/catalogs.js';
-import { effectiveSectionMaterial } from '../solver/linear3dPost.js';
+import { createSelfWeightLoads, effectiveSectionMaterial } from '../solver/linear3dPost.js';
+import { resolveMemberTaper, taperedMemberMass } from '../solver/taperedMember.js';
 import { deriveWindStoryTransfers, generateSlabPanelLoads } from './slabLoadGeneration.js';
 
 export const LOADS_V2_VERSION = 'p3-m13-loads-v2-trace';
@@ -123,21 +124,40 @@ export function buildMassSourceTrace(model = {}, massSource = null, options = {}
   const memberNodes = Object.fromEntries((model.members || []).map((m) => [m.id, [m.n1, m.n2]]));
   const memberLengths = buildMemberLengths(model);
   const loadCaseById = Object.fromEntries((model.loadCases || []).map((item) => [item.id, item]));
-  const includePhysicalMemberMass = spec.includeMemberMass === true || spec.includeSelfWeight === true;
+  // The canonical solver appends gravity to a dead load case. Start from
+  // source loads here and integrate that mass once, even when the same case
+  // also has superimposed dead loads. This keeps a tapered member's true
+  // volume and avoids treating its i-end area as a uniform gravity load.
+  const automaticCase = model.analysisSettings?.includeSelfWeight && combos.length
+    ? createSelfWeightLoads(model)[0]?.case : null;
+  const automaticFactor = automaticCase ? comboFactor(automaticCase, combos) : 0;
+  const explicitPhysicalMass = spec.includeMemberMass === true || spec.includeSelfWeight === true;
+  const includePhysicalMemberMass = explicitPhysicalMass || automaticFactor > 0;
+  if (explicitPhysicalMass && automaticFactor > 0) {
+    skipped.push({ id:null, type:'automatic-self-weight', case:automaticCase, reason:'self-weight-physical-mass-already-included' });
+  }
   if (includePhysicalMemberMass) {
     for (const member of model.members || []) {
       if (member.generated === true || member.massless === true || member.source === 'shellFemConnectivity') {
         skipped.push({ id: member.id || null, type: 'member-mass', reason: 'generated-or-massless-member' });
         continue;
       }
-      const length = memberLengths[member.id] || 0;
+      const assembled = options.memData?.[member.id];
+      const length = assembled?.ax?.L ?? memberLengths[member.id] ?? 0;
       try {
         const { section, material } = effectiveSectionMaterial(
           (id) => sectionOf(model, id),
           (id) => materialOf(model, id),
           member,
         );
-        const memberMass = Math.max(0, Number(material.density || 0) * Number(section.A || 0) * length);
+        const taper = assembled?.taper ?? resolveMemberTaper(model, member, section);
+        if (taper?.ok === false) {
+          ignored.push({ id:member.id, type:'member-mass', reason:taper.reason || 'invalid-member-taper' });
+          continue;
+        }
+        const physical = taper ? taperedMemberMass(material, taper, length)
+          : Math.max(0, Number(material.density || 0) * Number(section.A || 0) * length);
+        const memberMass = explicitPhysicalMass ? physical : physical * automaticFactor * 9.80665 / g;
         if (!(memberMass > 0)) continue;
         const source = spec.includeMemberMass === true ? 'member.mass' : 'self-weight-derived-member-mass';
         addMass(nodeRows, member.n1, memberMass / 2, source);
@@ -177,7 +197,7 @@ export function buildMassSourceTrace(model = {}, massSource = null, options = {}
       skipped.push({ id: load.id || null, type: load.type || null, case: load.case || 'LC1', reason: 'outside-mass-source-combo' });
       continue;
     }
-    if (includePhysicalMemberMass && isSelfWeightLoadCase(load.case, loadCaseById)) {
+    if (includePhysicalMemberMass && isSelfWeightLoad(load, loadCaseById)) {
       skipped.push({ id: load.id || null, type: load.type || null, case: load.case || 'D-SW', reason: 'self-weight-physical-mass-already-included' });
       continue;
     }
@@ -224,7 +244,8 @@ export function buildMassSourceTrace(model = {}, massSource = null, options = {}
     includeSelfWeight: spec.includeSelfWeight === true,
     physicalMemberMassIncluded: includePhysicalMemberMass,
     physicalShellMassIncluded: includePhysicalShellMass,
-    physicalMemberMassDeduplicated: spec.includeMemberMass === true && spec.includeSelfWeight === true,
+    physicalMemberMassDeduplicated: (spec.includeMemberMass === true && spec.includeSelfWeight === true)
+      || (explicitPhysicalMass && automaticFactor > 0),
     physicalShellMassDeduplicated: spec.includeShellMass === true && spec.includeSelfWeight === true,
     totalMass,
     totalMassByDirection,
@@ -549,10 +570,13 @@ function nodeMassVector(mass) {
   return [value, value, value];
 }
 
-function isSelfWeightLoadCase(caseId, loadCaseById) {
+function isSelfWeightLoad(load, loadCaseById) {
+  const caseId = load.case;
   const id = String(caseId || '').toUpperCase();
-  const variant = String(loadCaseById[caseId]?.variant || '').toLowerCase();
-  return id === 'D-SW' || ['selfweight', 'self-weight', 'self_weight'].includes(variant);
+  const variant = String(load.variant || loadCaseById[caseId]?.variant || '').toLowerCase();
+  const source = String(load.sourceId || load.generatedBy || load.source || '').toLowerCase();
+  return id === 'D-SW' || ['selfweight', 'self-weight', 'self_weight'].includes(variant)
+    || source.includes('self-weight') || source === 'selfweight';
 }
 
 function addMass(rows, node, mass, source) {

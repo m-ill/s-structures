@@ -1,5 +1,8 @@
 import { materialOf, sectionOf } from '../../core/catalogs.js';
+import { condenseTangentConnections } from './connectionCondensation.js';
+import { applyStabilityCorrections } from './beamColumnStability.js';
 import { assembleStiffness3D } from '../linear3dAssembly.js';
+import { isUnilateral } from '../elastic/unilateral.js';
 import { resolveRigidDiaphragms } from '../../core/diaphragmGroups.js';
 import { buildConstraintSystem, reduceConstraintMatrix } from '../domain/constraintSystem.js';
 import {
@@ -10,12 +13,57 @@ import {
 
 export const PDELTA_TANGENT_STIFFNESS_VERSION = 'p6-m5-pdelta-tangent-stiffness-v1';
 
-export function buildPDeltaTangentStiffness(model = {}, options = {}) {
-  const assembly = options.assembly || assembleStiffness3D(model.nodes || [], model.members || [], {
-    model,
+// FEM stiffness, pressure and section recovery must all participate in the
+// same solve. Never use the tiny connectivity members as a shell substitute.
+export function directShellIssue(model = {}, assembly) {
+  const shells = [...(model.shells || []), ...(model.slabs || []).filter(slab => slab?.type === 'shell')];
+  const fem = shells.filter(shell => (shell?.formulation ?? 'equivalent') !== 'equivalent');
+  if (fem.length || assembly?.shellData?.length || (model.members || []).some(m => m.source === 'shellFemConnectivity')) {
+    return { code: 'DIRECT_PDELTA_SHELL_FEM_UNSUPPORTED',
+      message: 'Direct P-Delta requires shell geometric stiffness and pressure recovery for FEM shells.',
+      shellIds: fem.map(shell => shell.id) };
+  }
+  if (shells.length && !shells.every(shell => (model.members || [])
+    .some(m => m.source === 'shellFrameAssembly' && m.shellId === shell.id))) {
+    return { code: 'DIRECT_PDELTA_SHELL_EXPANSION_REQUIRED',
+      message: 'Equivalent shells must be expanded to frame links before assembling a standalone tangent.' };
+  }
+  return null;
+}
+
+function assembleDirectElastic(model, members) {
+  return assembleStiffness3D(model.nodes || [], members, {
+    model, includePrescribedDofs: true,
     mat: (id) => materialOf(model, id),
     sec: (id) => sectionOf(model, id),
   });
+}
+
+// Reassemble on a change of activity, avoiding catastrophic cancellation
+// from subtracting a stiff released brace from the full elastic matrix.
+// Retain the original reference DOFs for every tangent stability test.
+export function activeTrussSystem(model, inactiveMemberIds) {
+  if (!inactiveMemberIds.size) return { ok: true, inactiveMemberIds, members: model.members };
+  const members = model.members.filter(member => !inactiveMemberIds.has(member.id));
+  const active = assembleDirectElastic(model, members);
+  if (!active.ok) return { ok: false, reason: active.reason };
+  return { ok: true, inactiveMemberIds, members, K: active.K };
+}
+
+export function buildPDeltaTangentStiffness(model = {}, options = {}) {
+  const { activeSet } = options;
+  if (!activeSet && (model.members || []).some(isUnilateral)) return {
+    version: PDELTA_TANGENT_STIFFNESS_VERSION, ok: false, reason: 'DIRECT_PDELTA_ACTIVE_SET_REQUIRED',
+    method: 'geometric-stiffness-second-order-direct',
+    designEligibility: { eligible: false, status: 'blocked', reason: 'DIRECT_PDELTA_ACTIVE_SET_REQUIRED' },
+  };
+  const shellIssue = directShellIssue(model, options.assembly);
+  if (shellIssue) return {
+    version: PDELTA_TANGENT_STIFFNESS_VERSION, ok: false, reason: shellIssue.code,
+    method: 'geometric-stiffness-second-order-direct', ...shellIssue,
+    designEligibility: { eligible: false, status: 'blocked', reason: shellIssue.code },
+  };
+  const assembly = options.assembly || assembleDirectElastic(model, model.members || []);
   if (!assembly.ok) {
     return {
       version: PDELTA_TANGENT_STIFFNESS_VERSION,
@@ -28,51 +76,30 @@ export function buildPDeltaTangentStiffness(model = {}, options = {}) {
   const releaseMemberIds = Object.entries(assembly.memData || {})
     .filter(([, data]) => data.rel?.length)
     .map(([memberId]) => memberId);
-  if (releaseMemberIds.length) {
-    return {
-      version: PDELTA_TANGENT_STIFFNESS_VERSION,
-      ok: false,
-      reason: 'DIRECT_PDELTA_RELEASE_UNSUPPORTED',
-      method: 'geometric-stiffness-second-order-direct',
-      assembly,
-      releaseMemberIds,
-      designEligibility: {
-        eligible: false,
-        status: 'blocked',
-        reason: 'DIRECT_PDELTA_RELEASE_UNSUPPORTED',
-        message: 'Combined elastic-geometric release condensation is required before this tangent can be used.',
-      },
-    };
-  }
   const partialFixityRows = Object.entries(assembly.memData || {})
     .filter(([, data]) => data.partialFixity?.enabled)
     .map(([memberId, data]) => ({ memberId, entries: data.partialFixity.entries || [] }));
   const releaseLimitMemberIds = partialFixityRows
     .filter((row) => row.entries.some((entry) => Number(entry.stiffness) === 0))
     .map((row) => row.memberId);
-  if (releaseLimitMemberIds.length) {
-    return {
-      version: PDELTA_TANGENT_STIFFNESS_VERSION,
-      ok: false,
-      reason: 'DIRECT_PDELTA_PARTIAL_FIXITY_RELEASE_LIMIT_UNSUPPORTED',
-      method: 'geometric-stiffness-second-order-direct',
-      assembly,
-      releaseLimitMemberIds,
-      designEligibility: {
-        eligible: false,
-        status: 'blocked',
-        reason: 'DIRECT_PDELTA_PARTIAL_FIXITY_RELEASE_LIMIT_UNSUPPORTED',
-        message: 'A zero-stiffness connection spring requires the same elastic-geometric transformation as a binary release.',
-      },
-    };
-  }
   const axialForces = options.axialForces || axialForcesFromResults(options.results || {});
-  const geometric = assembleGlobalGeometricStiffness(model, assembly, {
+  const geometricModel = activeSet ? { ...model, members: activeSet.members } : model;
+  const geometric = assembleGlobalGeometricStiffness(geometricModel, assembly, {
     mode: 'tangent',
     axialForces,
     includeTension: options.includeTensionKg !== false,
   });
-  const Kt = addMatrices(assembly.K, geometric.KG);
+  const connectionIds = [...new Set([...releaseMemberIds, ...partialFixityRows.map(row => row.memberId)])];
+  const connections = connectionIds.length
+    ? condenseTangentConnections(assembly, geometric, connectionIds, options.stabilityTolerance)
+    : null;
+  if (connections && !connections.ok) return {
+    version: PDELTA_TANGENT_STIFFNESS_VERSION,
+    ...connections, assembly, reason: connections.reason, releaseMemberIds, releaseLimitMemberIds,
+    method: 'geometric-stiffness-second-order-direct',
+    designEligibility: { eligible: false, status: 'blocked', reason: connections.reason },
+  };
+  const Kt = addMatrices(activeSet?.K || assembly.K, geometric.KG);
   const groups = resolveRigidDiaphragms(model, model.nodes || []);
   const constraint = options.constraint || ((model.constraints || []).length || groups.length
     ? buildConstraintSystem(model.nodes || [], groups, { constraints: model.constraints })
@@ -81,7 +108,12 @@ export function buildPDeltaTangentStiffness(model = {}, options = {}) {
     return { version: PDELTA_TANGENT_STIFFNESS_VERSION, ok: false, reason: constraint.reason, assembly, constraint };
   }
   const constrainedKt = constraint ? reduceConstraintMatrix(constraint, Kt) : null;
+  const checked = applyStabilityCorrections(Kt, connections?.stability);
+  const stabilityKt = constraint && checked ? reduceConstraintMatrix(constraint, checked) : checked;
   const limitationCodes = Array.from(new Set(geometric.summary.limitationCodes || []));
+  if (activeSet) limitationCodes.push('UNILATERAL_ACTIVE_SET_LOAD_DEPENDENT');
+  if (assembly.linkData?.length) limitationCodes.push('ELASTIC_LINK_LINEAR_STIFFNESS_ONLY');
+  if (connections?.stability.approximatedMemberIds.length) limitationCodes.push('CONNECTION_STABILITY_MESH_REFINEMENT_REQUIRED');
   return {
     version: PDELTA_TANGENT_STIFFNESS_VERSION,
     ok: true,
@@ -90,8 +122,11 @@ export function buildPDeltaTangentStiffness(model = {}, options = {}) {
     geometricVersion: GEOMETRIC_STIFFNESS_VERSION,
     assembly,
     axialForces,
+    ...(activeSet ? { inactiveMemberIds: [...activeSet.inactiveMemberIds].sort() } : {}),
+    ...(connections ? { connections, releaseMemberIds, releaseLimitMemberIds } : {}),
     Kt,
     constrainedKt,
+    ...(stabilityKt ? { stabilityKt } : {}),
     constraint,
     constrainedFreeDofs: constraint ? Array.from({ length: constraint.reducedDofCount }, (_row, index) => index) : null,
     geometric,
@@ -104,6 +139,9 @@ export function buildPDeltaTangentStiffness(model = {}, options = {}) {
       tensionMemberCount: geometric.summary.tensionMemberCount,
       maxAbsAxialForce: geometric.summary.maxAbsAxialForce,
       timoshenkoApproximationCount: geometric.summary.timoshenkoApproximationCount,
+      ...(connections ? { connectionCondensation: connections.version, condensedMemberIds: connectionIds,
+        stabilityBasis: connections.stability.basis,
+        approximateStabilityMemberIds: connections.stability.approximatedMemberIds } : {}),
       partialFixityApproximationCount: geometric.summary.partialFixityApproximationCount,
       partialFixityMemberIds: partialFixityRows.map((row) => row.memberId),
       limitationCodes,

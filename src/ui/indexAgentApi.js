@@ -167,6 +167,10 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
     clearSelection(input = {}) { return selection.selectByIds({...input,items:[]}); },
     getDisplayedResult() { return target.SStructuresNativeAgentControls?.getDisplayedResult?.() || null; },
     getMemberForces(input) { return bridge?.getMemberForces?.(input) || {ok:false,code:'RESULT_REQUIRED',designTransferAllowed:false}; },
+    getElasticContext(input) { return bridge.getElasticContext(input); },
+    getElasticResult(input) { return bridge.getElasticResult(input); },
+    getElasticReportPage(input) { return bridge.getElasticReportPage(input); },
+    computeElasticResponse(input, signal) { return bridge.computeElasticResponse(input, signal); },
     getLayerState(input) { return layerAction('getLayerState', input); },
     showLayer(input) { return layerAction('showLayer', input); },
     clearLayer(input) { return layerAction('clearLayer', input); },
@@ -736,6 +740,9 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
         case 'selectByIds':
         case 'getDisplayedResult':
         case 'getMemberForces':
+        case 'getElasticContext':
+        case 'getElasticResult':
+        case 'getElasticReportPage':
         case 'getLayerState':
         case 'showLayer':
         case 'clearLayer':

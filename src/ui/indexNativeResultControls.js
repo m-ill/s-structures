@@ -14,6 +14,7 @@ export function installIndexNativeResultControls(target = globalThis, options = 
     pDeltaStep: 0,
     pDeltaPlaying: false,
     playerOwned: false,
+    loadPlayer: null,
     resultScale: readResultScale(doc),
     selectedMemberId: null,
     timer: null,
@@ -32,19 +33,24 @@ export function installIndexNativeResultControls(target = globalThis, options = 
     setPDeltaEnabled(enabled) {
       const model = getCurrentModel(target, options.bridge);
       if (!model) throw new Error('Current UI model is not available.');
+      // Leave a scaled load step before reanalysing the complete model.
+      if (loadPlayerVisible(target, state)) target.stopPlayer?.(false);
       model.analysisSettings = model.analysisSettings || {};
       model.analysisSettings.includeGeometricStiffness = !!enabled;
       if (!enabled) {
         state.pDeltaStep = 0;
-        state.pDeltaPlaying = false;
-        stopPlayback(state);
+        releaseIterationPlayer(doc, state);
       }
       runUiAnalysis(target);
       syncNativeResultControls(target, options.bridge, state);
       return api.getState();
     },
     setPDeltaStep(step) {
-      const maxStep = getPDeltaMaxStep(getAnalysis(target, options.bridge));
+      let maxStep = getPDeltaMaxStep(getAnalysis(target, options.bridge));
+      if (maxStep && loadPlayerVisible(target, state) && target.stopPlayer) {
+        target.stopPlayer(true);
+        maxStep = getPDeltaMaxStep(getAnalysis(target, options.bridge));
+      }
       state.pDeltaStep = clampStep(step, maxStep);
       syncPlayer(target, options.bridge, state);
       target.SStructuresResultVisuals?.setPDeltaStep?.(state.pDeltaStep);
@@ -148,16 +154,50 @@ function bindPlayerControls(target, bridge, state, api) {
   const play = doc?.getElementById?.('plPlay');
   const close = doc?.getElementById?.('plClose');
 
-  slider?.addEventListener?.('input', () => api.setPDeltaStep(slider.value));
-  prev?.addEventListener?.('click', () => api.setPDeltaStep((Number(state.pDeltaStep) || 0) - 1));
-  next?.addEventListener?.('click', () => api.setPDeltaStep((Number(state.pDeltaStep) || 0) + 1));
-  play?.addEventListener?.('click', () => togglePlayback(target, bridge, state, api));
-  close?.addEventListener?.('click', () => {
+  // The original load player also owns these elements. Return its slider
+  // range before its inline start handler applies the first scaled load.
+  const owned = fn => () => { if (state.playerOwned) fn(); };
+  doc?.getElementById?.('playerToggle')?.addEventListener?.('click',
+    owned(() => releaseIterationPlayer(doc, state)), true);
+  slider?.addEventListener?.('input', owned(() => api.setPDeltaStep(slider.value)));
+  prev?.addEventListener?.('click', owned(() => api.setPDeltaStep((Number(state.pDeltaStep) || 0) - 1)));
+  next?.addEventListener?.('click', owned(() => api.setPDeltaStep((Number(state.pDeltaStep) || 0) + 1)));
+  play?.addEventListener?.('click', owned(() => togglePlayback(target, bridge, state, api)));
+  close?.addEventListener?.('click', owned(() => releaseIterationPlayer(doc, state)));
+  target.addEventListener?.('pagehide', owned(() => {
     state.pDeltaPlaying = false;
     stopPlayback(state);
-    const player = doc?.getElementById?.('playerBar');
-    if (player && state.playerOwned) player.style.display = 'none';
-  });
+    if (play) play.textContent = 'Play';
+  }));
+}
+
+function loadPlayerVisible(target, state) {
+  const doc = target.document;
+  return !state.playerOwned && !!doc.getElementById('playerToggle') && isVisible(doc.getElementById('playerBar'), target);
+}
+
+function releaseIterationPlayer(doc, state) {
+  state.pDeltaPlaying = false;
+  stopPlayback(state);
+  if (!state.playerOwned) return;
+  const player = doc.getElementById('playerBar');
+  const slider = doc.getElementById('plSlider');
+  const info = doc.getElementById('plInfo');
+  const play = doc.getElementById('plPlay');
+  const prior = state.loadPlayer;
+  state.playerOwned = false;
+  state.loadPlayer = null;
+  if (player) {
+    player.style.display = 'none';
+    player.setAttribute?.('data-ss-native-result-player', '');
+  }
+  if (slider) {
+    slider.min = prior.min;
+    slider.max = prior.max;
+    slider.value = prior.value;
+  }
+  if (info) info.textContent = prior.label;
+  if (play) play.textContent = prior.play;
 }
 
 function bindRibbonControls(target, state, api) {
@@ -179,6 +219,7 @@ function togglePlayback(target, bridge, state, api) {
   stopPlayback(state);
   if (state.pDeltaPlaying) {
     state.timer = setInterval(() => {
+      if (!state.playerOwned || !state.pDeltaPlaying) return;
       const next = (Number(state.pDeltaStep) || 0) + 1;
       api.setPDeltaStep(next > maxStep ? 0 : next);
     }, 700);
@@ -187,7 +228,7 @@ function togglePlayback(target, bridge, state, api) {
 }
 
 function stopPlayback(state) {
-  if (state.timer) clearInterval(state.timer);
+  if (state.timer !== null) clearInterval(state.timer);
   state.timer = null;
 }
 
@@ -202,22 +243,22 @@ function syncPlayer(target, bridge, state) {
   const maxStep = getPDeltaMaxStep(analysis);
   state.pDeltaStep = clampStep(state.pDeltaStep, maxStep);
 
-  if (!player || !slider || !info) return;
-  if (enabled && maxStep > 0) {
-    state.playerOwned = true;
-    player.style.display = 'flex';
-    player.setAttribute?.('data-ss-native-result-player', 'pdelta');
-    slider.min = '0';
-    slider.max = String(maxStep);
-    slider.value = String(state.pDeltaStep);
-    info.textContent = `P-Delta iter ${state.pDeltaStep + 1}/${maxStep + 1}`;
-    if (play) play.textContent = state.pDeltaPlaying ? 'Pause' : 'Play';
-  } else if (state.playerOwned) {
-    player.style.display = 'none';
-    player.setAttribute?.('data-ss-native-result-player', '');
-    slider.value = '0';
-    info.textContent = 'Step 1/1';
+  if (!player || !slider || !info || !enabled || maxStep <= 0) {
+    releaseIterationPlayer(doc, state);
+    return;
   }
+  if (loadPlayerVisible(target, state)) return;
+  if (!state.playerOwned) {
+    state.loadPlayer = { min: slider.min, max: slider.max, value: slider.value, label: info.textContent, play: play?.textContent };
+    state.playerOwned = true;
+  }
+  player.style.display = 'flex';
+  player.setAttribute?.('data-ss-native-result-player', 'pdelta');
+  slider.min = '0';
+  slider.max = String(maxStep);
+  slider.value = String(state.pDeltaStep);
+  info.textContent = `P-Delta iter ${state.pDeltaStep + 1}/${maxStep + 1}`;
+  if (play) play.textContent = state.pDeltaPlaying ? 'Pause' : 'Play';
 }
 
 function syncRibbonState(target, state) {

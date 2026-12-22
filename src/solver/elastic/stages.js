@@ -31,7 +31,7 @@ export function prepareElasticAnalysis(inputModel) {
     ...(Array.isArray(model.shells) ? model.shells : []),
     ...(Array.isArray(model.slabs) ? model.slabs.filter((item) => item?.type === 'shell') : []),
   ];
-  if (!model.members?.length && analysisShells.length === 0) {
+  if (!model.members?.length && !model.links?.length && analysisShells.length === 0) {
     output.ok = false;
     output.empty = true;
     return { terminal: true, output, model, validation, pDeltaMethod, combos: [], canonicalBase: null };

@@ -15,6 +15,8 @@ const TOP_LEVEL_ASSETS = new Map([
   ['/assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/SStructuresSans.ttf'],
   ['/assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/OFL.txt'],
   ['/assets/fonts/phase24/provenance.json', 'assets/fonts/phase24/provenance.json'],
+  ...['regular.woff2', 'bold.woff2', 'extra-bold.woff2', 'OFL.txt'].map(name =>
+    ['/assets/fonts/danb/' + name, 'assets/fonts/danb/' + name]),
 ]);
 
 const SOURCE_EXTENSIONS = new Set(['.js', '.css', '.wasm']);
@@ -27,6 +29,7 @@ export const STATIC_TYPES = {
   '.wasm': 'application/wasm',
   '.json': 'application/json; charset=utf-8',
   '.ttf': 'font/ttf',
+  '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
 };
 

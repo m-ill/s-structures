@@ -108,6 +108,10 @@ export function installIndexSelection(target, getInputHash) {
       const state = target.SStructuresNativeModeler?.state;
       if (state) state.selection = {memberIds, nodeIds};
       setViewerSelection(target, items.length ? {...detail(), ...agent.selection} : null);
+      // An editor selection still highlights the model. The workbench owns its
+      // fields, so keep a closed property panel closed, also on a model refresh.
+      const workbench = !native && source === 'workbench';
+      const keepClosed = workbench && closedWorkbenchPanel();
       if (!native) {
         single = items.length === 1 && ['member','node','load'].includes(type) ? nativeItem(first) : null;
         multi = items.length > 1 && (memberIds.length || nodeIds.length)
@@ -116,24 +120,35 @@ export function installIndexSelection(target, getInputHash) {
       }
       if (reset) resultStore?.reset?.();
       else resultStore?.selectEntity?.(items.length === 1 ? type : null, items.length === 1 ? first.id : null,
-        native ? 'viewer' : 'native-modeler');
+        native ? 'viewer' : workbench ? 'workbench' : 'native-modeler');
       // The result store deduplicates null → null. Explicit clear or multi-select
       // must still cancel the popup's initial first-member preview.
       if (changed && items.length !== 1 && origin.source !== 'elastic-result-popup') {
         target.SStructuresElasticResultPopup?.clearMember?.();
       }
-      syncProperties();
+      syncProperties(keepClosed);
       if (!native) target.draw?.();
       if (changed) emit('selectionChanged', detail());
       return detail();
     } finally { syncing = false; }
   }
-  function syncProperties() {
+  function closedWorkbenchPanel() {
+    if (source !== 'workbench') return null;
+    const panel = target.document?.getElementById?.('propPanel');
+    return panel && (panel.hidden || panel.style.display === 'none'
+      || target.getComputedStyle?.(panel)?.display === 'none') ? panel : null;
+  }
+  function syncProperties(keepClosed = closedWorkbenchPanel()) {
     const item = items.length === 1 ? items[0] : null;
     const memberId = item?.kind === 'frame' ? item.id : null;
     const controls = target.SStructuresNativeResultControls;
     if (controls?.syncSelection) controls.syncSelection(memberId);
     else if (memberId) controls?.showMemberResult?.(memberId);
+    // The native result renderer may open the panel again after a solve.
+    if (keepClosed) {
+      keepClosed.style.display = 'none';
+      keepClosed.setAttribute?.('aria-hidden', 'true');
+    }
     if (!runtime?.setSelection) return;
     const panel = target.document?.getElementById('propPanel');
     if (!panel) return;

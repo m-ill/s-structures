@@ -1,3 +1,5 @@
+import { renderNativePushoverSummary } from './indexNativePushoverRibbon.js';
+
 export const INDEX_NATIVE_ADVANCED_ANALYSIS_VERSION = 'p9-m9-native-advanced-analysis-v2';
 
 export const NATIVE_ADVANCED_ACTIONS = [
@@ -28,6 +30,7 @@ export function installIndexNativeAdvancedAnalysis(target = globalThis, options 
       state.lastView = view;
       target.SStructuresNativeAdvancedView = view;
       renderNativeReport(target, view);
+      renderNativePushoverSummary(target, result, runOptions);
       target.SStructuresNativePushoverView = {
         available: true,
         ok: !!result?.ok,
@@ -52,7 +55,6 @@ export function installIndexNativeAdvancedAnalysis(target = globalThis, options 
   };
 
   target.SStructuresNativeAdvancedAnalysis = api;
-  bindNativeAdvancedButtons(target, api);
   return api;
 }
 
@@ -71,20 +73,6 @@ export function buildNativeAdvancedState(target = globalThis, state = {}) {
       || isVisible(target?.document?.getElementById?.('engineResultsDock'), target)
       || isVisible(target?.document?.getElementById?.('engineVisualControls'), target),
   };
-}
-
-function bindNativeAdvancedButtons(target, api) {
-  const run = target?.document?.getElementById?.('ssRunPushover');
-  if (!run || run.getAttribute?.('data-ss-advanced-bound') === '1') return;
-  run.setAttribute?.('data-ss-advanced-bound', '1');
-  run.addEventListener?.('click', () => {
-    const doc = target.document;
-    api.runPushoverReport({
-      direction: doc.getElementById?.('ssPushoverDirection')?.value || '+x',
-      pattern: doc.getElementById?.('ssPushoverPattern')?.value || 'triangular',
-      steps: Math.max(1, Math.trunc(Number(doc.getElementById?.('ssPushoverSteps')?.value) || 8)),
-    });
-  });
 }
 
 function buildNativePushoverReportView(result, options) {

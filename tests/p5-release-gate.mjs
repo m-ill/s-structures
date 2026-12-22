@@ -113,7 +113,12 @@ target.SStructuresAnalysisCenter.refresh();
 assert.ok(document.getElementById('ssChartTimeHistory'));
 assert.ok(bridge.getAnalysisCaseResult('S3_NLTH').summary.rowCount > 0);
 
-// S4: result switching, calculation package, help/catalog/status/contract sync.
+// S2 changed the structural input. The S1 analyses must stay hidden until
+// the user re-solves them against the new spring and load configuration.
+target.SStructuresAnalysisCenter.select('S1_MODAL');
+assert.equal(target.SStructuresResultCaseView.kind, null);
+bridge.runAnalysisCase({caseId:'S1_MODAL'});
+bridge.runAnalysisCase({caseId:'S1_RSA'});
 target.SStructuresAnalysisCenter.select('S1_MODAL');
 assert.equal(target.SStructuresResultCaseView.kind, 'modal');
 assert.ok(document.getElementById('ssChartModal'));

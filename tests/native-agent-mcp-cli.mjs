@@ -47,7 +47,7 @@ try {
   const toolNames = ['sstructures_capabilities', 'sstructures_inspect_model', 'sstructures_run_elastic',
     'sstructures_run_modal', 'sstructures_run_design', 'sstructures_compare_branches',
     'sstructures_run_goal_loop', 'sstructures_verify_receipt', 'sstructures_publish_proposal',
-    'sstructures_mesh_wall_panels', 'sstructures_review_wall_piers'];
+    'sstructures_mesh_wall_panels', 'sstructures_review_wall_piers','sstructures_elastic_result','sstructures_elastic_response'];
   assert.deepEqual(capabilities.tools, toolNames);
   assert.equal(command(['inspect', '--sample']).counts.nodes, 2);
   const run = name => command([name, '--model', file]);
@@ -109,6 +109,34 @@ try {
       const value = checkContent((await rpc('tools/call', call(toolNames[index], index ? { model } : {}))).result);
       assert.deepEqual({ ...value, durationMs: 0 }, { ...reference, durationMs: 0 });
     }
+    const requestFile=join(dir,'elastic.json'), htmlFile=join(dir,'review.html');
+    const options={modelHash:inspection.modelHash,comboId:'D_ONLY',method:'direct',channel:'supports'};
+    const elasticCall=(name,params)=>rpc('tools/call',call('sstructures_elastic_'+name,{model,options:params}));
+    writeFileSync(requestFile,JSON.stringify({model,options}));
+    const support=command(['elastic-result','--input',requestFile]);
+    assert.deepEqual(checkContent((await elasticCall('result',options)).result),support);
+    assert.equal(support.designTransferAllowed,false);
+    assert.ok(Math.abs(support.rows[0].rz-12)<1e-7);
+    const reportOptions={...options,channel:'report',memberId:'M1'};
+    const sheet=checkContent((await elasticCall('result',reportOptions)).result);
+    assert.match(sheet.html,/Direct P-Δ/);
+    writeFileSync(requestFile,JSON.stringify({model,options:reportOptions}));
+    const exportArgs=['elastic-report','--input',requestFile,'--output',htmlFile];
+    const report=command(exportArgs);
+    assert.equal(report.pageCount,sheet.pageCount);
+    const contents=readFileSync(htmlFile,'utf8');
+    assert.ok(contents.includes(sheet.html) && contents.includes('SIL OPEN FONT LICENSE'));
+    assert.match(command(exportArgs,false).reason,/EEXIST/);
+    assert.equal(checkContent((await elasticCall('result',{...options,modelHash:'b'.repeat(64)})).result,false).code,'STALE_MODEL');
+    assert.equal(checkContent((await elasticCall('result',{...options,method:'legacy'})).result,false).code,'INVALID_INPUT');
+    const responseOptions={input:{kind:'linearTha',integration:'direct',direction:'z',dt:0.01,step:3,
+      accelerationUnit:'m/s2',accelerations:[0,0.2,-0.1,0.05,0],limit:3}};
+    writeFileSync(requestFile,JSON.stringify({model,options:responseOptions}));
+    const dynamic=command(['elastic-response','--input',requestFile]);
+    assert.deepEqual(checkContent((await elasticCall('response',responseOptions)).result),dynamic);
+    assert.equal(dynamic.concurrent,false);
+    assert.equal(dynamic.rows.length,3);
+    assert.ok(dynamic.rows.every(r=>r.step===3));
     const invalid = checkContent((await rpc('tools/call', call(toolNames[2], { model: {} }))).result, false);
     assert.ok(invalid.errors.length);
     assert.equal((await rpc('tools/call', call(toolNames[1], {}))).error.code, -32602);

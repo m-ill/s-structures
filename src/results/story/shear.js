@@ -7,7 +7,7 @@ export function buildStoryShearTrace(model, analysis, options = {}) {
   const response = buildRsaStoryResponse(model, analysis, options);
   const rows = response.rows.map((row) => {
     const before = row.provenance?.scaling?.beforeValue || {};
-    const beforeStoryShear = Math.hypot(before.cumulativeShearX || 0, before.cumulativeShearY || 0);
+    const beforeStoryShear = Math.hypot(before.cumulativeShearX, before.cumulativeShearY);
     return {
     responseId: row.responseId,
     comboId: row.comboId,
@@ -26,7 +26,8 @@ export function buildStoryShearTrace(model, analysis, options = {}) {
     storyShearX: row.cumulativeShearX,
     storyShearY: row.cumulativeShearY,
     storyShearZ: row.cumulativeShearZ,
-    storyShear: Math.hypot(row.cumulativeShearX || 0, row.cumulativeShearY || 0),
+    storyShear: Math.hypot(row.cumulativeShearX, row.cumulativeShearY),
+    sectionResultants: row.sectionResultants,
     storyTorsionMz: row.storyTorsionMz,
     torsionMz: row.storyTorsionMz,
     scaleFactor: row.scaleFactor,
@@ -69,13 +70,15 @@ export function buildStoryShearTrace(model, analysis, options = {}) {
     units: response.units,
     provenance: response.provenance,
     warnings: response.warnings,
+    blockedDirections: response.blockedDirections,
+    sectionResultants: response.sectionResultants,
     rows,
     summary: {
       rowCount: rows.length,
       storyCount: response.summary.storyCount,
       directionCount: response.summary.directionCount,
-      maxStoryShear: Math.max(0, ...rows.map((row) => row.storyShear)),
-      maxStoryTorsion: Math.max(0, ...rows.map((row) => Math.abs(row.storyTorsionMz))),
+      maxStoryShear: rows.length ? Math.max(...rows.map((row) => row.storyShear)) : null,
+      maxStoryTorsion: rows.length ? Math.max(...rows.map((row) => Math.abs(row.storyTorsionMz))) : null,
       comboIds: [...new Set(rows.map((row) => row.comboId))],
       responseIds: [...new Set(rows.map((row) => row.responseId))],
       staticReferenceCount: 0,

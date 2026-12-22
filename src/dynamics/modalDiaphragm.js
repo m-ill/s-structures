@@ -6,7 +6,7 @@ import {
 } from '../compute/sparse/assembly.js';
 import { resolveRigidDiaphragms } from '../core/diaphragmGroups.js';
 import { buildDiaphragmDofMap } from '../solver/diaphragmDofMap.js';
-import { reducedFixedDofs } from '../solver/diaphragmFixedDofs.js';
+import { resolveReducedDofConstraints } from '../solver/diaphragmFixedDofs.js';
 import { reduceSystem } from '../solver/diaphragmReduce.js';
 import { buildConstraintSystem, reduceConstraintMatrix } from '../solver/domain/constraintSystem.js';
 import { buildDiaphragmMassAudit } from './mass6dof.js';
@@ -36,7 +36,12 @@ export function buildModalConstraintDomain(model, system, mass, groups = resolve
   }
 
 
-  if (constraints.length) {
+  const diaphragmMap = buildDiaphragmDofMap(model.nodes || [], groups);
+  const supportReduction = resolveReducedDofConstraints(system.fixedDofs, diaphragmMap);
+  // A restrained horizontal translation away from the diaphragm center can
+  // couple translation and rotation. A set of fixed columns cannot represent
+  // that equation, so use the same affine transformation as a general MPC.
+  if (constraints.length || !supportReduction.ok) {
     const contract = buildConstraintSystem(model.nodes || [], groups, { constraints });
     if (!contract.ok) {
       return {
@@ -62,13 +67,18 @@ export function buildModalConstraintDomain(model, system, mass, groups = resolve
       columnKeys: contract.reducedDofs.map((row) => row.key),
     };
     const massMatrix = reduceDiagonalMass(mass, map, K.format === 'csc');
-    const massAudit = buildDiaphragmMassAudit({ nodes: model.nodes || [], groups, mass, map, reducedMass: massMatrix });
+    // The polar inertia about the floor center belongs to the free floor.
+    // Additional supports change its pivot and generalized inertia.
+    const auditMap = groups.length ? diaphragmMap : map;
+    const auditMass = groups.length ? reduceDiagonalMass(mass, auditMap, K.format === 'csc') : massMatrix;
+    const massAudit = buildDiaphragmMassAudit({ nodes: model.nodes || [], groups, mass, map:auditMap, reducedMass:auditMass });
     return {
       version: MODAL_DIAPHRAGM_VERSION,
       applied: true,
       groups,
       map,
       constraintContract: contract,
+      isolatedCoordinates: Array.from(fixedDofs),
       system: { ...system, K, free, fixedDofs, ndof: contract.reducedDofCount, diaphragmMap: map },
       massMatrix,
       massAudit,
@@ -85,6 +95,7 @@ export function buildModalConstraintDomain(model, system, mass, groups = resolve
         diaphragmIds: groups.map((group) => group.id),
         generalConstraintCount: constraints.length,
         generalConstraintEquationCount: contract.generalConstraintEquationCount,
+        ...(groups.length ? {massAuditBasis:'diaphragm-before-support-and-mpc-reduction'} : {}),
         fullDofCount: system.ndof,
         reducedDofCount: contract.reducedDofCount,
         freeDofCount: free.length,
@@ -96,11 +107,11 @@ export function buildModalConstraintDomain(model, system, mass, groups = resolve
     };
   }
 
-  const map = buildDiaphragmDofMap(model.nodes || [], groups);
+  const map = diaphragmMap;
   const K = system.K.format === 'csc'
     ? reduceSparseStiffness(system.K, map.rows, map.ncols)
     : reduceSystem(system.K, new Array(system.ndof).fill(0), map).K;
-  const fixedDofs = reducedFixedDofs(system.fixedDofs, map);
+  const fixedDofs = new Set(supportReduction.fixedDofs);
   fixIsolatedDofs(K, fixedDofs);
   const free = [];
   for (let dof = 0; dof < map.ncols; dof += 1) {
@@ -123,6 +134,7 @@ export function buildModalConstraintDomain(model, system, mass, groups = resolve
     groups,
     map,
     system: reducedSystem,
+    isolatedCoordinates: Array.from(fixedDofs).filter((i) => !supportReduction.fixedDofs.has(i)),
     massMatrix,
     massAudit,
     expandVector: (vector) => map.rows.map((row) => row.reduce(

@@ -3,6 +3,7 @@ export { MEMBER_FIBER_INTERACTION_VERSION };
 import { stableHash } from '../../core/stableHash.js';
 import { materialOf, sectionOf } from '../../core/catalogs.js';
 import { FIBER_SECTION_MESH_VERSION, buildFiberSectionMesh } from './sectionMesh.js';
+import { catalogRootFillet } from './hSectionFillets.js';
 import { FIBER_MATERIAL_MODEL_VERSION, createConcreteMaterial, createSteelBilinearMaterial } from './materialModels.js';
 import { MOMENT_CURVATURE_V2_VERSION, solveSectionAxialEquilibrium } from './momentCurvatureV2.js';
 import { PMM_SURFACE_VERSION, generatePmmSurface } from './pmmSurface.js';
@@ -82,11 +83,11 @@ export function buildMemberFiberInteraction(model = {}, member = {}, options = {
     curvatureSteps,
     axialTolerance: options.axialTolerance ?? 1e-6,
     axialAbsoluteTolerance: options.axialAbsoluteTolerance ?? options.forceTolerance ?? 1e-3,
-    directionTolerance: options.directionTolerance ?? 5e-4,
+    directionTolerance: cacheIdentity.options.directionTolerance,
     directionIterations: options.directionIterations ?? 12,
     capacityTolerance: options.capacityTolerance,
-    capacityIterations: options.capacityIterations,
-    capacityCurvatureTolerance: options.capacityCurvatureTolerance,
+    capacityIterations: cacheIdentity.options.capacityIterations,
+    capacityCurvatureTolerance: cacheIdentity.options.capacityCurvatureTolerance,
     memoizeSectionStates: true,
     signal: options.signal,
     cancellation: options.cancellation,
@@ -140,6 +141,7 @@ export function buildMemberFiberInteraction(model = {}, member = {}, options = {
     sectionSourceHash: stableHash(cacheIdentity.sectionSnapshot),
     reinforcementHash: reinforcementSnapshot ? stableHash(reinforcementSnapshot) : null,
     meshHash: mesh.geometryHash,
+    ...(mesh.topology.rootFillet && { rootFillet: mesh.topology.rootFillet }),
     surfaceHash: surface.surfaceHash,
     family,
     cacheKey,
@@ -308,6 +310,25 @@ export function createMemberFiberInteractionCacheKey(model = {}, member = {}, op
 }
 
 export function createMemberFiberInteractionCacheIdentity(model = {}, member = {}, options = {}) {
+  const sectionSnapshot = sourceRecordForCache(model.sections, member.secId);
+  const raw = sectionSnapshot?.params || sectionSnapshot?.dims;
+  let rootFillet;
+  if (raw?.r != null || /^h(?:200|300|400|500)(?:@1)?$/.test(member.secId)) {
+    const section = sectionOf(model, member.secId);
+    const unit = options.inputLengthUnit || section.paramsUnits?.length || section.propertyProvenance?.inputUnit || section.properties?.provenance?.inputUnit || 'mm';
+    if ((section.shape || section.type) === 'H') {
+      rootFillet = raw?.r != null ? { origin: 'explicit', r: raw.r, unit } : catalogRootFillet(section, unit);
+    }
+  }
+  // Points on the first-yield facets of a symmetric H-section are collinear.
+  // Resolve the moment ray and first-yield curvature before checking convexity.
+  // Keep the validation criteria and all explicitly selected settings intact.
+  const solverOptions = rootFillet ? {
+    ...options,
+    directionTolerance: options.directionTolerance ?? 1e-9,
+    capacityIterations: options.capacityIterations ?? 32,
+    capacityCurvatureTolerance: options.capacityCurvatureTolerance ?? 1e-11,
+  } : options;
   const reinforcementSnapshot = options.reinforcementSnapshot
     || options.reinforcementSnapshots?.[member.id]
     || member.nonlinear?.reinforcementSnapshot
@@ -316,6 +337,7 @@ export function createMemberFiberInteractionCacheIdentity(model = {}, member = {
     contract: MEMBER_FIBER_INTERACTION_VERSION,
     algorithms: {
       mesh: FIBER_SECTION_MESH_VERSION,
+      ...(rootFillet && { rootFillet: { version: 'h-root-fillet-v1', ...rootFillet } }),
       material: FIBER_MATERIAL_MODEL_VERSION,
       sectionResponse: SECTION_RESPONSE_VERSION,
       sectionEnvelope: SECTION_ENVELOPE_VERSION,
@@ -325,9 +347,9 @@ export function createMemberFiberInteractionCacheIdentity(model = {}, member = {
     matId: member.matId,
     secId: member.secId,
     materialSnapshot: sourceRecordForCache(model.materials, member.matId),
-    sectionSnapshot: sourceRecordForCache(model.sections, member.secId),
+    sectionSnapshot,
     reinforcementSnapshot,
-    options: interactionOptionSnapshot(options),
+    options: interactionOptionSnapshot(solverOptions),
   }));
 }
 

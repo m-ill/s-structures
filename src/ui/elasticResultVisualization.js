@@ -1,4 +1,6 @@
+import { warningText } from '../report/danb/elasticWarnings.js';
 import { selectStaticResult, resultCanDisplay } from './resultSelectionProjection.js';
+import { linearThaExtrema, linearThaResponsePoint } from '../core/linearThaResponse.js';
 import {
   buildBarChart,
   buildGroupedBarChart,
@@ -23,15 +25,19 @@ export function isElasticResultKind(kind) {
 
 export function buildElasticResultViewModel(model = {}, analysisCase = null, result = null, uiState = {}) {
   const kind = result?.kind || analysisCase?.kind || null;
+  // Undo and project restoration can carry a case status without its result.
+  // A retained success flag alone cannot qualify the current popup.
+  const unavailable = ['not-run', 'not-available', 'stale', 'running', 'cancelled', 'failed', 'blocked', 'interrupted', 'unsupported'];
+  const caseStatus = unavailable.includes(analysisCase?.status) ? analysisCase.status : 'not-run';
   const base = {
     version: ELASTIC_RESULT_VISUALIZATION_VERSION,
     available: !!analysisCase,
-    resultAvailable: !!result,
+    resultAvailable: !!analysisCase && !!result,
     caseId: analysisCase?.id || result?.caseId || null,
     kind,
     title: analysisCase?.name || kindLabel(kind),
-    status: result?.status || analysisCase?.status || 'not-run',
-    qualification: result?.qualification || null,
+    status: !analysisCase ? 'not-run' : result ? result.status || analysisCase.status || 'not-run' : caseStatus,
+    qualification: analysisCase ? result?.qualification || null : null,
     method: null,
     tabs: [],
     activeTab: null,
@@ -52,11 +58,23 @@ export function buildElasticResultViewModel(model = {}, analysisCase = null, res
       notes: ['탄성해석 케이스를 선택하면 결과를 이 창에서 검토할 수 있습니다.'],
     };
   }
-  if (!resultCanDisplay(result)) {
+  if (result && ((analysisCase.id && result.caseId && analysisCase.id !== result.caseId)
+    || (analysisCase.kind && result.kind && analysisCase.kind !== result.kind))) {
+    return { ...base, resultAvailable:false, status:'stale', qualification:null, notes:['해석 케이스와 결과가 일치하지 않습니다. 선택한 케이스를 다시 실행하세요.'] };
+  }
+  if (!resultCanDisplay(result) || ['blocked','not-available'].includes(result?.status)
+    || result?.payload?.ok === false || ['blocked','not-available','failed','cancelled'].includes(result?.payload?.status)) {
+    const status = [result?.status, result?.payload?.status, analysisCase.status]
+      .find(item => unavailable.includes(item)) || (result ? 'failed' : 'not-run');
+    const reason = result?.payload?.reason || result?.error?.message || result?.payload?.designBlockReason
+      || result?.message || result?.designBlockReason || status;
     return {
       ...base,
       resultAvailable: false,
-      notes: [`선택 결과를 표시할 수 없습니다: ${result?.status || 'not-run'}. 이전 결과를 대신 표시하지 않습니다.`],
+      status,
+      qualification: null,
+      notes: [`선택 결과를 표시할 수 없습니다: ${reason}. 이전 결과를 대신 표시하지 않습니다.`,
+        result?.payload?.guidance?.message].filter(Boolean),
     };
   }
   if (kind === 'static' && result.payload?.pDelta?.enabled) return pDeltaView(model, analysisCase, result, uiState, base);
@@ -381,6 +399,7 @@ function rsaView(model, analysisCase, result, state, base) {
     notes: payload.designBlocked ? ['현재 RSA 결과의 일부 회복 범위가 예비 또는 미지원이므로 설계 전달 조건을 별도로 확인해야 합니다.'] : [],
     sizeProfile: activeTab === 'shape' ? 'standard' : 'wide',
   };
+  if (payload.modeSpacingReview) view.notes.push(warningText(payload.modeSpacingReview.code));
   if (activeTab === 'response') {
     view.charts.push(chart('ssElasticRsaBaseShearChart', '방향별 밑면전단력', buildBarChart(
       directions.map((item) => ({ label: item.toUpperCase(), value: finite(payload.combined?.[item]?.baseShear ?? payload.combined?.[item]?.rsaBaseShear) })),
@@ -433,6 +452,19 @@ function rsaView(model, analysisCase, result, state, base) {
 
 function bucklingView(model, analysisCase, result, state, base) {
   const payload = result.payload || {};
+  const comparison = payload.preloadBasis === 'explicit-reference-forces' && payload.comparisonOnly === true && payload.designBlocked === true;
+  if (payload.status === 'not-applicable') {
+    const reason = payload.reasonCode || payload.reason;
+    return { ...base, resultAvailable:false, notes:[reason === 'NO_COMPRESSIVE_PRELOAD'
+      ? '좌굴 미적용 · 압축 축력이 없는 선행하중입니다. 하중조합과 부호를 확인하세요. (NO_COMPRESSIVE_PRELOAD)'
+      : '좌굴 미적용 · ' + reason] };
+  }
+  if ((!comparison && payload.preloadBasis !== 'current-model-first-order')
+      || payload.status !== 'available' || !payload.modes?.length || !Number.isFinite(payload.criticalLoadFactor)) {
+    return { ...base, resultAvailable:false, status:'stale', notes:[
+      '선행하중과 좌굴계수를 확인할 수 없습니다. 현재 모델의 선행 정적 하중조합을 선택해 다시 실행하세요.',
+    ] };
+  }
   const modes = payload.modes || [];
   const selectedIndex = clampIndex(state.modeOrStep, modes.length);
   const selected = modes[selectedIndex] || payload.primaryMode || null;
@@ -454,9 +486,13 @@ function bucklingView(model, analysisCase, result, state, base) {
       metric('모드', selected?.mode || '-'),
       metric('λcr', formatNumber(selected?.loadFactor ?? payload.criticalLoadFactor, 4)),
       metric('잔차', formatScientific(selected?.residual ?? payload.residual)),
-      metric('상태', payload.status || statusLabel(result.status), payload.status === 'available' ? 'ok' : 'warn'),
+      metric('기준', comparison ? '입력 압축력 비교 전용' : payload.preload?.combinationId || '선행 정적해석', comparison ? 'warn' : 'ok'),
     ],
-    notes: payload.limitations || [],
+    notes: comparison ? [
+      '명시한 압축력으로 계산한 비교용 계수입니다. 미지정 부재 ' + (payload.preload?.assumedZeroMemberIds?.length || 0)
+        + '개의 기준 축력을 0으로 두었습니다. 정적 평형과 설계 전달은 확인할 수 없습니다.',
+      ...(payload.limitations || []).slice(1),
+    ] : payload.limitations || [],
     sizeProfile: activeTab === 'shape' ? 'standard' : 'wide',
   };
   if (activeTab === 'shape') {
@@ -487,45 +523,86 @@ function bucklingView(model, analysisCase, result, state, base) {
 
 function linearThaView(model, analysisCase, result, state, base) {
   const payload = result.payload || {};
-  const tabs = tabList([
+  const point = linearThaResponsePoint(payload, model);
+  const recordOnly = payload.responseScope === 'ground-motion-only'
+    && payload.designBlockReason === 'DYNAMIC_NO_PARTICIPATING_MODE'
+    && payload.energy?.qualified && payload.rows?.length > 1
+    && payload.rows.every(row => Number.isFinite(row.time) && Number.isFinite(row.groundAcceleration));
+  if (!point && !recordOnly) {
+    return { ...base, resultAvailable:false, status:'stale', notes:[
+      '관측 절점·방향·단위가 확인되는 시간이력 응답이 없습니다. 이 케이스를 다시 실행하세요.',
+    ] };
+  }
+  const tabs = tabList(recordOnly ? [['record', '입력기록']] : [
     ['displacement', '변위'],
     ['velocity', '속도'],
-    ['acceleration', '가속도'],
+    ['acceleration', '상대가속도'],
+    ['absoluteAcceleration', '절대가속도'],
     ['record', '입력기록'],
   ], state.view || 'displacement');
   const activeTab = activeTabId(tabs);
   const component = activeTab === 'record' ? 'groundAcceleration' : activeTab;
-  const rows = combinedThaRows(payload, component);
+  const rows = payload.rows.map(row => ({
+    step:row.step, time:row.time, value:component === 'groundAcceleration' ? row.groundAcceleration : row.response[component],
+  }));
   const selectedStep = clampIndex(state.modeOrStep, rows.length);
   const selected = rows[selectedStep] || null;
   const units = payload.units || {};
-  const unit = units[component] || (component === 'acceleration' ? units.relativeAcceleration : null) || '-';
+  const unit = component === 'acceleration' ? units.relativeAcceleration : units[component];
+  const extrema = point ? payload.responsePeaks[component] : linearThaExtrema(payload.rows,'groundAcceleration');
+  const peak = extrema.absolutePeak;
+  const method = payload.integration === 'direct' ? '직접적분' : '모드중첩';
+  const label = (component === 'groundAcceleration' ? payload.direction.toUpperCase()
+    : point.nodeId + ' ' + point.component.toUpperCase()) + ' · ' + thaComponentLabel(component);
+  const valueLabel = value => Number(value.toPrecision(7)) + ' ' + unit;
   const view = {
     ...base,
     method: payload.method || 'linear-modal-superposition-newmark',
     tabs,
     activeTab,
+    extrema,
     modeOrStep: selectedStep,
     modeOrStepMax: Math.max(0, rows.length - 1),
     controls: rows.length > 1 ? [rangeControl('mode-step', '시간스텝', selectedStep, 0, rows.length - 1, selected ? `${formatNumber(selected.time, 3)} s` : '-')]: [],
     metrics: [
-      metric('방향', String(payload.direction || '-').toUpperCase()),
+      metric(component === 'groundAcceleration' ? '지반 방향' : '관측 절점·성분',
+        component === 'groundAcceleration' ? payload.direction.toUpperCase() : point.nodeId + ' ' + point.component.toUpperCase()),
       metric('시각', selected ? `${formatNumber(selected.time, 4)} s` : '-'),
-      metric('현재값', selected ? `${formatNumber(selected.value, 5)} ${unit}` : '-'),
-      metric('최대 절대값', rows.length ? `${formatNumber(Math.max(...rows.map((row) => Math.abs(row.value))), 5)} ${unit}` : '-'),
+      metric('현재값', selected ? valueLabel(selected.value) : '-'),
+      metric('최대 절댓값', valueLabel(Math.abs(peak.value))),
+      metric('피크 스텝', String(peak.step)),
+      metric('피크 시각', Number(peak.time.toPrecision(8))+' s'),
+      metric('최댓값', valueLabel(extrema.maximum.value)),
+      metric('최솟값', valueLabel(extrema.minimum.value)),
     ],
-    notes: ['선형 THA는 모드중첩 Newmark 예비 결과이며 전체 구조 응답의 독립 실증 완료 전에는 설계 전달이 차단됩니다.'],
+    notes: [recordOnly
+      ? 'DYNAMIC_NO_PARTICIPATING_MODE · 선택한 모드가 해당 방향에 참여하지 않아 입력 지반가속도만 표시합니다. 모드 수를 늘려 다시 실행하세요.'
+      : method + ' Newmark · ' + (component === 'absoluteAcceleration'
+        ? '절대가속도는 관측 절점의 상대가속도에 같은 방향의 지반가속도를 더한 값입니다.'
+        : component === 'groundAcceleration' ? '단위와 배율을 반영한 지반가속도입니다.' : '관측 절점의 지반 기준 상대응답입니다.')
+        + ' 전체 기록에서 절댓값이 가장 큰 첫 시점을 표시하며 설계 전달은 차단됩니다.',
+      ...(payload.warnings?.includes('DYNAMIC_UNRETAINED_MODES_UNDAMPED')
+        ? ['DYNAMIC_UNRETAINED_MODES_UNDAMPED · 직접적분 모드감쇠에서 선택하지 않은 모드에는 감쇠가 적용되지 않았습니다.'] : [])],
     sizeProfile: 'wide',
   };
-  view.charts.push(chart('ssElasticThaChart', thaComponentLabel(component), buildMultiSeriesLineChart([{
+  const graph=buildMultiSeriesLineChart([{
     label: thaComponentLabel(component),
     points: rows.map((row) => ({ x: row.time, y: row.value })),
   }], {
-    id: 'ssElasticThaSvg', title: thaComponentLabel(component), xLabel: 't(s)', yLabel: unit, signedY: true,
-  })));
-  view.tables.push(table('ssElasticThaTable', '시간응답', ['Step', 't(s)', thaComponentLabel(component)], rows.slice(0, 80).map((row) => [
-    row.step, formatNumber(row.time, 4), formatNumber(row.value, 6),
+    id: 'ssElasticThaSvg', title: thaComponentLabel(component), xLabel: '시간 (s)', yLabel: unit,
+    signedY: true, selectedIndex:selectedStep, height:198,
+  });
+  view.charts.push(chart('ssElasticThaChart',label,graph,graph.plottedPointCount<graph.pointCount
+    ? '그래프는 구간별 최솟값·최댓값과 선택 시점을 연결합니다. 극값 표는 전체 '+graph.pointCount+'점에서 계산했습니다.' : ''));
+  const start = Math.max(0, Math.min(rows.length - 80, selectedStep - 40));
+  view.tables.push(table('ssElasticThaTable', rows.length > 80 ? '시간응답 · 선택 시각 주변 80점' : '시간응답',
+    ['Step', 't(s)', thaComponentLabel(component) + ' (' + unit + ')'], rows.slice(start, start + 80).map((row) => [
+    row.step, formatNumber(row.time, 6), String(Number(row.value.toPrecision(8))),
   ])));
+  view.tables.push(table('ssElasticThaExtrema', '전체 '+rows.length+'점의 극값과 발생 시점',
+    ['구분','Step','t(s)','부호 포함 ('+unit+')'], [
+      ['최댓값',extrema.maximum],['최솟값',extrema.minimum],['절댓값 최대',peak],
+    ].map(([name,row]) => [name,row.step,Number(row.time.toPrecision(10)),Number(row.value.toPrecision(10))])));
   return view;
 }
 
@@ -698,32 +775,6 @@ function bucklingDisplacementMap(model, mode) {
   ]]));
 }
 
-function combinedThaRows(payload, component) {
-  if (component === 'displacement') return (payload.rows || []).map((row, index) => ({
-    step: row.step ?? index, time: finite(row.time ?? index * payload.time?.dt), value: representativeDynamicValue(row.displacement),
-  }));
-  if (payload.integration === 'direct') return (payload.rows || []).map((row, index) => ({
-    step: row.step ?? index,
-    time: finite(row.time ?? index * payload.time?.dt),
-    value: representativeDynamicValue(component === 'groundAcceleration' ? row.groundAcceleration : row[component]),
-  }));
-  const modal = payload.modal || [];
-  const count = Math.max(payload.rows?.length || 0, ...modal.map((item) => item.trace?.rows?.length || 0));
-  return Array.from({ length: count }, (_item, index) => {
-    if (component === 'groundAcceleration') {
-      const row = modal[0]?.trace?.rows?.[index] || {};
-      return { step: index, time: finite(row.time ?? index * payload.time?.dt), value: finite(row.groundAcceleration) };
-    }
-    const value = modal.reduce((sum, item) => sum + finite(item.gamma, 1) * finite(item.trace?.rows?.[index]?.[component]), 0);
-    return { step: index, time: finite(payload.rows?.[index]?.time ?? index * payload.time?.dt), value };
-  });
-}
-
-function representativeDynamicValue(value) {
-  if (!Array.isArray(value)) return finite(value);
-  return value.reduce((selected, item) => Math.abs(finite(item)) > Math.abs(selected) ? finite(item) : selected, 0);
-}
-
 function reactionRows(reactions) {
   return Object.entries(reactions || {}).map(([nodeId, row]) => ({
     nodeId,
@@ -832,6 +883,7 @@ function thaComponentLabel(component) {
     displacement: '변위 시간이력',
     velocity: '속도 시간이력',
     acceleration: '상대가속도 시간이력',
+    absoluteAcceleration: '절대가속도 시간이력',
     groundAcceleration: '입력 지반가속도',
   }[component] || component;
 }

@@ -8,6 +8,7 @@ import {
 } from '../core/analysisRunRecord.js';
 import { resolveMaterialRecord, resolveSectionRecord } from '../materials/registry.js';
 import { modelHash } from '../core/modelHash.js';
+import { requiresElasticReanalysis } from '../core/elasticDemandSources.js';
 import { createResultSelectionStore } from './resultSelectionStore.js';
 
 export const PHASE7_ANALYSIS_RECORDS_VERSION = 'p7-m11-analysis-record-integration-v1';
@@ -194,12 +195,15 @@ export function phase7DesignTransferDecision(target = globalThis, input = {}) {
   const currentModelHash = currentModel == null ? null : phase7ModelHash(currentModel);
   const recordEligible = analysisRunCanTransferToDesign(record);
   const currentModelMatches = currentModelHash == null || currentModelHash === record.modelHash;
-  const allowed = recordEligible && currentModelMatches;
+  const payload = record.result?.payload || record.result;
+  const staleReactions = recordEligible && currentModelMatches
+    && requiresElasticReanalysis(currentModel || payload?.model, payload);
+  const allowed = recordEligible && currentModelMatches && !staleReactions;
   const code = allowed
     ? null
     : recordEligible && !currentModelMatches
       ? 'ANALYSIS_RESULT_MODEL_CHANGED'
-      : 'ANALYSIS_RESULT_NOT_VERIFIED';
+      : staleReactions ? 'ELASTIC_REANALYSIS_REQUIRED' : 'ANALYSIS_RESULT_NOT_VERIFIED';
   return {
     ok: allowed,
     allowed,
@@ -214,7 +218,9 @@ export function phase7DesignTransferDecision(target = globalThis, input = {}) {
       ? null
       : code === 'ANALYSIS_RESULT_MODEL_CHANGED'
         ? 'Design transfer requires the current model to match the immutable analysis run record.'
-        : `Design transfer requires a successful verified result; received ${record.runStatus}/${record.qualification}.`,
+        : staleReactions
+          ? 'Reanalyze the model to recover support reactions separately from constraint actions.'
+          : `Design transfer requires a successful verified result; received ${record.runStatus}/${record.qualification}.`,
   };
 }
 

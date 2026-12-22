@@ -9,10 +9,14 @@ const OUT = resolve('output', 'release', `s-structures-${PRODUCT_VERSION}`);
 const PUBLIC = join(OUT, 'public');
 const ZIP = `${OUT}.zip`;
 const REPRODUCIBLE_TIMESTAMP = '2000-01-01T00:00:00.000Z';
-const PUBLIC_ASSETS = ['index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'src', 'assets/fonts/phase24'];
+// The Node exporter resolves these beside src/. Installed browsers can only
+// load the copies below public/. Both also need the embedded font licence.
+const DANB_REPORT_ASSETS = ['regular.woff2', 'bold.woff2', 'extra-bold.woff2', 'OFL.txt']
+  .map(name => 'assets/fonts/danb/' + name);
+const PUBLIC_ASSETS = ['index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'src', 'assets/fonts/phase24', 'assets/fonts/danb'];
 const RUNTIME_ASSETS = [
   'package.json', 'README.md', 'LICENSE.txt', 'CHANGELOG.md', 'config.sample.json',
-  'src', 'server', 'desktop', 'docs/user-manual', 'assets/fonts/phase24',
+  'src', 'server', 'desktop', 'docs/user-manual', 'assets/fonts/phase24', 'assets/fonts/danb',
 ];
 const OPERATION_TOOLS = ['tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs'];
 const FORBIDDEN_PATTERNS = [
@@ -51,6 +55,9 @@ for (const path of await listFiles(PUBLIC)) {
   if (!isPublicFile(path)) await rm(join(PUBLIC, path), { force: true });
 }
 const publicFiles = await listFiles(PUBLIC);
+for (const path of DANB_REPORT_ASSETS) {
+  if (!publicFiles.includes(path)) throw new Error(`Missing report asset: public/${path}`);
+}
 const publicManifest = {
   version: 'p12-web-asset-manifest-v1',
   productVersion: PRODUCT_VERSION,
@@ -122,6 +129,7 @@ function hashFile(path) {
 }
 
 function isPublicFile(path) {
+  if (DANB_REPORT_ASSETS.includes(path)) return true;
   if (['assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json', 'src/agentHarness/check.mjs', 'src/agentHarness/install.mjs'].includes(path)) return true;
   if (!path.includes('/')) return /^(index|app|m3|help|manual|guide)\.html$/i.test(path);
   return path.startsWith('src/') && ['.js', '.css', '.wasm'].includes(extname(path).toLowerCase());

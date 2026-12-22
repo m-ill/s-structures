@@ -41,6 +41,8 @@ try {
   window.location.hash = buildHash('modeler', { projectId });
   shell.start();
   await waitFor(() => !shell.getRoutingState().rerouteScheduled);
+  mountPoint.querySelector('[data-role="modeler-frame"]').dispatchEvent({ type: 'load' });
+  await waitFor(() => !mountPoint.querySelector('[data-role="modeler-save"]').disabled);
   const save = await shell.getCurrentView().saveProjectRevision();
   assert.equal(save.rev, 1);
 

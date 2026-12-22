@@ -130,8 +130,12 @@ function createFakeTarget() {
   menu.id = 'menuDrop';
   document.body.appendChild(menu);
   for (const action of ELASTIC_RIBBON_GROUPS.flatMap((group) => group.actions || [])) {
-    const button = document.createElement('button');
+    const button = document.createElement(action.id === 'mOpenSeesReport' ? 'a' : 'button');
     button.id = action.id;
+    if (action.id === 'mOpenSeesReport') {
+      button.setAttribute('href', './reports/opensees/index.html');
+      button.setAttribute('target', '_blank');
+    }
     actionClicks[action.id] = 0;
     button.addEventListener('click', () => {
       actionClicks[action.id] += 1;
@@ -153,7 +157,12 @@ class FakeDocument {
   }
 
   createElement(tagName) {
-    return new FakeElement(tagName, this);
+    const node = new FakeElement(tagName, this);
+    if (tagName === 'dialog') {
+      node.showModal = () => { node.open = true; node.shows = (node.shows || 0) + 1; };
+      node.close = () => { node.open = false; };
+    }
+    return node;
   }
 
   getElementById(id) {
@@ -260,7 +269,9 @@ class FakeElement {
   }
 
   click() {
-    for (const handler of this.eventHandlers.click || []) handler.call(this, { target: this });
+    const event = { target: this, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    for (const handler of this.eventHandlers.click || []) handler.call(this, event);
+    this.defaultPrevented = event.defaultPrevented;
   }
 
   querySelector(selector) {
@@ -296,6 +307,7 @@ function toDatasetKey(name) {
 }
 
 const { target, document, legacyClicks, actionClicks, pushoverCalls, storage } = createFakeTarget();
+target.location = new URL('https://example.github.io/a-fork/');
 const api = installIndexNativeRibbon(target);
 
 assert.equal(api.version, 'm22-native-index-ribbon');
@@ -315,9 +327,49 @@ assert.equal(document.querySelector('[data-ss-palette-toggle]').classList.contai
 assert.equal(document.querySelector('[data-ss-palette-toggle]').getAttribute('aria-pressed'), 'true');
 assert.equal(document.querySelector('[data-ss-ribbon-items="elastic-combo"]').querySelector('#comboSel') != null, true);
 assert.equal(document.querySelector('[data-ss-ribbon-items="elastic-results"]').querySelectorAll('[data-res]').length, 4);
-assert.equal(document.querySelectorAll('[data-ss-action-proxy]').length, 4);
+assert.equal(document.querySelectorAll('[data-ss-action-proxy]').length, 5);
+const reportButton = document.querySelector('[data-ss-action-proxy="mElasticReport"]');
+assert.ok(reportButton && !reportButton.disabled);
+reportButton.click();
+assert.equal(actionClicks.mElasticReport, 1);
 document.querySelector('[data-ss-action-proxy="mOpenSeesReport"]').click();
 assert.equal(actionClicks.mOpenSeesReport, 1);
+assert.equal(document.getElementById('mOpenSeesReport').getAttribute('href'), './reports/opensees/index.html');
+assert.equal(document.getElementById('mOpenSeesReport').defaultPrevented, false);
+assert.equal(document.getElementById('ssOpenSeesReview'), null);
+for (const href of ['http://127.0.0.1:43817/', 'http://localhost/', 'http://[::1]/index.html', 'file:///index.html']) {
+  const local = createFakeTarget();
+  local.target.location = new URL(href);
+  local.target.open = local.target.fetch = () => assert.fail('Opening the review summary must stay offline');
+  const ribbon = installIndexNativeRibbon(local.target);
+  assert.equal(installIndexNativeRibbon(local.target), ribbon);
+  const doc = local.document;
+  const link = doc.getElementById('mOpenSeesReport');
+  const proxy = doc.querySelector('[data-ss-action-proxy="mOpenSeesReport"]');
+  assert.match(link.textContent, /공개 사이트/);
+  assert.match(proxy.getAttribute('aria-label'), /공개/);
+  assert.equal(doc.getElementById('ssOpenSeesReview'), null);
+  proxy.click();
+  assert.equal(local.actionClicks.mOpenSeesReport, 1);
+  assert.equal(link.defaultPrevented, true);
+  const notice = doc.getElementById('ssOpenSeesReview');
+  assert.ok(notice.open);
+  assert.equal(notice.shows, 1);
+  assert.match(notice.querySelectorAll('p').map(n => n.textContent).join(' '), /af1eadc.*설계 승인.*인터넷/);
+  const external = notice.querySelector('a');
+  assert.equal(external.getAttribute('href'), 'https://m-ill.github.io/s-structures/reports/opensees/index.html');
+  assert.equal(external.getAttribute('target'), '_blank');
+  assert.equal(external.getAttribute('rel'), 'noopener noreferrer');
+  notice.querySelector('button').click();
+  assert.equal(notice.open, false);
+  doc.getElementById('menuDrop').classList.add('show');
+  link.click();
+  assert.equal(doc.getElementById('menuDrop').classList.contains('show'), false);
+  assert.equal(link.defaultPrevented, true);
+  assert.equal(local.actionClicks.mOpenSeesReport, 2);
+  assert.equal(doc.querySelectorAll('#ssOpenSeesReview').length, 1);
+  assert.equal(notice.shows, 2);
+}
 assert.equal(document.querySelector('#ssRunPushover') != null, true);
 assert.equal(document.querySelector('#ssPushoverCurve') != null, true);
 assert.equal(document.querySelectorAll('[data-ss-mode-proxy]').length, MEMO_RIBBON_MODES.length);

@@ -134,21 +134,21 @@ export const FEATURE_CATEGORIES = [
         manualPage: '02-modeling-and-elastic-analysis.md',
       }),
       feature('member-behavior', '부재 거동 타입', '프레임 외에 트러스/인장전담/압축전담 부재를 지원 — X-brace, 케이블 모델링.', {
-        description: '부재 type을 frame/truss/tensionOnly/compressionOnly 중에서 지정한다. 트러스는 양단 모멘트를 전달하지 않고, 인장전담(tensionOnly)은 압축을 받으면 조합별 반복해석에서 자동 비활성화된다 — X-brace 한 쌍 중 인장 쪽만 유효한 실무 모델이 그대로 재현된다.',
+        description: '부재 type을 frame/truss/tensionOnly/compressionOnly 중에서 지정한다. 인장·압축 전담 부재는 축력 부호에 따라 비활성화되며 변위가 바뀌면 다시 활성화될 수 있다. 1차해석은 조합별로, Direct P-Delta는 각 하중 단계에서도 활성 상태를 갱신한다.',
         howTo: [
           '부재를 선택하고 속성에서 거동 타입을 지정하거나, updateMember({ id, type: "tensionOnly" }) 액션을 사용한다',
           'X-brace는 대각 2개를 모두 그리고 둘 다 tensionOnly로 지정한다',
           '해석 후 조합별로 어떤 부재가 비활성화됐는지 탄성 확장 trace에서 확인한다',
         ],
-        limits: ['인장/압축전담 반복은 최대 반복 수 내 수렴 필요 — 실패 시 해석 audit에 경고', '조합마다 활성 상태가 달라 envelope 해석 시 주의'],
+        limits: ['인장·압축 전담 부재에는 절점하중을 적용한다. 등단면·무편심 부재의 자중은 양단 절점에 분배한다.', '미수렴, 기구 형성, 전담 부재의 부재하중은 계산을 차단한다. 최종 활성 상태는 조합별로 확인한다.'],
         manualPage: '02-modeling-and-elastic-analysis.md',
       }),
       feature('supports', '지지 조건', '고정/힌지/롤러/사용자 정의 DOF에 더해 6-자유도 스프링 지지와 지점 침하를 지원.', {
-        description: '팔레트의 고정/힌지/롤러 도구로 절점을 클릭하면 지지가 배정된다. 자유도별 임의 구속(custom)과 6-자유도 스프링(kx…krz), 하중 케이스에 속한 지점 침하(강제 변위)는 절점 속성 또는 setSupport 액션으로 지정한다. 스프링 반력은 반력 결과와 평형 audit에 포함된다.',
+        description: '고정·힌지·롤러·사용자 구속 및 6자유도 스프링을 배정한다. settlement는 구속점이나 스프링 기초를 이동시키고 prescribedDisplacement는 해당 자유도에 지정변위를 부과한다. 지점 이동은 조합마다 공통으로 적용된다.',
         howTo: [
           '[모델링] 모드 → 팔레트에서 고정(fixed)/힌지(pin)/롤러(roller) 도구 선택 → 절점 클릭',
           '지반 스프링: setSupport로 support:"spring"과 spring:{kx,ky,kz,...} 계수를 지정한다',
-          '부동침하 검토: 절점에 settlement(케이스 소속 강제 변위)를 지정하고 해당 케이스를 조합에 포함한다',
+          '부동침하 검토 시 구속된 자유도 또는 강성이 양수인 스프링 기초에 settlement를 입력한다',
         ],
         limits: ['스프링/침하 입력은 속성·에이전트 경로 중심 (팔레트 버튼은 고정/힌지/롤러 3종)'],
         relatedActions: ['setSupport', 'setSpringSupport', 'setSettlement', 'nativeSetSupport', 'nativeSetSpringSupport', 'nativeSetSettlement'],
@@ -183,8 +183,8 @@ export const FEATURE_CATEGORIES = [
           '적용 결과는 부재 해제 요약(getMemberReleaseSummary)과 해제 benchmark로 교차 확인한다',
         ],
         limits: [
-          '유한 회전스프링 Direct P-Delta는 raw prismatic KG 근사이며 PARTIAL_FIXITY_PRISMATIC_KG_APPROXIMATION을 표시한다',
-          '명시적 zero spring Direct P-Delta, global buckling, nonlinear/corotational 해석은 canonical reason code로 차단된다',
+          'Direct P-Delta는 힌지와 회전스프링의 강성 0 및 유한값을 탄성·기하강성과 하중을 결합해 축약한다. 불안정한 회전 모드는 차단한다.',
+          '부분고정의 별도 전역 좌굴 및 비선형 공회전 해석은 지원하지 않는다.',
           '벡터 오프셋과 비도심 삽입점의 nonlinear/corotational 해석은 NONLINEAR_3D_OFFSET_UNSUPPORTED로 차단된다',
           'rigidFactor<1과 패널존·명시 spring의 동일 축 중복은 지원하지 않는다',
         ],
@@ -235,6 +235,30 @@ export const FEATURE_CATEGORIES = [
         ],
         relatedActions: ['selectEntity', 'clearSelection', 'nativeSelectTool', 'nativeSelectMember', 'nativeDeleteElement', 'nativeClearPage', 'setNativeMode', 'clickNativeControl'],
         manualPage: '01-getting-started.md',
+      }),
+      feature('linked-selection', '3D 선택과 결과 연결', '현재 화면에서 선택한 개체와 표시 중인 해석 결과를 확인한다.', {
+        description: '모델링 화면의 SStructuresAgent는 선택한 개체 목록과 세션·모델 식별자를 제공한다. 선택 정보와 화면에 표시된 해석 결과를 함께 읽으면 서로 다른 프로젝트나 하중조합을 혼동하는 일을 줄일 수 있다.',
+        howTo: [
+          'getSelection으로 sessionId, modelId, inputHash와 items를 읽고 대상의 종류와 ID를 확인한다.',
+          '여러 개체를 선택할 때는 selectByIds에 현재 식별자와 items를 전달한다. 선택을 해제할 때는 빈 목록을 보낸다.',
+          'getDisplayedResult에서 현재 실행과 조합을 확인한다. 결과가 없거나 입력이 바뀌었다면 먼저 해석 상태를 확인한다.',
+        ],
+        limits: ['브라우저에서 등록된 WebMCP의 select_entities는 기존 절점 또는 부재 하나만 선택한다. 페이지 API의 다중 선택과 구분한다.'],
+        relatedActions: ['getSelection', 'selectByIds', 'getDisplayedResult'],
+        relatedReadApis: ['getSelection', 'getDisplayedResult'],
+        manualPage: 'VIEWER_INTEGRATION.md',
+      }),
+      feature('geometry-patch', '형상 변경안과 실행 취소', '절점·부재·층 변경이 모델에 미치는 영향을 적용 전에 확인한다.', {
+        description: '모델링 화면의 SStructuresAgent에서 현재 입력을 기준으로 형상 변경안을 만든다. 변경될 대상과 연결 상태를 검토한 뒤 원본에 적용하거나 초안을 폐기한다. 적용 또는 실행 취소 후에는 해석 결과를 다시 확인한다.',
+        howTo: [
+          '현재 프로젝트 식별자와 입력 해시, 모델과 같은 단위, 고유한 requestId 및 changes를 지정해 previewGeometryPatch를 호출한다.',
+          '대상과 영향 범위, 경고를 검토한다. 폐기할 때는 discardGeometryPatch에 초안 id를 전달한다.',
+          '편집 권한과 변경 의사를 확인하고 검토한 초안 전체를 applyGeometryPatch에 전달한다. 마지막 변경의 실행 취소에는 undoGeometryPatch와 expectedRequestId를 사용한다.',
+        ],
+        status: 'preliminary',
+        limits: ['현재 세션의 유효한 초안만 적용할 수 있다. 잠긴 모델, 이전 프로젝트의 초안, 뒤이은 편집으로 유효성을 잃은 취소 요청은 차단된다.', '이 형상 편집 메서드는 WebMCP 도구로 등록되지 않는다.'],
+        relatedActions: ['previewGeometryPatch', 'applyGeometryPatch', 'discardGeometryPatch', 'undoGeometryPatch'],
+        manualPage: 'VIEWER_INTEGRATION.md',
       }),
       feature('node-mass', '절점 질량', '동적 해석용 절점 질량 직접 입력 (질량 소스 자동 생성과 병용).', {
         description: '모달/응답스펙트럼/시간이력 해석은 절점 질량을 사용한다. 층 질량 자동 생성(generateFloorMass)이 기본 경로이고, 특정 위치의 장비 하중 등은 setNodeMass로 직접 입력해 보탠다.',
@@ -517,7 +541,7 @@ export const FEATURE_CATEGORIES = [
           '수직부재를 선택하고 [부재] 탭에서 chord drift, 축력, N/Pcr을 진단한다',
           '[수렴] 탭에서 조합별 load step과 접선강성 수렴 상태를 확인한다',
         ],
-        limits: ['Direct P-Delta의 지원 요소·릴리스 범위를 벗어나면 설계 전달을 차단한다. legacy 등가하중 반복 결과는 비교용이며 설계값으로 전달하지 않는다.'],
+        limits: ['Direct는 실제 쉘 유한요소를 포함한 조합을 차단한다. 탄성 링크에는 선형강성만 적용한다.', '인장·압축 전담 부재의 상태가 바뀔 수 있어 하중비례 임계계수는 제공하지 않는다.', 'legacy 등가하중 반복 결과는 비교용이며 설계값으로 전달하지 않는다.'],
         relatedActions: ['setNativePDeltaEnabled', 'setNativePDeltaStep', 'setPDeltaStep'],
         manualPage: '02-modeling-and-elastic-analysis.md',
       }),
@@ -689,6 +713,32 @@ export const FEATURE_CATEGORIES = [
         relatedReadApis: ['getResultView'],
         manualPage: '02-modeling-and-elastic-analysis.md',
       }),
+      feature('elastic-review', '탄성해석 결과와 계산서', '단일 조합의 부호 있는 수치와 계산서, 동적 응답을 확인한다.', {
+        description: '일반구조설계의 탄성해석 계산서에서 해석 기록, 조합과 해석법을 고른다. 페이지 API의 getElasticContext는 현재 입력과 일치하는 결과 목록을 제공한다. 이미 저장한 수치를 읽는 작업과 별도 동적 응답 계산을 구분한다.',
+        howTo: [
+          '도구 찾기에서 반력 또는 시간이력을 검색한다. 계산서에서 단위, 좌표축, 평형과 경고를 먼저 확인한다.',
+          'getElasticContext에서 사용할 수 있는 sourceId를 찾는다. getElasticResult에 해당 값과 channel을 지정한다. 부재 위치별 수치에는 memberId도 전달한다.',
+          'getElasticReportPage는 1부터 시작하는 계산서 한 쪽을 반환한다. 파일 저장과 인쇄는 화면에서 별도로 선택한다.',
+          'WebMCP가 지원되면 get_elastic_context, read_elastic_result, get_elastic_report_page로 조회한다. 한 번에 수치 최대 25행을 읽을 수 있다.',
+        ],
+        status: 'preliminary',
+        limits: ['입력이 바뀌면 결과 식별자를 새로 조회한다. 반력 복원이 불완전한 과거 결과는 다시 해석한다.', 'WebMCP의 compute_elastic_response는 별도 실행 도구다. 현재 세션과 모델, 입력 해시, 사례 또는 계산 조건을 확인한 뒤 사용한다.', '응답스펙트럼 조합값과 시간이력의 성분별 최대를 동시 단면력으로 합산하지 않는다. 계산서 조회는 설계 승인을 부여하지 않는다.'],
+        relatedActions: ['getElasticContext', 'getElasticResult', 'getElasticReportPage'],
+        relatedReadApis: ['getElasticContext', 'getElasticResult', 'getElasticReportPage'],
+        manualPage: '02a-elastic-review.md',
+      }),
+      feature('native-view-layers', '모델만 보기와 임시 표시', '검토 구간을 강조하고 선택한 부재에 화면을 맞춘다.', {
+        description: '주 모델링 화면의 메뉴에서 모델만 보기를 선택하거나, 화면의 SStructuresAgent로 임시 표시를 추가한다. 표시와 카메라는 해당 화면에 속하며 원본 구조 형상과 해석 입력을 변경하지 않는다.',
+        howTo: [
+          'getLayerState로 현재 레이어와 카메라를 읽고, showLayer에 owner, id와 표시할 개체를 지정한다.',
+          'fitToSelection으로 선택 구간을 확대하고 fitToModel로 전체 모델에 맞춘다. setModelOnlyMode의 enabled로 도구 표시를 전환한다.',
+          '검토를 마치면 같은 owner와 id를 사용해 clearLayer로 표시를 제거한다.',
+        ],
+        limits: ['전용 3D 화면이 없는 호스트에서는 사용할 수 없다. 결과나 입력이 바뀌면 해당 결과에 의존하는 표시는 무효가 된다.'],
+        relatedActions: ['getLayerState', 'showLayer', 'clearLayer', 'fitToModel', 'fitToSelection', 'setModelOnlyMode'],
+        relatedReadApis: ['getLayerState'],
+        manualPage: 'VIEWER_INTEGRATION.md',
+      }),
       feature('result-overlays', '3D 결과 overlay', '변형도/부재력 다이어그램을 모델 위에 겹쳐 표시, P-Delta 단계 뷰 포함.', {
         description: '해석 결과를 3D 모델 위에 겹쳐 그리는 표시 계층이다. 표시 모드(변형/다이어그램)와 옵션을 전환하고, P-Delta를 켰다면 내부 반복 단계 재생 또는 load-step 결과 표시와 연동할 수 있다.',
         howTo: [
@@ -742,7 +792,11 @@ export const FEATURE_CATEGORIES = [
           '해석 후 결과 패널에서 부재를 클릭해 station 다이어그램을 본다',
           '표 형태는 getResultPostprocessing의 memberStationForces로 읽는다',
           'station 개수는 해석 설정(memberStations)으로 조절한다',
+          '단일 조합의 동시 단면력은 모델링 화면의 getMemberForces에 comboId와 memberId를 지정해 조회한다. 부재의 국부축과 불연속점의 좌우를 확인한다.',
         ],
+        limits: ['포락 결과에는 서로 다른 조합의 최대가 섞일 수 있어 동시 단면력 조회에서 제외한다. 이 조회표는 참고용이다.'],
+        relatedActions: ['getMemberForces'],
+        relatedReadApis: ['getMemberForces'],
         manualPage: '03-loads-design-and-reports.md',
       }),
       feature('foundation-reactions', '기초 반력 envelope', '지점별 max/min 반력과 인발(uplift) 플래그 — 기초 설계 입력.', {
@@ -1037,26 +1091,27 @@ export const FEATURE_CATEGORIES = [
   {
     id: 'agent',
     name: 'AI 에이전트',
-    summary: 'AI가 화면·모델·결과를 읽고 조작하는 공식 계약 — 78개 실행 액션, 75개 읽기 API.',
+    summary: '현재 화면과 연결 방식에서 지원하는 모델 조회·편집·해석 기능을 확인한다.',
     features: [
       feature('agent-api', '에이전트 API', '모델 스냅샷/화면 상태/진단을 읽고 setModel 등으로 조작하는 버전 계약.', {
-        description: 'AI(또는 외부 자동화)가 프로그램을 조작하는 공식 표면이다. getSnapshot/getModel/getScreenState로 현재 상태를 읽고, setModel과 78개 실행 액션으로 조작하며, getCapabilities가 사용 가능한 전체 목록과 모듈 버전을 알려준다. 계약은 버전으로 관리되어 UI가 바뀌어도 자동화가 깨지지 않게 유지된다.',
+        description: '주 모델링 화면의 SStructuresAgent는 현재 상태와 모델을 읽고 허용된 작업을 실행한다. getCapabilities가 이 페이지의 실행 항목, 조회 메서드와 모듈 버전을 제공한다. WebMCP가 지원되는 환경에서는 브라우저가 등록한 도구 목록을 따로 확인한다.',
         howTo: [
           'getCapabilities()로 사용 가능한 액션/읽기 API 목록을 확인한다',
           '상태 판독은 getSnapshot/getScreenState, 모델 교체는 setModel을 사용한다',
           '문제 진단은 getRuntimeDiagnostics로 런타임 상태를 읽는다',
+          'WebMCP의 list_sstructures_tools와 describe_sstructures_tool로 이름, 입력 조건과 조회·실행 구분을 확인한 뒤 지정된 도구를 사용한다.',
           '전체 규약과 예시는 AI_AGENT_GUIDE.md와 agent-contract.json을 참조한다',
         ],
         relatedActions: ['setModel'],
         relatedReadApis: ['getSnapshot', 'getModel', 'getScreenState', 'getRuntimeDiagnostics', 'getCapabilities'],
         manualPage: 'AI_AGENT_GUIDE.md',
       }),
-      feature('agent-command-bridge', '커맨드 브리지', 'DOM 이벤트/postMessage/URL 해시 3경로로 외부에서 액션 실행 — iframe 모델러 호스트도 이 경로 사용.', {
-        description: '외부 컨텍스트(부모 창, 확장, 스크립트)에서 액션을 실행하는 3가지 채널: DOM CustomEvent, window.postMessage, URL 해시 명령. 앱 셸의 iframe 모델러 호스트도 이 브리지로 저장 명령을 전달하므로, 자동화와 실제 UI가 같은 경로를 공유한다.',
+      feature('agent-command-bridge', '커맨드 브리지', '같은 문서의 이벤트 또는 같은 출처의 메시지로 허용된 작업을 요청한다.', {
+        description: '페이지의 SStructuresAgentCommandBridge가 지원하는 메서드와 실행 항목을 확인하고 요청한다. URL 해시로는 getCapabilities 조회만 허용된다. 다른 출처의 창이나 임의의 팝업에서 보낸 메시지는 처리하지 않는다.',
         howTo: [
           '같은 문서에서는 sstructures:agent-command CustomEvent를 dispatch한다',
-          'iframe/팝업 간에는 window.postMessage로 같은 페이로드를 보낸다',
-          '링크 진입 시 1회 실행은 URL 해시 #sstructures-command=…를 사용한다',
+          '같은 HTTP 또는 HTTPS 출처의 현재 창과 부모 창에서만 window.postMessage 요청을 전달한다.',
+          'URL 해시에 작업을 넣어 모델을 수정하거나 해석을 시작할 수 없다.',
         ],
         relatedReadApis: ['DOM event: sstructures:agent-command', 'window.postMessage: sstructures:agent-command', 'URL hash: #sstructures-command='],
         manualPage: 'AI_AGENT_GUIDE.md',

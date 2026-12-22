@@ -112,7 +112,10 @@ function normalizeStiffness(value) {
   if (!Array.isArray(value) || value.length !== 6) throw codedError('ELASTIC_LINK_STIFFNESS_INVALID', 'Elastic link stiffness must contain six components.');
   return value.map((item, index) => {
     const number = Number(item);
-    if (!Number.isFinite(number) || number < 0) throw codedError('ELASTIC_LINK_STIFFNESS_INVALID', `Elastic link stiffness[${index}] must be finite and nonnegative.`);
+    if ((typeof item !== 'number' && !(typeof item === 'string' && item.trim()))
+      || !Number.isFinite(number) || number < 0) {
+      throw codedError('ELASTIC_LINK_STIFFNESS_INVALID', `Elastic link stiffness[${index}] must be finite and nonnegative.`);
+    }
     return number;
   });
 }

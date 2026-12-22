@@ -26,6 +26,7 @@ const namedByScript = new Set(files.filter((name) => scriptText.includes(`tests/
 
 // Phase runners discover by filename pattern.
 const patternRunners = [
+  { runner: 'run-elastic-tests', test: n => packageJson.scripts.test.includes('tools/elastic/run-tests.mjs') && /^elastic-.+\.mjs$/.test(n) },
   { runner: 'run-phase7-tests', test: (n) => /^p7-/.test(n) },
   { runner: 'run-phase8-tests', test: (n) => /^p8-/.test(n) },
   { runner: 'run-phase9-tests', test: (n) => /^p9-/.test(n) },

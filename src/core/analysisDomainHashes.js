@@ -8,6 +8,8 @@ export function buildAnalysisDomainHashes(model = {}, analysisCase = null) {
     topologyHash: hash({
       nodes: rows(model.nodes, ['id', 'x', 'y', 'z']),
       members: rows(model.members, ['id', 'type', 'n1', 'n2']),
+      ...(Array.isArray(model.members) && model.members.some(member => member?.behavior)
+        ? { memberBehaviors: rows(model.members, ['id', 'behavior']) } : {}),
       links: rows(model.links, ['id', 'n1', 'n2']),
       shells: sortedRecords(model.shells || []),
       slabs: sortedRecords(model.slabs || []),
@@ -21,6 +23,8 @@ export function buildAnalysisDomainHashes(model = {}, analysisCase = null) {
       ]),
       foundationProperties: sortedRecords(model.foundationProperties || []),
       linkAssignments: rows(model.links, ['id', 'propertyId', 'linkPropertyId', 'propId', 'stiffness']),
+      ...(Array.isArray(model.links) && model.links.some(link => link?.property) ? { inlineLinkProperties: rows(model.links, ['id', 'property']) } : {}),
+      ...(model.links?.length && model.linkProperties?.length ? { elasticLinkProperties: sortedRecords(model.linkProperties) } : {}),
       shearDeformation: resolveGlobalShearDeformation(model),
     }),
     constraintHash: hash({

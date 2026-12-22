@@ -17,4 +17,12 @@ export const workspaceUxStyles=`
 .ss-ux-ribbon-more{font:12px system-ui;position:relative}.ss-ux-ribbon-more>summary{padding:8px 12px;border:1px solid #bad0e0;border-radius:6px;color:#00467f;cursor:pointer;white-space:nowrap}.ss-ux-ribbon-more[open]>.ss-ux-more-body{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#f6f9fc}.ss-ux-ribbon-more:not([open])>.ss-ux-more-body{display:none}
 @media(max-width:1100px){.ss-work-hint{display:none}.ss-work-header{padding:6px 10px}.ss-work-header h2{font-size:15px!important}.ss-work-body{padding:12px}#ssNativeRibbon{font-size:12px}.ss-ux-shortcuts{gap:4px}}
 @media(pointer:coarse){.ss-work-window button,.ss-ux-shortcuts button,.ss-work-window input,.ss-work-window select{min-height:44px}}
+@media screen and (max-height:530px) {
+ .ss-work-window {inset:8px!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important}
+ .ss-work-window :is(.ss-work-header,.ss-work-footer,.ss-ux-nav){padding:3px 8px!important;gap:4px;flex-wrap:nowrap;overflow-x:auto}
+ .ss-work-window :is(.ss-work-header,.ss-work-footer,.ss-ux-nav) button{white-space:nowrap;min-height:32px!important;margin:0!important;padding:4px 8px!important}
+ .ss-work-window .ss-work-body{padding:8px 10px}
+ .ss-work-window .ss-work-header .ss-work-hint,.ss-work-window .ss-floating-resize{display:none}
+ .ss-work-window#ssDesignReview .ss-work-footer{display:none}
+}
 `;

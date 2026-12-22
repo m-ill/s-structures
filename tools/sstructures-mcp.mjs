@@ -1,3 +1,4 @@
+import { runElasticQuery, runElasticResponse, resultSchema, responseSchema } from './elastic/headless.mjs';
 import { publishProposal } from './publishProposal.mjs';
 import { once } from 'node:events';
 import { compareModelBranches } from '../src/agentHarness/branchSession.js';
@@ -41,6 +42,10 @@ const catalog = new Map([
     wallSchema(false), (_model, _options, args) => meshWallPanels(args)]],
   ['sstructures_review_wall_piers', ['Solve wall loads and review pier section forces.',
     wallSchema(true), (_model, _options, args) => reviewWallPiers(args)]],
+  ['sstructures_elastic_result', ['Read a bounded result table or a DANB report page. Use comboId for off/direct or a saved caseId for modal/buckling. Eigen channels are summary, modes, shapes and report. Mode numbering starts at 1. Review only.',
+    objectSchema({model,options:resultSchema},['model','options']),runElasticQuery]],
+  ['sstructures_elastic_response', ['Solve a bounded linear history or response spectrum query. Supply options.caseId or options.input.kind and settings. No design transfer.',
+    objectSchema({model,options:responseSchema},['model','options']),runElasticResponse]],
 ]);
 
 function wallSchema(review) {

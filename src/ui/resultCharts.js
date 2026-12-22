@@ -99,10 +99,60 @@ export function buildModalParticipationChart(modes = [], options = {}) {
   });
 }
 
+// Bound SVG size without sampling at a fixed interval. Both signed extrema
+// in each horizontal pixel and the actual selected step stay on the trace.
+function historyTrace(points, selectedIndex, sx, width) {
+  if (points.length<=3*width) return points;
+  const keep=new Set([0,selectedIndex,points.length-1]);
+  let column=-Infinity, low=0, high=0;
+  for (let i=0;i<points.length;i++) {
+    const x=Math.floor(sx(points[i].x));
+    if (x!==column) {
+      keep.add(low); keep.add(high);
+      low=high=i; column=x;
+    }
+    if (points[i].y<points[low].y) low=i;
+    if (points[i].y>points[high].y) high=i;
+  }
+  keep.add(low);keep.add(high);
+  return points.filter((_,i)=>keep.has(i));
+}
+
+function timeScale(series, options, plot) {
+  const {width,height,pad,plotWidth,plotHeight,xMin,xSpan,yMax,ySpan,sx,sy}=plot;
+  const sample=series?.points[options.selectedIndex];
+  if (!sample) return {figures:'',cursor:''};
+  const valueLabel=n=>n!==0 && (Math.abs(n)<1e-4 || Math.abs(n)>=1e5) ? n.toExponential(2) : String(Number(n.toPrecision(4)));
+  const label=(x,y,v,anchor='middle')=>'<text x="'+round(x)+'" y="'+round(y)+'" text-anchor="'+anchor+
+    '" fill="currentColor" font-size="10" font-variant-numeric="tabular-nums">'+escapeText(v)+'</text>';
+  const baseline=pad.top+plotHeight;
+  const ordinate=[0,0.25,0.5,0.75,1].map(f=>{
+    const v=yMax-ySpan*f, y=pad.top+plotHeight*f;
+    return label(pad.left-7,y+3,valueLabel(v),'end')+
+      (f===0.25 || f===0.75?'<line x1="'+pad.left+'" x2="'+(width-pad.right)+'" y1="'+round(y)+'" y2="'+round(y)+'" stroke="currentColor" stroke-opacity=".07"/>':'');
+  }).join('');
+  const time=[0,0.25,0.5,0.75,1].map(f=>{
+    const x=pad.left+plotWidth*f;
+    return '<line x1="'+round(x)+'" x2="'+round(x)+'" y1="'+pad.top+'" y2="'+baseline+
+      '" stroke="currentColor" stroke-opacity=".1" stroke-dasharray="3 3"/>'+
+      label(x,baseline+14,valueLabel(xMin+xSpan*f),f===1?'end':f===0?'start':'middle');
+  }).join('');
+  const units=label(4,12,String(options.yLabel || '').replace('^2','²'),'start')+
+    label(width-pad.right,height-8,options.xLabel || 't (s)','end');
+  const x=round(sx(sample.x)), y=round(sy(sample.y));
+  const selected=label(Math.max(pad.left+38,Math.min(width-pad.right-38,Number(x))),12,valueLabel(sample.x)+' s');
+  const cursor='<g data-time-cursor="'+Number(options.selectedIndex)+'"><title>'+
+    escapeText('선택 시각 '+sample.x+' s · '+sample.y+' '+options.yLabel)+'</title>'+
+    '<line x1="'+x+'" x2="'+x+'" y1="'+(pad.top-4)+'" y2="'+baseline+'" stroke="#b35b05" stroke-dasharray="4 3"/>'+
+    '<circle cx="'+x+'" cy="'+y+'" r="4.2" fill="#bc5900" stroke="white" stroke-width="1.5"/>'+selected+'</g>';
+  return {figures:'<g data-time-scale="true">'+ordinate+time+units+'</g>',cursor};
+}
+
 export function buildMultiSeriesLineChart(series = [], options = {}) {
   const width = positive(options.width, 440);
   const height = positive(options.height, 180);
-  const pad = { left: 40, right: 12, top: 16, bottom: 34 };
+  const inspectTime=Number.isSafeInteger(options.selectedIndex) && options.signedY && series.length===1;
+  const pad = inspectTime ? {left:60,right:14,top:22,bottom:42} : { left: 40, right: 12, top: 16, bottom: 34 };
   const cleanSeries = (series || []).map((item, seriesIndex) => ({
     label: String(item.label ?? `Series ${seriesIndex + 1}`),
     color: item.color || SERIES_COLORS[seriesIndex % SERIES_COLORS.length],
@@ -117,11 +167,11 @@ export function buildMultiSeriesLineChart(series = [], options = {}) {
   const yValues = allPoints.map((point) => point.y);
   const xMin = Math.min(0, ...xValues);
   const xMax = Math.max(1e-9, ...xValues);
-  const yAbs = Math.max(1e-9, ...yValues.map((value) => Math.abs(value)));
+  const yAbs = Math.max(inspectTime ? 0 : 1e-9, ...yValues.map((value) => Math.abs(value))) || 1;
   const yMin = options.signedY || yValues.some((value) => value < 0) ? -yAbs : 0;
   const yMax = Math.max(yAbs, ...yValues);
   const xSpan = Math.max(1e-9, xMax - xMin);
-  const ySpan = Math.max(1e-9, yMax - yMin);
+  const ySpan = inspectTime ? yMax - yMin : Math.max(1e-9, yMax - yMin);
   const plotWidth = width - pad.left - pad.right;
   const plotHeight = height - pad.top - pad.bottom;
   const sx = (value) => pad.left + ((value - xMin) / xSpan) * plotWidth;
@@ -130,8 +180,11 @@ export function buildMultiSeriesLineChart(series = [], options = {}) {
     const y = pad.top + ratio * plotHeight;
     return `<line x1="${pad.left}" y1="${round(y)}" x2="${width - pad.right}" y2="${round(y)}" stroke="currentColor" stroke-opacity="0.10"/>`;
   }).join('');
+  let drawn=0;
   const lines = cleanSeries.map((item) => {
-    const points = item.points.map((point) => `${round(sx(point.x))},${round(sy(point.y))}`).join(' ');
+    const included=inspectTime ? historyTrace(item.points,options.selectedIndex,sx,plotWidth) : item.points;
+    drawn+=included.length;
+    const points = included.map((point) => `${round(sx(point.x))},${round(sy(point.y))}`).join(' ');
     const circles = item.points.length <= 16
       ? item.points.map((point) => `<circle cx="${round(sx(point.x))}" cy="${round(sy(point.y))}" r="2.2" fill="${escapeAttr(item.color)}"><title>${escapeText(item.label)}: ${formatChartNumber(point.y)}</title></circle>`).join('')
       : '';
@@ -143,14 +196,16 @@ export function buildMultiSeriesLineChart(series = [], options = {}) {
   }).join('');
   const axes = `<line x1="${pad.left}" y1="${round(sy(0))}" x2="${width - pad.right}" y2="${round(sy(0))}" stroke="currentColor" stroke-opacity="0.28"/><line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${height - pad.bottom}" stroke="currentColor" stroke-opacity="0.28"/>`;
   const labels = `<text x="${width - pad.right}" y="${height - pad.bottom + 14}" text-anchor="end" fill="currentColor" font-size="9">${escapeText(options.xLabel || '')}</text><text x="4" y="${pad.top + 5}" fill="currentColor" font-size="9">${escapeText(options.yLabel || '')}</text>`;
+  const extra=inspectTime ? timeScale(cleanSeries[0],options,{width,height,pad,plotWidth,plotHeight,xMin,xSpan,yMax,ySpan,sx,sy}) : null;
   return {
     version: RESULT_CHARTS_VERSION,
     kind: 'multi-line',
     pointCount: allPoints.length,
+    ...(inspectTime ? {plottedPointCount:drawn} : {}),
     seriesCount: cleanSeries.length,
     xMax,
     yMax,
-    svg: `<svg id="${escapeAttr(options.id || 'ssResultMultiLineSvg')}" viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="${escapeAttr(options.title || 'Result chart')}" preserveAspectRatio="xMidYMid meet">${grid}${axes}${lines}${labels}${legends}</svg>`,
+    svg: `<svg id="${escapeAttr(options.id || 'ssResultMultiLineSvg')}" viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="${escapeAttr(options.title || 'Result chart')}" preserveAspectRatio="xMidYMid meet">${grid}${axes}${extra?.figures ?? labels}${lines}${extra?.cursor || ''}${legends}</svg>`,
   };
 }
 

@@ -1,18 +1,33 @@
+const detailedMenus = new WeakMap();
+
 export function installDetailedReportMenuHook(target, bridge) {
   const doc = target?.document;
   const button = doc?.getElementById?.('mDesignReport');
-  if (!button?.addEventListener) return null;
+  if (!button?.addEventListener || !(bridge?.prepareResultView || bridge?.getDetailedReport)) return null;
+  const installed = detailedMenus.get(button);
+  if (installed) {
+    installed.bridge = bridge;
+    return installed.api;
+  }
+  const api = { version: 'm36-detailed-report-menu-hook', controlId: 'mDesignReport' };
+  const binding = { bridge, api };
+  detailedMenus.set(button, binding);
+  // The original inline onclick builds a second report before this handler.
+  // Transfer that action, including the menu close, only once a builder exists.
+  button.onclick = null;
   button.addEventListener('click', () => {
+    doc.getElementById('menuDrop')?.classList?.remove('show');
     try {
-      showDetailedReport(target, bridge, { source: 'native-menu' });
+      showDetailedReport(target, binding.bridge, { source: 'native-menu' });
     } catch (error) {
+      target.SStructuresDetailedReport = null;
+      const body = doc.getElementById('reportBody');
+      if (body) body.textContent = '설계 보고서를 생성하지 못했습니다. 현재 모델의 입력과 해석 결과를 확인하세요.';
+      doc.getElementById('reportModal')?.classList?.add('show');
       console.warn('[S-Structures] Detailed report failed.', error);
     }
   });
-  return {
-    version: 'm36-detailed-report-menu-hook',
-    controlId: 'mDesignReport',
-  };
+  return api;
 }
 
 export function installCalculationPackageMenuHook(target, bridge) {
@@ -70,7 +85,7 @@ export function openNativeCalculationPackage(target, bridge, api, payload = {}) 
 
 export function showDetailedReport(target, bridge, options = {}) {
   const report = (bridge?.prepareResultView ? bridge.prepareResultView('getDetailedReport', options) : bridge?.getDetailedReport?.(options));
-  if (!report) throw new Error('Detailed report is not available.');
+  if (typeof report?.html !== 'string' || !report.html.trim()) throw new Error('Detailed report is not available.');
   target.SStructuresDetailedReport = report;
   const doc = target?.document;
   const body = doc?.getElementById?.('reportBody');

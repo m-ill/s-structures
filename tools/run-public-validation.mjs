@@ -1,5 +1,5 @@
 import { spawnSync, execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
@@ -13,15 +13,16 @@ try { source = { commit: git('rev-parse', 'HEAD'), tree: git('rev-parse', 'HEAD^
 catch { source = JSON.parse(readFileSync('SOURCE-IDENTITY.json', 'utf8')); }
 if (source.trackedChanges) throw new Error('Validation requires a clean tracked source tree.');
 const tests = [
- 'tests/webmcp-integration.mjs', 'tests/webmcp-bridge-security.mjs', 'tests/m31-agent-command-bridge.mjs',
+ 'tests/webmcp-integration.mjs', 'tests/webmcp-bridge-security.mjs', 'tests/native-agent-mcp-cli.mjs', 'tests/m31-agent-command-bridge.mjs',
  'verification/harnesses/check-public-import-contracts.mjs', 'verification/harnesses/check-agent-contract.mjs',
  'tests/p17-m1-json-schema-validator.mjs', 'tests/p17-m1-framework-contract.mjs', 'tests/p17-m1-result-extractor.mjs',
  'tests/p18-th1-sp1.mjs', 'tests/p18-modal-stabilization.mjs', 'tests/p18-link-pmm.mjs',
  'tests/p18-strix21-completion.mjs', 'tests/p18a-additional-comparisons.mjs',
+ ...readdirSync('tests').filter(name => /^elastic-[a-z0-9-]+\.mjs$/.test(name)).sort().map(name => 'tests/' + name),
 ];
 const report = { schema: 'sstructures-public-validation-v1', startedAt: new Date().toISOString(), source,
  runtime: { node: process.version, platform: process.platform, arch: process.arch, release: os.release() },
- externalQualification: 'NOT_CLAIMED', scope: 'WebMCP, bridges, public contracts, P17 framework, P18/P18A numerical regressions', results: [] };
+ externalQualification: 'NOT_CLAIMED', scope: 'WebMCP, bridges, public contracts, P17 framework, P18/P18A numerical regressions, elastic acceptance and reporting', results: [] };
 for (const [i, test] of tests.entries()) {
  const startedAt = new Date().toISOString();
  const result = spawnSync(process.execPath, [test], { encoding: 'utf8', timeout: 180000, maxBuffer: 32 * 1024 * 1024 });

@@ -11,6 +11,13 @@ export const PROJECT_ROLES = ['viewer', 'reviewer', 'engineer', 'owner'];
 const ROLE_RANK = { viewer: 1, reviewer: 2, engineer: 3, owner: 4 };
 const requestCache = new AsyncLocalStorage();
 
+export class RevisionHistoryError extends Error {
+  constructor() {
+    super('Revision history is inconsistent. Restore the project history before saving.');
+    this.code = 'REVISION_HISTORY_INVALID';
+  }
+}
+
 export async function withProjectStoreRequestCache(fn) {
   return requestCache.run(new Map(), fn);
 }
@@ -143,7 +150,16 @@ export function createProjectStore(dataDir) {
     },
 
     async listRevisions(id) {
-      return (await readJson(join(projectDir(id), 'revisions', 'index.json'), [])) || [];
+      const dir = join(projectDir(id), 'revisions');
+      // A missing index is normal only before the first save. A crash after
+      // writing N.json must never make N look available for reuse.
+      const [rows, names] = await Promise.all([readJson(join(dir, 'index.json'), []), listDir(dir)]);
+      const files = new Set(names.filter(name => /^[1-9]\d*\.json$/i.test(name)));
+      if (!Array.isArray(rows) || files.size !== rows.length
+        || rows.some((row, index) => row?.rev !== index + 1 || !files.has(`${row.rev}.json`))) {
+        throw new RevisionHistoryError();
+      }
+      return rows;
     },
 
     async revisionModelHash(id, revision) {
@@ -158,6 +174,7 @@ export function createProjectStore(dataDir) {
       return withLock(join(projectDir(id), 'revision-write'), async () => {
         const [meta, revisions] = await Promise.all([readJson(join(projectDir(id), 'project.json'), null), this.listRevisions(id)]);
         if (!meta || meta.deleted) return null;
+        if (meta.revisionCount !== revisions.length) throw new RevisionHistoryError();
         const latest = revisions.at(-1) || null;
         if (proposal) {
           const currentHash = await this.revisionModelHash(id, latest);

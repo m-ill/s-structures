@@ -1,4 +1,5 @@
 import { normalizeAnalysisCase } from '../core/analysisCase.js';
+import { linearThaResponsePoint } from '../core/linearThaResponse.js';
 import { NONLINEAR_CASE_KINDS } from '../nonlinear/capabilities.js';
 import { normalizeProductAnalysisCaseSettings } from '../compute/product/analysisCaseSettings.js';
 import {
@@ -109,21 +110,29 @@ export function summarizeAnalysisResult(kind, payload = {}) {
   }
   if (kind === 'buckling') {
     return {
-      ok: payload.status === 'available',
+      ok: payload.status === 'available' && payload.preloadBasis === 'current-model-first-order',
       status: payload.status || 'not-available',
-      criticalLoadFactor: payload.criticalLoadFactor ?? null,
+      preloadBasis: payload.preloadBasis ?? null,
+      comparisonOnly: payload.comparisonOnly === true,
+      designBlocked: payload.designBlocked === true,
+      reason: payload.reason || null,
+      criticalLoadFactor: payload.status === 'available' && payload.preloadBasis ? payload.criticalLoadFactor ?? null : null,
       referenceCompressionCount: (payload.referenceCompression || []).length,
     };
   }
   if (kind === 'linearTha') {
+    const responsePoint = linearThaResponsePoint(payload);
     return {
-      ok: payload.review?.status !== 'review-required',
+      ok: !!responsePoint && payload.review?.status !== 'review-required',
       status: payload.status || 'blocked',
       maturity: payload.maturity || null,
       designBlocked: payload.designBlocked === true,
       rowCount: (payload.rows || []).length,
-      maxDisplacement: payload.maxDisplacement || 0,
-      modeCount: (payload.modal || []).length,
+      responsePoint,
+      responseScope: payload.responseScope ?? null,
+      maxDisplacement: responsePoint ? payload.maxDisplacement : null,
+      modeCount: payload.modalBasis?.modeCount ?? (payload.modal || []).length,
+      reason: payload.reason || (!responsePoint && payload.designBlockReason) || null,
       integration: payload.integration || 'modal',
       energyQualified: payload.energy?.qualified ?? null,
     };
@@ -184,7 +193,8 @@ function successHandle(item, startedAt, payload, settings, provenanceOptions = {
   const executionProvenance = buildPublicAnalysisExecutionProvenance(payload, provenanceOptions);
   const summary = summarizeAnalysisResult(item.kind, payload);
   const unsupported = payload?.status === 'unsupported';
-  const failed = !unsupported && (payload?.ok === false || ['failed', 'not-available'].includes(payload?.status));
+  const failed = !unsupported && (payload?.ok === false || ['failed', 'not-available'].includes(payload?.status)
+    || (item.kind === 'linearTha' && payload?.status === 'blocked'));
   const legacyPreliminary = payload?.qualification === 'legacy-preliminary';
   const preliminary = !failed
     && !unsupported

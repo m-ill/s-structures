@@ -15,6 +15,7 @@ import { buildResultPostprocessing } from '../../results/resultPostprocessing.js
 import { buildWallSlabEquivalentTrace } from '../../solver/wallSlabEquivalent.js';
 import { buildFoundationResponseReport } from '../../report/foundationResponse.js';
 import { buildLinearThaReport } from '../../report/linearThaReport.js';
+import { formatLinearThaPeak, linearThaResponsePoint } from '../../core/linearThaResponse.js';
 import { buildMembraneWorkflowReport } from '../../report/membraneWorkflowReport.js';
 import { buildPlateWorkflowReport } from '../../report/plateWorkflowReport.js';
 import { buildShellStabilizationReport } from '../../report/shellStabilizationReport.js';
@@ -73,7 +74,7 @@ export function buildDetailedReportData(model, analysis, options = {}) {
       governing: analysis?.design?.summary?.governing || analysis?.envelope?.governing?.maxUtilization || null,
     },
     analysisCases: summarizeAnalysisCases(model, analysisCaseResults),
-    linearTha: buildLinearThaReport(analysisCaseResults),
+    linearTha: buildLinearThaReport(analysisCaseResults,model),
     membraneWorkflow: buildMembraneWorkflowReport(options.membraneWorkflow || {}),
     plateWorkflow: buildPlateWorkflowReport(options.plateWorkflow || {}),
     shellStabilization: buildShellStabilizationReport(options.shellStabilization?.qualification || options.shellStabilization || null),
@@ -108,6 +109,7 @@ export function summarizeAnalysisCases(model, analysisResults = {}) {
   const rows = cases.map((item) => {
     const result = results[item.id] || null;
     const summary = result?.summary || item.lastRun?.summary || {};
+    const detail = formatAnalysisCaseDetail(item, result, model);
     return {
       id: item.id,
       name: item.name || item.id,
@@ -119,8 +121,8 @@ export function summarizeAnalysisCases(model, analysisResults = {}) {
       qualification: result?.qualification || item.lastRun?.qualification || null,
       modelBound: result?.modelBound ?? result?.payload?.modelBound ?? item.lastRun?.modelBound ?? null,
       designBlocked: result?.designBlocked === true || result?.payload?.designBlocked === true || item.lastRun?.designBlocked === true,
-      summaryText: formatAnalysisCaseSummary(item.kind, summary),
-      detail: formatAnalysisCaseDetail(item, result),
+      summaryText: ['modal','responseSpectrum','linearTha','buckling'].includes(item.kind) ? detail.headline : formatAnalysisCaseSummary(item.kind, summary),
+      detail,
     };
   });
   return {
@@ -137,14 +139,21 @@ export function formatAnalysisCaseSummary(kind, summary = {}) {
   if (kind === 'static') return `combos ${summary.comboCount ?? '-'}, pDelta ${summary.pDelta ? 'yes' : 'no'}`;
   if (kind === 'modal') return `modes ${summary.modeCount ?? '-'}, T1 ${format(summary.firstPeriod)}`;
   if (kind === 'responseSpectrum') return `${summary.method || '-'} ${Array.isArray(summary.directions) ? summary.directions.join('/') : '-'}, mass ${formatRatio(summary.maxParticipatingMassRatio)}`;
-  if (kind === 'buckling') return `CLF ${format(summary.criticalLoadFactor)}, ${summary.status || '-'}`;
-  if (kind === 'linearTha' || kind === 'nlth') return `rows ${summary.rowCount ?? '-'}, max d ${formatLength(summary.maxDisplacement)}`;
+  if (kind === 'buckling') {
+    if (summary.status === 'not-applicable') return summary.reason || 'not-applicable';
+    if (summary.status !== 'available' || !Number.isFinite(summary.criticalLoadFactor)) return summary.reason || 'Re-run required';
+    const comparison = summary.preloadBasis === 'explicit-reference-forces' && summary.comparisonOnly && summary.designBlocked;
+    if (!comparison && summary.preloadBasis !== 'current-model-first-order') return 'Re-run required';
+    return `CLF ${format(summary.criticalLoadFactor)}, ${comparison ? 'comparison only' : 'current model'}`;
+  }
+  if (kind === 'linearTha') return `rows ${summary.rowCount ?? '-'}, peak |u| ${formatLinearThaPeak(summary.responsePoint,summary.maxDisplacement)}`;
+  if (kind === 'nlth') return `rows ${summary.rowCount ?? '-'}, max d ${formatLength(summary.maxDisplacement)}`;
   if (kind === 'pushover') return `steps ${summary.stepCount ?? '-'}, max V ${formatForce(summary.maxBaseShear)}`;
   return JSON.stringify(summary);
 }
 
 
-export function formatAnalysisCaseDetail(item, result) {
+export function formatAnalysisCaseDetail(item, result, model = null) {
   if (!result) {
     return {
       status: 'not-run',
@@ -163,6 +172,12 @@ export function formatAnalysisCaseDetail(item, result) {
   }
   const payload = result.payload || {};
   const summary = result.summary || {};
+  if (['modal','responseSpectrum','linearTha','buckling'].includes(item.kind)) {
+    const mismatch = (result.caseId && item.id && result.caseId !== item.id) || (result.kind && result.kind !== item.kind);
+    const stopped = mismatch ? 'stale' : ['stale','failed','cancelled','blocked','running','interrupted','unsupported']
+      .find(status => status === item.status || status === result.status || status === payload.status);
+    if (stopped) return {status:stopped,headline:stopped,rows:[['Status',stopped]],limitations:['Current case result unavailable.']};
+  }
   const base = {
     status: result.status || 'ok',
     headline: formatAnalysisCaseSummary(item.kind, summary),
@@ -173,7 +188,7 @@ export function formatAnalysisCaseDetail(item, result) {
     const modes = payload.modes || [];
     base.rows = modes.slice(0, 8).map((mode) => [
       `Mode ${mode.index ?? mode.id ?? '-'}`,
-      `T ${format(mode.period)} s, Hz ${format(mode.frequencyHz)}, mass X ${formatRatio(mode.participatingMassRatioX ?? mode.participatingMassRatio)}, mass Y ${formatRatio(mode.participatingMassRatioY)}`,
+      `T ${format(mode.period)} s, Hz ${format(mode.frequencyHz)}, mass X ${formatRatio(mode.participation?.x?.massRatio ?? mode.participatingMassRatioX ?? mode.participatingMassRatio)}, mass Y ${formatRatio(mode.participation?.y?.massRatio ?? mode.participatingMassRatioY)}, mass Z ${formatRatio(mode.participation?.z?.massRatio)}`,
     ]);
     if (!base.rows.length) base.rows = [['Modes', 'No modal rows available']];
     return base;
@@ -189,11 +204,18 @@ export function formatAnalysisCaseDetail(item, result) {
     return base;
   }
   if (item.kind === 'buckling') {
+    base.headline = formatAnalysisCaseSummary(item.kind,payload);
+    if (payload.status !== 'available' || base.headline === 'Re-run required') {
+      base.rows = [['Buckling', base.headline]];
+      return base;
+    }
     base.rows = [
       ['Critical load factor', format(payload.criticalLoadFactor)],
+      ['Preload basis', payload.comparisonOnly ? 'Explicit compression pattern. Comparison only.' : payload.preload?.combinationId || 'Current static load combination'],
       ['Reference compression rows', String((payload.referenceCompression || []).length)],
       ['Status', payload.status || result.status || '-'],
     ];
+    if (payload.comparisonOnly) base.limitations.push('Unspecified axial forces were assumed zero. Static equilibrium is unverified and design transfer is blocked.');
     if (!payload.modeShape) base.limitations.push('Buckling mode shape is not available in the current trace.');
     return base;
   }
@@ -208,19 +230,32 @@ export function formatAnalysisCaseDetail(item, result) {
     base.limitations.push('Pushover case is preliminary and requires engineering review before design acceptance.');
     return base;
   }
-  if (item.kind === 'nlth' || item.kind === 'linearTha') {
+  if (item.kind === 'linearTha') {
+    const point = linearThaResponsePoint(payload,model);
+    base.headline = point ? formatAnalysisCaseSummary(item.kind, { rowCount:payload.rows.length, responsePoint:point,
+      maxDisplacement:payload.maxDisplacement }) : payload.reason || payload.designBlockReason || 'Re-run required';
+    base.rows = [
+      ['Integration', payload.integration || '-'],
+      ['Rows', String(payload.rows?.length || 0)],
+      ['Node, component, peak |u|', formatLinearThaPeak(point, payload.maxDisplacement)],
+      ['dt (s)', Number.isFinite(payload.time?.dt) ? String(payload.time.dt) : '-'],
+    ];
+    base.limitations.push(point
+      ? 'Peak absolute displacement at one fixed node and component relative to the ground. Design transfer is blocked.'
+      : 'No verified nodal response. Re-run with a participating mode before using displacement values.');
+    return base;
+  }
+  if (item.kind === 'nlth') {
     const rowCount = summary.rowCount ?? ((payload.rows || []).length || 0);
     const maxDisplacement = summary.maxDisplacement ?? (payload.maxDisplacement ?? payload.summary?.maxAbsDisplacement);
     base.rows = [
-      ...(item.kind === 'nlth' ? nonlinearGovernanceRows(result, payload) : []),
+      ...nonlinearGovernanceRows(result, payload),
       ['Rows', String(rowCount)],
       ['Max displacement', formatLength(maxDisplacement)],
       ['dt', format(payload.dt)],
       ['Converged', payload.converged == null ? '-' : payload.converged ? 'yes' : 'review'],
     ];
-    base.limitations.push(item.kind === 'nlth'
-      ? 'NLTH case uses the current preliminary SDOF/bilinear trace.'
-      : 'Linear THA case uses modal superposition trace rows.');
+    base.limitations.push('NLTH case uses the current preliminary SDOF/bilinear trace.');
     return base;
   }
   if (item.kind === 'static') {

@@ -66,6 +66,32 @@ assert.match(helpHtml, /id="helpContent"/);
 assert.match(helpHtml, /id="helpSearch"/);
 assert.match(helpHtml, />사용 안내서</);
 assert.match(helpHtml, />기능 설명서</);
+const routes = new Set([...pages, ...listAllFeatures()].map(page => '#' + page.id));
+const archiveFiles = new Set();
+for (const [, href, attrs, label] of helpHtml.matchAll(/<a\b[^>]*?href="([^"]+)"([^>]*)>([\s\S]*?)<\/a>/g)) {
+  if (href.startsWith('#')) {
+    assert.ok(routes.has(href), `Broken guide anchor ${href}`);
+    continue;
+  }
+  assert.ok(!href.startsWith('../') && !/^\.\/[^#]*\.md/.test(href), `Guide uses an unpackaged path ${href}`);
+  const match = /^https:\/\/github\.com\/m-ill\/s-structures\/blob\/[\da-f]{40}\/((?:docs\/archive|verification\/evidence)\/phase19\/[\w/]+\.md)$/.exec(href);
+  if (!match) continue;
+  archiveFiles.add(match[1]);
+  assert.ok(existsSync(resolve(match[1])), `Missing archived source ${match[1]}`);
+  assert.match(attrs, /target="_blank"/);
+  assert.match(attrs, /rel="noopener noreferrer"/);
+  assert.match(label, /GitHub 외부 링크/);
+}
+assert.equal(archiveFiles.size, 7, 'All seven archived Phase 19 sources must be linked');
+assert.match(helpHtml, /href="\.\/index\.html">모델링</);
+assert.match(helpHtml, /href="\.\/app\.html">계정·프로젝트</);
+const indexHtml = readFileSync(resolve('index.html'), 'utf8');
+assert.match(indexHtml, /<a\b[^>]*href="\.\/help\.html#02a-elastic-review"[^>]*target="_blank"[^>]*rel="noopener"/);
+assert.match(indexHtml, /<a\b[^>]*href="\.\/help\.html"[^>]*target="_blank"[^>]*rel="noopener"/);
+const elasticTemplate = /<template data-help-page="elastic-review"[^>]*>([\s\S]*?)<\/template>/.exec(helpHtml)?.[1];
+assert.match(elasticTemplate, /href="#02a-elastic-review"/);
+assert.match(elasticTemplate, /compute_elastic_response/);
+assert.match(elasticTemplate, /getElasticReportPage/);
 for (const page of pages) {
   assert.ok(helpHtml.includes(`data-help-page="${page.id}"`), `help missing guide template: ${page.id}`);
   assert.ok(helpHtml.includes(`data-leaf="${page.id}"`), `help tree missing guide leaf: ${page.id}`);

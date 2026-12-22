@@ -4,7 +4,7 @@
 // failures before Phase26. The phase runners discover by filename pattern and
 // the milestone runner works from package scripts, so anything named outside
 // those conventions had no home. This is that home: it takes whatever
-// check-test-gate-coverage reports as unreached, so a new file is picked up by
+// check-test-gate-coverage assigns to this runner, so a new file is picked up by
 // existing here rather than by being registered somewhere.
 //
 //   node verification/harnesses/run-unphased-tests.mjs [--list]
@@ -19,7 +19,12 @@ const deferred = new Map(register.items
   .filter((item) => item.kind === 'test' && item.status === 'DEFERRED')
   .map((item) => [item.target.replace(/^tests\//, ''), item]));
 
-const tests = report.orphans.slice().sort();
+// The coverage report assigns unphased files to this runner *before* it
+// computes the final (normally empty) orphan list.
+const tests = report.unphased.slice().sort();
+if (!tests.length || tests.length !== report.byRunner['run-unphased-tests']) {
+  throw new Error('Unphased coverage and executable test lists differ');
+}
 if (process.argv.includes('--list')) {
   for (const name of tests) console.log(`${name}\t${deferred.has(name) ? 'DEFERRED' : 'REQUIRED'}`);
   process.exit(0);
@@ -35,6 +40,7 @@ const unexpectedPasses = [];
 for (const name of tests) {
   const expectFailure = deferred.has(name);
   const code = await runNode(path.resolve('tests', name), expectFailure);
+  console.log(`${code === 0 ? 'PASS' : expectFailure ? 'DEFERRED' : 'FAIL'} ${name}`);
   if (code === 0 && expectFailure) unexpectedPasses.push(name);
   else if (code !== 0 && !expectFailure) unexpectedFailures.push(name);
 }

@@ -100,7 +100,22 @@ PHASE25_REQUIRED = frozenset({
     'assets/fonts/phase24/SStructuresSans.ttf',
     'assets/fonts/phase24/OFL.txt',
     'assets/fonts/phase24/provenance.json',
+    'src/compute/product/elasticResponseWorker.js',
+    'src/elastic.js',
+    'src/ui/workspaceLayout.js',
+    'src/ui/workspaceCommands.js',
+    'src/report/danb/elasticReport.js',
+    'assets/fonts/danb/regular.woff2', 'assets/fonts/danb/bold.woff2',
+    'assets/fonts/danb/extra-bold.woff2', 'assets/fonts/danb/OFL.txt',
 })
+
+
+DANB_ASSETS = {
+    'regular.woff2': '4a000e3bca1298c43c70dc97447e537a27e0a8c1585f410be57dfeff06d3f713',
+    'bold.woff2': '0bd36842cc218a7b0e1c0f5ec796d90152a02e4cd487b2d868f1130708fe551a',
+    'extra-bold.woff2': 'cffea22fa5791731b3de9f9c48b58f4c9eff52581f29377d364a751e63b81ca3',
+    'OFL.txt': '90f6a909ffb2af7f6422ea20042a26180fe5520cba80bbbf75a5e660320d7924',
+}
 
 
 def validate_pages_assets(files):
@@ -115,4 +130,8 @@ def validate_pages_assets(files):
         raise ValueError('PAGES_FONT_SIZE_MISMATCH')
     if not files['assets/fonts/phase24/OFL.txt'].strip():
         raise ValueError('PAGES_FONT_LICENSE_REQUIRED')
+    for name, digest in DANB_ASSETS.items():
+        data = files.get('assets/fonts/danb/' + name)
+        if not data or hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError('PAGES_DANB_FONT_INVALID: ' + name)
     validate_html_dependencies(files)

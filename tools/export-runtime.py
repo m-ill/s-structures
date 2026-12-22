@@ -16,7 +16,7 @@ target = pathlib.Path(sys.argv[1]).resolve()
 if target == root or root in target.parents:
     raise SystemExit('Choose a new directory outside the source repository.')
 target.mkdir(parents=True, exist_ok=False)
-roots = ['src', 'server', 'assets/fonts/phase24', 'docs/user-manual']
+roots = ['src', 'server', 'assets/fonts/phase24', 'assets/fonts/danb', 'docs/user-manual']
 files = ['index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'LICENSE.txt',
          'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs']
 for name in roots:

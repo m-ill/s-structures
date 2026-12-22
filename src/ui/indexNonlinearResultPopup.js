@@ -1,4 +1,5 @@
 import { installFloatingPanel } from './floatingPanel.js';
+import { nonlinearStopMessage } from './indexNonlinearStatus.js';
 import { resultEvidence } from './resultEvidence.js';
 
 export const NONLINEAR_RESULT_POPUP_VERSION = 'p8-m10-nonlinear-result-popup-v1';
@@ -38,6 +39,8 @@ export function installNonlinearResultPopup(target = globalThis, options = {}) {
   const state = {
     open: false,
     jobId: null,
+    requestedMode: null,
+    previousJobs: new Set(),
     tab: 'overview',
     step: Math.max(0, Math.trunc(Number(selection.modeOrStep) || 0)),
     historyPath: normalizeInitialHistoryPath(selection.response),
@@ -56,7 +59,17 @@ export function installNonlinearResultPopup(target = globalThis, options = {}) {
     state,
     open(input = {}) {
       if (typeof input === 'string') input = { jobId: input };
-      if (input.jobId) state.jobId = String(input.jobId);
+      if (input.jobId || input.mode) {
+        const next = input.jobId ? String(input.jobId) : latestCompletedJobId(bridge, input.mode, state.previousJobs);
+        if (next !== state.jobId) {
+          state.step = 0;
+          state.historyPage = 1;
+          state.latestSlice = null;
+          state.tab = 'overview';
+        }
+        state.requestedMode = input.mode || null;
+        state.jobId = next;
+      }
       if (input.tab) state.tab = normalizeTab(input.tab);
       if (input.step != null) state.step = positiveInteger(input.step, 0);
       state.open = true;
@@ -146,6 +159,13 @@ export function installNonlinearResultPopup(target = globalThis, options = {}) {
   };
 
   target.SStructuresNonlinearResultPopup = api;
+  target.addEventListener?.('modelChanged', event => {
+    if (event.detail?.source !== 'project') return;
+    state.previousJobs = new Set(safeCall(() => bridge.listNonlinearRuns(), []).map(row => row.id));
+    Object.assign(state, { open: false, jobId: null, requestedMode: null, tab: 'overview', step: 0,
+      selectedEntity: null, latestJob: null, latestSlice: null, historyPage: 1 });
+    render(target, bridge, selectionStore, state, root, api);
+  });
   api.unsubscribeSelection = selectionStore?.subscribe?.((next, _previous, source) => {
     if (source === 'nonlinear-result-popup') return;
     state.selectedEntity = next.selectedEntity || null;
@@ -168,13 +188,13 @@ function render(target, bridge, selectionStore, state, root, api) {
   root.style.display = state.open ? 'flex' : 'none';
   root.classList?.toggle?.('is-open', state.open);
   root.setAttribute?.('aria-hidden', state.open ? 'false' : 'true');
-  if (!state.jobId) state.jobId = latestCompletedJobId(bridge);
-  state.latestJob = safeCall(() => bridge.getNonlinearRunStatus(state.jobId), null);
+  if (!state.jobId && state.open) state.jobId = latestCompletedJobId(bridge, state.requestedMode, state.previousJobs);
+  state.latestJob = state.jobId ? safeCall(() => bridge.getNonlinearRunStatus(state.jobId), null) : null;
   const job = state.latestJob;
-  if (job?.resultAvailable) syncSelection(selectionStore, job, state);
+  if (state.open && job?.resultAvailable) syncSelection(selectionStore, job, state);
   root.setAttribute?.('data-kind', job?.mode || 'none');
   root.setAttribute?.('data-tab', state.tab);
-  root.appendChild(renderHeader(root.ownerDocument, job, api));
+  root.appendChild(renderHeader(root.ownerDocument, job, api, state.requestedMode));
   root.appendChild(renderTabs(root.ownerDocument, state, api));
   const body = root.ownerDocument.createElement('div');
   body.className = 'ss-nl-result-body';
@@ -198,7 +218,7 @@ function render(target, bridge, selectionStore, state, root, api) {
     storageKey: PANEL_STORAGE_KEY,
     snapThreshold: 18,
     viewportPadding: 10,
-    suspendClamp: (runtime) => Number(runtime?.innerWidth) <= 760,
+    suspendClamp: (runtime) => Number(runtime?.innerWidth) <= 760 || Number(runtime?.innerHeight) <= 600,
   });
   const handle = root.querySelector?.('[data-ss-floating-resize]');
   if (handle?.getAttribute?.('data-ss-nl-size-bound') !== '1') {
@@ -211,13 +231,13 @@ function render(target, bridge, selectionStore, state, root, api) {
   if (state.open) floating?.clamp?.();
 }
 
-function renderHeader(doc, job, api) {
+function renderHeader(doc, job, api, requestedMode) {
   const header = doc.createElement('header');
   header.className = 'ss-nl-result-header';
   header.setAttribute('data-ss-floating-handle', '1');
   const title = doc.createElement('div');
   const h2 = doc.createElement('h2');
-  h2.textContent = job?.mode === 'nlth' ? '비선형 시간이력 결과' : 'Pushover 결과';
+  h2.textContent = (job?.mode || requestedMode) === 'nlth' ? '비선형 시간이력 결과' : 'Pushover 결과';
   title.appendChild(h2);
   const meta = doc.createElement('span');
   meta.textContent = job ? `${job.caseId} · ${job.id}` : 'Production 비선형해석';
@@ -272,14 +292,19 @@ function renderOverview(doc, target, bridge, selectionStore, state, job, api) {
   if (job.stale) section.appendChild(note(doc, '현재 모델이 실행 시점과 달라졌습니다. 이 결과는 이력 열람용이며 설계값으로 전달되지 않습니다.', 'warning'));
   if (job.designBlocked) section.appendChild(note(doc, `설계전달 차단: ${overview.data?.designBlockReason || '독립 검증 및 승인 미완료'}`, 'warning'));
   const summary = overview.data?.summary || job.resultSummary || {};
-  if (overview.data?.failure) section.appendChild(keyValueTable(doc, '실패 원인', flattenSummary(overview.data.failure)));
+  const stopMessage = nonlinearStopMessage(job);
+  if (stopMessage) section.appendChild(note(doc, stopMessage, 'warning'));
+  else if (overview.data?.failure) section.appendChild(keyValueTable(doc, '실패 원인', flattenSummary(overview.data.failure)));
   section.appendChild(keyValueTable(doc, '해석 요약', flattenSummary(summary)));
   if (overview.data?.termination) section.appendChild(keyValueTable(doc, '종료 조건', flattenSummary(overview.data.termination)));
   const warnings = overview.data?.warnings || [];
   if (warnings.length) section.appendChild(stringList(doc, '경고', warnings));
   const actions = doc.createElement('div');
   actions.className = 'ss-nl-result-actions';
-  actions.appendChild(actionButton(doc, 'ssNlResultOpenSetup', '설정으로 돌아가기', () => target.SStructuresNonlinearWorkflow?.open?.({ mode: job.mode, step: 5 })));
+  actions.appendChild(actionButton(doc, 'ssNlResultOpenSetup', '설정으로 돌아가기', () => {
+    api.close();
+    target.SStructuresNonlinearWorkflow?.open?.({ mode: job.mode, step: 5 });
+  }));
   actions.appendChild(actionButton(doc, 'ssNlResultPrimaryChart', job.mode === 'nlth' ? '시간이력 보기' : '용량곡선 보기', () => api.setTab('response'), 'primary'));
   section.appendChild(actions);
   return section;
@@ -447,7 +472,7 @@ function renderFooter(doc, job, state, api) {
   footer.appendChild(center);
   const right = doc.createElement('span');
   right.className = job?.stale ? 'tone-warning' : '';
-  right.textContent = job?.stale ? 'STALE' : job?.designBlocked ? '설계전달 차단' : '현재 결과';
+  right.textContent = !job?.resultAvailable ? '' : job.stale ? 'STALE' : job.designBlocked ? '설계전달 차단' : '현재 결과';
   footer.appendChild(right);
   return footer;
 }
@@ -769,7 +794,8 @@ function injectStyles(doc) {
     .ss-nl-result-selector{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.ss-nl-entity-section{min-width:0;border-top:2px solid #8ea9ba;padding-top:5px}.ss-nl-entity-section>p{margin:8px 0;color:#7a8c97;font-size:10px}.ss-nl-entity-list,.ss-nl-hinge-list{display:grid;max-height:185px;overflow:auto;border:1px solid #d8e2e8}.ss-nl-entity-list button,.ss-nl-hinge-list button{min-width:0;padding:5px 6px;border:0;border-bottom:1px solid #e5ebef;background:#fff;color:#405e70;font-size:10px;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}.ss-nl-entity-list button.active,.ss-nl-hinge-list button.active{background:#dff0f5;color:#004e72;font-weight:700}.ss-nl-hinge-section{display:grid;gap:6px}
     .ss-nl-result-list ul{margin:0;padding:6px 6px 6px 24px;border:1px solid #dce5ea;color:#4e6878;font-size:10.5px}.ss-nl-result-footer{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:7px 11px;border-top:1px solid #d7e2e8;background:#f7fafb;color:#6a7f8d;font-size:9.5px;flex:none}.ss-nl-result-footer span:nth-child(2){text-align:center}.ss-nl-result-footer span:last-child{text-align:right}.ss-nl-result-footer .tone-warning{color:#9b6500;font-weight:700}
     @media(max-width:900px){.ss-nl-result-selector{grid-template-columns:1fr}.ss-nl-entity-list{max-height:130px}}
-    @media(max-width:760px){.ss-nl-result-popup{position:fixed!important;left:6px!important;right:6px!important;top:6px!important;width:auto!important;height:calc(100% - 12px)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important}.ss-nl-result-header h2{font-size:13px}.ss-nl-result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-nl-result-metrics>div:nth-child(2){border-right:0}.ss-nl-result-svg{min-height:170px}.ss-nl-result-field{width:100%}.ss-nl-result-field select{min-width:0;max-width:none;flex:1}.ss-nl-result-kv dl{grid-template-columns:1fr}.ss-nl-result-kv dt{border-bottom:0}.ss-nl-result-footer{grid-template-columns:1fr 1fr}.ss-nl-result-footer span:nth-child(2){display:none}}
+    .ss-nl-result-popup{z-index:49}.ss-nl-result-header>div:first-child{min-width:0}.ss-nl-result-body{flex:1 1 auto}
+    @media(max-width:760px), (max-height:600px){.ss-nl-result-popup{position:fixed!important;z-index:10021!important;left:6px!important;right:6px!important;top:6px!important;width:auto!important;height:calc(100% - 12px)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important}.ss-nl-result-header h2{font-size:13px}.ss-nl-result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-nl-result-metrics>div:nth-child(2){border-right:0}.ss-nl-result-svg{min-height:170px}.ss-nl-result-field{width:100%}.ss-nl-result-field select{min-width:0;max-width:none;flex:1}.ss-nl-result-kv dl{grid-template-columns:1fr}.ss-nl-result-kv dt{border-bottom:0}.ss-nl-result-footer{grid-template-columns:1fr 1fr}.ss-nl-result-footer span:nth-child(2){display:none}.ss-nl-result-popup [data-ss-floating-resize]{display:none!important}.ss-nl-result-popup .ss-floating-handle{cursor:default}}
   `;
   (doc.head || doc.documentElement || doc.body)?.appendChild(style);
 }
@@ -778,7 +804,7 @@ function applyAdaptiveSize(target, root, state) {
   if (state.userSized || !state.open) return;
   const viewportWidth = finite(target?.innerWidth, 1366);
   const viewportHeight = finite(target?.innerHeight, 768);
-  if (viewportWidth <= 760) return;
+  if (viewportWidth <= 760 || viewportHeight <= 600) return;
   const width = state.tab === 'spatial' ? 720 : state.tab === 'record' ? 640 : 570;
   const height = state.tab === 'response' || state.tab === 'spatial' ? 720 : 620;
   root.style.width = `${Math.min(width, Math.max(390, viewportWidth - 30))}px`;
@@ -793,8 +819,9 @@ function resultSlice(bridge, jobId, query) {
   });
 }
 
-function latestCompletedJobId(bridge) {
-  const rows = safeCall(() => bridge.listNonlinearRuns(), []);
+function latestCompletedJobId(bridge, mode, previousJobs) {
+  const rows = safeCall(() => bridge.listNonlinearRuns(), [])
+    .filter(row => !previousJobs?.has(row.id) && (!mode || mode === row.mode));
   return [...rows].reverse().find((row) => row.resultAvailable)?.id || rows.at(-1)?.id || null;
 }
 

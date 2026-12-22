@@ -2,6 +2,9 @@ import {installWorkspaceUx} from './workspaceUx.js';
 import { installNativeLayers } from '../viewer/nativeLayers.js';
 import { createGeometryPatchService, GEOMETRY_PATCH_VERSION } from '../modeling/geometryPatchService.js';
 import { readMemberForces } from './memberForceQuery.js';
+import { createElasticAccess } from '../compute/product/elasticAccess.js';
+import { elasticReportPage } from '../report/danb/elasticReport.js';
+import { installElasticDesk } from './elasticDesk.js';
 import { resolveNativeVisualContext } from './nativeCombo.js';
 import {createNativeCanvasResult} from './nativeCanvasResult.js';
 import {prepareRcSpliceMemberMesh} from '../compute/product/rcSpliceMemberMesh.js';
@@ -16,7 +19,7 @@ import { getDesignInputSchema, getDesignRecords } from '../modeling/practicalDes
 import { createBrowserReviewPdfExporter } from '../report/phase22/browserReviewPdf.js';
 import { createBrowserMemoryDiagnostics } from '../compute/telemetry/browserMemory.js';
 import { runWithBoundedWorkerCancellation } from '../compute/product/boundedWorkerCancellation.js';
-import { createProductBook, extractProductModel } from './indexNativePersistence.js';
+import { createProductBook, extractProductModel, installIndexNativePersistence } from './indexNativePersistence.js';
 import { createResourceBudget, retainedBytes } from '../core/resourceBudget.js';
 import { selectStaticResult, latestDisplayResult, resultCanDisplay } from './resultSelectionProjection.js';
 import { createResultPreparationBuilders } from '../compute/product/resultPreparationBuilders.js';
@@ -46,6 +49,7 @@ import { createAnalysisCase, normalizeAnalysisCase } from '../core/analysisCase.
 import { runAnalysisCase as runCoreAnalysisCase, runAnalysisCaseAsync as runCoreAnalysisCaseAsync, runAnalysisCases as runCoreAnalysisCases, normalizeAnalysisCaseSettings, createAnalysisCaseResult } from './analysisRunners.js';
 import { createAnalysisProductService } from '../compute/product/analysisProductService.js';
 import { createElasticAnalysisService } from '../compute/product/elasticAnalysisService.js';
+import { responseSpectrumPayload } from '../compute/product/eigenCasePayload.js';
 import { createEigenAnalysisService } from '../compute/product/eigenAnalysisService.js';
 import { createNonlinearProductService } from '../nonlinear/product/jobManager.js';
 import { nonlinearProductModelHash } from '../nonlinear/product/preflight.js';
@@ -57,7 +61,6 @@ import { installIndexResultOverlay } from './indexResultOverlay.js';
 import { installIndexNativeRibbon } from './indexNativeRibbon.js';
 import { installIndexNativeResultControls } from './indexNativeResultControls.js';
 import { installIndexNativeModeler } from './indexNativeModeler.js';
-import { installIndexNativePersistence } from './indexNativePersistence.js';
 import { installIndexNativeAgentControls } from './indexNativeAgentControls.js';
 import { installIndexNativeAdvancedAnalysis } from './indexNativeAdvancedAnalysis.js';
 import { installIndexAnalysisCenter, markAnalysisCenterCasesStale } from './indexAnalysisCenter.js';
@@ -191,6 +194,9 @@ export function installIndexEngineBridge(target = globalThis) {
   ensurePhase7AnalysisState(target);
   let lastResult = null;
   let lastResultIdentity = null;
+  // Published case results power the native canvas too. Do not expose that
+  // alias as a second, unbound calculation if a later case attempt fails.
+  const catalogPayloads = new WeakSet();
   let designInputResultsStale = false;
   const previousActiveResult = target.activeResult;
   if (typeof previousActiveResult === 'function') {
@@ -507,7 +513,9 @@ export function installIndexEngineBridge(target = globalThis) {
       const analysisCase = resolveAnalysisCase(model, input);
       const job = bridge.startAnalysisRun({ ...input, model, analysisCase });
       await bridge.getProductAnalysisService().wait(job.id);
-      return bridge.getAnalysisCaseResult(analysisCase.id) || bridge.getAnalysisRunResult(job.id);
+      // The case cache intentionally retains a prior success after a failed
+      // attempt. An explicit run must report only its own result.
+      return bridge.getAnalysisRunResult(job.id);
     },
     runAnalysisCases(input = {}) {
       const model = bridge.getCurrentModel();
@@ -529,7 +537,7 @@ export function installIndexEngineBridge(target = globalThis) {
         jobs.push(job);
         await bridge.getProductAnalysisService().wait(job.id);
       }
-      return jobs.map((job) => bridge.getAnalysisCaseResult(job.caseId) || bridge.getAnalysisRunResult(job.id));
+      return jobs.map(job => bridge.getAnalysisRunResult(job.id));
     },
     getProductAnalysisService() {
       if (!analysisProductService) {
@@ -577,7 +585,8 @@ export function installIndexEngineBridge(target = globalThis) {
                   settings: workerSettings,
                   onProgress: executionOptions.onProgress,
                 })});
-                const payload = analysisCase.kind === 'responseSpectrum' ? completed.result.rsa : completed.result;
+                const payload = analysisCase.kind === 'responseSpectrum'
+                  ? responseSpectrumPayload(completed.result,settings) : completed.result;
                 return createAnalysisCaseResult(analysisCase, payload, settings);
             }
             return runCoreAnalysisCaseAsync(model, analysisCase, { bridge, ...executionOptions });
@@ -600,6 +609,7 @@ export function installIndexEngineBridge(target = globalThis) {
             });
             if(current && stored.ok && analysisCase.kind==='static') {
               lastResult=stored.payload;
+              if (lastResult && typeof lastResult==='object') catalogPayloads.add(lastResult);
               lastResultIdentity=bridge.getWorkflowInputIdentity().inputHash;
               resourceBudget.release('native-last-analysis');
               designInputResultsStale = false;
@@ -824,6 +834,10 @@ export function installIndexEngineBridge(target = globalThis) {
         ...(input.options || input),
         analysisRunRecord: decision.record,
       });
+      if (demandPackage.designBlocked) return {
+        ...decision, ok: false, allowed: false, changed: false,
+        code: demandPackage.code, demandPackage: null,
+      };
       return {
         ...decision,
         ok: true,
@@ -868,9 +882,19 @@ export function installIndexEngineBridge(target = globalThis) {
   installResultViewCache(bridge, COMPUTED_RESULT_VIEWS, () => ({ inputHash: stableHash({
     input: bridge.getWorkflowInputIdentity().inputHash, revision: target.__SStructuresResultRevision || 0,
   }) }), { budget:target.SStructuresResourceBudget, getModelKey: () => bridge.getCurrentModel(), getInputIdentity: () => bridge.getWorkflowInputIdentity(), inputBuilders: { getElasticExpansionTrace: resultBuilders.getElasticExpansionTrace, getLoadsV2Trace: resultBuilders.getLoadsV2Trace } });
-  target.addEventListener?.('pagehide', () => bridge.clearResultViews());
   target.analyzeModel = bridge.analyzeModel;
   target.validateModel = bridge.validateModel;
+  const elasticAccess = createElasticAccess({
+    bridge, catalog:workflowResults, budget:resourceBudget,
+    session:()=>{target.SStructuresSelection?.checkProject();return target.SStructuresSelection?.session() || {};},
+    native:hash=>lastResultIdentity === hash && !designInputResultsStale && !catalogPayloads.has(lastResult)
+      ? {result:lastResult,revision:target.__SStructuresResultRevision || 0} : null,
+  });
+  Object.assign(bridge,{
+    getElasticContext:elasticAccess.context, getElasticResult:elasticAccess.read,
+    computeElasticResponse:elasticAccess.dynamic,
+    getElasticReportPage:query=>elasticReportPage(elasticAccess.document(query),query),
+  });
   target.SStructuresEngine = bridge;
   const subscribeCanvas = () => target.SStructuresResultSelection.subscribe((next, previous) => {
     // Changing the highlighted entity must never discard the current legacy solve.
@@ -882,13 +906,6 @@ export function installIndexEngineBridge(target = globalThis) {
     }
   });
   let unsubscribeNativeCanvas = subscribeCanvas();
-  target.addEventListener?.('pagehide',()=>unsubscribeNativeCanvas?.());
-  target.addEventListener?.('pageshow', event => {
-    if (event.persisted) {
-      unsubscribeNativeCanvas = subscribeCanvas();
-      if (target.SStructuresNativeRuntime?.getViewport) bridge.nativeLayers = installNativeLayers(target, bridge);
-    }
-  });
   bridge.resetModelDisplay = () => {
     checkpointGeneration++;
     // A different document can have identical input hashes, entity IDs and case IDs.
@@ -913,6 +930,8 @@ export function installIndexEngineBridge(target = globalThis) {
     target.__SStructuresResultRevision = (target.__SStructuresResultRevision || 0) + 1;
     bridge.clearResultViews();
     target.SStructuresAgent?.clearResultViews?.();
+    delete target.__SStructuresElasticBatchState;
+    target.SStructuresAnalysisCenter?.resetProject?.();
   };
   const inputOptions = {
     getSession: () => target.SStructuresSelection?.session(),
@@ -1018,8 +1037,33 @@ export function installIndexEngineBridge(target = globalThis) {
     getPdfContext: () => ({ sourceRevision:target.SStructuresSourceRevision||null,buildIdentity:target.SStructuresBuildIdentity||null,figureManifest: target.SStructuresFigureManifest || null,
       qualification: getReportRuntimeQualification(target) }),
   });
-  target.addEventListener?.('pagehide',()=>bridge.disposeRuntime());
-  target.addEventListener?.('pageshow',event=>{if(event.persisted){analysisProductService=null;elasticProductService=null;eigenProductService=null;nonlinearProductService=null;runtimeDisposed=false;practicalWorkflow.resume();rcServiceWorkflow.resume();rcSpliceExecution.resume();drawingExporter.resume();}});
+  // BFCache restores the existing window. Suspend work while hidden and
+  // reattach controls once, after the previous workers have finished closing.
+  const cachePause = Symbol('page-cache');
+  let pausedPage = null;
+  target.addEventListener?.('pagehide', event => {
+    if (!event?.persisted) return bridge.disposeRuntime();
+    if (runtimeDisposed && !pausedPage) return;
+    pausedPage = { closed: pausedPage?.closed || bridge.disposeRuntime(cachePause) };
+    return pausedPage.closed;
+  });
+  target.addEventListener?.('pageshow', async event => {
+    const page = pausedPage;
+    if (!event?.persisted || !page) return;
+    await page.closed;
+    if (page !== pausedPage) return;
+    pausedPage = null;
+    analysisProductService = elasticProductService = eigenProductService = nonlinearProductService = null;
+    runtimeDisposed = false;
+    practicalWorkflow.resume();
+    rcServiceWorkflow.resume();
+    rcSpliceExecution.resume();
+    drawingExporter.resume();
+    unsubscribeNativeCanvas = subscribeCanvas();
+    if (target.SStructuresNativeRuntime?.getViewport) bridge.nativeLayers = installNativeLayers(target, bridge);
+    elasticAccess.resume();
+    if (target.document) bridge.elasticDesk = installElasticDesk(target, elasticAccess);
+  });
   Object.assign(bridge, {
     async saveWorkflowCheckpoint({projectId}={}) {
       if(checkpointBusy)throw Object.assign(new Error('CHECKPOINT_BUSY'),{code:'CHECKPOINT_BUSY'});
@@ -1117,10 +1161,17 @@ export function installIndexEngineBridge(target = globalThis) {
     getResourceBudget:()=>resourceBudget,
     getResourceState:()=>resourceBudget.snapshot(),
     getRuntimeResources:createBrowserMemoryDiagnostics(target,()=>resourceBudget.snapshot()),
-    async disposeRuntime() {
+    async disposeRuntime(reason) {
+      if (reason !== cachePause) pausedPage = null;
       checkpointGeneration++;
       browserPdfExporter.dispose();
       runtimeDisposed=true;
+      unsubscribeNativeCanvas?.();
+      unsubscribeNativeCanvas = null;
+      if (reason === cachePause) elasticAccess.suspend();
+      else elasticAccess.dispose();
+      bridge.elasticDesk?.dispose();
+      bridge.elasticDesk = null;
       analysisProductService?.dispose();
       await Promise.allSettled([elasticProductService?.dispose(),eigenProductService?.dispose(),nonlinearProductService?.dispose?.()]);
       sharedPracticalCache.clear();drawingExporter.dispose();practicalWorkflow.dispose();rcServiceWorkflow.dispose();rcSpliceExecution.dispose();elasticReview.dispose();workflowResults.dispose();designInputs.dispose();bridge.clearResultViews();target.SStructuresAgent?.clearResultViews?.();
@@ -1151,6 +1202,7 @@ export function installIndexEngineBridge(target = globalThis) {
   if (target.document) {
     bridge.runtimeAdapter = installIndexRuntimeAdapter(target, { bridge });
     if (target.SStructuresNativeRuntime?.getViewport) bridge.nativeLayers = installNativeLayers(target, bridge);
+    bridge.elasticDesk = installElasticDesk(target, elasticAccess);
     bridge.nativeRibbon = installIndexNativeRibbon(target, { bridge });
     bridge.nativeResultControls = installIndexNativeResultControls(target, { bridge });
     bridge.nativeModeler = installIndexNativeModeler(target, { bridge });

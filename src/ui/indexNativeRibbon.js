@@ -3,6 +3,8 @@ import {
   createRibbonGroup,
   createRibbonPanel,
 } from './indexNativeRibbonDom.js';
+import { installMemoRibbon } from './indexMemoRibbon.js';
+import { PUBLIC_SITE_URL } from '../agentHarness/directory.js';
 import {
   populateNativeLoadBasisControls,
   summarizeNativeLoadBasis,
@@ -79,6 +81,7 @@ export const ELASTIC_RIBBON_GROUPS = [
     label: '보고',
     actions: [
       { id: 'mLoadCombos', icon: '☷', label: '하중조합' },
+      { id: 'mElasticReport', icon: '▥', label: '탄성계산서' },
       { id: 'mDesignReport', icon: '▤', label: '설계요약' },
       { id: 'mOpenSeesReport', icon: 'ⓘ', label: 'OpenSees 검증' },
       { id: 'mValidate', icon: '✓', label: '검증' },
@@ -147,7 +150,8 @@ export function installIndexNativeRibbon(target = globalThis, options = {}) {
     }
     if (event.target?.closest?.('[data-mode]')) queueMicrotask(() => syncMemoModeButtons(doc));
   });
-  api.setMode(initialMode, { persist: false, clickLegacy: false, emit: false });
+  // The legacy canvas starts in structure mode even when a different tab was saved.
+  api.setMode(initialMode, { persist: false, clickLegacy: initialMode !== 'modeling', emit: false });
   return api;
 }
 
@@ -366,6 +370,64 @@ function moveExistingElements(doc, selectors, target) {
   }
 }
 
+// Local and desktop builds omit the historical OpenSees report. Keep the
+// relative link on Pages, including forks published under other base paths.
+function prepareOpenSeesReview(target, link, button) {
+  const { hostname = '', protocol } = target.location || {};
+  if (protocol !== 'file:' && !/^(?:localhost|.*\.localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1\])$/i.test(hostname)) return;
+  const url = new URL('reports/opensees/index.html', PUBLIC_SITE_URL).href;
+  const summary = '예제 골조·평면응력 요소·판의 해석 결과를 OpenSees와 대조한 기록입니다.';
+  const limit = '검증본 af1eadc 기준으로 현재 모델의 적합성이나 설계 승인을 보증하지 않습니다.';
+  const hint = '검증 범위를 확인한 뒤 공개 사이트에서 전체 보고서를 열 수 있습니다.';
+  link.textContent = 'OpenSees 검증보고서 · 공개 사이트';
+  link.setAttribute('href', url);
+  link.setAttribute('rel', 'noopener noreferrer');
+  for (const node of [link, button]) {
+    node.setAttribute('aria-haspopup', 'dialog');
+    node.setAttribute('title', hint);
+  }
+  let notice;
+  link.addEventListener('click', event => {
+    if (event.defaultPrevented) return;
+    if (!notice) {
+      const doc = target.document;
+      notice = doc.createElement('dialog');
+      notice.id = 'ssOpenSeesReview';
+      notice.setAttribute('aria-labelledby', 'ssOpenSeesReviewTitle');
+      const add = (tag, text) => {
+        const el = doc.createElement(tag);
+        el.textContent = text;
+        notice.appendChild(el);
+        return el;
+      };
+      add('h2', 'OpenSees 대조 검증').id = 'ssOpenSeesReviewTitle';
+      add('p', summary);
+      add('p', limit);
+      add('p', '전체 보고서는 S-Structures 공개 사이트에서 새 창으로 열립니다. 인터넷 연결이 필요합니다.');
+      const close = add('button', '닫기');
+      close.type = 'button';
+      close.addEventListener('click', () => notice.close());
+      const open = add('a', '공개 보고서 열기 ↗');
+      open.setAttribute('href', url);
+      open.setAttribute('target', '_blank');
+      open.setAttribute('rel', 'noopener noreferrer');
+      if (notice.showModal) doc.body.appendChild(notice);
+    }
+    if (!notice.showModal) {
+      if (!target.confirm?.([summary, limit, '공개 사이트에서 전체 보고서를 열까요?'].join('\n'))) event.preventDefault();
+      return;
+    }
+    event.preventDefault();
+    const menu = target.document.getElementById('menuDrop');
+    if (menu?.classList.contains('show')) {
+      menu.classList.remove('show');
+      target.document.getElementById('menuBtn')?.focus?.();
+    }
+    if (!notice.open) notice.showModal();
+  });
+  return 'OpenSees 검증 · 공개';
+}
+
 function createActionProxyButton(target, action) {
   const doc = target.document;
   const button = doc.createElement('button');
@@ -374,9 +436,11 @@ function createActionProxyButton(target, action) {
   button.setAttribute('data-ss-action-proxy', action.id);
   button.setAttribute('data-ss-ribbon-item', `action-${action.id}`);
   button.setAttribute('data-agent-id', `native-action-${action.id}`);
-  button.setAttribute('aria-label', action.label);
-  button.innerHTML = `<span class="ss-ribbon-icon">${action.icon}</span><span>${action.label}</span>`;
-  if (!doc.getElementById?.(action.id)) button.disabled = true;
+  const trigger = doc.getElementById?.(action.id);
+  const label = (action.id === 'mOpenSeesReport' && trigger && prepareOpenSeesReview(target, trigger, button)) || action.label;
+  button.setAttribute('aria-label', label);
+  button.innerHTML = `<span class="ss-ribbon-icon">${action.icon}</span><span>${label}</span>`;
+  if (!trigger) button.disabled = true;
   button.addEventListener?.('click', () => {
     doc.getElementById?.(action.id)?.click?.();
   });
@@ -402,6 +466,7 @@ function populateMemoRibbon(target) {
   const penItems = penGroup.querySelector('[data-ss-ribbon-items]');
   moveExistingElements(doc, ['#penOpts'], penItems);
   panel.appendChild(penGroup);
+  installMemoRibbon(target, panel);
 }
 
 function createModeProxyButton(target, mode) {
@@ -483,7 +548,12 @@ function setPaletteOpen(doc, open) {
 }
 
 function togglePalettePanel(doc) {
-  return setPaletteOpen(doc, !isPaletteOpen(doc));
+  const open = !isPaletteOpen(doc);
+  // Keep the canvas owner's collapsed flag and its resize callback in sync.
+  doc.getElementById?.(open ? 'paletteToggle' : 'palCollapse')?.click?.();
+  if (isPaletteOpen(doc) !== open) return setPaletteOpen(doc, open);
+  syncPaletteToggleButtons(doc);
+  return true;
 }
 
 function syncMemoModeButtons(doc) {
@@ -492,7 +562,9 @@ function syncMemoModeButtons(doc) {
     const mode = proxy.getAttribute('data-ss-mode-proxy');
     const legacy = findLegacyMode(doc, mode);
     proxy.disabled = !!legacy?.disabled || !legacy;
-    proxy.classList?.toggle('active', !!legacy?.classList?.contains?.('active'));
+    const pressed = !!legacy?.classList?.contains?.('active');
+    proxy.classList?.toggle('active', pressed);
+    proxy.setAttribute?.('aria-pressed', String(pressed));
   }
 }
 
@@ -556,6 +628,12 @@ function injectNativeRibbonStyle(doc) {
 .ss-ribbon-command:hover{background:#e9f1f8;}
 .ss-ribbon-command.active{background:var(--dku);border-color:var(--dku);color:#fff;}
 .ss-ribbon-command:disabled{opacity:.45;cursor:not-allowed;}
+#ssOpenSeesReview{box-sizing:border-box;margin:auto;width:min(430px,94vw);border:1px solid #cfdeeb;border-radius:12px;padding:22px;color:#173858;font:14px/1.55 system-ui,sans-serif;word-break:keep-all;}
+#ssOpenSeesReview::backdrop{background:#0b223f48;}
+#ssOpenSeesReview h2{font-size:18px;margin:0 0 10px;}
+#ssOpenSeesReview p{margin:8px 0 12px;}
+#ssOpenSeesReview :is(button,a){display:inline-block;font:inherit;border:1px solid #98b2c8;border-radius:7px;padding:7px 12px;cursor:pointer;background:#fff;color:inherit;}
+#ssOpenSeesReview a{margin:6px 0 0 8px;color:white;background:#15578f;text-decoration:none;}
 .ss-ribbon-icon{font-size:13px;line-height:1;}
 .ss-elastic-analysis-command{position:relative;height:34px;padding:0 7px 0 6px;gap:4px;}
 .ss-elastic-analysis-command .ss-elastic-command-status{display:none;position:absolute;right:3px;top:2px;font-size:8px;line-height:1;color:inherit;}

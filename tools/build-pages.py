@@ -35,6 +35,8 @@ roots = {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide
          'docs/releases/PHASE21_VALIDATION.md'}
 extensions = {'.js', '.mjs', '.json', '.html', '.css', '.wasm', '.svg', '.md', '.txt', '.csv'}
 font_assets = {'assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json'}
+font_assets.update('assets/fonts/danb/' + name for name in
+                   ('regular.woff2', 'bold.woff2', 'extra-bold.woff2', 'OFL.txt'))
 review_assets = {
     'reports/opensees/' + name for name in
     ('index.html', 'report.js', 'report.css', 'report.pdf', 'report.tex', 'cases.json')
@@ -48,7 +50,7 @@ files = {}
 with tarfile.open(fileobj=io.BytesIO(git(
         '-c', 'core.autocrlf=false', '-c', 'core.eol=lf',
         'archive', '--worktree-attributes', '--format=tar', 'HEAD', '--', *sorted(roots), 'src', 'docs/user-manual',
-        'assets/fonts/phase24', 'reports/opensees', 'verification/opensees'))) as archive:
+        'assets/fonts/phase24', 'assets/fonts/danb', 'reports/opensees', 'verification/opensees'))) as archive:
     for item in archive.getmembers():
         path = PurePosixPath(item.name)
         allowed = item.name in roots or item.name in font_assets or item.name.startswith(('src/', 'docs/user-manual/'))

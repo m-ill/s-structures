@@ -1,4 +1,4 @@
-import { latestDisplayResult } from './resultSelectionProjection.js';
+import { latestDisplayResult, resultCanDisplay } from './resultSelectionProjection.js';
 import { installFloatingPanel } from './floatingPanel.js';
 import { resultEvidence } from './resultEvidence.js';
 import {
@@ -43,12 +43,17 @@ export function installElasticResultPopup(target = globalThis, options = {}) {
     latestView: null,
   };
 
+  function closeSettings() {
+    if (target.SStructuresAnalysisCenter?.state?.open) target.SStructuresAnalysisCenter.close();
+    if (target.SStructuresElasticSetupWorkflow?.state?.open) target.SStructuresElasticSetupWorkflow.close();
+  }
   const api = {
     version: ELASTIC_RESULT_POPUP_VERSION,
     visualizationVersion: ELASTIC_RESULT_VISUALIZATION_VERSION,
     root,
     state,
     open(input = {}) {
+      closeSettings();
       if (typeof input === 'string') input = { caseId: input };
       if (input.caseId) selectCase(target, selectionStore, state, input.caseId);
       if (input.view) state.viewByKind[currentViewKey(target, bridge, state)] = input.view;
@@ -74,6 +79,7 @@ export function installElasticResultPopup(target = globalThis, options = {}) {
       return api.open({ caseId, view });
     },
     openPDelta() {
+      closeSettings();
       const pDeltaCase = findPDeltaCase(target, bridge, state);
       if (pDeltaCase) selectCase(target, selectionStore, state, pDeltaCase.id);
       state.viewByKind.pdelta = state.selectedMemberId ? 'member' : 'global';
@@ -89,7 +95,7 @@ export function installElasticResultPopup(target = globalThis, options = {}) {
     setModeOrStep(value) {
       state.modeOrStep = Math.max(0, Math.trunc(Number(value) || 0));
       selectionStore?.set?.({ modeOrStep: state.modeOrStep }, 'elastic-result-popup');
-      renderPopup(target, bridge, selectionStore, state, root, api);
+      renderPopup(target, bridge, selectionStore, state, root, api, true);
       return api.getState();
     },
     clearMember() {
@@ -109,15 +115,13 @@ export function installElasticResultPopup(target = globalThis, options = {}) {
         selectionStore?.selectEntity?.('member', state.selectedMemberId, 'elastic-result-popup');
       }
       if (currentViewKey(target, bridge, state) === 'pdelta') state.viewByKind.pdelta = 'member';
-      if (input.open !== false) state.open = true;
+      if (input.open !== false) { closeSettings(); state.open = true; }
       renderPopup(target, bridge, selectionStore, state, root, api);
       return api.getState();
     },
     resetSize() {
-      state.userSized = false;
-      writeUserSized(target, false);
       root.__SStructuresFloatingPanel?.reset?.();
-      applyAdaptiveSize(root, state, state.latestView);
+      resetAdaptiveSize(target, root, state);
       return api.getState();
     },
     getState() {
@@ -162,15 +166,17 @@ export function installElasticResultPopup(target = globalThis, options = {}) {
       state.missingMember = false;
       state.selectedMemberId = next.selectedEntity?.type === 'member' ? next.selectedEntity.id : null;
     }
+    const editing = target.SStructuresAnalysisCenter?.state?.open || target.SStructuresAnalysisCenter?.state?.pending
+      || target.SStructuresElasticSetupWorkflow?.state?.open || target.SStructuresElasticSetupWorkflow?.state?.runningFirstOrder;
     if (next.selectedEntity?.type === 'member') {
       if (currentViewKey(target, bridge, state) === 'pdelta') {
         state.viewByKind.pdelta = 'member';
-        if (['native-modeler', 'native-member-selection'].includes(source)) state.open = true;
+        if (!editing && ['native-modeler', 'native-member-selection'].includes(source)) state.open = true;
       }
     }
     if (['analysis-run', 'analysis-run-failed'].includes(source)) {
       const selectedCase = bridge.getAnalysisCases?.().find((item) => item.id === next.activeCaseId);
-      if (isElasticResultKind(selectedCase?.kind)) state.open = true;
+      if (!editing && !target.__SStructuresElasticBatchState?.running && isElasticResultKind(selectedCase?.kind)) state.open = true;
     }
     renderPopup(target, bridge, selectionStore, state, root, api);
   }) || (() => {});
@@ -187,7 +193,7 @@ export function buildElasticResultPopupState(target = globalThis) {
   };
 }
 
-function renderPopup(target, bridge, selectionStore, state, root, api) {
+function renderPopup(target, bridge, selectionStore, state, root, api, stepOnly=false) {
   const doc = root.ownerDocument;
   const context = currentContext(target, bridge, state);
   if (context.analysisCase) state.selectedCaseId = context.analysisCase.id;
@@ -208,7 +214,15 @@ function renderPopup(target, bridge, selectionStore, state, root, api) {
     state.selectedMemberId = null;
     state.missingMember = true;
   }
+  const previous = state.latestView;
   state.latestView = view;
+  if (stepOnly && state.open && view.resultAvailable && previous?.resultAvailable &&
+      view.caseId===previous.caseId && view.kind===previous.kind && view.activeTab===previous.activeTab &&
+      view.status===previous.status && view.controls.length===1 && view.controls[0].type==='range' &&
+      refreshRangeBody(root,view,()=>renderPopupBody(doc,target,state,view,context,api))) {
+    target.SStructuresElasticAnalysisRibbon?.refresh?.();
+    return;
+  }
   clearChildren(root);
   root.classList?.toggle?.('is-open', state.open);
   root.classList?.toggle?.('is-closed', !state.open);
@@ -219,20 +233,7 @@ function renderPopup(target, bridge, selectionStore, state, root, api) {
 
   root.appendChild(renderHeader(doc, target, bridge, state, context, view, api));
   if (view.tabs.length) root.appendChild(renderTabs(doc, view, api));
-  const body = doc.createElement('div');
-  body.className = 'ss-elastic-result-body';
-  body.setAttribute('data-agent-id', 'elastic-result-popup-body');
-  if (view.metrics.length) body.appendChild(renderMetrics(doc, view.metrics));
-  if (view.calculation) body.appendChild(resultEvidence(doc, '선택 모드 계산 근거', view.calculation));
-  if (view.controls.length) body.appendChild(renderControls(doc, target, state, view.controls, api));
-  if (context.latestAttempt?.status === 'failed' && context.latestAttempt !== context.result) {
-    body.appendChild(renderNote(doc, '최근 실행은 실패했습니다. 마지막 성공 결과를 표시하고 있습니다.', 'ng'));
-  }
-  if (view.structuralPreview?.svg) body.appendChild(renderStructuralPreview(doc, view.structuralPreview));
-  for (const item of view.charts) body.appendChild(renderChart(doc, item));
-  for (const item of view.tables) body.appendChild(renderTable(doc, item, view.charts.length === 0));
-  for (const note of view.notes) body.appendChild(renderNote(doc, note, view.method === 'legacy' ? 'warn' : ''));
-  if (!view.resultAvailable && view.notes.length === 0) body.appendChild(renderNote(doc, '표시할 실행 결과가 없습니다.'));
+  const body = renderPopupBody(doc,target,state,view,context,api);
   root.appendChild(body);
 
   installFloatingPanel(target, root, {
@@ -251,9 +252,58 @@ function renderPopup(target, bridge, selectionStore, state, root, api) {
     suspendClamp: (runtime) => Number(runtime?.innerWidth) <= 720,
     viewportPadding: 12,
   });
-  bindResizePreference(target, root, state, api);
+  bindResizePreference(target, root, state);
   applyAdaptiveSize(root, state, view);
   target.SStructuresElasticAnalysisRibbon?.refresh?.();
+}
+
+// Replacing an active input drops keyboard focus and pointer capture. Keep
+// its ancestors attached while updating the output, chart and table window.
+function refreshRangeBody(root,view,build) {
+  const body=root.querySelector?.('.ss-elastic-result-body');
+  const range=body?.querySelector?.('input[type="range"][data-control-id="mode-step"]');
+  const label=range?.parentElement?.querySelector?.('output');
+  if (!label || !body.children || !range.replaceWith) return false;
+  const nodes=Array.from(body.children), next=Array.from(build().children);
+  const keep=nodes.findIndex(node=>node.contains(range));
+  if (keep<0 || next.length!==nodes.length || !next[keep].querySelector('input[type="range"]')) return false;
+  const top=body.scrollTop, left=body.scrollLeft;
+  const control=view.controls[0];
+  range.min=String(control.min); range.max=String(control.max);
+  if (range.value!==String(control.value)) range.value=String(control.value);
+  label.textContent=control.valueLabel || String(control.value);
+  range.setAttribute('aria-valuetext',label.textContent);
+  nodes.forEach((element,i)=>{
+    if (i===keep) return;
+    const oldTable=element.tagName==='DETAILS' && next[i].id===element.id;
+    if (oldTable) next[i].open=element.open;
+    const oldScroll=oldTable && element.querySelector('.ss-elastic-result-table-scroll');
+    element.replaceWith(next[i]);
+    if (oldScroll) {
+      const scroller=next[i].querySelector('.ss-elastic-result-table-scroll');
+      if (scroller) {scroller.scrollTop=oldScroll.scrollTop;scroller.scrollLeft=oldScroll.scrollLeft;}
+    }
+  });
+  body.scrollTop=top; body.scrollLeft=left;
+  return true;
+}
+
+function renderPopupBody(doc,target,state,view,context,api) {
+  const body = doc.createElement('div');
+  body.className = 'ss-elastic-result-body';
+  body.setAttribute('data-agent-id', 'elastic-result-popup-body');
+  if (view.metrics.length) body.appendChild(renderMetrics(doc, view.metrics));
+  if (view.calculation) body.appendChild(resultEvidence(doc, '선택 모드 계산 근거', view.calculation));
+  if (view.controls.length) body.appendChild(renderControls(doc, target, state, view.controls, api));
+  if (context.latestAttempt?.status === 'failed' && context.latestAttempt !== context.result) {
+    body.appendChild(renderNote(doc, '최근 실행은 실패했습니다. 마지막 성공 결과를 표시하고 있습니다.', 'ng'));
+  }
+  if (view.structuralPreview?.svg) body.appendChild(renderStructuralPreview(doc, view.structuralPreview));
+  for (const item of view.charts) body.appendChild(renderChart(doc, item));
+  for (const item of view.tables) body.appendChild(renderTable(doc, item, view.charts.length === 0));
+  for (const note of view.notes) body.appendChild(renderNote(doc, note, view.method === 'legacy' ? 'warn' : ''));
+  if (!view.resultAvailable && view.notes.length === 0) body.appendChild(renderNote(doc, '표시할 실행 결과가 없습니다.'));
+  return body;
 }
 
 function renderHeader(doc, target, bridge, state, context, view, api) {
@@ -384,6 +434,7 @@ function renderControls(doc, target, state, controls, api) {
       input.setAttribute('aria-label', control.label);
       const output = doc.createElement('output');
       output.textContent = control.valueLabel || String(control.value);
+      input.setAttribute('aria-valuetext',output.textContent);
       input.addEventListener?.('input', () => api.setModeOrStep(input.value));
       row.appendChild(input);
       row.appendChild(output);
@@ -571,7 +622,8 @@ function selectCase(target, selectionStore, state, caseId) {
   state.selectedCaseId = String(caseId || '') || null;
   state.selectedComboId = null;
   state.modeOrStep = 0;
-  const result = target.__SStructuresAnalysisResults?.[state.selectedCaseId] || null;
+  const candidate = latestDisplayResult(target,state.selectedCaseId);
+  const result = resultCanDisplay(candidate) ? candidate : null;
   selectionStore?.set?.({
     activeCaseId: state.selectedCaseId,
     selectedComboId: null,
@@ -610,7 +662,13 @@ function iconButton(doc, id, symbol, label) {
   return button;
 }
 
-function bindResizePreference(target, root, state, api) {
+function resetAdaptiveSize(target, root, state) {
+  state.userSized = false;
+  writeUserSized(target, false);
+  applyAdaptiveSize(root, state, state.latestView);
+}
+
+function bindResizePreference(target, root, state) {
   const handle = root.querySelector?.('[data-ss-floating-resize]');
   if (!handle || handle.getAttribute?.('data-ss-elastic-size-bound') === '1') return;
   handle.setAttribute?.('data-ss-elastic-size-bound', '1');
@@ -618,7 +676,9 @@ function bindResizePreference(target, root, state, api) {
     state.userSized = true;
     writeUserSized(target, true);
   });
-  handle.addEventListener?.('dblclick', () => api.resetSize());
+  // The floating-panel handler resets placement first. This listener owns
+  // the elastic popup's user-size preference and adaptive width only.
+  handle.addEventListener?.('dblclick', () => resetAdaptiveSize(target, root, state));
 }
 
 function applyAdaptiveSize(root, state, view) {

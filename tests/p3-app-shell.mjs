@@ -102,7 +102,9 @@ try {
   assert.equal(window.location.hash, `#/p/${projectId}/modeler`);
   assert.equal(mountPoint.querySelector('[data-role="modeler-project-id"]').textContent, projectId);
   assert.equal(mountPoint.querySelector('[data-role="modeler-frame"]').getAttribute('src'), `./index.html?shell=1&project=${projectId}&storage=server`);
-  assert.equal(mountPoint.querySelector('[data-role="modeler-host-status"]').textContent, 'Project modeler ready for server save');
+  assert.equal(mountPoint.querySelector('[data-role="modeler-host-status"]').textContent, 'Loading project...');
+  assert.equal(mountPoint.querySelector('[data-role="modeler-save"]').disabled, true);
+  assert.equal(mountPoint.querySelector('[data-role="modeler-frame"]').inert, true);
   assert.equal(session.getState().currentProjectId, projectId);
 
   shell.navigate(buildHash('revisions', { projectId }));

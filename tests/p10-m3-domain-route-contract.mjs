@@ -73,59 +73,39 @@ assert.equal(buckling.reason, PARTIAL_FIXITY_LIMITATION_CODES.BUCKLING_UNSUPPORT
 assert.deepEqual(buckling.domain.memberIds, ['M1']);
 assert.equal(buckling.guidance.code, 'REMOVE_OR_IMPLEMENT_BUCKLING_PARTIAL_FIXITY');
 
-// Direct P-Delta admits finite springs using the documented prismatic Kg
-// approximation and records the qualification limitation.  An explicit-zero
-// connection is release-equivalent and therefore remains fail-closed.
+// Direct P-Delta now condenses Ke+Kg and the fixed-end RHS together.
+// The previous joint-rotation approximation must not survive in this route.
 const pdelta = buildPDeltaTangentStiffness(finite, { axialForces: { M1: -100 } });
 assert.equal(pdelta.ok, true, pdelta.reason);
-assert.equal(pdelta.summary.partialFixityApproximationCount, 1);
+assert.equal(pdelta.summary.partialFixityApproximationCount, 0);
 assert.deepEqual(pdelta.summary.partialFixityMemberIds, ['M1']);
-assert.ok(pdelta.summary.limitationCodes.includes(
-  PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION,
-));
+assert.deepEqual(pdelta.summary.condensedMemberIds, ['M1']);
+assert.deepEqual(pdelta.summary.limitationCodes, []);
 assert.equal(pdelta.designEligibility.eligible, true);
-assert.equal(pdelta.designEligibility.status, 'qualified-with-limitation');
-assert.ok(pdelta.designEligibility.limitationCodes.includes(
-  PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION,
-));
+assert.equal(pdelta.designEligibility.status, 'qualified');
+assert.equal(pdelta.geometric.memberData.M1.partialFixity.geometricStiffnessCondensed, true);
 
 const releaseLimit = buildPDeltaTangentStiffness(zero, { axialForces: { M1: -100 } });
-assert.equal(releaseLimit.ok, false);
-assert.equal(releaseLimit.reason, 'DIRECT_PDELTA_PARTIAL_FIXITY_RELEASE_LIMIT_UNSUPPORTED');
-assert.equal(releaseLimit.designEligibility.eligible, false);
-assert.equal(releaseLimit.designEligibility.status, 'blocked');
+assert.equal(releaseLimit.ok, true, releaseLimit.reason);
 assert.deepEqual(releaseLimit.releaseLimitMemberIds, ['M1']);
+assert.equal(releaseLimit.connections.members.M1.application.klC[5][5], 0);
+assert.equal(releaseLimit.connections.members.M1.application.f0C[5], 0);
 
 const direct = runSecondOrderPDelta(finite, { D: 1 }, { loadSteps: 1 });
 assert.equal(direct.ok, true, direct.reason);
-assert.equal(direct.compatibility.status, 'supported-with-limitation');
+assert.equal(direct.compatibility.status, 'supported');
 assert.deepEqual(direct.compatibility.partialFixityMemberIds, ['M1']);
-assert.ok(direct.compatibility.limitationCodes.includes(
-  PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION,
-));
 assert.equal(direct.designEligibility.eligible, true);
-assert.equal(direct.designEligibility.status, 'qualified-with-limitation');
-assert.ok(direct.designEligibility.limitationCodes.includes(
-  PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION,
-));
+assert.equal(direct.designEligibility.status, 'qualified');
+assert.deepEqual(direct.designEligibility.limitationCodes, []);
 assert.equal(direct.result.memberResults.M1.partialFixity.enabled, true);
 assert.ok(direct.result.memberResults.M1.partialFixity.maxClosureResidual <= 1e-10);
-assert.ok(direct.result.memberResults.M1.partialFixity.maxElasticClosureResidual <= 1e-10);
-assert.equal(
-  direct.result.memberResults.M1.partialFixity.secondOrderApproximation.code,
-  PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION,
-);
-assert.equal(
-  direct.result.memberResults.M1.partialFixity.secondOrderApproximation.totalEndClosure,
-  'not-applicable-under-prismatic-kg-approximation',
-);
 for (const row of direct.result.memberResults.M1.partialFixity.rows) {
-  assert.equal(row.closureBasis, 'elastic-condensed-ke');
-  assert.equal(row.geometricContributionAppliedToSpring, false);
-  assert.equal(row.elasticMemberEndMoment + row.geometricJointEndMoment, row.totalReportedEndMoment);
-  assert.equal(row.elasticClosureResidual, row.closureResidual);
+  assert.equal(row.closureBasis, 'combined-elastic-geometric-foundation');
+  assert.equal(row.geometricContributionAppliedToSpring, true);
+  assert.equal(row.elasticMemberEndMoment + row.geometricMemberEndMoment, row.totalReportedEndMoment);
+  assert.ok(Math.abs(row.springMoment - row.totalReportedEndMoment) < 1e-10);
 }
-
 const timoshenkoFinite = {
   ...finite,
   loads: [
@@ -137,38 +117,24 @@ const timoshenkoFinite = {
 };
 const timoshenkoDirect = runSecondOrderPDelta(timoshenkoFinite, { D: 1 }, { loadSteps: 1 });
 assert.equal(timoshenkoDirect.ok, true, timoshenkoDirect.reason);
-assert.deepEqual(
-  new Set(timoshenkoDirect.designEligibility.limitationCodes),
-  new Set([
-    'TIMOSHENKO_CONSISTENT_KG_NOT_IMPLEMENTED',
-    PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION,
-  ]),
-);
-assert.ok(timoshenkoDirect.iterations.every((row) => (
+assert.deepEqual(timoshenkoDirect.designEligibility.limitationCodes,
+  ['TIMOSHENKO_CONSISTENT_KG_NOT_IMPLEMENTED', 'CONNECTION_STABILITY_MESH_REFINEMENT_REQUIRED']);
+assert.ok(timoshenkoDirect.stability.approximateMemberIds.length);
+assert.ok(timoshenkoDirect.iterations.every(row =>
   row.tangent.limitationCodes.includes('TIMOSHENKO_CONSISTENT_KG_NOT_IMPLEMENTED')
-  && row.tangent.limitationCodes.includes(PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION)
-)));
-assert.equal(
-  timoshenkoDirect.result.recovery.resistingForceEquation,
-  'q_total = q_elastic(d_member_face, Ke_raw, f0_raw) + Kg_prismatic(N) * d_joint_local',
-);
-assert.equal(
-  timoshenkoDirect.result.recovery.connectionKinematics.limitationCode,
-  PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION,
-);
-assert.ok(timoshenkoDirect.result.memberResults.M1.partialFixity.maxElasticClosureResidual <= 1e-10);
-
+  && !row.tangent.limitationCodes.includes(PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION)));
+assert.equal(timoshenkoDirect.result.recovery.connectionKinematics.geometric, 'recovered-member-face-rotation');
+const trace = timoshenkoDirect.result.memberResults.M1.partialFixity;
+assert.ok(trace.maxClosureResidual <= 1e-10);
+assert.ok(trace.rows.some(row => Math.abs(row.geometricMemberEndMoment) > 1e-8));
 const directCombinations = analyzePDeltaCombinations(
   finite,
   finite.loadCombinations,
   { pDeltaMethod: 'direct', loadSteps: 1 },
 );
 assert.equal(directCombinations.ok, true, directCombinations.reason);
-assert.equal(directCombinations.designEligibility.status, 'qualified-with-limitation');
-assert.deepEqual(
-  directCombinations.designEligibility.limitationCodes,
-  [PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION],
-);
+assert.equal(directCombinations.designEligibility.status, 'qualified');
+assert.deepEqual(directCombinations.designEligibility.limitationCodes, []);
 assert.deepEqual(
   directCombinations.envelope.designEligibility,
   directCombinations.designEligibility,
@@ -187,11 +153,8 @@ const directProduct = analyzeModel({
   },
 });
 assert.equal(directProduct.ok, true, directProduct.reason);
-assert.equal(directProduct.designEligibility.status, 'qualified-with-limitation');
-assert.deepEqual(
-  directProduct.designEligibility.limitationCodes,
-  [PARTIAL_FIXITY_LIMITATION_CODES.PRISMATIC_KG_APPROXIMATION],
-);
+assert.equal(directProduct.designEligibility.status, 'qualified');
+assert.deepEqual(directProduct.designEligibility.limitationCodes, []);
 assert.deepEqual(directProduct.design.pDeltaTransfer, directProduct.pDelta.designEligibility);
 
 const rsaModel = createModel();
@@ -248,7 +211,10 @@ assert.ok(modalPartialFixity.some((trace) => (
 
 const directReleaseLimit = runSecondOrderPDelta(zero, { D: 1 }, { loadSteps: 1 });
 assert.equal(directReleaseLimit.ok, false);
-assert.equal(directReleaseLimit.reason, 'DIRECT_PDELTA_PARTIAL_FIXITY_RELEASE_LIMIT_UNSUPPORTED');
+// Zero stiffness at the support of this cantilever creates a mechanism.
+assert.equal(directReleaseLimit.designEligibility.eligible, false);
+assert.equal(directReleaseLimit.result, null);
+assert.ok(directReleaseLimit.linear?.failedComponents?.length > 0);
 assert.deepEqual(directReleaseLimit.compatibility.partialFixityReleaseLimitMemberIds, ['M1']);
 
 console.log(JSON.stringify({

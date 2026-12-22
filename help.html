@@ -44,7 +44,7 @@ body.searching a.leaf{ display:none; }
 body.searching a.leaf.match{ display:block; }
 .nav-empty{ font-size:13px; color:#789; padding:10px; display:none; }
 body.no-results .nav-empty{ display:block; }
-main.content{ padding:26px 36px 90px; max-width:880px; }
+main.content{ min-width:0; padding:26px 36px 90px; max-width:880px; overflow-wrap:anywhere; }
 .crumb-bar{ font-size:12px; color:#789; margin-bottom:10px; }
 main.content h1{ font-size:22px; color:var(--dku); border-bottom:2px solid var(--dku); padding-bottom:6px; margin:4px 0 14px; }
 main.content h2{ font-size:18px; color:var(--dku2); margin:24px 0 8px; }
@@ -70,15 +70,21 @@ article.feature .description{ font-size:14px; line-height:1.75; }
 footer.control-key{ margin-top:14px; padding-top:9px; border-top:1px dashed var(--line); font-size:12px; color:#678; }
 footer.control-key code{ background:#f4f0e4; border:1px solid #e4d9b8; border-radius:4px; padding:1px 6px; }
 @media print{ header.app, nav.sidebar{ display:none; } .layout{ display:block; } }
-@media (max-width:760px){ .layout{ grid-template-columns:1fr; } nav.sidebar{ position:static; height:auto; max-height:320px; } }
+@media (max-width:760px){
+  .layout{ grid-template-columns:1fr; }
+  nav.sidebar{ position:static; height:auto; max-height:320px; }
+  main.content{ padding:20px 16px 64px; }
+  main.content table{ display:block; max-width:100%; overflow-x:auto; }
+}
 </style>
 </head>
 <body>
 <header class="app">
   <div class="logo">S-<span>Structures</span> 도움말</div>
   <input id="helpSearch" type="search" placeholder="검색 — 기능·페이지·액션 (예: pushover, 스프링, addLoad)">
-  <div class="meta">안내서 14 · 기능 82</div>
-  <a class="home" href="./app.html">앱으로</a>
+  <div class="meta">안내서 16 · 기능 86</div>
+  <a class="home" href="./index.html">모델링</a>
+  <a class="home" href="./app.html">계정·프로젝트</a>
 </header>
 <div class="layout">
   <nav class="sidebar" id="helpNav" aria-label="도움말 목차">
@@ -97,6 +103,7 @@ footer.control-key code{ background:#f4f0e4; border:1px solid #e4d9b8; border-ra
         <button type="button" class="node-toggle"><span class="twisty"></span>핵심 작업</button>
         <div class="children">
           <a class="leaf" href="#02-modeling-and-elastic-analysis" data-leaf="02-modeling-and-elastic-analysis" data-search="모델링과 탄성해석 02-modeling-and-elastic-analysis">모델링과 탄성해석</a>
+          <a class="leaf" href="#02a-elastic-review" data-leaf="02a-elastic-review" data-search="탄성해석 결과 확인과 계산서 02a-elastic-review">탄성해석 결과 확인과 계산서</a>
           <a class="leaf" href="#03-loads-design-and-reports" data-leaf="03-loads-design-and-reports" data-search="하중·설계 검토·계산서 03-loads-design-and-reports">하중·설계 검토·계산서</a>
         </div>
       </div>
@@ -131,6 +138,7 @@ footer.control-key code{ background:#f4f0e4; border:1px solid #e4d9b8; border-ra
         <button type="button" class="node-toggle"><span class="twisty"></span>참고</button>
         <div class="children">
           <a class="leaf" href="#STATUS_AND_LIMITS" data-leaf="STATUS_AND_LIMITS" data-search="기능 상태와 한계 status_and_limits">기능 상태와 한계</a>
+          <a class="leaf" href="#VIEWER_INTEGRATION" data-leaf="VIEWER_INTEGRATION" data-search="3d 선택과 해석 결과 연동 viewer_integration">3D 선택과 해석 결과 연동</a>
           <a class="leaf" href="#AI_AGENT_GUIDE" data-leaf="AI_AGENT_GUIDE" data-search="ai 에이전트 가이드 ai_agent_guide">AI 에이전트 가이드</a>
         </div>
       </div>
@@ -152,7 +160,7 @@ footer.control-key code{ background:#f4f0e4; border:1px solid #e4d9b8; border-ra
       </div>
 
       <div class="tree-group">
-        <button type="button" class="node-toggle"><span class="twisty"></span>모델링 (13)</button>
+        <button type="button" class="node-toggle"><span class="twisty"></span>모델링 (15)</button>
         <div class="children">
           <a class="leaf" href="#nodes" data-leaf="nodes" data-search="절점 nodes 3d 좌표의 절점 생성/이동/삭제. 모든 요소의 기준. addnode updatenode deletenode nativemovenode">절점</a>
           <a class="leaf" href="#members" data-leaf="members" data-search="부재 (보/기둥/가새) members 두 절점을 잇는 3d 프레임 부재. 단면·재료 배정, 로컬축 지정. addmember updatemember deletemember nativedrawmember nativeaddcolumn setmembersection setmembermaterial assignsection setmemberbehavior nativesetmemberbehavior">부재 (보/기둥/가새)</a>
@@ -164,6 +172,8 @@ footer.control-key code{ background:#f4f0e4; border:1px solid #e4d9b8; border-ra
           <a class="leaf" href="#stories-diaphragms" data-leaf="stories-diaphragms" data-search="층과 다이어프램 stories-diaphragms z좌표 기반 층 자동 인식, 강막(rigid diaphragm) 구속과 층 질량중심/편심 관리. copystory getstorysummary getdiaphragmsummary getrigiddiaphragmbenchmark">층과 다이어프램</a>
           <a class="leaf" href="#grid-generation" data-leaf="grid-generation" data-search="그리드 골조 생성 grid-generation x/y 간격과 층고 입력으로 정형 골조를 일괄 생성 — 빠른 초기 모델링. creategridframe">그리드 골조 생성</a>
           <a class="leaf" href="#selection-editing" data-leaf="selection-editing" data-search="선택·편집 도구 selection-editing 개체 선택/박스선택/삭제/모드 전환 등 화면 편집 도구 일체. selectentity clearselection nativeselecttool nativeselectmember nativedeleteelement nativeclearpage setnativemode clicknativecontrol">선택·편집 도구</a>
+          <a class="leaf" href="#linked-selection" data-leaf="linked-selection" data-search="3d 선택과 결과 연결 linked-selection 현재 화면에서 선택한 개체와 표시 중인 해석 결과를 확인한다. getselection selectbyids getdisplayedresult getselection getdisplayedresult">3D 선택과 결과 연결</a>
+          <a class="leaf" href="#geometry-patch" data-leaf="geometry-patch" data-search="형상 변경안과 실행 취소 geometry-patch 절점·부재·층 변경이 모델에 미치는 영향을 적용 전에 확인한다. previewgeometrypatch applygeometrypatch discardgeometrypatch undogeometrypatch">형상 변경안과 실행 취소</a>
           <a class="leaf" href="#node-mass" data-leaf="node-mass" data-search="절점 질량 node-mass 동적 해석용 절점 질량 직접 입력 (질량 소스 자동 생성과 병용). setnodemass">절점 질량</a>
           <a class="leaf" href="#member-roles" data-leaf="member-roles" data-search="부재 역할 자동 분류 member-roles 방향 기반으로 기둥/보/가새 역할을 자동 배정 — 설계 모듈이 소비. autoassignmemberroles">부재 역할 자동 분류</a>
           <a class="leaf" href="#onboarding-samples" data-leaf="onboarding-samples" data-search="예제 모델 onboarding-samples 내장 예제(라멘/벽식/철골)를 원클릭 로드해 바로 학습 시작. loadnativeexample">예제 모델</a>
@@ -230,14 +240,16 @@ footer.control-key code{ background:#f4f0e4; border:1px solid #e4d9b8; border-ra
       </div>
 
       <div class="tree-group">
-        <button type="button" class="node-toggle"><span class="twisty"></span>결과 확인 (8)</button>
+        <button type="button" class="node-toggle"><span class="twisty"></span>결과 확인 (10)</button>
         <div class="children">
           <a class="leaf" href="#results-panel" data-leaf="results-panel" data-search="결과 패널 results-panel 조합 선택, 변위/모멘트/전단/축력/반력 표시 토글, 결과 스케일. setresultspanelopen setresulttab setnativeresulttoggle setnativecombo setnativeresultscale shownativememberresult getresultview">결과 패널</a>
+          <a class="leaf" href="#elastic-review" data-leaf="elastic-review" data-search="탄성해석 결과와 계산서 elastic-review 단일 조합의 부호 있는 수치와 계산서, 동적 응답을 확인한다. getelasticcontext getelasticresult getelasticreportpage getelasticcontext getelasticresult getelasticreportpage">탄성해석 결과와 계산서</a>
+          <a class="leaf" href="#native-view-layers" data-leaf="native-view-layers" data-search="모델만 보기와 임시 표시 native-view-layers 검토 구간을 강조하고 선택한 부재에 화면을 맞춘다. getlayerstate showlayer clearlayer fittomodel fittoselection setmodelonlymode getlayerstate">모델만 보기와 임시 표시</a>
           <a class="leaf" href="#result-overlays" data-leaf="result-overlays" data-search="3d 결과 overlay result-overlays 변형도/부재력 다이어그램을 모델 위에 겹쳐 표시, p-delta 단계 뷰 포함. setoverlayoption setoverlaymode setoverlaypdeltastep getresultvisuals">3D 결과 overlay</a>
           <a class="leaf" href="#analysis-case-results" data-leaf="analysis-case-results" data-search="analysis case results analysis-case-results phase 5 result switching, member ratio legend, svg charts, and calculation-package reuse. runanalysiscase runanalysiscases runallanalysiscases getanalysisresults getanalysiscaseresult getresultvisuals getcalculationpackage">Analysis case results</a>
           <a class="leaf" href="#viewer-navigation" data-leaf="viewer-navigation" data-search="뷰어 탐색 viewer-navigation 층 슬라이스, 개체 포커스 이동 등 3d 화면 탐색 도구. setviewerslice focusentity getviewerstate">뷰어 탐색</a>
           <a class="leaf" href="#story-results" data-leaf="story-results" data-search="층 결과표 story-results 층 중량/누적 전단/전도/비틀림/층간변위비 표 — 횡력 검토의 기준 표. getresultpostprocessing getstorysummary">층 결과표</a>
-          <a class="leaf" href="#member-station-forces" data-leaf="member-station-forces" data-search="부재 station 최대력 member-station-forces 부재 내 위치별 n/v/m과 경간 최대값, 지배조합 — 설계 demand의 원천.">부재 station 최대력</a>
+          <a class="leaf" href="#member-station-forces" data-leaf="member-station-forces" data-search="부재 station 최대력 member-station-forces 부재 내 위치별 n/v/m과 경간 최대값, 지배조합 — 설계 demand의 원천. getmemberforces getmemberforces">부재 station 최대력</a>
           <a class="leaf" href="#foundation-reactions" data-leaf="foundation-reactions" data-search="기초 반력 envelope foundation-reactions 지점별 max/min 반력과 인발(uplift) 플래그 — 기초 설계 입력.">기초 반력 envelope</a>
           <a class="leaf" href="#drift-serviceability" data-leaf="drift-serviceability" data-search="층간변위 사용성 drift-serviceability 조합별 층간변위비와 허용치 판정. getserviceabilitydriftreport">층간변위 사용성</a>
         </div>
@@ -284,7 +296,7 @@ footer.control-key code{ background:#f4f0e4; border:1px solid #e4d9b8; border-ra
         <button type="button" class="node-toggle"><span class="twisty"></span>AI 에이전트 (2)</button>
         <div class="children">
           <a class="leaf" href="#agent-api" data-leaf="agent-api" data-search="에이전트 api agent-api 모델 스냅샷/화면 상태/진단을 읽고 setmodel 등으로 조작하는 버전 계약. setmodel getsnapshot getmodel getscreenstate getruntimediagnostics getcapabilities">에이전트 API</a>
-          <a class="leaf" href="#agent-command-bridge" data-leaf="agent-command-bridge" data-search="커맨드 브리지 agent-command-bridge dom 이벤트/postmessage/url 해시 3경로로 외부에서 액션 실행 — iframe 모델러 호스트도 이 경로 사용. dom event: sstructures:agent-command window.postmessage: sstructures:agent-command url hash: #sstructures-command=">커맨드 브리지</a>
+          <a class="leaf" href="#agent-command-bridge" data-leaf="agent-command-bridge" data-search="커맨드 브리지 agent-command-bridge 같은 문서의 이벤트 또는 같은 출처의 메시지로 허용된 작업을 요청한다. dom event: sstructures:agent-command window.postmessage: sstructures:agent-command url hash: #sstructures-command=">커맨드 브리지</a>
         </div>
       </div>
 
@@ -391,6 +403,24 @@ footer.control-key code{ background:#f4f0e4; border:1px solid #e4d9b8; border-ra
 <table><thead><tr><th>기능</th><th>현재 해석 의미</th></tr></thead><tbody><tr><td>P-Delta</td><td><code>Direct P-Delta</code>는 접선강성 기반 설계 검토 경로다. 등가 횡하중 반복(<code>legacy</code>)은 비교용으로만 남고 설계 전달이 차단된다. 결과는 global/story/member와 조합별로 구분한다.</td></tr><tr><td>Modal/RSA</td><td>lumped mass 기반 모드/RSA. 모드 정규화, SRSS/CQC, 밑면전단력, 층·부재 응답을 제공하며 질량참여 부족은 검토 상태로 표시한다.</td></tr><tr><td>Elastic buckling</td><td>선택한 정적 preload 조합의 축력으로 탄성 고유치 좌굴계수와 모드를 계산한다.</td></tr><tr><td>Linear THA</td><td>모드중첩 Newmark 예비 기능이다. 설계 전달은 차단된다.</td></tr><tr><td>Serviceability drift</td><td>탄성해석 결과에서 층간변위 표 작성</td></tr><tr><td>Member design trace</td><td>부재별 검토식과 지배 조합 추적</td></tr></tbody></table>
 <h2>Common Failure Cases</h2>
 <table><thead><tr><th>증상</th><th>점검</th></tr></thead><tbody><tr><td>해석 실패</td><td>지점 부족, zero-length 부재, 누락 재료/단면</td></tr><tr><td>변위가 비정상적으로 큼</td><td>기구, 약한 단면, 하중 단위 오류</td></tr><tr><td>하중이 적용되지 않음</td><td>하중케이스 ID와 조합 factor 확인</td></tr><tr><td>보고서가 비어 있음</td><td>먼저 해석이 성공했는지 확인</td></tr><tr><td>층간변위 행이 적음</td><td>z층 좌표와 수직으로 매칭되는 절점쌍 확인</td></tr></tbody></table>
+</template>
+<template data-help-page="02a-elastic-review" data-title="탄성해석 결과 확인과 계산서" data-crumb="사용 안내서 · 핵심 작업">
+<h1>탄성해석 결과 확인과 계산서</h1>
+<h2>원하는 도구 찾기</h2>
+<p>도구 찾기(Ctrl+K)에서 <strong>반력</strong>, <strong>응답스펙트럼</strong>, <strong>시간이력</strong> 중 하나를 검색하고 Enter를 누른다. 방향키로 항목을 선택하고 Esc로 닫을 수 있다. 도구 찾기는 해당 창만 연다. 모델 변경이나 해석 실행은 별도 버튼으로 요청한다.</p>
+<p>일반구조설계 탭에서는 탄성해석 설정, 해석 케이스, 설계 도구, 결과·보고와 탄성해석 계산서를 사용할 수 있다. 좁은 화면에서는 설정 단계가 한 메뉴에 묶인다. 모델링 탭의 도구 패널을 열면 작업면, 재료, 단면과 부재 도구를 선택할 수 있다.</p>
+<h2>한 조합의 부호 있는 결과 읽기</h2>
+<ol><li>하중, 지점, 절점 연결, 단면, 재료와 단위를 확인하고 모델 검증을 실행한다. 기본 예제의 하중과 조합을 실제 프로젝트 값으로 간주하지 않는다.</li><li>1차 정적해석 또는 Direct 2차 해석을 실행한다. 여러 케이스가 있을 때는 적용할 케이스와 하중조합을 확인한다.</li><li>탄성해석 계산서에서 <strong>해석 기록과 하중조합</strong>을 선택한다. 요약의 해석법과 조합이 의도와 일치하는지 확인한다. 화면에 단일 조합이 결정되지 않았으면 목록에서 직접 선택한다.</li><li>평형, 지점 반력, 절점 변위, 부재 양단력과 경고를 확인한다. <strong>상세 부재</strong>를 고르면 부재 길이 방향의 결과를 함께 볼 수 있다. 보고서의 좌표축과 부호를 먼저 읽는다.</li><li>결과가 없거나 입력이 바뀌었다면 해당 조건으로 해석한 후 <strong>다시 읽기</strong>를 누른다. 과거 버전에서 저장한 결과는 반력 재계산이 필요할 수 있다.</li></ol>
+<p>MPC와 강체 다이어프램이 있는 모델에서는 구속을 통해 전달된 힘과 외부 지점 반력을 구분한다. 평형 검사가 실패하거나 개별 반력이 유일하지 않으면 해당 수치를 설계에 사용하지 않는다. 2차 해석의 안정성이나 수렴 오류가 발생하면 경계 조건, 강성 및 조합을 확인한다.</p>
+<h2>고유진동과 선형 좌굴</h2>
+<ol><li><strong>해석 케이스</strong>에서 질량원과 모드 수 또는 좌굴 선행하중 조합을 지정하고 해석을 실행한다. 설정 창에서 모드 슬라이더를 움직인 후 <strong>탄성 계산서</strong>를 누르면 선택한 모드로 열린다.</li><li><strong>형상 표시 모드</strong>를 바꿔 상대 형상과 절점별 6개 성분을 확인한다. 계산서의 모드 번호는 1부터 시작한다. 검은 선은 원래 골조이고 파란 점선은 해당 모드의 병진 성분을 확대해 연결한 선이다. 형상 크기를 실제 변위로 읽으면 안 된다.</li><li>고유진동은 주기, 진동수, 전체 질량과 방향별 누적 참여율을 검토한다. 질량이 없는 방향은 참여율을 계산할 수 없어 — 기호로 표시한다. 무질량 자유도의 평형 잔차와 전체 고유방정식 잔차를 구분한다.</li><li>좌굴은 초기 압축력의 출처와 최소 양의 하중계수를 확인한다. 사용자가 지정한 비교용 축력은 실제 조합과 구분한다. 선행하중에 압축력이 없으면 적용할 좌굴계수가 없다. 고유치의 배율을 실제 안전율로 간주하지 않는다.</li></ol>
+<h2>동적 응답 계산</h2>
+<p><strong>해석 결과</strong>에서 응답스펙트럼 또는 선형 시간이력을 고른다. 저장된 해석 조건을 선택하거나 현재 모델에서 직접 조건을 지정한다. 별도로 계산한 응답은 저장된 해석 케이스를 덮어쓰지 않는다.</p>
+<ul><li>응답스펙트럼은 스펙트럼의 주기와 가속도, 배율, 방향, 감쇠비, 질량원, 모드 수와 CQC 또는 SRSS 조합 방법을 확인한다. 모드 질량참여율과 경고를 방향별로 검토한다.</li><li>선형 시간이력은 모드중첩 또는 직접적분을 고른 뒤 방향, 감쇠, 가속도 단위를 확인한다. 가속도만 붙여넣을 때는 간격을 초 단위로 입력한다. 시간과 가속도 두 열을 붙여넣을 때는 첫 시간이 0이고 간격이 일정해야 한다.</li><li><strong>응답 위치와 범위</strong>에서 출력 대상, 부재 위치와 시점 번호를 지정할 수 있다. 부재 위치 0과 1은 부재 시작과 끝이다. 생략 시 부재 양단 중 절댓값이 큰 응답을 보므로 경간 내부 최대가 필요하면 해당 단면 위치를 직접 지정한다. 시간이력 시점 번호는 0부터 시작한다.</li><li>시간별 상세 결과의 상대가속도와 절대가속도를 구분한다. 절대가속도는 관측 절점의 상대가속도에 같은 시각과 방향의 지반가속도를 더한 값이다. 그래프에서 주황색 점은 현재 시점이다. 하단 극값 표는 그래프 확대 범위나 화면에 보이는 80점과 관계없이 전체 적분 기록에서 구한다.</li><li>가까운 진동수의 모드에 대한 SRSS 경고가 표시되면 모드별 기여와 감쇠비를 확인하고 CQC 결과도 검토한다. 선택한 조합법은 자동으로 바뀌지 않는다.</li><li>스펙트럼 조합값과 시간이력의 성분별 최대는 서로 다른 모드나 시점에서 나올 수 있다. 같은 시각의 부호 있는 힘 조합으로 합산하지 않는다. 같은 단면·시점의 비교에는 두 값을 명시한다.</li><li>화면은 한 번에 최대 1,200행을 표시한다. 전체 행 수가 더 많으면 <strong>다음 범위</strong>를 사용한다. 저장한 계산서와 JSON에는 현재 범위가 들어간다.</li></ul>
+<h2>저장과 AI 연동</h2>
+<p><strong>HTML 저장</strong>은 글꼴을 포함한 독립 계산서를 생성한다. <strong>인쇄 · PDF</strong>에서는 A4와 배율 100%를 선택하고 브라우저 머리글과 바닥글을 끈다. <strong>해석 데이터 저장 (JSON)</strong>은 해당 수치, 단위와 결과 식별 정보를 저장한다.</p>
+<p><strong>AI 도구 요청 보기</strong>에서 현재 선택에 맞는 요청을 복사할 수 있다. 요청에 포함된 세션·모델·결과 식별자는 현재 입력에 연결된다. 파일을 다시 열거나 모델을 변경하면 현재 프로젝트에서 새로 조회한다. WebMCP의 결과 조회는 한 번에 최대 25행까지 가능하다. 도구가 계산서를 조회해도 다른 앱으로 자동 전송하지 않는다.</p>
+<p>계산서는 단비 구조설계 도우미의 A4 양식을 사용한다. 결과 확인용으로 제공하며 설계 기준 적합성, 모델의 실제 조건 일치, 부재 검정과 최종 승인은 별도로 검토해야 한다.</p>
 </template>
 <template data-help-page="03-loads-design-and-reports" data-title="하중·설계 검토·계산서" data-crumb="사용 안내서 · 핵심 작업">
 <h1>03 Loads Design And Reports</h1>
@@ -575,6 +605,80 @@ git diff --check</code></pre>
 <table><thead><tr><th>Gate item</th><th>Required source</th></tr></thead><tbody><tr><td>Practice validation</td><td><code>getPhase3PracticeValidationReview().summary.productionReady</code></td></tr><tr><td>Evidence register</td><td><code>getPhase3EvidenceRegister().summary.evidenceComplete</code></td></tr><tr><td>Owner sign-off</td><td><code>getPhase3OwnerSignoffReview().summary.productionDeploymentApproved</code></td></tr><tr><td>Launch readiness</td><td><code>getLaunchReadinessReport().agentSafeStatus === &quot;PRODUCTION_APPROVED&quot;</code></td></tr></tbody></table>
 <p>Agents must treat <code>FINAL_USE_BLOCKED</code> as a hard stop for final-use automation. <code>FINAL_USE_APPROVED</code> is valid only when <code>summary.productionReady</code> is true and <code>summary.blockingReviews</code> is empty.</p>
 </template>
+<template data-help-page="VIEWER_INTEGRATION" data-title="3D 선택과 해석 결과 연동" data-crumb="사용 안내서 · 참고">
+<h1>3D 선택과 해석 결과 연동</h1>
+<p>같은 출처의 웹 화면에서 <code>window.SStructuresAgent</code>를 사용한다. 아래 예제는 웹앱 시작 모델의 보 <code>e13</code>과 절점 <code>e2</code>를 사용한다. 다른 모델에서는 먼저 선택과 모델을 조회해 실제 ID를 확인한다. 이 인터페이스는 임의 출처의 메시지나 외부 스크립트 실행을 허용하지 않는다.</p>
+<h2>선택과 프로젝트 전환</h2>
+<pre><code data-lang="js">const a = window.SStructuresAgent
+window.addEventListener('selectionChanged', event =&gt; {
+  const { sessionId, modelId, selectionRevision, source, requestId, items } = event.detail
+  console.log(sessionId, modelId, selectionRevision, source, requestId, items)
+})
+window.addEventListener('modelChanged', event =&gt; {
+  const { inputHash, affectedMemberIds, affectedNodeIds } = event.detail
+  console.log(inputHash, affectedMemberIds, affectedNodeIds)
+})
+
+const { sessionId, modelId, inputHash } = a.getSelection()
+const selected = a.selectByIds({
+  sessionId, modelId, inputHash, source: 'beam', requestId: 'pick-1',
+  kind: 'frame', ids: ['e13']
+})</code></pre>
+<ul><li>단일 부재는 <code>{kind:'frame', id:'e13', from:'e2', to:'e4'}</code> 형식이다. 기존 <code>getViewerState().selection</code>에는 호환용 <code>type:'member'</code>와 <code>id</code>가 남는다. 다중 선택은 <code>getSelection().items</code> 전체를 읽는다.</li><li><code>a.selectByIds({items:[{kind:'node',id:'e2'},{kind:'frame',id:'e13'}]})</code>처럼 종류를 섞을 수 있다. <code>load</code>, <code>wall</code>, <code>plate</code>, <code>slab</code>, <code>panel</code>, <code>shell</code>도 각각 구분한다. 같은 화면 위치에 면이 겹치면 종류와 ID를 직접 지정한다.</li><li>클릭, 선택 명령과 <code>a.clearSelection()</code>은 동일한 이벤트를 발생시킨다. 같은 부재를 다시 선택해도 순번이 증가한다. <code>source</code>와 <code>requestId</code>로 자신의 명령을 구분하고 이벤트를 그대로 되돌려 보내지 않는다. 두 값에는 영숫자와 <code>_ . : -</code>를 128자까지 쓴다.</li><li><code>sessionId</code>는 열린 페이지에, <code>modelId</code>는 현재 프로젝트에 속한다. 같은 내용을 다시 열어도 모델 ID가 바뀐다. 비동기 응답을 적용하기 전에 두 ID와 현재 입력 해시를 비교한다. 잘못된 선택은 <code>ENTITY_NOT_FOUND</code>, 이전 프로젝트는 <code>PROJECT_CHANGED</code>, 이전 입력은 <code>STALE_INPUT</code> 오류를 낸다. 대상이 일부만 유효해도 선택을 바꾸지 않는다.</li><li>결과창에서 없는 부재를 요청하면 <code>MEMBER_NOT_FOUND</code>를 반환하고 그래프를 비운다. 초기 표시 부재는 <code>displayedMemberId</code>로 확인한다. 초기 자동 표시는 명시적 선택과 구분된다.</li></ul>
+<h2>단면과 현재 결과</h2>
+<pre><code data-lang="js">const edit = a.previewDesignInputChanges({
+  sessionId, modelId, inputHash, requestId: 'section-1', units: a.getModel().units,
+  commands: [{ type: 'member-assignment', memberIds: ['e13'], secId: 'h200' }]
+})
+if (!edit.ok) throw new Error(edit.code)
+// 변경 목록과 영향 부재를 검토한 후 적용한다.
+const receipt = a.applyDesignInputChanges(edit)
+if (!receipt.ok) throw new Error(receipt.code)
+a.runAnalysis()</code></pre>
+<p>공용 단면표를 그대로 두고 대상 부재의 참조를 바꾼다. <code>a.undoDesignInputChanges({expectedRequestId:'section-1'})</code>로 취소할 수 있다. 적용과 취소 직후에는 열린 속성창도 갱신되며 재해석 전까지 <code>getDisplayedResult()</code>는 <code>null</code>을, <code>getResults()</code>는 <code>RESULT_REQUIRED</code> 오류를 반환한다. 해석 케이스의 입력을 변경한 경우에도 이전 수치를 화면에서 지운다.</p>
+<pre><code data-lang="js">const command = a.execute('setNativeCombo', { sessionId, modelId, comboId: 'SLS1' })
+const shown = command.nativeControlResult
+const forces = a.getMemberForces({
+  sessionId, modelId, analysisRunId: shown.analysisRunId, comboId: shown.comboId, resultId: shown.resultId,
+  inputHash: shown.inputHash, modelInputHash: shown.modelInputHash,
+  memberId: 'e13', offset: 0, limit: 25
+})
+if (!forces.ok) throw new Error(forces.code)
+console.table(forces.stations)</code></pre>
+<p><code>getDisplayedResult()</code>로 같은 표시 정보를 다시 읽을 수 있다. <code>inputHash</code>는 해당 실행의 입력, <code>modelInputHash</code>는 현재 모델 입력이다. 기존 기본 화면의 결과는 <code>analysisRunId</code>가 <code>null</code>일 수 있다. 조합 변경을 취소하거나 존재하지 않는 조합을 요청하면 이전 표시를 유지한다.</p>
+<ul><li>부재와 조합 ID는 각각 전달한다. 점이나 <code>@</code>가 들어 있는 ID를 경로로 분해하지 않는다. 한 번에 1개에서 100개까지 조회하며 <code>total</code>과 <code>truncated</code>를 확인한다.</li><li>한 행의 <code>N, Vy, Vz, Tq, My, Mz</code>는 같은 조합과 같은 위치의 단면력이다. <code>x</code>는 유연부 I단부터의 거리(m), <code>t</code>는 유연부 길이 비율, <code>side</code>는 불연속점의 좌우를 나타낸다. 힘은 kN, 모멘트는 kN·m이고 축력은 인장 양(+)이다. 부재의 실제 <code>localAxes</code>와 I→J 방향을 사용한다. 단부 저항력과 단면력의 부호는 다를 수 있다.</li><li>포락 <code>ENV</code>는 화면 표시용이다. 성분별 최대가 서로 다른 조합에서 나올 수 있어 동시 부재력 조회에서는 <code>SINGLE_COMBINATION_REQUIRED</code>를 반환한다.</li><li><code>sourceDesignTransferAllowed</code>는 원본 실행의 자격이다. 조회한 표와 임시 레이어는 참고용이며 설계에 넘길 때는 별도 전송 검증이 필요하다.</li></ul>
+<h2>임시 표시와 카메라</h2>
+<pre><code data-lang="js">const layer = a.showLayer({
+  owner: 'beam', id: 'check', ...a.getDisplayedResult(),
+  items: [
+    { kind: 'segment', memberId: 'e13', from: 0.2, to: 0.8, color: '#007e79' },
+    { kind: 'text', memberId: 'e13', t: 0.5, text: '검토 구간' },
+    { kind: 'arrow', nodeId: 'e2', direction: [0,0,-1], length: 1, magnitude: 8, unit: 'kN' }
+  ],
+  legend: [{ color: '#007e79', label: '보강 검토' }]
+})
+if (!layer.ok) throw new Error(layer.code)
+a.setModelOnlyMode({ enabled: true })
+a.fitToSelection()</code></pre>
+<p><code>member</code>, <code>node</code>, <code>polygon</code>도 사용할 수 있다. 다각형 <code>points</code>는 모델 좌표의 [x,y,z] 배열이다. 색은 <code>#RGB</code> 또는 <code>#RRGGBB</code>로 쓴다. 구간은 I단 0에서 J단 1 사이이며 화살표의 표시 길이 <code>length</code>와 하중 <code>magnitude</code>는 독립이다.</p>
+<p>같은 <code>owner</code>와 <code>id</code>로 갱신하고 <code>a.clearLayer({owner:'beam',id:'check'})</code>로 제거한다. 결과에 종속된 표시는 실행·조합이 달라지면 지워진다. 모델 입력이나 프로젝트가 바뀌면 이전 표시도 사라진다. 모델에만 연결할 경우에는 실행 정보 대신 <code>sessionId</code>, <code>modelId</code>, <code>inputHash</code>를 지정한다. <code>getLayerState()</code>는 현재 목록과 카메라를 반환한다.</p>
+<p>메뉴에서 <strong>모델만 보기</strong>를 선택할 수도 있다. 드래그로 회전하고 Shift 클릭으로 선택을 추가·해제한다. <code>a.setViewerSlice({enabled:true,zMin:0,zMax:3,hiddenMemberIds:['e15']})</code>로 범위를 정한다. 원본 골조까지 절단하거나 숨겨야 하면 모델 전용 보기에서 확인한다. 일반 화면에서는 임시 표시만 절단된다. <code>a.fitToModel({includeDraft:true})</code>로 전체를 맞추고 <strong>전체 도구</strong>로 복귀한다.</p>
+<h2>형상 변경안</h2>
+<pre><code data-lang="js">const current = a.getSelection()
+const draft = a.previewGeometryPatch({
+  requestId: 'slope-1', units: a.getModel().units,
+  sessionId: current.sessionId, modelId: current.modelId, inputHash: current.inputHash,
+  changes: [{ collection: 'nodes', op: 'update', id: 'e2', patch: { z: 3.25 } }]
+})
+if (!draft.ok) throw new Error(draft.code)
+console.log(draft.idMap, draft.impact, draft.warnings)</code></pre>
+<ol><li>미리보기에는 원본을 변경하지 않고 현재 유효한 초안 하나를 표시한다. 다른 도구의 레이어에 <code>draftId:draft.id</code>를 지정하면 초안 교체·폐기 때 함께 제거된다. 다음 초안이 잘못되거나 표시 한도를 넘으면 이전 유효한 초안을 유지한다. <code>a.discardGeometryPatch({id:draft.id})</code>로 폐기한다.</li><li>적용할 때는 검토한 초안 전체를 <code>a.applyGeometryPatch(draft)</code>에 넘긴다. <code>ok</code>와 <code>code</code>를 확인한다. <code>a.undoGeometryPatch({expectedRequestId:'slope-1'})</code>로 마지막 변경을 취소한다. 형상 초안과 취소 이력은 현재 세션에만 보관된다.</li><li><code>nodes</code>, <code>members</code>, <code>stories</code>, <code>loads</code>에 <code>add</code>와 <code>value</code>, <code>update</code>와 <code>patch</code>, 또는 <code>remove</code>와 <code>id</code>를 사용한다. 배열을 직접 넘기면 추가만 한다. 하중의 형상 변경은 절점·부재 재연결로 제한된다. 단위 불일치, 중복 좌표, 끊긴 참조는 적용 전에 거부한다.</li><li>기존 격자 명령은 <code>SStructuresNativeModeler.executeCommand('previewGridStory', input)</code>으로 <code>deleted</code>를 확인한다. 교체 시 삭제가 있으면 <code>executeCommand('applyGridStory', {preview})</code>가 필요하다. 추가 모드는 <code>{input,mode:'append'}</code>로 미리 확인한다. 네이티브 취소에는 <code>{expectedCommand:'applyGridStory', expectedTransactionId:applied.transaction.id}</code>를 지정한다. 다른 편집 이력을 건너뛸 수 없다.</li></ol>
+<h2>확인 방법</h2>
+<p>Node.js 24에서 <code>npm run test:viewer</code>로 상태·결과·형상·레이어 회귀 검사를 실행한다. 실제 화면 검사는 Playwright를 설치한 개발 환경에서 <code>npm run dev</code>로 서버를 실행한 후 아래 두 파일을 사용한다. 브라우저 채널은 <code>PLAYWRIGHT_CHANNEL</code>로 지정할 수 있다.</p>
+<pre><code data-lang="sh">node tests/browser/viewer-selection.js http://127.0.0.1:5173/index.html
+node tests/browser/native-viewer-layers.js http://127.0.0.1:5173/index.html</code></pre>
+<p>이 검사는 웹앱의 화면과 데이터 일치를 다룬다. 별도 데스크톱 호스트와의 통신, 구조 설계 기준 적합성 및 엔진의 공학적 검증은 각각 독립적으로 확인해야 한다.</p>
+</template>
 <template data-help-page="AI_AGENT_GUIDE" data-title="AI 에이전트 가이드" data-crumb="사용 안내서 · 참고">
 <h1>AI Agent Guide</h1>
 <h2>작업 시작과 공통 보고서</h2>
@@ -589,7 +693,7 @@ git diff --check</code></pre>
 <h2>Global Objects</h2>
 <table><thead><tr><th>object</th><th>역할</th></tr></thead><tbody><tr><td><code>window.SStructuresAgent</code></td><td>모델 읽기, 해석, action 실행, 보고서 생성</td></tr><tr><td><code>window.SStructuresAgentCommandBridge</code></td><td>DOM event, postMessage, URL hash 기반 명령 실행</td></tr><tr><td><code>#sstructuresAgentApi</code></td><td>hidden response node. 마지막 command 결과가 JSON으로 기록됨</td></tr><tr><td><code>[data-agent-id]</code></td><td>화면 제어용 stable selector</td></tr></tbody></table>
 <h2>First Calls</h2>
-<p>Phase 19 M2 로컬 개발판에서는 <code>getDesignInputContext</code>, <code>previewDesignInputChanges</code>, <code>applyDesignInputChanges</code>, <code>undoDesignInputChanges</code>를 in-page Agent 메서드로 제공한다. UI의 <strong>탄성해석 → 설계 입력 변경</strong>과 같은 서비스를 사용하며 숨은 해석 실행은 없다. 타입별 예제·단위·승인·이력 한도는 <a href="../archive/phase19/M2_CONTRACT.md">M2 계약</a>에 있다. WebMCP v2 도구는 M4에서 연결했으며 <a href="../archive/phase19/M4_CONTRACT.md">M4 계약</a>을 따른다.</p>
+<p>Phase 19 M2 로컬 개발판에서는 <code>getDesignInputContext</code>, <code>previewDesignInputChanges</code>, <code>applyDesignInputChanges</code>, <code>undoDesignInputChanges</code>를 in-page Agent 메서드로 제공한다. UI의 <strong>탄성해석 → 설계 입력 변경</strong>과 같은 서비스를 사용하며 숨은 해석 실행은 없다. 타입별 예제·단위·승인·이력 한도는 <a href="https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase19/M2_CONTRACT.md" target="_blank" rel="noopener noreferrer">M2 계약 (GitHub 외부 링크 ↗)</a>에 있다. WebMCP v2 도구는 M4에서 연결했으며 <a href="https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase19/M4_CONTRACT.md" target="_blank" rel="noopener noreferrer">M4 계약 (GitHub 외부 링크 ↗)</a>을 따른다.</p>
 <p>agent는 항상 아래 순서로 현재 상태를 읽는다.</p>
 <pre><code data-lang="js">const caps = window.SStructuresAgent.getCapabilities();
 const snapshot = window.SStructuresAgent.getSnapshot();
@@ -606,7 +710,7 @@ const agent = window.SStructuresAgent;
 agent.runAnalysis();
 agent.prepareResultView('getDetailedReport', { title: 'Review' });
 const report = agent.getDetailedReport({ title: 'Review' });</code></pre>
-<p>조회와 준비에는 동일한 options를 사용한다. <code>prepareResultView</code>는 등록된 view만 지원하며 WebMCP v1 도구로 공개되지 않는다. 새 입력 식별·결과 API와 전체 준비 대상은 <a href="../archive/phase19/M0_M1_CONTRACT.md">M0~M1 계약</a>을 참고한다. M3에서 제품 실행 기록과 설계 서비스를 직접 연결했다.</p>
+<p>조회와 준비에는 동일한 options를 사용한다. <code>prepareResultView</code>는 등록된 view만 지원하며 WebMCP v1 도구로 공개되지 않는다. 새 입력 식별·결과 API와 전체 준비 대상은 <a href="https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase19/M0_M1_CONTRACT.md" target="_blank" rel="noopener noreferrer">M0~M1 계약 (GitHub 외부 링크 ↗)</a>을 참고한다. M3에서 제품 실행 기록과 설계 서비스를 직접 연결했다.</p>
 <h2>QA Commands</h2>
 <p>AI agents should read <code>window.SStructuresAgent.getCapabilities().qaCommands</code> before reporting Phase 3 readiness. The canonical commands are also stored in <code>docs/user-manual/agent-contract.json</code>.</p>
 <p>For Phase 4 pre-beta documentation and release checks, use:</p>
@@ -693,12 +797,12 @@ const response = JSON.parse(document.getElementById('sstructuresAgentApi').textC
 <table><thead><tr><th>항목</th><th>이유</th></tr></thead><tbody><tr><td>최종 인허가용 설계 적합성</td><td>현재 보고서는 preliminary calculation aid</td></tr><tr><td>세부 KDS 풍/지진 절차 완료</td><td>현재는 KDS-style preset/rule/audit 수준</td></tr><tr><td>접합부/기초 최종 설계</td><td>현재는 예비 검토와 force trace 중심</td></tr><tr><td>정식 비선형 수렴 결과</td><td>pushover는 preliminary</td></tr><tr><td>도면 이미지 자동 모델링</td><td>향후 agentic vision import 대상</td></tr></tbody></table>
 <h2>Phase 19 M3 탄성 실행과 설계 검토</h2>
 <p><code>SStructuresAgent.planElasticWorkflow/runElasticWorkflow</code>로 기존 탄성 케이스를 실행한 다음, <code>planDesignReview/startDesignReview</code>에 완료된 1차 또는 Direct P–Delta run ID와 정확한 조합 ID를 전달한다. <code>getDesignReview</code>는 계산 없이 기록만 조회하며 <code>createDesignReviewReport</code>가 같은 snapshot의 HTML·JSON·CSV를 만든다. 입력 변경 후 stale 결과의 새 보고서 생성·내보내기는 차단된다. 모든 결과는 예비 검토이며 최종 설계전달은 허용하지 않는다.</p>
-<p><a href="../archive/phase19/M3_CONTRACT.md">M3 API와 호출 예제</a> · <a href="../../verification/evidence/phase19/m3/README.md">34개 고정 회귀와 브라우저 증거</a>. 이 메서드는 in-page Agent API이며 신규 WebMCP 도구는 M4에서 등록했다. 자동 PDF는 실제 transport·figure·qualification이 모두 준비되어야 한다.</p>
+<p><a href="https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase19/M3_CONTRACT.md" target="_blank" rel="noopener noreferrer">M3 API와 호출 예제 (GitHub 외부 링크 ↗)</a> · <a href="https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/verification/evidence/phase19/m3/README.md" target="_blank" rel="noopener noreferrer">34개 고정 회귀와 브라우저 증거 (GitHub 외부 링크 ↗)</a>. 이 메서드는 in-page Agent API이며 신규 WebMCP 도구는 M4에서 등록했다. 자동 PDF는 실제 transport·figure·qualification이 모두 준비되어야 한다.</p>
 <h2>Phase 19 M4 WebMCP v2</h2>
 <p>현재 직접 모델러와 app 호스트는 v1 9개 + 신규 18개 도구를 제공한다. <code>get_workflow_context</code> → typed preview/apply → <code>plan/start/get_elastic_workflow</code> → <code>plan/start_design_review</code> → <code>plan/start_report_export</code> → <code>get_report_artifact</code> 순서로 사용한다. 반환된 세션 handle과 실제 run/조합 ID를 전달하고, 입력 변경 후 새 identity를 읽는다. UI 패널은 도구가 생성한 같은 검토를 표시한다.</p>
-<p><a href="../archive/phase19/M4_CONTRACT.md">도구 스키마·한도·호스트 결속</a> · <a href="../../verification/evidence/phase19/m4/README.md">39개 고정 회귀와 실제 브라우저 증거</a>. report start는 세션 artifact 생성이며 외부 발송·임의 파일 저장·자동 PDF 생성 도구가 아니다. 비선형 계산은 노출하지 않는다.</p>
+<p><a href="https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase19/M4_CONTRACT.md" target="_blank" rel="noopener noreferrer">도구 스키마·한도·호스트 결속 (GitHub 외부 링크 ↗)</a> · <a href="https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/verification/evidence/phase19/m4/README.md" target="_blank" rel="noopener noreferrer">39개 고정 회귀와 실제 브라우저 증거 (GitHub 외부 링크 ↗)</a>. report start는 세션 artifact 생성이며 외부 발송·임의 파일 저장·자동 PDF 생성 도구가 아니다. 비선형 계산은 노출하지 않는다.</p>
 <h2>비선형 후보 workflow</h2>
-<p><a href="../archive/phase19/M5_M10_CANDIDATE.md">Phase 19 비선형 호출 계약</a>을 따른다. modelHash를 갱신하고 preview/apply 후 공통 plan/start/status 도구를 사용한다. 자동 힌지는 assumed이고 성공 결과도 candidate다. retry와 checkpoint resume은 별도 동작이며 build 미결속이면 checkpoint를 재개하지 않는다.</p>
+<p><a href="https://github.com/m-ill/s-structures/blob/4121c4e51b360190d7bd260a14e765c0693040c0/docs/archive/phase19/M5_M10_CANDIDATE.md" target="_blank" rel="noopener noreferrer">Phase 19 비선형 호출 계약 (GitHub 외부 링크 ↗)</a>을 따른다. modelHash를 갱신하고 preview/apply 후 공통 plan/start/status 도구를 사용한다. 자동 힌지는 assumed이고 성공 결과도 candidate다. retry와 checkpoint resume은 별도 동작이며 build 미결속이면 checkpoint를 재개하지 않는다.</p>
 </template>
 <template data-help-page="accounts-roles" data-title="계정과 역할" data-crumb="기능 설명서 · 프로젝트·계정·저장">
 
@@ -830,9 +934,9 @@ const response = JSON.parse(document.getElementById('sstructuresAgentApi').textC
         <h2>부재 거동 타입 <span class="badge badge-stable">정식</span></h2>
         <p class="summary">프레임 외에 트러스/인장전담/압축전담 부재를 지원 — X-brace, 케이블 모델링.</p>
       </header>
-      <p class="description">부재 type을 frame/truss/tensionOnly/compressionOnly 중에서 지정한다. 트러스는 양단 모멘트를 전달하지 않고, 인장전담(tensionOnly)은 압축을 받으면 조합별 반복해석에서 자동 비활성화된다 — X-brace 한 쌍 중 인장 쪽만 유효한 실무 모델이 그대로 재현된다.</p>
+      <p class="description">부재 type을 frame/truss/tensionOnly/compressionOnly 중에서 지정한다. 인장·압축 전담 부재는 축력 부호에 따라 비활성화되며 변위가 바뀌면 다시 활성화될 수 있다. 1차해석은 조합별로, Direct P-Delta는 각 하중 단계에서도 활성 상태를 갱신한다.</p>
       <h4>사용 방법</h4><ol><li>부재를 선택하고 속성에서 거동 타입을 지정하거나, updateMember({ id, type: &quot;tensionOnly&quot; }) 액션을 사용한다</li><li>X-brace는 대각 2개를 모두 그리고 둘 다 tensionOnly로 지정한다</li><li>해석 후 조합별로 어떤 부재가 비활성화됐는지 탄성 확장 trace에서 확인한다</li></ol>
-      <h4>한계</h4><ul class="limits"><li>인장/압축전담 반복은 최대 반복 수 내 수렴 필요 — 실패 시 해석 audit에 경고</li><li>조합마다 활성 상태가 달라 envelope 해석 시 주의</li></ul>
+      <h4>한계</h4><ul class="limits"><li>인장·압축 전담 부재에는 절점하중을 적용한다. 등단면·무편심 부재의 자중은 양단 절점에 분배한다.</li><li>미수렴, 기구 형성, 전담 부재의 부재하중은 계산을 차단한다. 최종 활성 상태는 조합별로 확인한다.</li></ul>
       <p class="manual-link">자세한 절차: <a href="#02-modeling-and-elastic-analysis" data-guide-link="02-modeling-and-elastic-analysis">모델링과 탄성해석</a></p>
       <footer class="control-key">기능 제어 키: <code>feature.member-behavior</code> (기본 상시) </footer>
     </article>
@@ -845,8 +949,8 @@ const response = JSON.parse(document.getElementById('sstructuresAgentApi').textC
         <h2>지지 조건 <span class="badge badge-stable">정식</span></h2>
         <p class="summary">고정/힌지/롤러/사용자 정의 DOF에 더해 6-자유도 스프링 지지와 지점 침하를 지원.</p>
       </header>
-      <p class="description">팔레트의 고정/힌지/롤러 도구로 절점을 클릭하면 지지가 배정된다. 자유도별 임의 구속(custom)과 6-자유도 스프링(kx…krz), 하중 케이스에 속한 지점 침하(강제 변위)는 절점 속성 또는 setSupport 액션으로 지정한다. 스프링 반력은 반력 결과와 평형 audit에 포함된다.</p>
-      <h4>사용 방법</h4><ol><li>[모델링] 모드 → 팔레트에서 고정(fixed)/힌지(pin)/롤러(roller) 도구 선택 → 절점 클릭</li><li>지반 스프링: setSupport로 support:&quot;spring&quot;과 spring:{kx,ky,kz,...} 계수를 지정한다</li><li>부동침하 검토: 절점에 settlement(케이스 소속 강제 변위)를 지정하고 해당 케이스를 조합에 포함한다</li></ol>
+      <p class="description">고정·힌지·롤러·사용자 구속 및 6자유도 스프링을 배정한다. settlement는 구속점이나 스프링 기초를 이동시키고 prescribedDisplacement는 해당 자유도에 지정변위를 부과한다. 지점 이동은 조합마다 공통으로 적용된다.</p>
+      <h4>사용 방법</h4><ol><li>[모델링] 모드 → 팔레트에서 고정(fixed)/힌지(pin)/롤러(roller) 도구 선택 → 절점 클릭</li><li>지반 스프링: setSupport로 support:&quot;spring&quot;과 spring:{kx,ky,kz,...} 계수를 지정한다</li><li>부동침하 검토 시 구속된 자유도 또는 강성이 양수인 스프링 기초에 settlement를 입력한다</li></ol>
       <h4>한계</h4><ul class="limits"><li>스프링/침하 입력은 속성·에이전트 경로 중심 (팔레트 버튼은 고정/힌지/롤러 3종)</li></ul>
       <h4>관련 실행 액션</h4><p class="api-list"><code>setSupport</code> <code>setSpringSupport</code> <code>setSettlement</code> <code>nativeSetSupport</code> <code>nativeSetSpringSupport</code> <code>nativeSetSettlement</code></p>
       <p class="manual-link">자세한 절차: <a href="#02-modeling-and-elastic-analysis" data-guide-link="02-modeling-and-elastic-analysis">모델링과 탄성해석</a></p>
@@ -879,7 +983,7 @@ const response = JSON.parse(document.getElementById('sstructuresAgentApi').textC
       </header>
       <p class="description">단부 해제와 local y/z 회전스프링에 더해 숫자형 축방향 또는 local/global 3D 강체팔을 지정한다. 삽입점은 단면 기준점 편심을 같은 강체팔로 변환하며, 절점 panelZone은 G·tp·db·dc 회전스프링으로 자동 모델링한다.</p>
       <h4>사용 방법</h4><ol><li>부재 속성에서 releases(i/j: pin|rigid)를 지정하거나 updateMember 액션을 사용한다</li><li>부분강절은 releases.spring.{ryI,rzI,ryJ,rzJ}에 유한 비음수 회전강성을 지정한다. 키 미지정은 강접, 명시적 0은 release 극한이다</li><li>updateMember의 spring patch는 기존 축을 보존한다. spring:null은 전체 삭제, spring.{축}:null은 해당 축만 삭제한다</li><li>축방향 강역은 endOffset({i,j})에 길이(m)를 입력한다. 3D 편심은 각 단부를 {dx,dy,dz}로 쓰고 frame을 local 또는 global로 지정한다</li><li>insertionPoint는 centroid/top-center/bottom-center/좌우 중심/네 모서리 중 선택한다</li><li>패널존은 절점 panelZone:{tp,db,dc,axis?}로 지정하며 axis 생략 시 부재 strongAxis를 따른다</li><li>적용 결과는 부재 해제 요약(getMemberReleaseSummary)과 해제 benchmark로 교차 확인한다</li></ol>
-      <h4>한계</h4><ul class="limits"><li>유한 회전스프링 Direct P-Delta는 raw prismatic KG 근사이며 PARTIAL_FIXITY_PRISMATIC_KG_APPROXIMATION을 표시한다</li><li>명시적 zero spring Direct P-Delta, global buckling, nonlinear/corotational 해석은 canonical reason code로 차단된다</li><li>벡터 오프셋과 비도심 삽입점의 nonlinear/corotational 해석은 NONLINEAR_3D_OFFSET_UNSUPPORTED로 차단된다</li><li>rigidFactor&lt;1과 패널존·명시 spring의 동일 축 중복은 지원하지 않는다</li></ul>
+      <h4>한계</h4><ul class="limits"><li>Direct P-Delta는 힌지와 회전스프링의 강성 0 및 유한값을 탄성·기하강성과 하중을 결합해 축약한다. 불안정한 회전 모드는 차단한다.</li><li>부분고정의 별도 전역 좌굴 및 비선형 공회전 해석은 지원하지 않는다.</li><li>벡터 오프셋과 비도심 삽입점의 nonlinear/corotational 해석은 NONLINEAR_3D_OFFSET_UNSUPPORTED로 차단된다</li><li>rigidFactor&lt;1과 패널존·명시 spring의 동일 축 중복은 지원하지 않는다</li></ul>
       <h4>관련 실행 액션</h4><p class="api-list"><code>addConstraint</code> <code>updateConstraint</code> <code>deleteConstraint</code></p>
       <h4>관련 읽기 API</h4><p class="api-list"><code>getMemberReleaseSummary</code> <code>getMemberReleaseBenchmark</code></p>
       <p class="manual-link">자세한 절차: <a href="#02-modeling-and-elastic-analysis" data-guide-link="02-modeling-and-elastic-analysis">모델링과 탄성해석</a></p>
@@ -947,6 +1051,39 @@ const response = JSON.parse(document.getElementById('sstructuresAgentApi').textC
       <h4>관련 실행 액션</h4><p class="api-list"><code>selectEntity</code> <code>clearSelection</code> <code>nativeSelectTool</code> <code>nativeSelectMember</code> <code>nativeDeleteElement</code> <code>nativeClearPage</code> <code>setNativeMode</code> <code>clickNativeControl</code></p>
       <p class="manual-link">자세한 절차: <a href="#01-getting-started" data-guide-link="01-getting-started">첫걸음 — 화면과 기본 흐름</a></p>
       <footer class="control-key">기능 제어 키: <code>feature.selection-editing</code> (기본 상시) </footer>
+    </article>
+</template>
+<template data-help-page="linked-selection" data-title="3D 선택과 결과 연결" data-crumb="기능 설명서 · 모델링">
+
+    <article class="feature" id="linked-selection" data-feature="linked-selection">
+      <header>
+        <span class="crumb">모델링</span>
+        <h2>3D 선택과 결과 연결 <span class="badge badge-stable">정식</span></h2>
+        <p class="summary">현재 화면에서 선택한 개체와 표시 중인 해석 결과를 확인한다.</p>
+      </header>
+      <p class="description">모델링 화면의 SStructuresAgent는 선택한 개체 목록과 세션·모델 식별자를 제공한다. 선택 정보와 화면에 표시된 해석 결과를 함께 읽으면 서로 다른 프로젝트나 하중조합을 혼동하는 일을 줄일 수 있다.</p>
+      <h4>사용 방법</h4><ol><li>getSelection으로 sessionId, modelId, inputHash와 items를 읽고 대상의 종류와 ID를 확인한다.</li><li>여러 개체를 선택할 때는 selectByIds에 현재 식별자와 items를 전달한다. 선택을 해제할 때는 빈 목록을 보낸다.</li><li>getDisplayedResult에서 현재 실행과 조합을 확인한다. 결과가 없거나 입력이 바뀌었다면 먼저 해석 상태를 확인한다.</li></ol>
+      <h4>한계</h4><ul class="limits"><li>브라우저에서 등록된 WebMCP의 select_entities는 기존 절점 또는 부재 하나만 선택한다. 페이지 API의 다중 선택과 구분한다.</li></ul>
+      <h4>관련 실행 액션</h4><p class="api-list"><code>getSelection</code> <code>selectByIds</code> <code>getDisplayedResult</code></p>
+      <h4>관련 읽기 API</h4><p class="api-list"><code>getSelection</code> <code>getDisplayedResult</code></p>
+      <p class="manual-link">자세한 절차: <a href="#VIEWER_INTEGRATION" data-guide-link="VIEWER_INTEGRATION">3D 선택과 해석 결과 연동</a></p>
+      <footer class="control-key">기능 제어 키: <code>feature.linked-selection</code> (기본 상시) </footer>
+    </article>
+</template>
+<template data-help-page="geometry-patch" data-title="형상 변경안과 실행 취소" data-crumb="기능 설명서 · 모델링">
+
+    <article class="feature" id="geometry-patch" data-feature="geometry-patch">
+      <header>
+        <span class="crumb">모델링</span>
+        <h2>형상 변경안과 실행 취소 <span class="badge badge-preliminary">예비</span></h2>
+        <p class="summary">절점·부재·층 변경이 모델에 미치는 영향을 적용 전에 확인한다.</p>
+      </header>
+      <p class="description">모델링 화면의 SStructuresAgent에서 현재 입력을 기준으로 형상 변경안을 만든다. 변경될 대상과 연결 상태를 검토한 뒤 원본에 적용하거나 초안을 폐기한다. 적용 또는 실행 취소 후에는 해석 결과를 다시 확인한다.</p>
+      <h4>사용 방법</h4><ol><li>현재 프로젝트 식별자와 입력 해시, 모델과 같은 단위, 고유한 requestId 및 changes를 지정해 previewGeometryPatch를 호출한다.</li><li>대상과 영향 범위, 경고를 검토한다. 폐기할 때는 discardGeometryPatch에 초안 id를 전달한다.</li><li>편집 권한과 변경 의사를 확인하고 검토한 초안 전체를 applyGeometryPatch에 전달한다. 마지막 변경의 실행 취소에는 undoGeometryPatch와 expectedRequestId를 사용한다.</li></ol>
+      <h4>한계</h4><ul class="limits"><li>현재 세션의 유효한 초안만 적용할 수 있다. 잠긴 모델, 이전 프로젝트의 초안, 뒤이은 편집으로 유효성을 잃은 취소 요청은 차단된다.</li><li>이 형상 편집 메서드는 WebMCP 도구로 등록되지 않는다.</li></ul>
+      <h4>관련 실행 액션</h4><p class="api-list"><code>previewGeometryPatch</code> <code>applyGeometryPatch</code> <code>discardGeometryPatch</code> <code>undoGeometryPatch</code></p>
+      <p class="manual-link">자세한 절차: <a href="#VIEWER_INTEGRATION" data-guide-link="VIEWER_INTEGRATION">3D 선택과 해석 결과 연동</a></p>
+      <footer class="control-key">기능 제어 키: <code>feature.geometry-patch</code> (기본 상시) </footer>
     </article>
 </template>
 <template data-help-page="node-mass" data-title="절점 질량" data-crumb="기능 설명서 · 모델링">
@@ -1297,7 +1434,7 @@ const response = JSON.parse(document.getElementById('sstructuresAgentApi').textC
       </header>
       <p class="description">설계 검토 기본 경로는 축력으로 기하강성을 조립하는 Direct Kt 방식이다. 각 하중조합의 최종 수렴값에서 층 안정성, 최종 2차 부재력과 반력을 산정하고, 1차·2차 전역 횡변위 곡선과 부재 진단값을 분리한다. 등가 횡하중 반복 방식은 비교용 legacy 결과로만 유지한다.</p>
       <h4>사용 방법</h4><ol><li>일반구조설계 리본에서 [전체 탄성해석]을 실행한다</li><li>결과 그룹의 [P-Delta]를 눌러 우측 결과 팝업을 연다</li><li>[전체]와 [층] 탭에서 같은 전역 횡변위 기준의 1차·2차 응답과 층 drift를 비교한다</li><li>수직부재를 선택하고 [부재] 탭에서 chord drift, 축력, N/Pcr을 진단한다</li><li>[수렴] 탭에서 조합별 load step과 접선강성 수렴 상태를 확인한다</li></ol>
-      <h4>한계</h4><ul class="limits"><li>Direct P-Delta의 지원 요소·릴리스 범위를 벗어나면 설계 전달을 차단한다. legacy 등가하중 반복 결과는 비교용이며 설계값으로 전달하지 않는다.</li></ul>
+      <h4>한계</h4><ul class="limits"><li>Direct는 실제 쉘 유한요소를 포함한 조합을 차단한다. 탄성 링크에는 선형강성만 적용한다.</li><li>인장·압축 전담 부재의 상태가 바뀔 수 있어 하중비례 임계계수는 제공하지 않는다.</li><li>legacy 등가하중 반복 결과는 비교용이며 설계값으로 전달하지 않는다.</li></ul>
       <h4>관련 실행 액션</h4><p class="api-list"><code>setNativePDeltaEnabled</code> <code>setNativePDeltaStep</code> <code>setPDeltaStep</code></p>
       <p class="manual-link">자세한 절차: <a href="#02-modeling-and-elastic-analysis" data-guide-link="02-modeling-and-elastic-analysis">모델링과 탄성해석</a></p>
       <footer class="control-key">기능 제어 키: <code>feature.pdelta</code> (기본 상시) </footer>
@@ -1458,6 +1595,40 @@ const response = JSON.parse(document.getElementById('sstructuresAgentApi').textC
       <footer class="control-key">기능 제어 키: <code>feature.results-panel</code> (기본 상시) </footer>
     </article>
 </template>
+<template data-help-page="elastic-review" data-title="탄성해석 결과와 계산서" data-crumb="기능 설명서 · 결과 확인">
+
+    <article class="feature" id="elastic-review" data-feature="elastic-review">
+      <header>
+        <span class="crumb">결과 확인</span>
+        <h2>탄성해석 결과와 계산서 <span class="badge badge-preliminary">예비</span></h2>
+        <p class="summary">단일 조합의 부호 있는 수치와 계산서, 동적 응답을 확인한다.</p>
+      </header>
+      <p class="description">일반구조설계의 탄성해석 계산서에서 해석 기록, 조합과 해석법을 고른다. 페이지 API의 getElasticContext는 현재 입력과 일치하는 결과 목록을 제공한다. 이미 저장한 수치를 읽는 작업과 별도 동적 응답 계산을 구분한다.</p>
+      <h4>사용 방법</h4><ol><li>도구 찾기에서 반력 또는 시간이력을 검색한다. 계산서에서 단위, 좌표축, 평형과 경고를 먼저 확인한다.</li><li>getElasticContext에서 사용할 수 있는 sourceId를 찾는다. getElasticResult에 해당 값과 channel을 지정한다. 부재 위치별 수치에는 memberId도 전달한다.</li><li>getElasticReportPage는 1부터 시작하는 계산서 한 쪽을 반환한다. 파일 저장과 인쇄는 화면에서 별도로 선택한다.</li><li>WebMCP가 지원되면 get_elastic_context, read_elastic_result, get_elastic_report_page로 조회한다. 한 번에 수치 최대 25행을 읽을 수 있다.</li></ol>
+      <h4>한계</h4><ul class="limits"><li>입력이 바뀌면 결과 식별자를 새로 조회한다. 반력 복원이 불완전한 과거 결과는 다시 해석한다.</li><li>WebMCP의 compute_elastic_response는 별도 실행 도구다. 현재 세션과 모델, 입력 해시, 사례 또는 계산 조건을 확인한 뒤 사용한다.</li><li>응답스펙트럼 조합값과 시간이력의 성분별 최대를 동시 단면력으로 합산하지 않는다. 계산서 조회는 설계 승인을 부여하지 않는다.</li></ul>
+      <h4>관련 실행 액션</h4><p class="api-list"><code>getElasticContext</code> <code>getElasticResult</code> <code>getElasticReportPage</code></p>
+      <h4>관련 읽기 API</h4><p class="api-list"><code>getElasticContext</code> <code>getElasticResult</code> <code>getElasticReportPage</code></p>
+      <p class="manual-link">자세한 절차: <a href="#02a-elastic-review" data-guide-link="02a-elastic-review">탄성해석 결과 확인과 계산서</a></p>
+      <footer class="control-key">기능 제어 키: <code>feature.elastic-review</code> (기본 상시) </footer>
+    </article>
+</template>
+<template data-help-page="native-view-layers" data-title="모델만 보기와 임시 표시" data-crumb="기능 설명서 · 결과 확인">
+
+    <article class="feature" id="native-view-layers" data-feature="native-view-layers">
+      <header>
+        <span class="crumb">결과 확인</span>
+        <h2>모델만 보기와 임시 표시 <span class="badge badge-stable">정식</span></h2>
+        <p class="summary">검토 구간을 강조하고 선택한 부재에 화면을 맞춘다.</p>
+      </header>
+      <p class="description">주 모델링 화면의 메뉴에서 모델만 보기를 선택하거나, 화면의 SStructuresAgent로 임시 표시를 추가한다. 표시와 카메라는 해당 화면에 속하며 원본 구조 형상과 해석 입력을 변경하지 않는다.</p>
+      <h4>사용 방법</h4><ol><li>getLayerState로 현재 레이어와 카메라를 읽고, showLayer에 owner, id와 표시할 개체를 지정한다.</li><li>fitToSelection으로 선택 구간을 확대하고 fitToModel로 전체 모델에 맞춘다. setModelOnlyMode의 enabled로 도구 표시를 전환한다.</li><li>검토를 마치면 같은 owner와 id를 사용해 clearLayer로 표시를 제거한다.</li></ol>
+      <h4>한계</h4><ul class="limits"><li>전용 3D 화면이 없는 호스트에서는 사용할 수 없다. 결과나 입력이 바뀌면 해당 결과에 의존하는 표시는 무효가 된다.</li></ul>
+      <h4>관련 실행 액션</h4><p class="api-list"><code>getLayerState</code> <code>showLayer</code> <code>clearLayer</code> <code>fitToModel</code> <code>fitToSelection</code> <code>setModelOnlyMode</code></p>
+      <h4>관련 읽기 API</h4><p class="api-list"><code>getLayerState</code></p>
+      <p class="manual-link">자세한 절차: <a href="#VIEWER_INTEGRATION" data-guide-link="VIEWER_INTEGRATION">3D 선택과 해석 결과 연동</a></p>
+      <footer class="control-key">기능 제어 키: <code>feature.native-view-layers</code> (기본 상시) </footer>
+    </article>
+</template>
 <template data-help-page="result-overlays" data-title="3D 결과 overlay" data-crumb="기능 설명서 · 결과 확인">
 
     <article class="feature" id="result-overlays" data-feature="result-overlays">
@@ -1531,7 +1702,10 @@ const response = JSON.parse(document.getElementById('sstructuresAgentApi').textC
         <p class="summary">부재 내 위치별 N/V/M과 경간 최대값, 지배조합 — 설계 demand의 원천.</p>
       </header>
       <p class="description">부재를 station으로 나눠 위치별 내력을 회복하고, 경간 내 최대 모멘트·전단의 크기/위치/지배조합을 기록한다. 부재 설계는 단부값이 아니라 이 station 최대값을 demand로 쓴다.</p>
-      <h4>사용 방법</h4><ol><li>해석 후 결과 패널에서 부재를 클릭해 station 다이어그램을 본다</li><li>표 형태는 getResultPostprocessing의 memberStationForces로 읽는다</li><li>station 개수는 해석 설정(memberStations)으로 조절한다</li></ol>
+      <h4>사용 방법</h4><ol><li>해석 후 결과 패널에서 부재를 클릭해 station 다이어그램을 본다</li><li>표 형태는 getResultPostprocessing의 memberStationForces로 읽는다</li><li>station 개수는 해석 설정(memberStations)으로 조절한다</li><li>단일 조합의 동시 단면력은 모델링 화면의 getMemberForces에 comboId와 memberId를 지정해 조회한다. 부재의 국부축과 불연속점의 좌우를 확인한다.</li></ol>
+      <h4>한계</h4><ul class="limits"><li>포락 결과에는 서로 다른 조합의 최대가 섞일 수 있어 동시 단면력 조회에서 제외한다. 이 조회표는 참고용이다.</li></ul>
+      <h4>관련 실행 액션</h4><p class="api-list"><code>getMemberForces</code></p>
+      <h4>관련 읽기 API</h4><p class="api-list"><code>getMemberForces</code></p>
       <p class="manual-link">자세한 절차: <a href="#03-loads-design-and-reports" data-guide-link="03-loads-design-and-reports">하중·설계 검토·계산서</a></p>
       <footer class="control-key">기능 제어 키: <code>feature.member-station-forces</code> (기본 상시) </footer>
     </article>
@@ -1868,8 +2042,8 @@ const response = JSON.parse(document.getElementById('sstructuresAgentApi').textC
         <h2>에이전트 API <span class="badge badge-stable">정식</span></h2>
         <p class="summary">모델 스냅샷/화면 상태/진단을 읽고 setModel 등으로 조작하는 버전 계약.</p>
       </header>
-      <p class="description">AI(또는 외부 자동화)가 프로그램을 조작하는 공식 표면이다. getSnapshot/getModel/getScreenState로 현재 상태를 읽고, setModel과 78개 실행 액션으로 조작하며, getCapabilities가 사용 가능한 전체 목록과 모듈 버전을 알려준다. 계약은 버전으로 관리되어 UI가 바뀌어도 자동화가 깨지지 않게 유지된다.</p>
-      <h4>사용 방법</h4><ol><li>getCapabilities()로 사용 가능한 액션/읽기 API 목록을 확인한다</li><li>상태 판독은 getSnapshot/getScreenState, 모델 교체는 setModel을 사용한다</li><li>문제 진단은 getRuntimeDiagnostics로 런타임 상태를 읽는다</li><li>전체 규약과 예시는 AI_AGENT_GUIDE.md와 agent-contract.json을 참조한다</li></ol>
+      <p class="description">주 모델링 화면의 SStructuresAgent는 현재 상태와 모델을 읽고 허용된 작업을 실행한다. getCapabilities가 이 페이지의 실행 항목, 조회 메서드와 모듈 버전을 제공한다. WebMCP가 지원되는 환경에서는 브라우저가 등록한 도구 목록을 따로 확인한다.</p>
+      <h4>사용 방법</h4><ol><li>getCapabilities()로 사용 가능한 액션/읽기 API 목록을 확인한다</li><li>상태 판독은 getSnapshot/getScreenState, 모델 교체는 setModel을 사용한다</li><li>문제 진단은 getRuntimeDiagnostics로 런타임 상태를 읽는다</li><li>WebMCP의 list_sstructures_tools와 describe_sstructures_tool로 이름, 입력 조건과 조회·실행 구분을 확인한 뒤 지정된 도구를 사용한다.</li><li>전체 규약과 예시는 AI_AGENT_GUIDE.md와 agent-contract.json을 참조한다</li></ol>
       <h4>관련 실행 액션</h4><p class="api-list"><code>setModel</code></p>
       <h4>관련 읽기 API</h4><p class="api-list"><code>getSnapshot</code> <code>getModel</code> <code>getScreenState</code> <code>getRuntimeDiagnostics</code> <code>getCapabilities</code></p>
       <p class="manual-link">자세한 절차: <a href="#AI_AGENT_GUIDE" data-guide-link="AI_AGENT_GUIDE">AI 에이전트 가이드</a></p>
@@ -1882,10 +2056,10 @@ const response = JSON.parse(document.getElementById('sstructuresAgentApi').textC
       <header>
         <span class="crumb">AI 에이전트</span>
         <h2>커맨드 브리지 <span class="badge badge-stable">정식</span></h2>
-        <p class="summary">DOM 이벤트/postMessage/URL 해시 3경로로 외부에서 액션 실행 — iframe 모델러 호스트도 이 경로 사용.</p>
+        <p class="summary">같은 문서의 이벤트 또는 같은 출처의 메시지로 허용된 작업을 요청한다.</p>
       </header>
-      <p class="description">외부 컨텍스트(부모 창, 확장, 스크립트)에서 액션을 실행하는 3가지 채널: DOM CustomEvent, window.postMessage, URL 해시 명령. 앱 셸의 iframe 모델러 호스트도 이 브리지로 저장 명령을 전달하므로, 자동화와 실제 UI가 같은 경로를 공유한다.</p>
-      <h4>사용 방법</h4><ol><li>같은 문서에서는 sstructures:agent-command CustomEvent를 dispatch한다</li><li>iframe/팝업 간에는 window.postMessage로 같은 페이로드를 보낸다</li><li>링크 진입 시 1회 실행은 URL 해시 #sstructures-command=…를 사용한다</li></ol>
+      <p class="description">페이지의 SStructuresAgentCommandBridge가 지원하는 메서드와 실행 항목을 확인하고 요청한다. URL 해시로는 getCapabilities 조회만 허용된다. 다른 출처의 창이나 임의의 팝업에서 보낸 메시지는 처리하지 않는다.</p>
+      <h4>사용 방법</h4><ol><li>같은 문서에서는 sstructures:agent-command CustomEvent를 dispatch한다</li><li>같은 HTTP 또는 HTTPS 출처의 현재 창과 부모 창에서만 window.postMessage 요청을 전달한다.</li><li>URL 해시에 작업을 넣어 모델을 수정하거나 해석을 시작할 수 없다.</li></ol>
       <h4>관련 읽기 API</h4><p class="api-list"><code>DOM event: sstructures:agent-command</code> <code>window.postMessage: sstructures:agent-command</code> <code>URL hash: #sstructures-command=</code></p>
       <p class="manual-link">자세한 절차: <a href="#AI_AGENT_GUIDE" data-guide-link="AI_AGENT_GUIDE">AI 에이전트 가이드</a></p>
       <footer class="control-key">기능 제어 키: <code>feature.agent-command-bridge</code> (기본 상시) </footer>

@@ -365,18 +365,22 @@ function getPanelRect(panel, options) {
   return { left, top, width, height };
 }
 
-function getFloatingBounds(target, options = {}) {
+export function getFloatingBounds(target, options = {}) {
   const padding = finiteNumber(options.viewportPadding, DEFAULT_PADDING);
   const element = options.boundsElement;
   if (element && typeof element.getBoundingClientRect === 'function') {
     const rect = element.getBoundingClientRect();
+    // Fixed panels use viewport coordinates. Absolute panels use local
+    // coordinates, with an origin offset only when reading the DOM rect.
+    const fixed = options.position === 'fixed';
+    const x = finiteNumber(rect.left, 0), y = finiteNumber(rect.top, 0);
     return {
-      left: padding,
-      top: padding,
+      left: padding + (fixed ? x : 0),
+      top: padding + (fixed ? y : 0),
       width: Math.max(0, finiteNumber(rect.width, 0) - padding * 2),
       height: Math.max(0, finiteNumber(rect.height, 0) - padding * 2),
-      globalLeft: finiteNumber(rect.left, 0),
-      globalTop: finiteNumber(rect.top, 0),
+      globalLeft: fixed ? 0 : x,
+      globalTop: fixed ? 0 : y,
     };
   }
   const doc = target?.document;

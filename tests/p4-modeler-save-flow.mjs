@@ -47,6 +47,10 @@ try {
   window.location.hash = buildHash('modeler', { projectId });
   shell.start();
   await waitFor(() => shell.getRoutingState().rerouteScheduled === false);
+  assert.equal(mountPoint.querySelector('[data-role="modeler-save"]').disabled, true);
+  mountPoint.querySelector('[data-role="modeler-frame"]').dispatchEvent({ type: 'load' });
+  await waitFor(() => !mountPoint.querySelector('[data-role="modeler-save"]').disabled);
+  assert.equal(mountPoint.querySelector('[data-role="modeler-host-status"]').textContent, 'New project');
   assert.equal(mountPoint.querySelector('[data-role="modeler-save"]').disabled, false);
 
   const first = await shell.getCurrentView().saveProjectRevision();

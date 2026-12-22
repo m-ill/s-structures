@@ -3,6 +3,8 @@ import { resolveLoadDirection } from '../loads/fixedEnd/common.js';
 import { maxAbs, memberAxes } from './linear3dElement.js';
 import { buildShellLocalFrame, pressureLoad24, quadAreaInPlane } from './shell/shellElementMath.js';
 import { resolveShellPressureLoad } from '../core/shellPressureLoad.js';
+import { mergeLinkExtrema } from './link/elasticLinkRecords.js';
+import { resolveMemberOffsetKinematics } from './memberOffsets.js';
 
 const DEFAULT_EQUILIBRIUM_LIMIT = 1e-8;
 
@@ -82,6 +84,7 @@ export function makeEnvelope(byCombo, combos) {
   }
 
   for (const { combo, result } of pairs) {
+    mergeLinkExtrema(env, result.linkResults, combo.id);
     env.dmax = Math.max(env.dmax, result.dmax);
     if (!env.governing.maxDisplacement || result.dmax > env.governing.maxDisplacement.value) {
       env.governing.maxDisplacement = { comboId: combo.id, comboName: combo.name, value: result.dmax };
@@ -290,6 +293,7 @@ export function createEnvelopeAccumulator(combos = []) {
     (result.unstableMembers || []).forEach((id) => env.unstableMembers.add(id));
     mergeDisplacements(env.disp, result.disp || {});
     mergeReactions(env.reactions, result.reactions || {});
+    mergeLinkExtrema(env, result.linkResults, combo.id);
     for (const [memberId, member] of Object.entries(result.memberResults || {})) {
       const current = env.memberResults[memberId];
       env.memberResults[memberId] = current
@@ -612,11 +616,22 @@ export function effectiveSectionMaterial(getSec, getMat, member) {
 }
 
 export function createSelfWeightLoads(model) {
+  const nodes = new Map((model.nodes || []).map(node => [node.id, node]));
   const swCase = model.loadCases?.find((loadCase) => loadCase.id === 'D' || loadCase.type === 'dead') || model.loadCases?.[0] || { id: 'LC1' };
   return (model.members || []).flatMap((member) => {
     const { section, material } = effectiveSectionMaterial((id) => sectionOf(model, id), (id) => materialOf(model, id), member);
     const w = material.density * 9.80665 * section.A;
     if (!(w > 1e-9)) return [];
+    // A slack axial member still has mass. Lump its gravity at the joints
+    // before the first active-set solve so that deactivation never drops it.
+    if (['tensionOnly', 'compressionOnly'].includes(member.behavior || member.type) && !member.taper) {
+      const kinematics = resolveMemberOffsetKinematics(member, nodes.get(member.n1), nodes.get(member.n2), section);
+      if (kinematics.ok && !kinematics.applied) return [member.n1, member.n2].map((node, index) => ({
+        id: `sw_${member.id}_${index + 1}`, type: 'nodal', node, P: w * kinematics.ax.L / 2,
+        dir: '-z', direction: [0, 0, -1], coordinate: 'global', unit: 'kN', case: swCase.id,
+        source: 'unilateral-lumped-self-weight', sourceMemberId: member.id,
+      }));
+    }
     return [{
       id: `sw_${member.id}`,
       type: 'udl',
@@ -631,7 +646,7 @@ export function createSelfWeightLoads(model) {
   });
 }
 
-export function connectedComponentGroups(nodes, members, nodeGroups = []) {
+export function connectedComponentGroups(nodes, members, nodeGroups = [], links = []) {
   const parent = {};
   nodes.forEach((node) => {
     parent[node.id] = node.id;
@@ -645,7 +660,8 @@ export function connectedComponentGroups(nodes, members, nodeGroups = []) {
     return id;
   };
 
-  members.forEach((member) => {
+  const edges = links.length ? [...members, ...links] : members;
+  edges.forEach((member) => {
     if (!Object.hasOwn(parent, member.n1) || !Object.hasOwn(parent, member.n2)) return;
     const a = find(member.n1);
     const b = find(member.n2);
@@ -667,6 +683,11 @@ export function connectedComponentGroups(nodes, members, nodeGroups = []) {
     groups[root] ||= { mids: new Set(), nids: new Set() };
     groups[root].mids.add(member.id);
   });
+  for (const link of links) {
+    if (!Object.hasOwn(parent, link.n1) || !Object.hasOwn(parent, link.n2)) continue;
+    const group = groups[find(link.n1)] ||= { mids: new Set(), nids: new Set() };
+    (group.linkIds ||= new Set()).add(link.id);
+  }
   // A node group (for example, a rigid diaphragm) can join a memberless
   // master/support node to a component.  Populate component nodes from the
   // completed union-find topology rather than only from member endpoints.
@@ -675,6 +696,89 @@ export function connectedComponentGroups(nodes, members, nodeGroups = []) {
     if (group) group.nids.add(node.id);
   });
   return groups;
+}
+
+function constraintResultants(out, nodeMap, referencePoint, tolerance, issues) {
+  const source = out.constraintActions;
+  const groups = new Map(), seen = new Set();
+  const force = [0, 0, 0], moment = [0, 0, 0], warnings = [];
+  let forceScale = 0, momentScale = 0;
+  const invalid = (code, id = null, key = null, value = null) => {
+    issues.push(equilibriumIssue(code, id, key, value, 'constraint'));
+  };
+  if (!source) {
+    if (out.solver?.diaphragmCount || out.solver?.generalConstraintCount) invalid('CONSTRAINT_ACTIONS_REQUIRED');
+  } else if (source.recoveryFailure) {
+    invalid(source.recoveryFailure);
+  } else if (source.version !== 'p25-constraint-actions-v1'
+      || source.signConvention !== 'force applied by constraint to structural DOF'
+      || source.units?.force !== 'kN' || source.units?.moment !== 'kN.m' || !Array.isArray(source.rows)) {
+    invalid('CONSTRAINT_ACTIONS_INVALID');
+  } else {
+    if (!source.rows.length && (out.solver?.diaphragmCount || out.solver?.generalConstraintCount)) {
+      invalid('CONSTRAINT_ACTIONS_REQUIRED');
+    }
+    for (const row of source.rows) {
+      const d = ['ux', 'uy', 'uz', 'rx', 'ry', 'rz'].indexOf(row?.dof);
+      const point = pointOf(nodeMap[row?.nodeId]);
+      const key = JSON.stringify([row?.nodeId, row?.dof]);
+      if (d < 0 || !point || !Number.isFinite(row.force) || typeof row.supportCoupled !== 'boolean'
+          || !row.constraintGroup || typeof row.selfEquilibrating !== 'boolean' || seen.has(key)
+          || (row.reactionAmplification != null
+            && (!row.supportCoupled || !Number.isFinite(row.reactionAmplification) || row.reactionAmplification <= 0))
+          || (row.supportCoupled && row.reactionSeparated !== true)) {
+        invalid('CONSTRAINT_ACTION_ROW_INVALID', row?.nodeId, row?.dof, row?.force);
+        continue;
+      }
+      seen.add(key);
+      if (!groups.has(row.constraintGroup)) {
+        groups.set(row.constraintGroup, {
+          internal: row.selfEquilibrating, force: [0, 0, 0], moment: [0, 0, 0], forceScale: 0, momentScale: 0,
+        });
+      }
+      const group = groups.get(row.constraintGroup);
+      if (row.reactionAmplification > (group.sensitive?.reactionAmplification ?? 0)) group.sensitive = row;
+      if (group.internal !== row.selfEquilibrating) invalid('CONSTRAINT_ACTION_GROUP_INVALID', row.constraintGroup);
+      const f = [0, 0, 0], couple = [0, 0, 0];
+      if (d < 3) f[d] = row.force;
+      else couple[d - 3] = row.force;
+      const m = add(cross(subtract(point, referencePoint), f), couple);
+      addInto(group.force, f);
+      addInto(group.moment, m);
+      group.forceScale += maxAbs3(f);
+      group.momentScale += maxAbs3(m);
+    }
+    for (const [id, group] of groups) {
+      if (!finiteVector(group.force) || !finiteVector(group.moment)) {
+        invalid('NONFINITE_CONSTRAINT_RESULTANT', id);
+      } else if (group.internal) {
+        // A rigid-motion-preserving tie cannot serve as a missing support.
+        // Check its action/reaction pair separately from external equilibrium.
+        if (maxAbs3(group.force) > tolerance * Math.max(1, group.forceScale)
+          || maxAbs3(group.moment) > tolerance * Math.max(1, group.momentScale)) {
+          invalid('CONSTRAINT_ACTION_CLOSURE_FAILED', id, null, [...group.force, ...group.moment]);
+        }
+      } else {
+        addInto(force, group.force);
+        addInto(moment, group.moment);
+        forceScale += maxAbs3(group.force);
+        momentScale += maxAbs3(group.moment);
+        warnings.push({
+          code: 'CONSTRAINT_EXTERNAL_RESULTANT', constraintGroup: id,
+          resultant: [...group.force, ...group.moment],
+          message: 'Constraint restricts rigid-body motion. Review its separate force and moment before foundation design.',
+        });
+      }
+      if (group.sensitive) {
+        const { nodeId, dof, reactionAmplification } = group.sensitive;
+        warnings.push({
+          code: 'SUPPORT_REACTION_ILL_CONDITIONED', constraintGroup: id, nodeId, dof, reactionAmplification,
+          message: 'Nodal residual errors can be amplified at this support. Review the constraint coefficients and lever arms.',
+        });
+      }
+    }
+  }
+  return { force, moment, forceScale, momentScale, warnings };
 }
 
 export function buildEquilibriumSummary(nodes, members, loads, out, options = {}) {
@@ -737,27 +841,11 @@ export function buildEquilibriumSummary(nodes, members, loads, out, options = {}
     reactionMomentScale += maxAbs3(moment);
   }
 
-  const totalConstraint=[0,0,0],totalConstraintMoment=[0,0,0];
-  let constraintForceScale=0,constraintMomentScale=0;
-  const constraintSource=out.constraintActions,seenConstraintDofs=new Set();
-  if(constraintSource){
-    if(constraintSource.version!=='p25-constraint-actions-v1'||constraintSource.signConvention!=='force applied by constraint to structural DOF'||constraintSource.units?.force!=='kN'||constraintSource.units?.moment!=='kN.m'||!Array.isArray(constraintSource.rows))equilibriumIssues.push(equilibriumIssue('CONSTRAINT_ACTIONS_INVALID',null,null,null,'constraint'));
-    else{
-    // A constraint whose force path ends at a restrained DOF is already carried
-    // by that node's reaction, so the whole group is dropped rather than only
-    // its support-coupled row (which would leave the partner row uncancelled).
-    const supportCoupledGroups=new Set(constraintSource.rows.filter(row=>row?.supportCoupled&&row.constraintGroup).map(row=>row.constraintGroup));
-    for(const row of constraintSource.rows){
-      const d=['ux','uy','uz','rx','ry','rz'].indexOf(row.dof),point=pointOf(nodeMap[row.nodeId]),key=JSON.stringify([row.nodeId,row.dof]);
-      if(d<0||!point||!Number.isFinite(row.force)||typeof row.supportCoupled!=='boolean'||seenConstraintDofs.has(key)){equilibriumIssues.push(equilibriumIssue('CONSTRAINT_ACTION_ROW_INVALID',row.nodeId,row.dof,row.force,'constraint'));continue;}
-      seenConstraintDofs.add(key);if(row.supportCoupled||supportCoupledGroups.has(row.constraintGroup))continue;
-      const force=[0,0,0],couple=[0,0,0];if(d<3)force[d]=row.force;else couple[d-3]=row.force;
-      const moment=add(cross(subtract(point,referencePoint),force),couple);
-      addInto(totalConstraint,force);addInto(totalConstraintMoment,moment);constraintForceScale+=maxAbs3(force);constraintMomentScale+=maxAbs3(moment);
-    }
-    }
-  }else if(out.solver?.diaphragmCount||out.solver?.generalConstraintCount)equilibriumIssues.push(equilibriumIssue('CONSTRAINT_ACTIONS_REQUIRED',null,null,null,'constraint'));
-
+  const {
+    force: totalConstraint, moment: totalConstraintMoment,
+    forceScale: constraintForceScale, momentScale: constraintMomentScale,
+    warnings: constraintWarnings,
+  } = constraintResultants(out, nodeMap, referencePoint, equilibriumLimit, equilibriumIssues);
   const totalFoundationReaction = [0, 0, 0];
   const totalFoundationReactionMoment = [0, 0, 0];
   for (const [memberId, result] of Object.entries(memberResultMap)) {
@@ -816,8 +904,13 @@ export function buildEquilibriumSummary(nodes, members, loads, out, options = {}
 
   return {
     equilibriumVersion: 'p25-six-resultant-equilibrium-v4-constraint-actions',
+    ...(available && out.constraintActions?.rows?.length
+      ? { supportReactionRecoveryVersion: 'elastic-support-reactions-v2' } : {}),
     totalConstraintResultant:equilibriumIssues.some(issue=>issue.source==='constraint')?null:[...totalConstraint,...totalConstraintMoment],
-    constraintActionBasis:'constraint-on-structure forces; support-coupled DOFs excluded to avoid double counting',
+    constraintActionBasis: out.constraintActions?.rows?.length
+      ? 'physical reactions separated; only constraints restricting rigid-body motion contribute external resultants'
+      : 'constraint-on-structure forces; support-coupled DOFs excluded to avoid double counting',
+    ...(constraintWarnings.length ? { constraintWarnings } : {}),
     referencePoint,
     totalLoad: loadResultantsAvailable ? totalLoad : null,
     totalReaction: reactionResultantsAvailable ? totalReaction : null,

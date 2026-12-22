@@ -63,7 +63,11 @@ function solveRcLapNetworkAtAxial({nodes,elements,fixedDofs,loads,fixedSlipIds=[
   let constraints,affineOffset=Array(count).fill(0),constraintHash=null;
   if(generalConstraints.length){
    const keys=['ux','uy','uz','rx','ry','rz'];
-   const supportNodes=mappedNodes.map((node,i)=>({id:node.id,x:node.x,y:node.y,z:node.z,support:'custom',fix:keys.map((_,j)=>fixed.has(6*i+j)),prescribedDisplacement:Object.fromEntries(prescribedDofs.filter(r=>Math.floor(r.fullDof/6)===i).map(r=>[keys[r.fullDof%6],r.value]))}));
+   const supportNodes=mappedNodes.map((node,i)=>{
+    const prescribed=prescribedDofs.filter(r=>Math.floor(r.fullDof/6)===i);
+    return {id:node.id,x:node.x,y:node.y,z:node.z,support:'custom',fix:keys.map((_,j)=>fixed.has(6*i+j)),
+     ...(prescribed.length?{prescribedDisplacement:Object.fromEntries(prescribed.map(r=>[keys[r.fullDof%6],r.value]))}:{})};
+   });
    const canonical=buildConstraintSystem(supportNodes,diaphragmGroups,{constraints:generalConstraints});if(!canonical.ok)fail(canonical.reason);
    constraintHash=canonical.hash;map={rows:canonical.rows,ncols:canonical.reducedDofCount,columnKeys:canonical.reducedDofs.map(d=>d.key)};
    affineOffset=[...canonical.prescribed,...Array(count-hostCount).fill(0)];

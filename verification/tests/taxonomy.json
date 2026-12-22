@@ -6,34 +6,232 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 896,
+  "plannedCount": 943,
   "categoryCounts": {
-    "e2e": 15,
-    "integration": 51,
+    "e2e": 17,
+    "integration": 54,
     "qualification": 228,
-    "unit": 602
+    "unit": 644
   },
   "executionCounts": {
-    "default": 321,
-    "release-long": 575
+    "default": 362,
+    "release-long": 581
   },
   "records": [
     {
       "file": "tests/agent-directory.mjs",
       "taxonomy": "unit",
-      "execution": "release-long",
+      "execution": "default",
       "owner": "release-verification"
     },
     {
       "file": "tests/agent-harness.mjs",
       "taxonomy": "unit",
-      "execution": "release-long",
+      "execution": "default",
       "owner": "release-verification"
     },
     {
       "file": "tests/benchmark-strix21-first-batch.mjs",
       "taxonomy": "qualification",
       "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-buckling-basis.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-constant-acceleration.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-design-windows.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-direct-connections.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-direct-demand.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-direct-links.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-direct-packets.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-direct-prescribed.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-direct-unilateral.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-dynamic-guards.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-dynamic-history.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-dynamic-nonlinear-ui.mjs",
+      "taxonomy": "integration",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-dynamic-response-display.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-dynamic-spectrum.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-eigen-access.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-eigen-cli.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-eigen-packet.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-history-chart.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-independent-oracles.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-mode-spacing.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-project-restore.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-report-access.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-response-access.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-restored-packets.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-setup-editor.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-shell-section.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-static-opensees.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-story-response.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-support-reactions.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-ui-actions.mjs",
+      "taxonomy": "integration",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-ui-lifecycle.mjs",
+      "taxonomy": "integration",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-worker-prestress.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-workspace-cases.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
       "owner": "release-verification"
     },
     {
@@ -68,6 +266,12 @@
     },
     {
       "file": "tests/helpers/p10Shell.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/helpers/p20DirectDemandArchive.mjs",
       "taxonomy": "unit",
       "execution": "release-long",
       "owner": "release-verification"
@@ -423,19 +627,19 @@
     {
       "file": "tests/native-agent-branch-receipt.mjs",
       "taxonomy": "unit",
-      "execution": "release-long",
+      "execution": "default",
       "owner": "release-verification"
     },
     {
       "file": "tests/native-agent-live-sync.mjs",
       "taxonomy": "unit",
-      "execution": "release-long",
+      "execution": "default",
       "owner": "release-verification"
     },
     {
       "file": "tests/native-agent-mcp-cli.mjs",
       "taxonomy": "unit",
-      "execution": "release-long",
+      "execution": "default",
       "owner": "release-verification"
     },
     {
@@ -1447,6 +1651,78 @@
       "owner": "phase21"
     },
     {
+      "file": "tests/p21-current-checkpoint-jobs.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-current-checkpoint.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-current-gate.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-current-medium-browser.mjs",
+      "taxonomy": "e2e",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-current-node-evidence.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-current-pilot.mjs",
+      "taxonomy": "e2e",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-current-progress-worker.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-current-progress.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-current-publication.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-current-restore-race.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-current-review-admission.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-current-worker-disposal.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
       "file": "tests/p21-m0-rigid-direct.mjs",
       "taxonomy": "unit",
       "execution": "release-long",
@@ -1490,6 +1766,12 @@
     },
     {
       "file": "tests/p21-m6-checkpoint-segments.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "phase21"
+    },
+    {
+      "file": "tests/p21-windows-qualification.mjs",
       "taxonomy": "unit",
       "execution": "release-long",
       "owner": "phase21"
@@ -5373,19 +5655,19 @@
     {
       "file": "tests/webmcp-bridge-security.mjs",
       "taxonomy": "integration",
-      "execution": "release-long",
+      "execution": "default",
       "owner": "release-verification"
     },
     {
       "file": "tests/webmcp-browser-catalog.mjs",
       "taxonomy": "e2e",
-      "execution": "release-long",
+      "execution": "default",
       "owner": "release-verification"
     },
     {
       "file": "tests/webmcp-integration.mjs",
       "taxonomy": "integration",
-      "execution": "release-long",
+      "execution": "default",
       "owner": "release-verification"
     },
     {

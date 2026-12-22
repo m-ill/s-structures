@@ -1,6 +1,7 @@
 import { BudgetMap, createResourceBudget } from '../../core/resourceBudget.js';
 import { createWorkflowTools } from './workflowTools.js';
 import { createHarnessTools } from './harnessTools.js';
+import { createElasticTools } from './elasticTools.js';
 import { createNonlinearTools } from './nonlinearTools.js';
 import { createPracticalTools } from './practicalTools.js';
 import { command } from './schemas.js';
@@ -97,7 +98,9 @@ export function createWebMcpTools({ agent, bridge, onActivity = () => {}, setVie
   }
   const workflow=createWorkflowTools({agent,bridge,tool,object,context,setView});
   const nonlinear=createNonlinearTools({agent,budget,tool,context});
+  const elasticController = new AbortController();
   const definitions = [
+    ...createElasticTools({tool,agent,signal:elasticController.signal}),
     ...createHarnessTools({tool,object,agent,bridge}),
     ...createPracticalTools({bridge,tool,object}),
     tool('get_design_input_schema','Read the shared typed input contract and field units for UI and WebMCP.',object({type:{type:'string',enum:DESIGN_INPUT_TYPES}},['type']),true,args=>{
@@ -202,6 +205,7 @@ export function createWebMcpTools({ agent, bridge, onActivity = () => {}, setVie
     active=false;
     const errors=[];
     const attempt=run=>{try{errors.push(...(run()?.errors||[]));}catch(error){errors.push({code:error?.code||'CANCEL_FAILED',message:String(error?.message||error)});}};
+    elasticController.abort();
     attempt(()=>workflow.dispose());
     attempt(()=>nonlinear.dispose());
     for(const [jobId,binding] of jobs) if(!binding.analysisRunId)attempt(()=>agent.cancelAnalysisRun({jobId}));
@@ -216,7 +220,8 @@ export function validate(schema, value, at = 'input') {
   if(schema.oneOf) {let matches=0;for(const child of schema.oneOf){try{validate(child,value,at);matches++;}catch{}}if(matches!==1) fail('INVALID_INPUT',`Invalid typed input: ${at}`);return;}
   if(schema.type==='array'){if(!Array.isArray(value)||value.length<schema.minItems||value.length>schema.maxItems)fail('INVALID_INPUT',`Invalid array: ${at}`);value.forEach((item,i)=>validate(schema.items,item,`${at}[${i}]`));return;}
   if(schema.type==='boolean'&&typeof value!=='boolean') fail('INVALID_INPUT',`Invalid boolean: ${at}`);
-  if(schema.type==='number'&&(typeof value!=='number'||!Number.isFinite(value)||value<schema.minimum||value>schema.maximum))fail('INVALID_INPUT',`Invalid number: ${at}`);
+  if(schema.type==='number'&&(typeof value!=='number'||!Number.isFinite(value)||value<schema.minimum||value>schema.maximum||
+    value<=schema.exclusiveMinimum||value>=schema.exclusiveMaximum))fail('INVALID_INPUT',`Invalid number: ${at}`);
   if (schema.type === 'object') {
     if (!value || typeof value !== 'object' || Array.isArray(value)) fail('INVALID_INPUT', `${at} must be an object.`);
     for (const key of Object.keys(value)) {

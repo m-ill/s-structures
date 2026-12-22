@@ -94,12 +94,16 @@ function runNativePushover(target) {
   };
 
   try {
-    const result = target?.SStructuresEngine?.runPushover?.(options)
-      || target?.SStructuresAgent?.runPushover?.(options)
-      || null;
-    target.SStructuresNativePushoverView = buildNativePushoverView(result, options);
-    if (status) status.textContent = target.SStructuresNativePushoverView.status;
-    renderPushoverSparkline(curve, result);
+    // One click has one solver owner. The full bridge also renders the
+    // report and updates this sparkline from that same run.
+    const advanced = target.SStructuresNativeAdvancedAnalysis;
+    if (advanced?.runPushoverReport) {
+      advanced.runPushoverReport(options);
+    } else {
+      const engine = target.SStructuresEngine?.runPushover ? target.SStructuresEngine : target.SStructuresAgent;
+      const result = engine?.runPushover?.(options) ?? null;
+      target.SStructuresNativePushoverView = renderNativePushoverSummary(target, result, options);
+    }
     return target.SStructuresNativePushoverView;
   } catch (error) {
     target.SStructuresNativePushoverView = {
@@ -111,6 +115,14 @@ function runNativePushover(target) {
     if (curve) curve.innerHTML = '';
     return target.SStructuresNativePushoverView;
   }
+}
+
+export function renderNativePushoverSummary(target, result, options) {
+  const view = buildNativePushoverView(result, options);
+  const status = target.document?.getElementById?.('ssPushoverStatus');
+  if (status) status.textContent = view.status;
+  renderPushoverSparkline(target.document?.getElementById?.('ssPushoverCurve'), result);
+  return view;
 }
 
 function buildNativePushoverView(result, options) {

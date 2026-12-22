@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { archiveWithDirectDemand } from './helpers/p20DirectDemandArchive.mjs';
 import {readFileSync} from 'node:fs';
 import * as facade from '../src/solver/linear3d.js';
 import * as publicApi from '../src/index.js';
@@ -37,5 +38,14 @@ const addedFields=new Set(migration.addedFields),migratedFields=new Set(Object.k
 function difference(a,b,path='$'){if(typeof a!==typeof b)return path;if(a&&typeof a==='object'){const ak=Object.keys(a).filter(k=>!(addedFields.has(k)&&!(k in (b||{})))).sort(),bk=Object.keys(b||{}).sort();if(JSON.stringify(ak)!==JSON.stringify(bk))return path+'.keys';for(const k of ak){if(migratedFields.has(k))continue;const d=difference(a[k],b[k],path+'.'+k);if(d)return d;}return null;}return Object.is(a,b)?null:path;}
 const fixtures=JSON.parse(readFileSync('verification/evidence/phase20/m0/fixtures.json'));
 const expected=JSON.parse(readFileSync('verification/evidence/phase20/m0/elastic-results.json'));
-for(const fixture of fixtures){const result=facade.analyzeModel(fixture.model);assert.equal(typeof result?.then,'undefined');const actual=JSON.parse(JSON.stringify(result));const d=difference(canonical(actual),canonical(migrateKnownDirectStatus(expected.find(r=>r.name===fixture.name).result)));assert.equal(d,null,fixture.name+' differs at '+d);console.log('PASS exact elastic baseline '+fixture.name);}
+for(const fixture of fixtures) {
+  const result=facade.analyzeModel(fixture.model);
+  assert.equal(typeof result?.then,'undefined');
+  const actual=JSON.parse(JSON.stringify(result));
+  const archive=expected.find(r=>r.name===fixture.name).result;
+  const corrected=archiveWithDirectDemand(fixture.name,archive);
+  const d=difference(canonical(actual),canonical(migrateKnownDirectStatus(corrected)));
+  assert.equal(d,null,fixture.name+' differs at '+d);
+  console.log('PASS exact elastic baseline '+fixture.name);
+}
 console.log('PASS P20 public exports, sync API, deterministic numerical and qualification fields; explicit P21 Direct product-version migration');

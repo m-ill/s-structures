@@ -451,9 +451,11 @@ export function createNonlinearProductService(options = {}) {
       job.progressMessage = '커밋 경계에서 취소됨';
     } else if (result.ok === false || ['failed', 'blocked', 'unsupported'].includes(result.status)) {
       job.status = result.status === 'blocked' || result.status === 'unsupported' ? 'blocked' : 'failed';
-      job.failedStage = stageFromFailure(result);
+      const reason = result.payload?.reason || result.payload?.termination?.reason || job.resultSummary?.terminationReason;
+      const code = result.error?.code || reason || 'NONLINEAR_RUN_FAILED';
+      job.failedStage = stageFromFailure({ ...result, code });
       job.error = explainNonlinearFailure({
-        code: result.error?.code || result.payload?.reason || result.designBlockReason || 'NONLINEAR_RUN_FAILED',
+        code,
         message: result.error?.message || result.message || result.payload?.message,
         details: result.payload?.details,
         failedStage: job.failedStage,
@@ -674,7 +676,7 @@ function snapshot(job, options = {}) {
 function progressState(progress, job) {
   const type = String(progress.type || progress.stage || '');
   if (type.includes('pmm') || type.includes('fiber')) {
-    return { stage: 'properties', value: ratio(progress.completed ?? progress.index, progress.total), message: 'Fiber/PMM 전처리 중' };
+    return { stage: 'properties', value: 0.05 * ratio(progress.completed ?? progress.index, progress.total), message: 'Fiber/PMM 전처리 중' };
   }
   if (type.includes('gravity') || type.includes('load-control')) {
     return { stage: 'gravity', value: 0.05 + ratio(progress.step ?? progress.acceptedStep, progress.steps ?? progress.total) * 0.2, message: '중력 선행상태 계산 중' };

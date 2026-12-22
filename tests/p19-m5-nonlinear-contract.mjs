@@ -20,11 +20,13 @@ service.dispose();await execute();assert.throws(()=>service.getStatus(first.id),
 const target={model:()=>model,location:{search:''}},bridge=installIndexEngineBridge(target);
 const tools=createWebMcpTools({agent:target.SStructuresAgent,bridge});
 const call=(name,args={})=>tools.find(t=>t.name===name).execute(args);
-// Phase 21 adds two job controls while keeping the existing 94 tools.
+// The four elastic tools extend Phase 21 without displacing any job control.
 const catalog = new Map(tools.map(t => [t.name, t.annotations.readOnlyHint]));
 assert.equal(catalog.size, tools.length, 'Tool names must be unique');
-assert.equal(catalog.size, 96);
+assert.equal(catalog.size, 100);
 for (const [name, readOnly] of [
+  ['get_elastic_context', true], ['read_elastic_result', true],
+  ['get_elastic_report_page', true], ['compute_elastic_response', false],
   ['start_workflow_checkpoint', false], ['get_workflow_checkpoint_job', true],
   ['save_workflow_checkpoint', false], ['get_workflow_checkpoint', true],
   ['restore_workflow_checkpoint', false], ['get_nonlinear_history', true],

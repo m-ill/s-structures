@@ -2,6 +2,7 @@ export function designDemandSource(post, analysis) {
   return {
     resultPostprocessing: post.version,
     activeResultId: activeResultId(analysis),
+    ...post.source,
   };
 }
 
