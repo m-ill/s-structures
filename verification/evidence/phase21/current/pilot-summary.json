@@ -1,36 +1,18 @@
 {
   "schema": "p21-browser-pilot-v2",
-  "candidate": "009687dfa8fa674538fbcf5def68a388e831f8b4",
+  "candidate": "27d6d69df2058109df6a1c165d087b6123ed31fe",
   "verifiedGitObjects": {
-    "src": "6cb1f2ad6cb96a2253dc8557626665221000f52d",
-    "server": "9aa68c3e6a4adce84ade3dab718983ddeeaa9655",
-    "index.html": "ee673ee3e395222e5f899e999b1fc1526a7823a2",
-    "package.json": "488e7a3f183922704cce875dc03cfec85c8fa3af"
+    "src": "24c9c7f383a52a5cd12b51de0d8d7cd08e86323e",
+    "server": "b2acb9ba4fff21a94d642b50b35f5eaf774fc64f",
+    "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
+    "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
   },
   "inputKind": "p21-browser-reconstruction-v1",
   "inputFileSha256": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a",
-  "inputHash": "d8ef47ee6dfde9ce9d74286424dc5f30889aca65f14f04719ae8386be1284344",
-  "paritySha256": "485fed36508e9638e5828216829b6242114109e6e37b016175f56890e1eb394a",
+  "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+  "paritySha256": "6dcc4fae994b62bad38f883f49cfe2edd891e9bddc21395acd066981b77d6ce0",
   "environments": [
     {
-      "channel": "msedge",
-      "route": "ui",
-      "headless": true,
-      "host": "Playwright Chromium",
-      "webMCPFlag": null,
-      "viewport": {
-        "width": 1536,
-        "height": 960
-      },
-      "os": "win32",
-      "release": "10.0.19045",
-      "arch": "x64",
-      "backend": "CPU",
-      "node": "v24.16.0",
-      "checkpoint": "product bridge",
-      "version": "159.0.4402.72"
-    },
-    {
       "channel": "chrome",
       "route": "ui",
       "headless": true,
@@ -50,10 +32,10 @@
     },
     {
       "channel": "msedge",
-      "route": "native",
+      "route": "ui",
       "headless": true,
-      "host": "Chromium CDP WebMCP",
-      "webMCPFlag": "--enable-blink-features=WebMCP",
+      "host": "Playwright Chromium",
+      "webMCPFlag": null,
       "viewport": {
         "width": 1536,
         "height": 960
@@ -63,7 +45,7 @@
       "arch": "x64",
       "backend": "CPU",
       "node": "v24.16.0",
-      "checkpoint": "WebMCP",
+      "checkpoint": "product bridge",
       "version": "159.0.4402.72"
     },
     {
@@ -83,6 +65,24 @@
       "node": "v24.16.0",
       "checkpoint": "WebMCP",
       "version": "159.0.8154.112"
+    },
+    {
+      "channel": "msedge",
+      "route": "native",
+      "headless": true,
+      "host": "Chromium CDP WebMCP",
+      "webMCPFlag": "--enable-blink-features=WebMCP",
+      "viewport": {
+        "width": 1536,
+        "height": 960
+      },
+      "os": "win32",
+      "release": "10.0.19045",
+      "arch": "x64",
+      "backend": "CPU",
+      "node": "v24.16.0",
+      "checkpoint": "WebMCP",
+      "version": "159.0.4402.72"
     }
   ],
   "checks": {
@@ -99,40 +99,9 @@
     "captures": 76
   },
   "digests": {
-    "msedge-ui": {
-      "inputHash": "d8ef47ee6dfde9ce9d74286424dc5f30889aca65f14f04719ae8386be1284344",
-      "paritySha256": "485fed36508e9638e5828216829b6242114109e6e37b016175f56890e1eb394a",
-      "toolCalls": {},
-      "captures": 19,
-      "counts": {
-        "analyses": 22,
-        "combinations": 20,
-        "physicalGroups": 66,
-        "reviewChecks": 15984,
-        "reportFormats": 3
-      },
-      "byteLength": 337078751,
-      "checkpointSha256": "ccef9620834ef98b0e562c7760dc519215c9fa1652fc6d7e043263a8b22452c2",
-      "productPdf": {
-        "status": "blocked",
-        "code": "PDF_PAGE_LIMIT"
-      },
-      "digests": {
-        "evidence": "b20e7779d1d09f9c3b4b560ad27c6d22aaeff0a4ab19efdc234385c92034f1d0",
-        "restored": "b271742fe96d58f8c85ef42cfc3a0caa896f0a591bfc99134f349b7ce54d0e92",
-        "physical": "059de573ae83ce68658dd57a03a3e8d0091a1c8f8a75a8a128aa5320c8ecb745",
-        "chunks": null,
-        "captures": "1da81906058feb8a085fd187f4371b58e120c742b15fbaa9d0bce0900d58532f",
-        "report": "2c9ed7edb6e02c3ef46da28ad47fcbabf03c0213d30617f93505dd53177af476",
-        "checks": "4222adb8576178b3465f7763107f00fa1991ac3c9cff986ea0d6197d342fa251",
-        "html": "6d48a0173165a7f59fb5c19eec49ea351e8cc72b3d334d7aa290b519a7aba195",
-        "json": "74218d4e74532df2a1bce7f27903e2cb55a486bfa8b16e78d31cb60da0424ad7",
-        "csv": "498e36cfed86a643f70817602664858282053ef4c8eb6e33e740225d2f708965"
-      }
-    },
     "chrome-ui": {
-      "inputHash": "d8ef47ee6dfde9ce9d74286424dc5f30889aca65f14f04719ae8386be1284344",
-      "paritySha256": "485fed36508e9638e5828216829b6242114109e6e37b016175f56890e1eb394a",
+      "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+      "paritySha256": "6dcc4fae994b62bad38f883f49cfe2edd891e9bddc21395acd066981b77d6ce0",
       "toolCalls": {},
       "captures": 19,
       "counts": {
@@ -142,36 +111,29 @@
         "reviewChecks": 15984,
         "reportFormats": 3
       },
-      "byteLength": 337078750,
-      "checkpointSha256": "8c3c0a665cf56d5e69bf6739a6c92e8da056a55b6d758b39e077368e0056ce3b",
+      "byteLength": 337136308,
+      "checkpointSha256": "6c66482ea7051069c3d543f47eaa54d217e1f6847de4b479ed51f748753aead4",
       "productPdf": {
         "status": "blocked",
         "code": "PDF_PAGE_LIMIT"
       },
       "digests": {
-        "evidence": "642abab433f7c552a6fce0281b6c8da4bf7f571133d250937142ab5f3cda92f5",
-        "restored": "048ae96da6185302e6d69eed7c86759771e08e4f70d6fbb796aa8481a2fe7a56",
-        "physical": "ab0b6c12cc0b75b5412bf137bda3cb011537f19242c0db83569872e55317875d",
+        "evidence": "608f8a3e68d6ee36c0e0dab040dda6117ee778ce5a1d85bd5963d17a3faeb654",
+        "restored": "259f2dda853b0916aa7086dbba8114a2719892e6ef232309639aff4a5b87439a",
+        "physical": "26538accb5e0c3e84418f361a9a7e7d57ed1c7b2f332b74e4f59d6c99a4eec05",
         "chunks": null,
-        "captures": "4a5f56c30694e63cff378c24c16b6f85798754969ae6007e58ba07cbeeb4f965",
-        "report": "27bae9fba058019cda8b71cfd5919bddf61383d4431046eedbc4805615a5328f",
+        "captures": "a558d3075227da2655644c3182653ea170a27de8f41b247d262081615fda08ad",
+        "report": "982adfa4c15675b4b950d4495ab15198c94945dc1bc77c1e8205feea1a7dc6d6",
         "checks": "4222adb8576178b3465f7763107f00fa1991ac3c9cff986ea0d6197d342fa251",
-        "html": "d4cb5dee600472165973ff4dcc886ca8a6d32f8d410198d1798073a9362c4cd7",
-        "json": "c015622e5ca475220994d9008ec12cf92d50c9f7deb39082300687c606640791",
-        "csv": "86576e1b1e4e701dbb5776f5e3f258d7378b7cfcc5ad7930013049fbc67b1033"
+        "html": "c4543bbe31f534c03ecffe4a340b0b792cabc3ffaa167e44fd3da8a8bea6cc1d",
+        "json": "13402e6856ea5622003b1fcb96827cd59e9aa186e87b2e7f709ef248f223e9c2",
+        "csv": "0064b36b4bc28c630465d1a7f82746a603975d42dbbf2ac7f78b7d33896c1612"
       }
     },
-    "msedge-native": {
-      "inputHash": "d8ef47ee6dfde9ce9d74286424dc5f30889aca65f14f04719ae8386be1284344",
-      "paritySha256": "485fed36508e9638e5828216829b6242114109e6e37b016175f56890e1eb394a",
-      "toolCalls": {
-        "list_sstructures_tools": 16,
-        "describe_sstructures_tool": 27,
-        "read_sstructures_tool": 10409,
-        "execute_sstructures_tool": 12,
-        "start_workflow_checkpoint": 4,
-        "get_workflow_checkpoint_job": 73
-      },
+    "msedge-ui": {
+      "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+      "paritySha256": "6dcc4fae994b62bad38f883f49cfe2edd891e9bddc21395acd066981b77d6ce0",
+      "toolCalls": {},
       "captures": 19,
       "counts": {
         "analyses": 22,
@@ -180,32 +142,32 @@
         "reviewChecks": 15984,
         "reportFormats": 3
       },
-      "byteLength": 337078750,
-      "checkpointSha256": "2b25fdbbdb06cdfdbc458501a571d0c0b596e552e478f72996424e0b05b72690",
+      "byteLength": 337136328,
+      "checkpointSha256": "a5e40b2ee1e673c629c3c398f12077dd38464ef4995e3edce8fecaf517695589",
       "productPdf": {
         "status": "blocked",
         "code": "PDF_PAGE_LIMIT"
       },
       "digests": {
-        "evidence": "b28bd7241287aafd8f1cb6d2851953fdb06591c7a597cc5518f96f96beb8da3d",
-        "restored": "b0f7273d254689b498251ab68bac08b190bc8bb3e8cfa69d37f10cdd21f7a17d",
-        "physical": "8f4a7786585cb4e7ab6529c227aca810e51fa57076131f45313c5e0116ffe68f",
-        "chunks": "04f1c4607fda84164f6df5be9f74285cf5763b6bce33c66e08d67be12f2c4846",
-        "captures": "27b7afc236a3aec10047004bfc92fa341bab8fb8d5fa54e57646b0e2f8e9f89c",
-        "report": "2d56a14f69ea0080d0be3343c50c928c2c0132afc53a8029fe9099c39a19ef5f",
+        "evidence": "d18c909b72be8941a1e00c2960182ece455f8ce922204e901fd5826c9818e9c4",
+        "restored": "63147e0245a88c7113197b460d9c6e46cebd94fe745a4045cadb6397809385a3",
+        "physical": "63b710be1c3297db269ed11d5c3e1dcd65217cb2854a7089f438240d2af961d8",
+        "chunks": null,
+        "captures": "e8d1cdf7a21a2a9ee9a3b31e32fa7b6423c94d0a4b1fe78bdfac6a4d82ac15c3",
+        "report": "48dc00087ba5b44746f2be04c5ccc8d1508efee0cb27e4fe51674fec2cb9135f",
         "checks": "4222adb8576178b3465f7763107f00fa1991ac3c9cff986ea0d6197d342fa251",
-        "html": "d78bb3aca7e8f35d3207a29b1c1d682c7761d77b8e93fff50822311d3342298d",
-        "json": "5356bb7888da414cef9e4532e6d21b87a46a56766bd54071452ded225f4d7ef0",
-        "csv": "7f0447a7a1931207050c57c8ca5a0c7dd05e91397631a5e68c045342973fad18"
+        "html": "a1999f0100a04a4ad4136fe93fa07ab054642dda3f0afb43d519734f67cba752",
+        "json": "7c57031483958ea2cb0b622200d4129c39ea3ad0b3fc6700c3d4f52f79363f52",
+        "csv": "e9319294ad6849202306d092393b684c712d112b8e9c0da1cb3c286db5b0ee42"
       }
     },
     "chrome-native": {
-      "inputHash": "d8ef47ee6dfde9ce9d74286424dc5f30889aca65f14f04719ae8386be1284344",
-      "paritySha256": "485fed36508e9638e5828216829b6242114109e6e37b016175f56890e1eb394a",
+      "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+      "paritySha256": "6dcc4fae994b62bad38f883f49cfe2edd891e9bddc21395acd066981b77d6ce0",
       "toolCalls": {
-        "list_sstructures_tools": 16,
+        "list_sstructures_tools": 18,
         "describe_sstructures_tool": 27,
-        "read_sstructures_tool": 10422,
+        "read_sstructures_tool": 10419,
         "execute_sstructures_tool": 12,
         "start_workflow_checkpoint": 4,
         "get_workflow_checkpoint_job": 69
@@ -218,23 +180,61 @@
         "reviewChecks": 15984,
         "reportFormats": 3
       },
-      "byteLength": 337078750,
-      "checkpointSha256": "c2a75b2d38ac5ff5f730569b685f2070c98c2ea6ec1f02c6e18d9dc727673043",
+      "byteLength": 337136311,
+      "checkpointSha256": "87130519d2fb20c0aa4becd8281f41d74ec31bcedc2eb8ec8792649723ae274e",
       "productPdf": {
         "status": "blocked",
         "code": "PDF_PAGE_LIMIT"
       },
       "digests": {
-        "evidence": "19977d077fdf38115f0edaa07e108780ba05ec9af32ca3013be06a4962069bb0",
-        "restored": "5575e1b067f197c3892a0b2598a9228d3c893d49881ffd73874f3b886fd1951b",
-        "physical": "7f57b7ba253a9ac9b079a3346500aa6b24ca5faf7a191d533192757c6062afd2",
-        "chunks": "cec2b7fa4a4cdf8a061a7fbeda97e49af1ef031efd716794e48308637fb73023",
-        "captures": "38c8560ea7f007c1699c3725cfc72fb6796284a8c29ae237e03d2b7dac1be136",
-        "report": "080c5f0a69193163bf332c3cae2a97d450c9017c5c3f67154f5e9e1739cc3f4c",
+        "evidence": "0ecc9c8dbef1afdc864d533bdf2b7d0815468436bb70efb1619a2938bc638372",
+        "restored": "8b215576c823677e8b2082feb370ff405c3838b0bf3aed0fc9a2c4c70d7d6999",
+        "physical": "f080656d5c617cb46a43120f0e108b7160899c928667b8629f8f1f8cdabf123b",
+        "chunks": "22c906b83acf8c013243fcfd4d75176fa00645727c7305590672b0f6efaee6e5",
+        "captures": "096321f15d27d27201890cc652be6159a8ff8f09a1af14248668f516efb307b2",
+        "report": "4337829daf12bfcdc08ac7ae7eba6b7689d0733e547276786a21c3a0cb7d1c03",
         "checks": "4222adb8576178b3465f7763107f00fa1991ac3c9cff986ea0d6197d342fa251",
-        "html": "de1b06d5f05545b0b50ddaabbf4374fc6717ebc5db944ed425c96b663dd405c9",
-        "json": "921322560b8f9616b5e6e5776a9a6b17e97959952b0044af67d519106a766847",
-        "csv": "1968e545a2415495afb5b9ebfb63a9e7179c922b023b87cd72b71eedc91b9f28"
+        "html": "8e06999c1a374593e1cdfbf47185c64bb629c83b09fd702136a667c5a87fa16e",
+        "json": "eb3c8c6c673705f01f38ef9dc27051ec050f5c7dd0aeebf517082b4171e6d6f1",
+        "csv": "c11eb086d323e8f81f38c40c0afd0f00daa81d576e724eb614dd36dd72cd3288"
+      }
+    },
+    "msedge-native": {
+      "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+      "paritySha256": "6dcc4fae994b62bad38f883f49cfe2edd891e9bddc21395acd066981b77d6ce0",
+      "toolCalls": {
+        "list_sstructures_tools": 18,
+        "describe_sstructures_tool": 27,
+        "read_sstructures_tool": 10425,
+        "execute_sstructures_tool": 12,
+        "start_workflow_checkpoint": 4,
+        "get_workflow_checkpoint_job": 74
+      },
+      "captures": 19,
+      "counts": {
+        "analyses": 22,
+        "combinations": 20,
+        "physicalGroups": 66,
+        "reviewChecks": 15984,
+        "reportFormats": 3
+      },
+      "byteLength": 337136311,
+      "checkpointSha256": "59d1a2fc9bd65a5279eb781d107b766d95295595b2ae52a3263169c51727c504",
+      "productPdf": {
+        "status": "blocked",
+        "code": "PDF_PAGE_LIMIT"
+      },
+      "digests": {
+        "evidence": "3c510c4fb7c9bb729ba73fd695347fcd818435813fe422191c42c5ebe84d7827",
+        "restored": "67ae34561df643615563737376dfbd4f32c313692a830b11e6071ad6e8975a40",
+        "physical": "acba079fa9e87dcd1cd2dafac2135a2be7483e24613ed9d9d6a101771d7da1bc",
+        "chunks": "4770d89a792a9b7015b9c5fc3d8be0323a2bcb8c0b6bf00efa19a390876e5391",
+        "captures": "9dccca94de2d6a67c279277b60545403700a497dd7b90d6ba04a597eaea6f768",
+        "report": "248a8d06ad63fb35c30e68f44f34473d894e0f8b26f60e2e913d98d254d0f514",
+        "checks": "4222adb8576178b3465f7763107f00fa1991ac3c9cff986ea0d6197d342fa251",
+        "html": "58d42f93b69c4488bdbfc087b73415408898aae27298513585f37824aba2ac5c",
+        "json": "05ea1f16dd5cfcf9656c714db2538b7128571aac2a5cc454ad19ce2837c72e6a",
+        "csv": "386591ae2834421d87ddb200ba3204f235b1e830bb2ecb1c6303f1b8ba978767"
       }
     }
   }

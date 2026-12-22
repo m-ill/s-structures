@@ -47,9 +47,9 @@ node tools/run-public-validation.mjs ../validation-new-run
 python tools/package-publication.py ../publication-new-run ../validation-new-run --phase21-preview
 ```
 
-검증은 별도 checkout에서 실행한다. 첫 명령은 WebMCP·브리지·공개 API·P17 프레임워크·P18/P18A 수치 회귀의 13개 실행 단위를 기록한다. 전체 역사적 회귀는 추가로 `npm test`를 실행해 별도 로그와 종료코드를 보관한다. 13개 실행 단위 수는 공인 벤치마크 합격 수가 아니다. 과거 고정 경로 증거를 생성하는 명령은 원본 저장소에서 실행하지 않는다.
+검증은 별도 checkout에서 실행한다. 첫 명령은 공개 시험 57개를 실행한다. 이 중 42개는 탄성해석, AI 질의, UI 및 단비 계산서를 다룬다. `node tools/run-public-validation.mjs --list`로 실제 시험 목록을 확인할 수 있다. 전체 역사적 회귀는 추가로 `npm test`를 실행해 별도 로그와 종료코드를 보관한다. 공인 벤치마크 합격 여부는 별도로 판정한다. 과거 고정 경로 증거를 생성하는 명령은 원본 저장소에서 실행하지 않는다.
 
-위 명령의 `--phase21-preview` 옵션은 과거 Phase 25 검증 보관 자료를 제외한다. 부분 복제본에서 이 자료가 빠져 있고 옵션을 생략하면 추가 다운로드 없이 중단한다. 이 절차는 기본 13개 시험의 로컬 패키지를 재현한다. 현재 개발판의 전체 근거는 위의 GitHub 배포 실행에서 확인한다.
+위 명령의 `--phase21-preview` 옵션은 과거 Phase 25 검증 보관 자료를 제외한다. 부분 복제본에서 이 자료가 빠져 있고 옵션을 생략하면 추가 다운로드 없이 중단한다. 이 절차는 기본 57개 시험의 로컬 패키지를 재현한다. 현재 개발판의 전체 근거는 위의 GitHub 배포 실행에서 확인한다.
 
 두 번째 명령은 추적 파일 변경이 없는 커밋만 허용하고 기존 출력 폴더를 덮어쓰지 않는다. 세 ZIP은 각각 소스, Node 실행용 웹앱, 해당 커밋의 검증 증거다. 각 ZIP 내부 `PACKAGE-MANIFEST.json`과 외부 `SHA256SUMS.txt`로 바이트를 확인한다. 원본 STRIX 문서, 사용자 데이터, 비밀키, 기존 output/reports 및 전체 Git 이력을 제외한다. `publication.json`에 제외 경로를 기록한다.
 

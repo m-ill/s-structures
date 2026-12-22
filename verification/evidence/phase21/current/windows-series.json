@@ -3,8 +3,8 @@
   "controlled": {
     "summary": {
       "schema": "p21-windows-series-v1",
-      "candidate": "009687dfa8fa674538fbcf5def68a388e831f8b4",
-      "startedAt": "2026-12-21T03:08:38.421Z",
+      "candidate": "27d6d69df2058109df6a1c165d087b6123ed31fe",
+      "startedAt": "2026-12-22T10:46:25.999Z",
       "node": "v24.16.0",
       "v8": "13.6.233.17-node.49",
       "flags": [
@@ -12,11 +12,11 @@
       ],
       "runtimeSha256": "b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3",
       "controllerSha256": "716e0938171c07c76b6271487bca25071850bd825a9134a123edcc50959e54df",
-      "toolSha256": "79c8a7409ea8b0d1f5871a560682e4aa60352b08d0989c94add44d5e346326ae",
+      "toolSha256": "cb00bc6a110125c130b5d52737e9206151420fed084ccb35fd67afe206eebcc1",
       "attempts": [
         {
           "index": 1,
-          "startedAt": "2026-12-21T03:08:38.480Z",
+          "startedAt": "2026-12-22T10:46:26.058Z",
           "status": "PASS",
           "exitCode": 0,
           "exitHex": "0x00000000",
@@ -25,25 +25,25 @@
           "lastCompletedCycle": 7,
           "completedCycles": 8,
           "completedCancellations": 3,
-          "logSha256": "c24c03c3856e16681dfcf657d55f85dd432f53481531772f17e778ab7e0721b4",
-          "reportSha256": "10482cb43918b619514fcf22901ce475eac0a4ef6cac523f23c148dac32fb1e2",
+          "logSha256": "fc621c7404f254849aa356ab83f3c1ae5779ee1d0a17c35793f0160ee75b9372",
+          "reportSha256": "b40505dae3f39f0da25bb1015716f62bfbdd9d94d8c7e47a5db67b672ec18efd",
           "summary": {
             "warmupCycles": 3,
             "measuredCycles": 5,
-            "medianMs": 11014.919700000006,
-            "p95Ms": 11272.818699999996,
-            "maxProgressGapMs": 477.23539999999775,
-            "maxPlanMs": 12.947500000000218,
-            "peakManagedBytes": 166260228,
-            "maxRSSBytes": 1476943872,
-            "peakResultBytes": 38329723,
+            "medianMs": 10928.289700000008,
+            "p95Ms": 11209.027399999999,
+            "maxProgressGapMs": 474.20939999999973,
+            "maxPlanMs": 12.59610000000066,
+            "peakManagedBytes": 166486872,
+            "maxRSSBytes": 1419538432,
+            "peakResultBytes": 38424716,
             "disposeUsedBytes": 0
           },
-          "finishedAt": "2026-12-21T03:10:38.198Z"
+          "finishedAt": "2026-12-22T10:48:29.971Z"
         },
         {
           "index": 2,
-          "startedAt": "2026-12-21T03:10:38.198Z",
+          "startedAt": "2026-12-22T10:48:29.972Z",
           "status": "PASS",
           "exitCode": 0,
           "exitHex": "0x00000000",
@@ -52,25 +52,25 @@
           "lastCompletedCycle": 7,
           "completedCycles": 8,
           "completedCancellations": 3,
-          "logSha256": "12980c32c0f3b8ea0f23fe44782e7af5965578697848ca5576b7047af531a41d",
-          "reportSha256": "0bcd019eb9939a371edb414910438260190296f9628a74c4a0c8a9f7bfbace21",
+          "logSha256": "cd990b1fa0b62be0894a145620d30cfe23217502b8ab8de6332d3058d1901f0b",
+          "reportSha256": "d96db42a98efc67a65cf62d070588c0e25ca45388d8d61bc9d09a9d5492b595a",
           "summary": {
             "warmupCycles": 3,
             "measuredCycles": 5,
-            "medianMs": 11009.858099999998,
-            "p95Ms": 11036.956799999993,
-            "maxProgressGapMs": 481.54479999999603,
-            "maxPlanMs": 12.996600000000399,
-            "peakManagedBytes": 166260228,
-            "maxRSSBytes": 1478098944,
-            "peakResultBytes": 38329722,
+            "medianMs": 10999.941000000006,
+            "p95Ms": 11132.873800000001,
+            "maxProgressGapMs": 484.3608000000022,
+            "maxPlanMs": 16.648600000000442,
+            "peakManagedBytes": 166486872,
+            "maxRSSBytes": 1449799680,
+            "peakResultBytes": 38424716,
             "disposeUsedBytes": 0
           },
-          "finishedAt": "2026-12-21T03:12:37.309Z"
+          "finishedAt": "2026-12-22T10:50:30.646Z"
         },
         {
           "index": 3,
-          "startedAt": "2026-12-21T03:12:37.309Z",
+          "startedAt": "2026-12-22T10:50:30.646Z",
           "status": "PASS",
           "exitCode": 0,
           "exitHex": "0x00000000",
@@ -79,21 +79,21 @@
           "lastCompletedCycle": 7,
           "completedCycles": 8,
           "completedCancellations": 3,
-          "logSha256": "9c360f7ac353eb1f339021be3225ce7db0cc7f4acc98feb11c58d4926d63717a",
-          "reportSha256": "4685f1f011ef379b582d5037e5fe533fcca46c44590b8344e1bfd3a26cfbb2ea",
+          "logSha256": "b3d33a58622ca99b15f4212f6eddbf460a2b99d95fb7a2d27b2a11cc2470e66f",
+          "reportSha256": "18d7deaf2c0448ea330348b626123a7010a93e12777df6d9a6b97c102b73e60d",
           "summary": {
             "warmupCycles": 3,
             "measuredCycles": 5,
-            "medianMs": 10945.924099999997,
-            "p95Ms": 11042.449699999997,
-            "maxProgressGapMs": 465.5549000000028,
-            "maxPlanMs": 13.146600000000035,
-            "peakManagedBytes": 166260228,
-            "maxRSSBytes": 1466294272,
-            "peakResultBytes": 38329724,
+            "medianMs": 10841.335000000006,
+            "p95Ms": 10887.088500000005,
+            "maxProgressGapMs": 477.57540000000154,
+            "maxPlanMs": 12.251200000000608,
+            "peakManagedBytes": 166486872,
+            "maxRSSBytes": 1457467392,
+            "peakResultBytes": 38424716,
             "disposeUsedBytes": 0
           },
-          "finishedAt": "2026-12-21T03:14:36.875Z"
+          "finishedAt": "2026-12-22T10:52:29.081Z"
         }
       ],
       "verified": {
@@ -101,29 +101,29 @@
         "workers": 33
       },
       "status": "PASS",
-      "finishedAt": "2026-12-21T03:14:37.117Z"
+      "finishedAt": "2026-12-22T10:52:29.321Z"
     },
     "logs": [
-      "M cycle 0 elapsed ms 11104.188699999999 largest gap ms 455.21759999999904\nM cycle 1 elapsed ms 11069.5452 largest gap ms 461.28800000000047\nM cycle 2 elapsed ms 10879.223299999998 largest gap ms 462.80869999999413\nM cycle 3 elapsed ms 11014.919700000006 largest gap ms 460.7902000000031\nM cycle 4 elapsed ms 11272.818699999996 largest gap ms 477.23539999999775\nM cycle 5 elapsed ms 11005.78809999999 largest gap ms 471.41909999999916\nM cycle 6 elapsed ms 11055.125100000005 largest gap ms 462.6015000000043\nM cycle 7 elapsed ms 10936.276500000007 largest gap ms 449.730899999995\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 489.2 ms\n[M] contract-ready terminal-cancelled 578.7 ms\n[M] contract-ready recovery-completed 3103.8 ms\n[M] contract-ready closing 3515.0 ms\n[M] contract-ready closed 3518.5 ms\nM cancellation contract-ready worker stopped ms 88.69049999999697\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 920.8 ms\n[M] recovery-envelope-design-audit terminal-cancelled 979.8 ms\n[M] recovery-envelope-design-audit recovery-completed 3444.1 ms\n[M] recovery-envelope-design-audit closing 3876.2 ms\n[M] recovery-envelope-design-audit closed 3880.0 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 58.42600000000675\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4600.6 ms\n[M] elastic-result-hash terminal-cancelled 4612.1 ms\n[M] elastic-result-hash recovery-completed 7136.9 ms\n[M] elastic-result-hash closing 7579.8 ms\n[M] elastic-result-hash closed 7584.4 ms\nM cancellation elastic-result-hash worker stopped ms 10.984400000001187\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":11014.919700000006,\"p95Ms\":11272.818699999996,\"maxProgressGapMs\":477.23539999999775,\"maxPlanMs\":12.947500000000218,\"peakManagedBytes\":166260228,\"maxRSSBytes\":1476943872,\"peakResultBytes\":38329723,\"disposeUsedBytes\":0}}\n",
-      "M cycle 0 elapsed ms 11112.718 largest gap ms 451.46219999999903\nM cycle 1 elapsed ms 11045.481 largest gap ms 458.7691999999988\nM cycle 2 elapsed ms 10902.306100000002 largest gap ms 469.9114999999947\nM cycle 3 elapsed ms 11024.560899999997 largest gap ms 471.4948000000004\nM cycle 4 elapsed ms 11036.956799999993 largest gap ms 481.54479999999603\nM cycle 5 elapsed ms 11009.858099999998 largest gap ms 465.27799999999115\nM cycle 6 elapsed ms 10832.914799999999 largest gap ms 473.33289999999397\nM cycle 7 elapsed ms 10867.576100000006 largest gap ms 467.42489999999816\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 477.2 ms\n[M] contract-ready terminal-cancelled 581.6 ms\n[M] contract-ready recovery-completed 3132.7 ms\n[M] contract-ready closing 3568.1 ms\n[M] contract-ready closed 3572.0 ms\nM cancellation contract-ready worker stopped ms 103.49929999999586\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 894.4 ms\n[M] recovery-envelope-design-audit terminal-cancelled 970.6 ms\n[M] recovery-envelope-design-audit recovery-completed 3382.2 ms\n[M] recovery-envelope-design-audit closing 3821.1 ms\n[M] recovery-envelope-design-audit closed 3829.3 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 75.65649999999732\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4484.9 ms\n[M] elastic-result-hash terminal-cancelled 4500.9 ms\n[M] elastic-result-hash recovery-completed 6956.1 ms\n[M] elastic-result-hash closing 7385.7 ms\n[M] elastic-result-hash closed 7392.9 ms\nM cancellation elastic-result-hash worker stopped ms 15.37380000000121\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":11009.858099999998,\"p95Ms\":11036.956799999993,\"maxProgressGapMs\":481.54479999999603,\"maxPlanMs\":12.996600000000399,\"peakManagedBytes\":166260228,\"maxRSSBytes\":1478098944,\"peakResultBytes\":38329722,\"disposeUsedBytes\":0}}\n",
-      "M cycle 0 elapsed ms 11179.4307 largest gap ms 447.0606999999991\nM cycle 1 elapsed ms 10923.710299999999 largest gap ms 455.8319999999985\nM cycle 2 elapsed ms 10801.429800000002 largest gap ms 465.5549000000028\nM cycle 3 elapsed ms 10962.981699999997 largest gap ms 462.7476999999999\nM cycle 4 elapsed ms 10945.924099999997 largest gap ms 461.74520000000484\nM cycle 5 elapsed ms 11042.449699999997 largest gap ms 457.9797000000108\nM cycle 6 elapsed ms 10821.925000000003 largest gap ms 459.8109000000113\nM cycle 7 elapsed ms 10940.47540000001 largest gap ms 462.0527000000002\n[M] contract-ready opened 0.1 ms\n[M] contract-ready before-cancel 497.7 ms\n[M] contract-ready terminal-cancelled 600.6 ms\n[M] contract-ready recovery-completed 3162.6 ms\n[M] contract-ready closing 3583.3 ms\n[M] contract-ready closed 3587.2 ms\nM cancellation contract-ready worker stopped ms 102.26840000000084\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 874.2 ms\n[M] recovery-envelope-design-audit terminal-cancelled 951.0 ms\n[M] recovery-envelope-design-audit recovery-completed 3500.7 ms\n[M] recovery-envelope-design-audit closing 3935.6 ms\n[M] recovery-envelope-design-audit closed 3939.7 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 76.28220000000147\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4744.7 ms\n[M] elastic-result-hash terminal-cancelled 4760.5 ms\n[M] elastic-result-hash recovery-completed 7304.7 ms\n[M] elastic-result-hash closing 7726.7 ms\n[M] elastic-result-hash closed 7742.9 ms\nM cancellation elastic-result-hash worker stopped ms 15.139299999995274\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":10945.924099999997,\"p95Ms\":11042.449699999997,\"maxProgressGapMs\":465.5549000000028,\"maxPlanMs\":13.146600000000035,\"peakManagedBytes\":166260228,\"maxRSSBytes\":1466294272,\"peakResultBytes\":38329724,\"disposeUsedBytes\":0}}\n"
+      "M cycle 0 elapsed ms 11266.18 largest gap ms 455.96619999999893\nM cycle 1 elapsed ms 10994.673000000003 largest gap ms 474.20939999999973\nM cycle 2 elapsed ms 11145.9718 largest gap ms 460.8127999999997\nM cycle 3 elapsed ms 11209.027399999999 largest gap ms 461.9314000000013\nM cycle 4 elapsed ms 11193.006599999993 largest gap ms 464.9143999999942\nM cycle 5 elapsed ms 10920.464500000002 largest gap ms 468.5497000000032\nM cycle 6 elapsed ms 10928.289700000008 largest gap ms 464.5488999999943\nM cycle 7 elapsed ms 10711.2457 largest gap ms 457.4461999999912\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 501.5 ms\n[M] contract-ready terminal-cancelled 615.2 ms\n[M] contract-ready recovery-completed 3227.9 ms\n[M] contract-ready closing 3228.2 ms\n[M] contract-ready closed 3231.7 ms\nM cancellation contract-ready worker stopped ms 112.65429999999469\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 871.8 ms\n[M] recovery-envelope-design-audit terminal-cancelled 964.6 ms\n[M] recovery-envelope-design-audit recovery-completed 3505.4 ms\n[M] recovery-envelope-design-audit closing 3505.6 ms\n[M] recovery-envelope-design-audit closed 3510.7 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 92.090200000006\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4617.7 ms\n[M] elastic-result-hash terminal-cancelled 4633.9 ms\n[M] elastic-result-hash recovery-completed 7055.1 ms\n[M] elastic-result-hash closing 7055.2 ms\n[M] elastic-result-hash closed 7063.4 ms\nM cancellation elastic-result-hash worker stopped ms 15.464999999996508\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":10928.289700000008,\"p95Ms\":11209.027399999999,\"maxProgressGapMs\":474.20939999999973,\"maxPlanMs\":12.59610000000066,\"peakManagedBytes\":166486872,\"maxRSSBytes\":1419538432,\"peakResultBytes\":38424716,\"disposeUsedBytes\":0}}\n",
+      "M cycle 0 elapsed ms 11044.222600000001 largest gap ms 453.7471000000005\nM cycle 1 elapsed ms 11030.227900000002 largest gap ms 470.183100000002\nM cycle 2 elapsed ms 11040.553599999996 largest gap ms 466.2117999999973\nM cycle 3 elapsed ms 10953.495799999997 largest gap ms 469.44780000000173\nM cycle 4 elapsed ms 11046.968099999998 largest gap ms 484.3608000000022\nM cycle 5 elapsed ms 11132.873800000001 largest gap ms 470.9806000000099\nM cycle 6 elapsed ms 10893.186000000002 largest gap ms 474.59150000000955\nM cycle 7 elapsed ms 10999.941000000006 largest gap ms 459.28949999999895\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 490.7 ms\n[M] contract-ready terminal-cancelled 594.8 ms\n[M] contract-ready recovery-completed 3133.1 ms\n[M] contract-ready closing 3133.5 ms\n[M] contract-ready closed 3137.5 ms\nM cancellation contract-ready worker stopped ms 103.38559999999416\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 898.5 ms\n[M] recovery-envelope-design-audit terminal-cancelled 995.8 ms\n[M] recovery-envelope-design-audit recovery-completed 3512.2 ms\n[M] recovery-envelope-design-audit closing 3512.3 ms\n[M] recovery-envelope-design-audit closed 3517.3 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 96.77089999998861\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4467.5 ms\n[M] elastic-result-hash terminal-cancelled 4483.9 ms\n[M] elastic-result-hash recovery-completed 7058.9 ms\n[M] elastic-result-hash closing 7059.0 ms\n[M] elastic-result-hash closed 7067.3 ms\nM cancellation elastic-result-hash worker stopped ms 15.804999999993015\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":10999.941000000006,\"p95Ms\":11132.873800000001,\"maxProgressGapMs\":484.3608000000022,\"maxPlanMs\":16.648600000000442,\"peakManagedBytes\":166486872,\"maxRSSBytes\":1449799680,\"peakResultBytes\":38424716,\"disposeUsedBytes\":0}}\n",
+      "M cycle 0 elapsed ms 11216.8701 largest gap ms 447.16919999999936\nM cycle 1 elapsed ms 10870.588800000001 largest gap ms 459.1117000000013\nM cycle 2 elapsed ms 10730.948599999996 largest gap ms 464.1502000000037\nM cycle 3 elapsed ms 10781.035899999995 largest gap ms 477.57540000000154\nM cycle 4 elapsed ms 10887.088500000005 largest gap ms 466.56980000000476\nM cycle 5 elapsed ms 10709.201000000001 largest gap ms 465.76870000000054\nM cycle 6 elapsed ms 10841.335000000006 largest gap ms 462.0372000000061\nM cycle 7 elapsed ms 10847.698399999994 largest gap ms 471.52390000000014\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 496.4 ms\n[M] contract-ready terminal-cancelled 591.7 ms\n[M] contract-ready recovery-completed 3094.7 ms\n[M] contract-ready closing 3095.1 ms\n[M] contract-ready closed 3099.0 ms\nM cancellation contract-ready worker stopped ms 94.4600000000064\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 870.3 ms\n[M] recovery-envelope-design-audit terminal-cancelled 961.8 ms\n[M] recovery-envelope-design-audit recovery-completed 3436.5 ms\n[M] recovery-envelope-design-audit closing 3436.6 ms\n[M] recovery-envelope-design-audit closed 3440.6 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 90.91999999999825\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4576.3 ms\n[M] elastic-result-hash terminal-cancelled 4592.3 ms\n[M] elastic-result-hash recovery-completed 7051.5 ms\n[M] elastic-result-hash closing 7051.6 ms\n[M] elastic-result-hash closed 7060.7 ms\nM cancellation elastic-result-hash worker stopped ms 15.232600000003004\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":10841.335000000006,\"p95Ms\":10887.088500000005,\"maxProgressGapMs\":477.57540000000154,\"maxPlanMs\":12.251200000000608,\"peakManagedBytes\":166486872,\"maxRSSBytes\":1457467392,\"peakResultBytes\":38424716,\"disposeUsedBytes\":0}}\n"
     ]
   },
   "default": {
     "summary": {
       "schema": "p21-windows-series-v1",
-      "candidate": "009687dfa8fa674538fbcf5def68a388e831f8b4",
-      "startedAt": "2026-12-21T03:14:37.574Z",
+      "candidate": "27d6d69df2058109df6a1c165d087b6123ed31fe",
+      "startedAt": "2026-12-22T10:52:29.785Z",
       "node": "v24.16.0",
       "v8": "13.6.233.17-node.49",
       "flags": [],
       "runtimeSha256": "b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3",
       "controllerSha256": "716e0938171c07c76b6271487bca25071850bd825a9134a123edcc50959e54df",
-      "toolSha256": "79c8a7409ea8b0d1f5871a560682e4aa60352b08d0989c94add44d5e346326ae",
+      "toolSha256": "cb00bc6a110125c130b5d52737e9206151420fed084ccb35fd67afe206eebcc1",
       "attempts": [
         {
           "index": 1,
-          "startedAt": "2026-12-21T03:14:37.633Z",
+          "startedAt": "2026-12-22T10:52:29.845Z",
           "status": "PASS",
           "exitCode": 0,
           "exitHex": "0x00000000",
@@ -132,25 +132,25 @@
           "lastCompletedCycle": 7,
           "completedCycles": 8,
           "completedCancellations": 3,
-          "logSha256": "5a60bbd4a008f7dcfb0b5adcebd8294bfee9235d9f274fd1744fbbb2f70d6f94",
-          "reportSha256": "d70a105a654fd40a75b578e22050cd00d91780ca8b246eb5fbc740c82288ba44",
+          "logSha256": "52bc530faf7760afbea69a7cc282cf36d24e4df61b05ac9241f107e1dec374b5",
+          "reportSha256": "779bc7246b6d9ebe03536a7e8177715b6ee571e072ed24dc97c2f9c94df2d4fb",
           "summary": {
             "warmupCycles": 3,
             "measuredCycles": 5,
-            "medianMs": 11567.079899999997,
-            "p95Ms": 11712.744399999996,
-            "maxProgressGapMs": 529.7770999999921,
-            "maxPlanMs": 12.333200000000033,
-            "peakManagedBytes": 166260228,
-            "maxRSSBytes": 1390764032,
-            "peakResultBytes": 38329723,
+            "medianMs": 10824.557199999996,
+            "p95Ms": 11011.059699999998,
+            "maxProgressGapMs": 482.58560000000034,
+            "maxPlanMs": 16.32169999999951,
+            "peakManagedBytes": 166486872,
+            "maxRSSBytes": 1471766528,
+            "peakResultBytes": 38424714,
             "disposeUsedBytes": 0
           },
-          "finishedAt": "2026-12-21T03:16:42.938Z"
+          "finishedAt": "2026-12-22T10:54:28.861Z"
         },
         {
           "index": 2,
-          "startedAt": "2026-12-21T03:16:42.938Z",
+          "startedAt": "2026-12-22T10:54:28.861Z",
           "status": "PASS",
           "exitCode": 0,
           "exitHex": "0x00000000",
@@ -159,25 +159,25 @@
           "lastCompletedCycle": 7,
           "completedCycles": 8,
           "completedCancellations": 3,
-          "logSha256": "fb5f6fb2636b444bc5f83ff1428bbced86353128e9d21981f55ddecfeeaba02a",
-          "reportSha256": "a1064aa2ce30ed90a19227ea3f28d8ee8e1207eeaa8a5c0d9f4f592435f89401",
+          "logSha256": "3fdcc183a8818808e52af679acb9a72320ae87154ab7eda6745aa0ff8785b650",
+          "reportSha256": "927f465a96487182bba4d4a7cbed2e2242cd3e678ac6481c13eec424ce1f80c1",
           "summary": {
             "warmupCycles": 3,
             "measuredCycles": 5,
-            "medianMs": 11422.15860000001,
-            "p95Ms": 11638.669200000004,
-            "maxProgressGapMs": 482.5992999999871,
-            "maxPlanMs": 13.269099999999526,
-            "peakManagedBytes": 166260228,
-            "maxRSSBytes": 1477992448,
-            "peakResultBytes": 38329723,
+            "medianMs": 10766.702399999995,
+            "p95Ms": 10993.551299999992,
+            "maxProgressGapMs": 472.4229999999952,
+            "maxPlanMs": 17.700600000000122,
+            "peakManagedBytes": 166486872,
+            "maxRSSBytes": 1441943552,
+            "peakResultBytes": 38424716,
             "disposeUsedBytes": 0
           },
-          "finishedAt": "2026-12-21T03:18:46.865Z"
+          "finishedAt": "2026-12-22T10:56:27.260Z"
         },
         {
           "index": 3,
-          "startedAt": "2026-12-21T03:18:46.866Z",
+          "startedAt": "2026-12-22T10:56:27.260Z",
           "status": "PASS",
           "exitCode": 0,
           "exitHex": "0x00000000",
@@ -186,21 +186,21 @@
           "lastCompletedCycle": 7,
           "completedCycles": 8,
           "completedCancellations": 3,
-          "logSha256": "8be2976f4eed35a681a443914248c21a83d380c0d899c62df6f5100e38903cae",
-          "reportSha256": "04bc8f3ad04db985e1791725cf42fb0ceece55df89df5288dcf2afb3d6f1c0bf",
+          "logSha256": "5ca9395152be2629359316498d041906d203d4a9bc5bad21a15dc53fd4e2fa58",
+          "reportSha256": "31b03c940a4fd4f8d838e5dabb950a3a28f4b578736008982a705d374719cae2",
           "summary": {
             "warmupCycles": 3,
             "measuredCycles": 5,
-            "medianMs": 11018.719999999994,
-            "p95Ms": 11145.7941,
-            "maxProgressGapMs": 470.8909000000058,
-            "maxPlanMs": 13.102600000000166,
-            "peakManagedBytes": 166260228,
-            "maxRSSBytes": 1456762880,
-            "peakResultBytes": 38329724,
+            "medianMs": 10879.082900000001,
+            "p95Ms": 10962.665599999993,
+            "maxProgressGapMs": 466.68269999999757,
+            "maxPlanMs": 16.282400000000052,
+            "peakManagedBytes": 166486872,
+            "maxRSSBytes": 1436188672,
+            "peakResultBytes": 38424714,
             "disposeUsedBytes": 0
           },
-          "finishedAt": "2026-12-21T03:20:46.623Z"
+          "finishedAt": "2026-12-22T10:58:25.963Z"
         }
       ],
       "verified": {
@@ -208,12 +208,12 @@
         "workers": 33
       },
       "status": "PASS",
-      "finishedAt": "2026-12-21T03:20:46.868Z"
+      "finishedAt": "2026-12-22T10:58:26.213Z"
     },
     "logs": [
-      "M cycle 0 elapsed ms 11364.6366 largest gap ms 458.41019999999844\nM cycle 1 elapsed ms 12147.329099999999 largest gap ms 517.4621000000006\nM cycle 2 elapsed ms 11605.8001 largest gap ms 480.2881000000052\nM cycle 3 elapsed ms 11567.079899999997 largest gap ms 486.940300000002\nM cycle 4 elapsed ms 11519.355100000008 largest gap ms 496.83340000000317\nM cycle 5 elapsed ms 11712.744399999996 largest gap ms 449.9505999999965\nM cycle 6 elapsed ms 11483.838400000008 largest gap ms 463.72490000000107\nM cycle 7 elapsed ms 11692.059099999999 largest gap ms 529.7770999999921\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 477.0 ms\n[M] contract-ready terminal-cancelled 569.2 ms\n[M] contract-ready recovery-completed 3273.1 ms\n[M] contract-ready closing 3718.5 ms\n[M] contract-ready closed 3722.6 ms\nM cancellation contract-ready worker stopped ms 91.21519999999146\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 864.4 ms\n[M] recovery-envelope-design-audit terminal-cancelled 941.8 ms\n[M] recovery-envelope-design-audit recovery-completed 3591.1 ms\n[M] recovery-envelope-design-audit closing 4035.6 ms\n[M] recovery-envelope-design-audit closed 4039.9 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 76.81160000000091\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4537.9 ms\n[M] elastic-result-hash terminal-cancelled 4553.8 ms\n[M] elastic-result-hash recovery-completed 7190.1 ms\n[M] elastic-result-hash closing 7653.2 ms\n[M] elastic-result-hash closed 7663.3 ms\nM cancellation elastic-result-hash worker stopped ms 15.126599999988684\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":11567.079899999997,\"p95Ms\":11712.744399999996,\"maxProgressGapMs\":529.7770999999921,\"maxPlanMs\":12.333200000000033,\"peakManagedBytes\":166260228,\"maxRSSBytes\":1390764032,\"peakResultBytes\":38329723,\"disposeUsedBytes\":0}}\n",
-      "M cycle 0 elapsed ms 11634.742400000001 largest gap ms 452.59040000000095\nM cycle 1 elapsed ms 11771.064000000002 largest gap ms 469.0005999999994\nM cycle 2 elapsed ms 11385.676700000004 largest gap ms 482.5839999999953\nM cycle 3 elapsed ms 11490.384199999993 largest gap ms 466.494200000001\nM cycle 4 elapsed ms 11638.669200000004 largest gap ms 466.0329999999958\nM cycle 5 elapsed ms 11422.15860000001 largest gap ms 444.95509999999194\nM cycle 6 elapsed ms 11067.218899999993 largest gap ms 482.5992999999871\nM cycle 7 elapsed ms 10945.3364 largest gap ms 459.51260000000184\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 447.7 ms\n[M] contract-ready terminal-cancelled 548.6 ms\n[M] contract-ready recovery-completed 3170.2 ms\n[M] contract-ready closing 3607.5 ms\n[M] contract-ready closed 3611.7 ms\nM cancellation contract-ready worker stopped ms 100.01780000000144\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 838.2 ms\n[M] recovery-envelope-design-audit terminal-cancelled 914.5 ms\n[M] recovery-envelope-design-audit recovery-completed 3396.9 ms\n[M] recovery-envelope-design-audit closing 3838.9 ms\n[M] recovery-envelope-design-audit closed 3847.0 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 75.73259999998845\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4715.1 ms\n[M] elastic-result-hash terminal-cancelled 4731.2 ms\n[M] elastic-result-hash recovery-completed 7250.6 ms\n[M] elastic-result-hash closing 7685.8 ms\n[M] elastic-result-hash closed 7709.4 ms\nM cancellation elastic-result-hash worker stopped ms 15.12060000000929\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":11422.15860000001,\"p95Ms\":11638.669200000004,\"maxProgressGapMs\":482.5992999999871,\"maxPlanMs\":13.269099999999526,\"peakManagedBytes\":166260228,\"maxRSSBytes\":1477992448,\"peakResultBytes\":38329723,\"disposeUsedBytes\":0}}\n",
-      "M cycle 0 elapsed ms 11188.3948 largest gap ms 437.08710000000065\nM cycle 1 elapsed ms 11098.858400000001 largest gap ms 456.46800000000076\nM cycle 2 elapsed ms 11109.503699999997 largest gap ms 459.1941999999981\nM cycle 3 elapsed ms 11127.649400000002 largest gap ms 448.0023999999976\nM cycle 4 elapsed ms 11018.719999999994 largest gap ms 470.8909000000058\nM cycle 5 elapsed ms 11145.7941 largest gap ms 462.78740000000107\nM cycle 6 elapsed ms 10788.493699999992 largest gap ms 453.9470000000001\nM cycle 7 elapsed ms 10894.205799999996 largest gap ms 452.6502000000037\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 458.6 ms\n[M] contract-ready terminal-cancelled 571.1 ms\n[M] contract-ready recovery-completed 3159.1 ms\n[M] contract-ready closing 3603.7 ms\n[M] contract-ready closed 3607.7 ms\nM cancellation contract-ready worker stopped ms 111.65159999999742\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 845.2 ms\n[M] recovery-envelope-design-audit terminal-cancelled 906.3 ms\n[M] recovery-envelope-design-audit recovery-completed 3358.8 ms\n[M] recovery-envelope-design-audit closing 3787.8 ms\n[M] recovery-envelope-design-audit closed 3792.5 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 60.579899999997\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4525.6 ms\n[M] elastic-result-hash terminal-cancelled 4541.2 ms\n[M] elastic-result-hash recovery-completed 7129.5 ms\n[M] elastic-result-hash closing 7560.8 ms\n[M] elastic-result-hash closed 7584.1 ms\nM cancellation elastic-result-hash worker stopped ms 14.965900000010151\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":11018.719999999994,\"p95Ms\":11145.7941,\"maxProgressGapMs\":470.8909000000058,\"maxPlanMs\":13.102600000000166,\"peakManagedBytes\":166260228,\"maxRSSBytes\":1456762880,\"peakResultBytes\":38329724,\"disposeUsedBytes\":0}}\n"
+      "M cycle 0 elapsed ms 11172.9014 largest gap ms 482.58560000000034\nM cycle 1 elapsed ms 10865.5906 largest gap ms 472.428100000001\nM cycle 2 elapsed ms 10858.337900000002 largest gap ms 480.39770000000135\nM cycle 3 elapsed ms 10824.557199999996 largest gap ms 461.98079999999754\nM cycle 4 elapsed ms 11011.059699999998 largest gap ms 481.12259999999515\nM cycle 5 elapsed ms 10716.554799999998 largest gap ms 479.3929000000062\nM cycle 6 elapsed ms 10824.234199999992 largest gap ms 467.4005000000034\nM cycle 7 elapsed ms 10996.700400000002 largest gap ms 481.05260000001\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 483.4 ms\n[M] contract-ready terminal-cancelled 607.0 ms\n[M] contract-ready recovery-completed 3131.3 ms\n[M] contract-ready closing 3131.8 ms\n[M] contract-ready closed 3135.6 ms\nM cancellation contract-ready worker stopped ms 122.773199999996\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 826.4 ms\n[M] recovery-envelope-design-audit terminal-cancelled 903.3 ms\n[M] recovery-envelope-design-audit recovery-completed 3338.2 ms\n[M] recovery-envelope-design-audit closing 3338.3 ms\n[M] recovery-envelope-design-audit closed 3346.4 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 76.37589999999909\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4631.7 ms\n[M] elastic-result-hash terminal-cancelled 4647.4 ms\n[M] elastic-result-hash recovery-completed 7146.6 ms\n[M] elastic-result-hash closing 7146.7 ms\n[M] elastic-result-hash closed 7150.7 ms\nM cancellation elastic-result-hash worker stopped ms 15.059699999997974\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":10824.557199999996,\"p95Ms\":11011.059699999998,\"maxProgressGapMs\":482.58560000000034,\"maxPlanMs\":16.32169999999951,\"peakManagedBytes\":166486872,\"maxRSSBytes\":1471766528,\"peakResultBytes\":38424714,\"disposeUsedBytes\":0}}\n",
+      "M cycle 0 elapsed ms 11091.1684 largest gap ms 453.4809000000005\nM cycle 1 elapsed ms 10926.710599999999 largest gap ms 464.36339999999836\nM cycle 2 elapsed ms 10806.796000000002 largest gap ms 455.30799999999726\nM cycle 3 elapsed ms 10644.559199999996 largest gap ms 449.0619000000006\nM cycle 4 elapsed ms 10766.702399999995 largest gap ms 449.37109999999666\nM cycle 5 elapsed ms 10678.690900000001 largest gap ms 465.82949999999255\nM cycle 6 elapsed ms 10788.618900000001 largest gap ms 472.4229999999952\nM cycle 7 elapsed ms 10993.551299999992 largest gap ms 451.9386999999988\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 483.3 ms\n[M] contract-ready terminal-cancelled 589.9 ms\n[M] contract-ready recovery-completed 3129.7 ms\n[M] contract-ready closing 3130.1 ms\n[M] contract-ready closed 3136.3 ms\nM cancellation contract-ready worker stopped ms 105.80100000000675\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 828.6 ms\n[M] recovery-envelope-design-audit terminal-cancelled 911.4 ms\n[M] recovery-envelope-design-audit recovery-completed 3395.1 ms\n[M] recovery-envelope-design-audit closing 3395.2 ms\n[M] recovery-envelope-design-audit closed 3399.4 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 82.31519999999728\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4656.1 ms\n[M] elastic-result-hash terminal-cancelled 4668.0 ms\n[M] elastic-result-hash recovery-completed 7164.8 ms\n[M] elastic-result-hash closing 7164.9 ms\n[M] elastic-result-hash closed 7174.0 ms\nM cancellation elastic-result-hash worker stopped ms 11.191599999991013\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":10766.702399999995,\"p95Ms\":10993.551299999992,\"maxProgressGapMs\":472.4229999999952,\"maxPlanMs\":17.700600000000122,\"peakManagedBytes\":166486872,\"maxRSSBytes\":1441943552,\"peakResultBytes\":38424716,\"disposeUsedBytes\":0}}\n",
+      "M cycle 0 elapsed ms 10876.075400000002 largest gap ms 448.77950000000055\nM cycle 1 elapsed ms 10718.498599999999 largest gap ms 450.3176999999996\nM cycle 2 elapsed ms 10596.3795 largest gap ms 454.6154999999999\nM cycle 3 elapsed ms 10862.4188 largest gap ms 459.6504999999961\nM cycle 4 elapsed ms 10879.082900000001 largest gap ms 466.68269999999757\nM cycle 5 elapsed ms 10944.416799999992 largest gap ms 456.9750000000058\nM cycle 6 elapsed ms 10793.240900000004 largest gap ms 452.14310000000114\nM cycle 7 elapsed ms 10962.665599999993 largest gap ms 463.40299999999115\n[M] contract-ready opened 0.0 ms\n[M] contract-ready before-cancel 490.7 ms\n[M] contract-ready terminal-cancelled 596.9 ms\n[M] contract-ready recovery-completed 3151.6 ms\n[M] contract-ready closing 3499.5 ms\n[M] contract-ready closed 3506.5 ms\nM cancellation contract-ready worker stopped ms 105.51209999999264\n[M] recovery-envelope-design-audit opened 0.0 ms\n[M] recovery-envelope-design-audit before-cancel 813.5 ms\n[M] recovery-envelope-design-audit terminal-cancelled 906.1 ms\n[M] recovery-envelope-design-audit recovery-completed 3365.4 ms\n[M] recovery-envelope-design-audit closing 3365.5 ms\n[M] recovery-envelope-design-audit closed 3369.2 ms\nM cancellation recovery-envelope-design-audit worker stopped ms 92.09290000000328\n[M] elastic-result-hash opened 0.0 ms\n[M] elastic-result-hash before-cancel 4639.5 ms\n[M] elastic-result-hash terminal-cancelled 4650.3 ms\n[M] elastic-result-hash recovery-completed 7125.6 ms\n[M] elastic-result-hash closing 7125.7 ms\n[M] elastic-result-hash closed 7130.2 ms\nM cancellation elastic-result-hash worker stopped ms 10.24220000000787\n{\"ok\":true,\"checks\":{\"fixedNode\":true,\"fixture\":true,\"sampleCount\":true,\"results\":true,\"baselineParity\":true,\"deterministic\":true,\"nativeWorker\":true,\"completeProgress\":true,\"progressGap\":true,\"plan\":true,\"managedBudget\":true,\"workerAdmission\":true,\"rss\":true,\"disposal\":true,\"realWork\":true,\"cancellation\":true},\"summary\":{\"warmupCycles\":3,\"measuredCycles\":5,\"medianMs\":10879.082900000001,\"p95Ms\":10962.665599999993,\"maxProgressGapMs\":466.68269999999757,\"maxPlanMs\":16.282400000000052,\"peakManagedBytes\":166486872,\"maxRSSBytes\":1436188672,\"peakResultBytes\":38424714,\"disposeUsedBytes\":0}}\n"
     ]
   }
 }
