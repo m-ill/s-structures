@@ -5,6 +5,48 @@ import { createWebMcpTools } from '../src/ui/webmcp/tools.js';
 import { COMPUTED_RESULT_VIEWS } from '../src/ui/resultViewCache.js';
 import { workflowResultProjection } from '../src/core/workflowResultProjection.js';
 
+// Telemetry is stripped from ordinary output, never from authored inputs.
+{
+  const clocks = Object.fromEntries(['requestedAt','startedAt','completedAt','finishedAt','createdAt',
+    'durationMs','totalSolveMs','totalFactorizationMs','elapsedMs'].map((key,i)=>[key,i]));
+  const shared = {...clocks,force:17};
+  const raw = {first:shared,again:shared,when:new Date(1),vector:new Uint8Array([9,4])};
+  const sparse = new Array(3);
+  sparse[1] = shared;
+  const source = {__proto__:{inherited:true},...clocks,first:shared,again:shared,sparse,empty:[],
+    ['__proto__']:shared,toJSON(){throw new Error('projection must not call toJSON');},
+    when:raw.when,vector:raw.vector,model:raw,settings:raw,input:raw,analysisCase:raw};
+  const out = workflowResultProjection(source);
+  assert.deepEqual(Object.keys(out),['first','again','sparse','empty','__proto__','toJSON',
+    'when','vector','model','settings','input','analysisCase']);
+  assert.equal(Object.getPrototypeOf(out),Object.prototype);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(out,'__proto__'),
+    {value:{force:17},writable:true,enumerable:true,configurable:true});
+  assert.equal(out.toJSON,source.toJSON);
+  assert.deepEqual(out.when,{});
+  assert.deepEqual(out.vector,{0:9,1:4});
+  assert.deepEqual(out.empty,[]);
+  assert.equal(out.sparse.length,3);
+  assert.deepEqual(Object.keys(out.sparse),['1']);
+  assert.deepEqual(out.sparse[1],{force:17});
+  assert.deepEqual(out.first,{force:17});
+  out.first.force = 0;
+  assert.equal(out.again.force,17);
+  assert.equal(shared.force,17);
+  const branches = [out.model,out.settings,out.input,out.analysisCase];
+  assert.equal(new Set(branches).size,4);
+  for (const branch of branches) {
+    assert.deepEqual(branch,raw);
+    assert.notEqual(branch.first,shared);
+    assert.equal(branch.first,branch.again);
+    assert.notEqual(branch.vector.buffer,raw.vector.buffer);
+  }
+  // Object.entries reads all sibling properties before descending, even skipped fields.
+  let order = 0;
+  const accessors = {nested:{get reading(){return ++order;}},get elapsedMs(){return ++order;}};
+  assert.deepEqual(workflowResultProjection(accessors),{nested:{reading:2}});
+}
+
 const model=createModel();
 model.nodes=[{id:'N1',x:0,y:0,z:0,support:'fixed'},{id:'N2',x:0,y:0,z:3}];
 model.members=[{id:'M1',type:'frame',n1:'N1',n2:'N2',matId:'steel',secId:'h300'}];

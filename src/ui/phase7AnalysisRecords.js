@@ -100,9 +100,11 @@ export async function stagePhase7AnalysisAttempt(target, model, analysisCase, re
     }
   }
   const requested = { qualification: result?.qualification };
-  const mutable = await createAnalysisRunRecordAsync(attemptInput(target, model, analysisCase, result, options), {
+  const pending = createAnalysisRunRecordAsync(attemptInput(target, model, analysisCase, result, options), {
     signal, onBytes: bytes => progress('analysis-integrity', bytes),
   });
+  result = null; // The private record now owns the result data.
+  const mutable = await pending;
   const record = finishRecord(mutable, model, requested);
   const commit = await target.SStructuresWorkflowResults.prepareAnalysis(
     record, workflowInputIdentity, {model, signal, progress});

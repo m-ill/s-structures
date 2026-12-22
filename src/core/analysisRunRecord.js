@@ -19,6 +19,7 @@ export function createAnalysisRunRecord(input) {
 // Do not accept a caller-supplied digest or publish an unfinished record.
 export async function createAnalysisRunRecordAsync(input, options) {
   const record = buildRunRecord(input);
+  input = null; // The suspended verifier only needs its own snapshot.
   const integrityHash = await cooperativeStableHash(integritySubject(record), options);
   return { ...record, integrityHash };
 }

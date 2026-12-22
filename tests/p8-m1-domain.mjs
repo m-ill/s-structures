@@ -97,6 +97,37 @@ const F = Array.from({ length: size }, (_value, index) => index + 1);
 const legacyReduced = reduceSystem(K, F, legacyMap);
 assertMatrixClose(reduceConstraintMatrix(canonicalConstraint, K), legacyReduced.K);
 
+// Matrix validation must still consume every value, including those supplied
+// by a custom row iterator. Check both constraint representations.
+for (const constraint of [canonicalConstraint, buildConstraintSystem(freeNodes, [], {sparseThreshold:1})]) {
+  const plain = K.map(row=>row.slice());
+  const wanted = reduceConstraintMatrix(constraint,plain);
+  const mixed = K.map(row=>row.map(String));
+  mixed[1] = Float64Array.from(K[1]);
+  let reads = 0;
+  const custom = Array(size).fill(NaN);
+  Object.defineProperty(custom,Symbol.iterator,{get(){
+    reads++;
+    return function*(){yield* K[2];};
+  }});
+  mixed[2] = custom;
+  assert.deepEqual(reduceConstraintMatrix(constraint,mixed),wanted);
+  assert.equal(reads,1);
+  assert.deepEqual(plain,K);
+  for (const invalid of [NaN,Infinity,undefined]) {
+    const bad = K.map(row=>row.slice());
+    if (invalid === undefined) delete bad[1][4];
+    else bad[1][4] = invalid;
+    assert.throws(()=>reduceConstraintMatrix(constraint,bad),
+      {name:'TypeError',code:'CONSTRAINT_VALUE_NONFINITE',message:'full matrix row 1[4] must be finite.'});
+  }
+  let closed = false;
+  const broken = K.map(row=>row.slice());
+  broken[0][Symbol.iterator] = function*(){try{ yield 1; yield NaN; }finally{closed=true;}};
+  assert.throws(()=>reduceConstraintMatrix(constraint,broken),{code:'CONSTRAINT_VALUE_NONFINITE'});
+  assert.equal(closed,true);
+}
+
 const prescribedNodes = [{
   id: 'P1', x: 0, y: 0, z: 0, support: 'custom', fix: [true, false, false, false, false, false],
   settlement: { ux: 0.015 },

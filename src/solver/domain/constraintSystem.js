@@ -137,7 +137,7 @@ export function reduceConstraintMatrix(constraint, full = []) {
   if (full.length !== constraint.fullDofCount || full.some((row) => row.length !== constraint.fullDofCount)) {
     throw sizeError('matrix', constraint.fullDofCount, full.length);
   }
-  const finite = full.map((row, index) => finiteVector(row, `full matrix row ${index}`));
+  const finite = full.map((row, index) => finiteVector(row, `full matrix row ${index}`, true));
   if (constraint.storage === 'sparse-rows') {
     const reduced = Array.from({ length: constraint.reducedDofCount }, () => new Array(constraint.reducedDofCount).fill(0));
     for (let fullRow = 0; fullRow < finite.length; fullRow += 1) {
@@ -355,8 +355,8 @@ function sizeError(kind, expected, actual) {
   return error;
 }
 
-function finiteVector(values, label) {
-  return Array.from(values, (value, index) => {
+function finiteVector(values, label, matrixRow = false) {
+  function checked(value, index) {
     const number = Number(value);
     if (!Number.isFinite(number)) {
       const error = new TypeError(`${label}[${index}] must be finite.`);
@@ -364,7 +364,16 @@ function finiteVector(values, label) {
       throw error;
     }
     return number;
-  });
+  }
+  // Use plain arrays only. Custom iterators and array-like inputs retain Array.from.
+  if (matrixRow && Array.isArray(values) && Object.getPrototypeOf(values) === Array.prototype
+      && !Object.hasOwn(values, Symbol.iterator) && values[Symbol.iterator] === Array.prototype.values) {
+    // Read the live length like the native iterator, including holes and coercion effects.
+    const out = [];
+    for (let i = 0; i < values.length; i += 1) out[i] = checked(values[i], i);
+    return out;
+  }
+  return Array.from(values, checked);
 }
 
 function positive(value, fallback) {

@@ -50,18 +50,55 @@ function canonicalValue(value) {
 }
 
 function isOmitted(value) {
-  return ['undefined', 'function', 'symbol'].includes(typeof value);
+  const type = typeof value;
+  return type === 'undefined' || type === 'function' || type === 'symbol';
 }
+
+const CANONICAL_CHUNK_UNITS = 4096;
 
 function utf8Sink(push, onBytes) {
   let processed = 0;
+  let encoder, buffer;
+  // push consumes each view synchronously. Keep the buffer private to this
+  // writer so nested calls and concurrent publications can never share it.
+  function encode(text) {
+    if (buffer) {
+      const {read, written} = encoder.encodeInto(text, buffer);
+      if (read === text.length) return written === buffer.length ? buffer : buffer.subarray(0, written);
+    } else {
+      // A full block can end one code unit early to keep a surrogate pair intact.
+      if (text.length < CANONICAL_CHUNK_UNITS - 1 || typeof TextEncoder !== 'function'
+          || typeof TextEncoder.prototype?.encodeInto !== 'function') return utf8Bytes(text);
+      encoder = new TextEncoder();
+    }
+    // Encode the whole block on the first write or when UTF-8 needs more room.
+    buffer = encoder.encode(text);
+    return buffer;
+  }
   return text => {
-    const bytes = utf8Bytes(text);
+    const bytes = encode(text);
     push(bytes);
     processed += bytes.length;
     onBytes?.(processed);
     return processed;
   };
+}
+
+// Most result rows have only a few fields. Sort those key lists in place
+// without allocating a general-purpose sort workspace for every record.
+function orderedKeys(value) {
+  const keys = Object.keys(value);
+  if (keys.length > 16) return keys.sort();
+  for (let i = 1; i < keys.length; i++) {
+    const k = keys[i];
+    let j = i;
+    while (j && keys[j - 1] > k) {
+      keys[j] = keys[j - 1];
+      j--;
+    }
+    keys[j] = k;
+  }
+  return keys;
 }
 
 // A single bounded writer avoids resuming every ancestor generator for each
@@ -77,18 +114,18 @@ function* writeCanonical(root, writeChunk, quantum = Infinity) {
   }
   function append(token) {
     pending += token;
-    while (pending.length >= 4096) {
-      let end = 4096;
+    while (pending.length >= CANONICAL_CHUNK_UNITS) {
+      let end = CANONICAL_CHUNK_UNITS;
       const last = pending.charCodeAt(end - 1), next = pending.charCodeAt(end);
       if (last >= 0xd800 && last <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) end--;
       flush(end);
     }
   }
   function quoted(value) {
-    if (value.length <= 4096) return append(JSON.stringify(value));
+    if (value.length <= CANONICAL_CHUNK_UNITS) return append(JSON.stringify(value));
     append('"');
     for (let start = 0; start < value.length;) {
-      let end = Math.min(start + 4096, value.length);
+      let end = Math.min(start + CANONICAL_CHUNK_UNITS, value.length);
       const last = value.charCodeAt(end - 1), next = value.charCodeAt(end);
       if (end < value.length && last >= 0xd800 && last <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) end--;
       append(JSON.stringify(value.slice(start, end)).slice(1, -1));
@@ -96,13 +133,31 @@ function* writeCanonical(root, writeChunk, quantum = Infinity) {
     }
     append('"');
   }
+  // Short field names recur across thousands of member records. Cache only
+  // their JSON spelling, after the first block, with fixed bounds per writer.
+  let quotedKeys;
+  function writeKey(name) {
+    if (!processed || typeof name !== 'string' || name.length > 64) {
+      quoted(name);
+      append(':');
+      return;
+    }
+    quotedKeys ||= new Map();
+    let token = quotedKeys.get(name);
+    if (token === undefined) {
+      token = JSON.stringify(name) + ':';
+      if (quotedKeys.size < 128) quotedKeys.set(name, token);
+    }
+    append(token);
+  }
   // Only nested containers need a traversal frame. Yield at real work
   // boundaries, not at every JSON token in large arrays of numeric results.
   function writeScalar(value) {
     if (value === null) { append('null'); return true; }
     const type = typeof value;
     if (type === 'string') { quoted(value); return true; }
-    if (type === 'number' || type === 'boolean') { append(JSON.stringify(value)); return true; }
+    if (type === 'number') { append(Number.isFinite(value) ? String(value) : 'null'); return true; }
+    if (type === 'boolean') { append(value ? 'true' : 'false'); return true; }
     if (type === 'bigint') throw new TypeError('Stable hash input must not contain BigInt values.');
     return false;
   }
@@ -114,14 +169,30 @@ function* writeCanonical(root, writeChunk, quantum = Infinity) {
     stack.add(value);
     const array = Array.isArray(value);
     append(array ? '[' : '{');
-    const entries = array ? value : Object.keys(value).sort();
-    frames.push({ value, array, iterator: entries[Symbol.iterator](), first: true });
+    const keys = array ? null : orderedKeys(value);
+    // Plain arrays can be indexed without allocating a next() result per item.
+    // Use the declared iterator for custom arrays, including its cleanup path.
+    let iterator = null;
+    if (array) {
+      const read = value[Symbol.iterator];
+      if (read !== Array.prototype.values) {
+        iterator = Reflect.apply(read, value, []);
+        if (!iterator) throw new TypeError('Invalid array iterator.');
+      }
+    }
+    frames.push({ value, array, keys, index: 0, iterator, first: true });
   }
   if (!writeScalar(root)) enter(root);
   try {
     while (frames.length) {
       const frame = frames[frames.length - 1];
-      const { value, done } = frame.iterator.next();
+      let value, done;
+      if (frame.iterator) ({ value, done } = frame.iterator.next());
+      else {
+        const list = frame.array ? frame.value : frame.keys;
+        done = !(frame.index < list.length);
+        if (!done) value = list[frame.index++];
+      }
       if (done) {
         append(frame.array ? ']' : '}');
         stack.delete(frame.value);
@@ -134,7 +205,7 @@ function* writeCanonical(root, writeChunk, quantum = Infinity) {
         }
         if (!frame.first) append(',');
         frame.first = false;
-        if (!frame.array) { quoted(value); append(':'); }
+        if (!frame.array) writeKey(value);
         if (!writeScalar(item)) enter(item);
       }
       if (processed >= nextBoundary) {
@@ -144,7 +215,7 @@ function* writeCanonical(root, writeChunk, quantum = Infinity) {
     }
   } finally {
     // Match for-of cleanup on cancellation or an invalid nested value.
-    while (frames.length) frames.pop().iterator.return?.();
+    while (frames.length) frames.pop().iterator?.return?.();
   }
   if (pending) flush(pending.length);
 }

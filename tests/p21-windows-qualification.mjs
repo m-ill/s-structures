@@ -68,6 +68,23 @@ assert.deepEqual(JSON.parse(last.slice(tracePrefix.length)),controlled.last);
 assert.deepEqual([controlled.last.cycle,controlled.last.caseId,controlled.last.event],[4,'M-DIRECT','worker-RESULT']);
 assert.throws(() => checkAttempt(interruptedRun,undefined,controlled.summary.candidate,gate,profile), /0xC0000005/);
 
+const supplemental = read('verification/evidence/phase21/diagnostics/windows-fd10d307.json');
+assert.equal(supplemental.plan.candidate,'fd10d3074134ba954a4fb1b9d1c971871e7b5ecf');
+assert.deepEqual(supplemental.plan.flags,[]);
+assert.equal(supplemental.plan.rejectOnFirstFailure,true);
+assert.deepEqual(supplemental.outcome,{status:'FAIL',processesStarted:18,passed:17,failed:1,notRun:12});
+assert.equal(supplemental.completed.length,17);
+assert.ok(supplemental.completed.every(row=>row.exitCode===0 && row.completedCycles===8 && row.completedCancellations===3));
+const supplementalExit = recordExit({status:supplemental.failedProcess.exitCode},supplemental.failedProcessLog);
+assert.equal(supplementalExit.logSha256,supplemental.failedProcess.logSha256);
+assert.equal(supplementalExit.completedCycles,3);
+assert.equal(supplementalExit.completedCancellations,0);
+const marker = supplemental.failedProcessLog.trimEnd().split('\n').at(-1);
+assert.ok(marker.startsWith(tracePrefix));
+assert.deepEqual(JSON.parse(marker.slice(tracePrefix.length)),supplemental.last);
+assert.deepEqual([supplemental.last.cycle,supplemental.last.caseId,supplemental.last.stage],[3,'M-FIRST','analysis-result']);
+assert.throws(() => checkAttempt(supplementalExit,undefined,supplemental.plan.candidate,gate,[]), /0xC0000005/);
+
 const pass = recordExit({ status: 0 }, log);
 assert.equal(pass.exitHex, '0x00000000');
 checkAttempt(pass, report, expected, gate, profile);

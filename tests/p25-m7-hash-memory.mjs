@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {sha256Bytes,sha256,stableHash} from '../src/core/stableHash.js';
+import {sha256Bytes,sha256,stableHash,cooperativeStableHash} from '../src/core/stableHash.js';
 const expected=b=>createHash('sha256').update(b).digest('hex');
 for(const n of [0,1,55,56,63,64,65,119,120,127,128,129,4096,1048576]){
  const backing=Uint8Array.from({length:n+17},(_,i)=>(i*73+11)%256), bytes=backing.subarray(7,7+n), before=bytes.slice();
@@ -77,6 +77,22 @@ const x={},y={};x.toJSON=()=>y;y.toJSON=()=>x;assert.throws(()=>stableHash(x),/c
 assert.throws(()=>stableStringify(selfJson),/circular toJSON/);
 assert.throws(()=>stableStringify(x),/circular toJSON/);
 assert.throws(()=>stableStringify(cyclic),/circular/);
+// Both sides of the short-row sorting threshold follow the same UTF-16
+// key order, including index-like strings and omitted properties.
+for (let width = 0; width <= 32; width++) {
+  const row = Object.fromEntries(['😀','한글','3','22','__proto__','Z','a','z','\udfff',
+    ...Array.from({length:32},(_,i)=>'q'+(32-i))].slice(0,width)
+    .map((key,i)=>[key,i % 7===6 ? undefined : i]));
+  assert.equal(stableStringify(row),canonical(row));
+}
+const dynamic=[1,2];
+Object.defineProperty(dynamic,0,{get(){dynamic.push('last');return 1;}});
+assert.equal(stableStringify(dynamic),'[1,2,"last"]');
+const custom=[1,2];
+custom[Symbol.iterator]=function*(){yield 3;yield undefined;yield 4;};
+assert.equal(stableStringify(custom),'[3,null,4]');
+custom[Symbol.iterator]=()=>null;
+assert.throws(()=>stableStringify(custom),TypeError);
 let seed=12345;
 const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed;};
 for(let i=0;i<100;i++){
@@ -85,3 +101,81 @@ for(let i=0;i<100;i++){
  assert.equal(stableHash(obj),expected(Buffer.from(canonical(obj))));
 }
 console.log('PASS canonical randomized Unicode/key ordering and cyclic toJSON rejection');
+
+// Keep a separate oracle for byte boundaries, including UTF-16 pairs split
+// across a 4096-unit boundary and a change in encoded width between blocks.
+function byteOffsets(text) {
+  const offsets = [];
+  let bytes = 0;
+  for (let start=0; start<text.length;) {
+    let end = Math.min(start+4096,text.length);
+    if (text.codePointAt(end-1) > 0xffff) end--;
+    bytes += Buffer.byteLength(text.slice(start,end));
+    offsets.push(bytes);
+    start = end;
+  }
+  return offsets;
+}
+const records = Array.from({length:180},(_,i)=>({
+  'quote"😀':i/7, ['id'+i]:-i, active:i%2===0,
+  values:[-0,Number.MIN_VALUE,Number.MAX_VALUE,1e-7,1e-6,1e20,1e21,Infinity,NaN],
+  extra:{toJSON(){return i%3===0 ? undefined : '한글';}},
+}));
+const mixed = ['x'.repeat(4093)+'😀'+'한'.repeat(8000), records, '🙂'.repeat(30000)];
+const json = canonical(mixed), offsets = byteOffsets(json);
+const digest = expected(json), syncBytes = [], asyncBytes = [];
+assert.equal(stableStringify(mixed),json);
+assert.equal(stableHash(mixed,{onBytes:n=>{
+  syncBytes.push(n);
+  if (syncBytes.length===2) assert.equal(stableHash(records),expected(canonical(records)));
+}}),digest);
+assert.equal(await cooperativeStableHash(mixed,{onBytes:n=>asyncBytes.push(n)}),digest);
+assert.deepEqual(syncBytes,offsets);
+assert.deepEqual(asyncBytes,offsets);
+
+// The first encoded block is local to each writer. Count its actual backing
+// stores rather than relying on memory counters or garbage collection timing.
+const stores = new Set();
+class CountingEncoder extends TextEncoder {
+  encode(text) {
+    const output = super.encode(text);
+    stores.add(output.buffer);
+    return output;
+  }
+  encodeInto(text,destination) {
+    stores.add(destination.buffer);
+    return super.encodeInto(text,destination);
+  }
+}
+context.TextEncoder = CountingEncoder;
+assert.equal(vm.runInContext("stableHash('x')",context),expected('"x"'));
+assert.deepEqual([...stores].map(b=>b.byteLength),[3]);
+stores.clear();
+context.blocks = ['a','b'].map(ch=>Array(40).fill(ch.repeat(3500)));
+let clock = 0;
+context.performance = {now:()=>clock+=10};
+const turns = [];
+context.pause = bytes=>{turns.push(bytes);};
+const simultaneous = await vm.runInContext(
+  'Promise.all(blocks.map(value=>cooperativeStableHash(value,{yieldControl:pause})))',context);
+assert.deepEqual([...simultaneous],context.blocks.map(value=>expected(canonical(value))));
+assert.deepEqual(turns,[128*1024,128*1024]);
+assert.deepEqual([...stores].map(b=>b.byteLength),[4096,4096]);
+
+context.mixed = mixed;
+let partial = 0;
+class PartialEncoder extends TextEncoder {
+  encodeInto(text,destination) {
+    partial++;
+    return super.encodeInto(text,destination.subarray(0,1));
+  }
+}
+class BasicEncoder {
+  encode(text){return new TextEncoder().encode(text);}
+}
+for (const encoder of [PartialEncoder,BasicEncoder,undefined]) {
+  context.TextEncoder = encoder;
+  assert.equal(vm.runInContext('stableHash(mixed)',context),digest);
+}
+assert.ok(partial>0);
+console.log('PASS canonical byte offsets, nested and interleaved writers, bounded encoding and partial-write fallback');

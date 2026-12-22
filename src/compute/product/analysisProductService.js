@@ -407,21 +407,20 @@ export function createAnalysisProductService(options = {}) {
         ? decorated : (hookResult ??= clone(decorated));
       let prepared;
       if (prepare) {
-        // Charge pending results without exposing a partially verified run.
+        // BudgetMap retains the charge until the next refresh or deletion.
+        // Do not retain the runner's graph alongside the private snapshot.
         job.pendingResult = decorated;
-        try {
-          jobs.refresh(job.id);
-          const publication = await prepare.call(options, {
-            model: job.model, analysisCase: job.analysisCase, result: resultForPublication(),
-            inputIdentity: clone(job.inputIdentity), signal: job.controller.signal, onProgress,
-          });
-          if (publisherOwnsSnapshot) {
-            decorated = publication.result;
-            prepared = publication.commit;
-          } else prepared = publication;
-        } finally {
-          delete job.pendingResult;
-        }
+        try { jobs.refresh(job.id); } finally { delete job.pendingResult; }
+        const pending = prepare.call(options, {
+          model: job.model, analysisCase: job.analysisCase, result: resultForPublication(),
+          inputIdentity: clone(job.inputIdentity), signal: job.controller.signal, onProgress,
+        });
+        if (publisherOwnsSnapshot) {
+          decorated = null;
+          const publication = await pending;
+          decorated = publication.result;
+          prepared = publication.commit;
+        } else prepared = await pending;
         if (disposed || job.status === 'cancelled' || jobs.get(job.id) !== job) return;
       }
       job.result = decorated;
