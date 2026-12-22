@@ -140,6 +140,8 @@ function renderTemplates(pages) {
   )).join('\n');
 }
 
+const HELP_ICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23132f48'/%3E%3Cpath d='M24 8H9v8h14v8H8' stroke='%237cede1' stroke-width='4' fill='none'/%3E%3C/svg%3E">`;
+
 const HELP_STYLE = `
 :root{ --dku:#00467F; --dku2:#0A5CA8; --gold:#E8A11C; --panel:#f2f6fa; --line:#c9d7e4; --ink:#223; }
 *{ box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI','Malgun Gothic',sans-serif; }
@@ -297,6 +299,7 @@ function renderHelpHtml(pages) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+${HELP_ICON}
 <title>S-Structures 도움말</title>
 <style>${HELP_STYLE}</style>
 </head>
@@ -330,6 +333,7 @@ function renderRedirectHtml() {
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+${HELP_ICON}
 <title>도움말로 이동 중…</title>
 <script>location.replace('./help.html' + location.hash);</script>
 </head>

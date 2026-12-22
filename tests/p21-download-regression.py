@@ -216,15 +216,28 @@ class RegressionDownloads(unittest.TestCase):
         git('init', '-q')
         omitted = ['verification/evidence/phase25/old.json', 'output/old.json',
                    'reports/representative-building-calculation-packages/example/calculation-package.json']
-        paths = ['src/main.js', *omitted]
-        for name in paths:
+        # Runtime files must come from the committed tree even when the
+        # working copy has no tools, manual or report assets checked out.
+        agent = 'tools/sstructures-agent.mjs'
+        runtime = {
+            'src/main.js': b'{}',
+            'package.json': json.dumps({'agentRuntimeFiles': [agent]}).encode(),
+            agent: b'export const agent = true;',
+            'docs/elastic/README.md': b'Elastic analysis',
+            'assets/fonts/danb/regular.woff2': b'wOF2-fixture',
+            'assets/fonts/danb/OFL.txt': b'License fixture',
+        }
+        source = {**runtime, 'tools/dev-only.mjs': b'export const dev = true;'}
+        files = {**source, **dict.fromkeys(omitted, b'{}')}
+        for name, data in files.items():
             target = repo / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(b'{}')
-        git('add', '--', *paths)
+            target.write_bytes(data)
+        git('add', '--', *files)
         git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'Fixture')
         git('sparse-checkout', 'set', 'src')
-        self.assertTrue(all(not (repo / name).exists() for name in omitted))
+        absent = set(files) - {'src/main.js', 'package.json'}
+        self.assertTrue(all(not (repo / name).exists() for name in absent))
         cmd = [sys.executable, str(ROOT / 'tools/package-publication.py'), str(self.out)]
         result = subprocess.run(cmd, cwd=repo, env=env, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
@@ -233,11 +246,12 @@ class RegressionDownloads(unittest.TestCase):
         subprocess.check_output([*cmd, '--phase21-preview'], cwd=repo, env=env)
         index = json.loads((self.out / 'publication.json').read_bytes())
         self.assertEqual({r['path'] for r in index['excluded']}, set(omitted))
-        for kind in ('source', 'runtime'):
+        for kind, expected in [('source', source), ('runtime', runtime)]:
             with zipfile.ZipFile(self.out / f's-structures-{kind}.zip') as z:
-                self.assertEqual(set(z.namelist()), {'src/main.js', 'PACKAGE-MANIFEST.json', 'SOURCE-IDENTITY.json'})
-                self.assertEqual(z.read('src/main.js'), b'{}')
-        self.assertTrue(all(not (repo / name).exists() for name in omitted))
+                self.assertCountEqual(z.namelist(), [*expected, 'PACKAGE-MANIFEST.json', 'SOURCE-IDENTITY.json'])
+                for name, data in expected.items():
+                    self.assertEqual(z.read(name), data, name)
+        self.assertTrue(all(not (repo / name).exists() for name in absent))
 
     def test_manifest_binding(self):
         tests = json.loads(MANIFEST)['tests']

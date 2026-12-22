@@ -7,7 +7,9 @@ sys.path.insert(0, 'tools')
 from pages_asset_validation import validate_pages_assets, PHASE25_REQUIRED, DANB_ASSETS
 files={p.as_posix():p.read_bytes() for p in Path('src').rglob('*') if p.is_file()}
 files.update({name:Path(name).read_bytes() for name in PHASE25_REQUIRED})
-files.update({name:Path(name).read_bytes() for name in ['index.html','app.html','m3.html','help.html','manual.html','guide.html']})
+for name in ['index.html','app.html','m3.html','help.html','manual.html','guide.html']:
+    files[name]=Path(name).read_bytes()
+    assert b'<link rel="icon"' in files[name], 'missing site icon, browser would request /favicon.ico: '+name
 validate_pages_assets(files)
 for name in PHASE25_REQUIRED:
     broken=dict(files);del broken[name]
@@ -24,7 +26,7 @@ for reference in ["import './missing.js';","export {x} from './missing.js';","co
     try: validate_pages_assets(broken)
     except ValueError as e: assert 'DEPENDENCY' in str(e)
     else: raise AssertionError('missing dependency accepted: '+reference)
-for markup in ['<script src="./missing.js?v=1#x"></script>', '<link rel="stylesheet" href="missing.css">', '<img src="missing.svg">', '<script type="module">import "./missing.js";</script>']:
+for markup in ['<script src="./missing.js?v=1#x"></script>', '<link rel="stylesheet" href="missing.css">', '<link rel="icon" href="missing.svg">', '<img src="missing.svg">', '<script type="module">import "./missing.js";</script>']:
     broken=dict(files);broken['probe.html']=markup.encode()
     try: validate_pages_assets(broken)
     except ValueError as e: assert 'DEPENDENCY' in str(e)

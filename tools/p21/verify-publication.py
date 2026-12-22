@@ -137,8 +137,15 @@ def verify(folder, preview_only=False):
     for name in blobs:
         if name.startswith(('src/', 'server/')) and not name.endswith('/.gitkeep'):
             require(name in digests['runtime'], 'Runtime omitted ' + name)
+    # Require the declared local tools and the fonts used by standalone
+    # DANB reports even when checking the small preview without the source ZIP.
+    agent_files = json.loads(git('show', 'HEAD:package.json'))['agentRuntimeFiles']
+    require(isinstance(agent_files, list) and agent_files, 'Missing agent runtime list')
     for name in ('index.html', 'server/main.mjs', 'package.json', 'src/compute/runtime/analysisWorker.js',
-                 'src/compute/runtime/workerClient.js', 'assets/fonts/phase24/SStructuresSans.ttf'):
+                 'src/compute/runtime/workerClient.js', 'assets/fonts/phase24/SStructuresSans.ttf',
+                 'assets/fonts/danb/regular.woff2', 'assets/fonts/danb/bold.woff2',
+                 'assets/fonts/danb/extra-bold.woff2', 'assets/fonts/danb/OFL.txt',
+                 'docs/elastic/README.md', *agent_files):
         require(name in digests['runtime'], 'Missing runtime file ' + name)
     result = {'source': source, 'verifiedFiles': counts,
               'sha256': {r['file']: r['sha256'] for profile, r in zip(profiles, archives, strict=True)
