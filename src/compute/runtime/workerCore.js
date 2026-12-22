@@ -89,6 +89,7 @@ export function createComputeWorkerCore(options = {}) {
       committedBoundary: 0,
       cancelRequested: false,
       cancelRequestId: null,
+      finishing: false,
       terminal: false,
       ledger: createResourceLedger({ runId: message.runId }),
       telemetry: createComputeTelemetry({ runId: message.runId }),
@@ -105,45 +106,62 @@ export function createComputeWorkerCore(options = {}) {
       operationId: run.operationId,
     });
 
+    let result, resourceLedger;
+    let failure = null;
+    let phase = 'execute';
     try {
       const context = createContext(run);
-      const result = await executor({
+      result = await executor({
         plan: run.plan,
         operation: run.plan.operations.find((row) => row.id === run.operationId),
         operationId: run.operationId,
         payload: message.payload,
       }, context);
-      if (run.cancelRequested) throw new ComputeCancellationError(run.runId, run.committedBoundary);
-      run.ledger.assertBalanced();
-      terminal(run, COMPUTE_JOB_EVENT_TYPES.result, {
-        result: result ?? null,
-        resourceLedger: run.ledger.snapshot(),
-        telemetry: run.telemetry.snapshot(),
-      });
-      return { ok: true, result: result ?? null };
+      if (!run.cancelRequested) run.ledger.assertBalanced();
     } catch (error) {
-      if (error?.code === COMPUTE_CANCELLED_CODE || run.cancelRequested) {
-        terminal(run, COMPUTE_JOB_EVENT_TYPES.cancelled, {
-          cancelRequestId: run.cancelRequestId,
-          committedBoundary: run.committedBoundary,
-          discardedUncommitted: true,
-          effectiveAt: 'committed-boundary',
-        });
-        return { ok: false, code: COMPUTE_CANCELLED_CODE };
-      }
-      terminal(run, COMPUTE_JOB_EVENT_TYPES.error, {
-        phase: 'execute',
-        error: serializeComputeError(error, 'COMPUTE_EXECUTION_FAILED'),
-      });
-      return { ok: false, code: error?.code || 'COMPUTE_EXECUTION_FAILED' };
+      if (error?.code === COMPUTE_CANCELLED_CODE) run.cancelRequested = true;
+      else if (!run.cancelRequested) failure = serializeComputeError(error, 'COMPUTE_EXECUTION_FAILED');
+    }
+
+    // Keep the slot occupied during cleanup. A terminal listener can submit
+    // the next run immediately if all resources were released.
+    run.finishing = true;
+    try {
+      resourceLedger = await run.ledger.disposeAll();
+    } catch (error) {
+      // A rejected disposer can leave live resources behind. Refuse more jobs
+      // until the owner tears down the endpoint and creates a fresh Worker.
+      disposed = true;
+      phase = 'dispose';
+      const cleanup = serializeComputeError(error, 'RESOURCE_DISPOSE_FAILED');
+      if (failure) cleanup.details = { ...cleanup.details, executionError: failure };
+      failure = cleanup;
     } finally {
-      await run.ledger.disposeAll().catch(() => {});
       if (active === run) active = null;
     }
+    if (failure) {
+      terminal(run, COMPUTE_JOB_EVENT_TYPES.error, { phase, error: failure });
+      return { ok: false, code: failure.code };
+    }
+    if (run.cancelRequested) {
+      terminal(run, COMPUTE_JOB_EVENT_TYPES.cancelled, {
+        cancelRequestId: run.cancelRequestId,
+        committedBoundary: run.committedBoundary,
+        discardedUncommitted: true,
+        effectiveAt: 'committed-boundary',
+      });
+      return { ok: false, code: COMPUTE_CANCELLED_CODE };
+    }
+    terminal(run, COMPUTE_JOB_EVENT_TYPES.result, {
+      result: result ?? null,
+      resourceLedger,
+      telemetry: run.telemetry.snapshot(),
+    });
+    return { ok: true, result: result ?? null };
   }
 
   function cancel(message) {
-    if (!active || active.runId !== message.runId) {
+    if (!active || active.finishing || active.runId !== message.runId) {
       postError(message.requestId, message.runId, computeProtocolError('COMPUTE_RUN_STALE', 'runId is not active.'), 'cancel', null);
       return { ok: false, code: 'COMPUTE_RUN_STALE' };
     }
@@ -197,7 +215,7 @@ export function createComputeWorkerCore(options = {}) {
       resourceLedger: run.ledger,
       telemetry: run.telemetry,
       reportProgress(progress = {}) {
-        if (run.cancelRequested || run.terminal || active !== run) return false;
+        if (run.cancelRequested || run.finishing || run.terminal || active !== run) return false;
         const value = progressValue(progress);
         if (value != null && value < run.lastProgress) {
           throw workerError('COMPUTE_PROGRESS_NOT_MONOTONIC', 'Progress value moved backwards.');

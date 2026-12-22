@@ -2,6 +2,87 @@ import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
 import {createComputeWorkerClient} from '../src/compute/runtime/workerClient.js';
+import {createComputeWorkerCore} from '../src/compute/runtime/workerCore.js';
+import {createComputeStartRequest,createComputeCancelRequest,isComputeTerminalEvent} from '../src/compute/runtime/protocol.js';
+import {createAnalysisExecutionPlan} from '../src/compute/execution/executionPlan.js';
+import {p9M1Backend} from './helpers/p9M1Fixture.mjs';
+
+function startRequest(runId) {
+  const plan = createAnalysisExecutionPlan({
+    runId,caseId:'cleanup',domainHash:'a'.repeat(64),backends:[p9M1Backend()],
+    operations:[{id:'batch',kind:'elementBatch'}],userPolicy:'cpu',
+  });
+  return createComputeStartRequest({requestId:'start-'+runId,plan,operationId:'batch'});
+}
+
+async function checkTerminalOrder(mode,expected,code) {
+  const cleaning = Promise.withResolvers(), resume = Promise.withResolvers();
+  const events = [];
+  let ledger, atTerminal, next, lateCancel, releases = 0;
+  const core = createComputeWorkerCore({
+    async executor(job,context) {
+      if (context.runId==='next') return 'recovered';
+      ledger = context.resourceLedger;
+      const token = ledger.register({async dispose() {
+        releases++;
+        cleaning.resolve();
+        await resume.promise;
+        if (mode==='dispose-error' || mode==='both-errors') throw new Error('cleanup sentinel');
+      }});
+      if (mode==='success') await ledger.release(token);
+      if (mode==='failure' || mode==='both-errors') {
+        throw Object.assign(new Error('execution sentinel'),{code:'TEST_EXECUTION'});
+      }
+      return 'first';
+    },
+    postMessage(message) {
+      events.push(message);
+      if (message.requestId==='start-first' && isComputeTerminalEvent(message)) {
+        atTerminal = {active:core.activeRunId,disposed:ledger.snapshot().disposed};
+        // A terminal listener can immediately submit work on the very same endpoint.
+        next = core.handleMessage(startRequest('next'));
+        lateCancel = cancel('after-terminal');
+      }
+    },
+  });
+  const cancel = requestId=>core.handleMessage(createComputeCancelRequest({requestId,runId:'first'}));
+  const first = core.handleMessage(startRequest('first'));
+  if (mode==='cancel' || mode==='dispose-error') {
+    const a = cancel('cancel-1'), b = cancel('cancel-2');
+    assert.equal((await a).alreadyRequested,false);
+    assert.equal((await b).alreadyRequested,true);
+  }
+  await cleaning.promise;
+  assert.equal(core.activeRunId,'first');
+  assert.equal(events.some(isComputeTerminalEvent),false,mode+' signalled before cleanup');
+  if (mode==='failure') {
+    assert.equal((await core.handleMessage(startRequest('early'))).code,'COMPUTE_RUN_ACTIVE');
+    assert.equal((await cancel('during-cleanup')).code,'COMPUTE_RUN_STALE');
+  }
+  resume.resolve();
+  const status = await first;
+  assert.deepEqual(atTerminal,{active:null,disposed:true},mode);
+  // A rejected disposer leaves resource ownership unknown. Only teardown is safe.
+  const unsafe = mode==='dispose-error' || mode==='both-errors';
+  assert.equal(core.disposed,unsafe);
+  assert.deepEqual(await next,unsafe
+    ? {ok:false,code:'COMPUTE_WORKER_DISPOSED'}
+    : {ok:true,result:'recovered'});
+  assert.equal((await lateCancel).code,'COMPUTE_RUN_STALE');
+  assert.equal(core.activeRunId,null);
+  assert.equal(releases,1);
+  const terminals = events.filter(m=>m.requestId==='start-first' && isComputeTerminalEvent(m));
+  assert.deepEqual(terminals.map(m=>m.type),[expected]);
+  assert.equal(status.code,code);
+  if (expected==='RESULT') assert.equal(terminals[0].resourceLedger.disposed,true);
+  if (expected==='CANCELLED') assert.equal(terminals[0].cancelRequestId,'cancel-1');
+  if (expected==='ERROR') assert.equal(terminals[0].error.code,code);
+  if (mode==='dispose-error' || mode==='both-errors') {
+    assert.equal(terminals[0].phase,'dispose');
+    assert.match(terminals[0].error.message,/cleanup sentinel/);
+    if (mode==='both-errors') assert.equal(terminals[0].error.details.executionError.code,'TEST_EXECUTION');
+  }
+}
 
 if (!isMainThread && workerData==='analysis') {
   const {computeAnalysisWorkerReady} = await import('../src/compute/runtime/analysisWorker.js');
@@ -20,6 +101,13 @@ if (!isMainThread && workerData==='analysis') {
   });
   parentPort.postMessage({type:'READY'});
 } else {
+  await checkTerminalOrder('cancel','CANCELLED','CANCELLED');
+  await checkTerminalOrder('failure','ERROR','TEST_EXECUTION');
+  await checkTerminalOrder('success','RESULT');
+  await checkTerminalOrder('unbalanced','ERROR','RESOURCE_LEDGER_UNBALANCED');
+  await checkTerminalOrder('dispose-error','ERROR','RESOURCE_DISPOSE_FAILED');
+  await checkTerminalOrder('both-errors','ERROR','RESOURCE_DISPOSE_FAILED');
+
   class ObservedWorker extends Worker {
     forced = 0;
     terminate() { this.forced++; return super.terminate(); }
