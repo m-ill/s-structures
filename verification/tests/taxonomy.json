@@ -6,15 +6,15 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 943,
+  "plannedCount": 948,
   "categoryCounts": {
     "e2e": 17,
     "integration": 54,
     "qualification": 228,
-    "unit": 644
+    "unit": 649
   },
   "executionCounts": {
-    "default": 362,
+    "default": 367,
     "release-long": 581
   },
   "records": [
@@ -38,6 +38,12 @@
     },
     {
       "file": "tests/elastic-buckling-basis.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-camera-fit.mjs",
       "taxonomy": "unit",
       "execution": "default",
       "owner": "release-verification"
@@ -139,6 +145,12 @@
       "owner": "release-verification"
     },
     {
+      "file": "tests/elastic-frame-options.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
       "file": "tests/elastic-history-chart.mjs",
       "taxonomy": "unit",
       "execution": "default",
@@ -151,7 +163,19 @@
       "owner": "release-verification"
     },
     {
+      "file": "tests/elastic-load-display.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
       "file": "tests/elastic-mode-spacing.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-prestress-consistency.mjs",
       "taxonomy": "unit",
       "execution": "default",
       "owner": "release-verification"
@@ -182,6 +206,12 @@
     },
     {
       "file": "tests/elastic-setup-editor.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-shear-geometric.mjs",
       "taxonomy": "unit",
       "execution": "default",
       "owner": "release-verification"
