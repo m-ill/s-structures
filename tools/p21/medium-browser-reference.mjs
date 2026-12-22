@@ -22,9 +22,9 @@ const v1 = {
   },
 };
 const v2 = {
-  candidate: '8958c0d3f511ca977bb4fae492d8cb446064e701',
+  candidate: 'b583a440c3300669c72a6fd42c02782cd92e6592',
   verifiedGitObjects: {
-    src: 'ac553eb5f8e9f8d2d340ba32018c0bf45349b4fc',
+    src: 'a6dee1ed6a85c7130cbba1f66111156bedea1fc5',
     server: 'b2acb9ba4fff21a94d642b50b35f5eaf774fc64f',
     'index.html': '120ace00405a4afcea7066633ffc4743042c498d',
     'package.json': 'd88e119fd3e01c5c265cb2ed78c59ae2673a8b75',
@@ -33,8 +33,8 @@ const v2 = {
   warm: 'b654784dac30d76be15667771a64591dc97f0896dd733c47a1947858c8e5fe3b',
   direct: {
     parityHash: '559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac',
-    browser: 'Chrome 159', observedAt: '2026-12-22T16:02:24.716Z',
-    rawSha256: '096726e3f781541345bf8ab3e6cfc33b6b7c45078897e41b53f0fef2fe24b35e',
+    browser: 'Chrome 159', observedAt: '2026-12-22T17:02:29.017Z',
+    rawSha256: 'fb52cd78aca09087528921f122d27094bc03e85f33b70062b203159f9c02da01',
   },
 };
 const profileNames = ['cold', 'warm'];

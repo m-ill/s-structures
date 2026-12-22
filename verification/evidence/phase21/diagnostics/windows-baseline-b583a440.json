@@ -1,0 +1,29 @@
+{
+  "purpose": "Non-qualifying numerical comparison. Native failure replaying the original commit before the revised source was loaded. The final progress event is not proof of a cause.",
+  "run": "comparison-b583a440-r1",
+  "referenceCommit": "b583a440c3300669c72a6fd42c02782cd92e6592",
+  "activeCommit": "c66c08e9dc3d026d3851b114831b97e39b3e89f3",
+  "node": "v24.16.0",
+  "flags": [
+    "--no-maglev"
+  ],
+  "runtimeSha256": "b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3",
+  "comparisonToolSha256": "b4e437e8a96325b0e929b1cdc16dfd8c975ac50c7f4c4ae00d2be7ea8391ce0d",
+  "sourceRunnerSha256": "9a5dbc0536140fa98b26e9f944c0d66536aab30419a8a0863649289764bf3a8a",
+  "activeArchiveSha256": "b7ea9b15082cf9a0b99896272075d8f46fa46449cdcbbf630e8068a8470cafce",
+  "matchedFiles": 1155,
+  "status": "FAIL",
+  "exitCode": -1073741819,
+  "exitHex": "0xC0000005",
+  "outputFiles": 0,
+  "last": {
+    "cycle": 0,
+    "warmup": false,
+    "traceMs": 178063.5,
+    "event": "progress",
+    "caseId": "M-DIRECT",
+    "stage": "complete"
+  },
+  "logSha256": "bff977ce36b015ac6a99c61594b23c9b0771a198c6db8ab4354b06598beb8f9e",
+  "log": "[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":0,\"event\":\"open\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":28.4,\"event\":\"planned\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":93.4,\"event\":\"started\",\"caseId\":\"M-FIRST\",\"stage\":\"solve\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":242.1,\"event\":\"worker-open\",\"threadId\":1}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":413.4,\"event\":\"worker-ACCEPTED\",\"caseId\":\"M-FIRST\",\"threadId\":1}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":570.6,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"contract-ready\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":1310,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"combination-complete\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":1310.1,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"recovery-envelope-design-audit\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":1396.1,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"complete\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":2172.5,\"event\":\"worker-RESULT\",\"caseId\":\"M-FIRST\",\"threadId\":1}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":4839.3,\"event\":\"completed\",\"caseId\":\"M-FIRST\",\"stage\":\"results\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":4946.8,\"event\":\"started\",\"caseId\":\"M-DIRECT\",\"stage\":\"solve\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":5084.6,\"event\":\"worker-ACCEPTED\",\"caseId\":\"M-DIRECT\",\"threadId\":1}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":5212.3,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"contract-ready\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":5838.1,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"combination-complete\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":5838.2,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"recovery-envelope-design-audit\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":92255.7,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-iteration\"}\r\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":false,\"traceMs\":178063.5,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"complete\"}\r\n"
+}

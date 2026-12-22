@@ -85,6 +85,19 @@ assert.deepEqual(JSON.parse(marker.slice(tracePrefix.length)),supplemental.last)
 assert.deepEqual([supplemental.last.cycle,supplemental.last.caseId,supplemental.last.stage],[3,'M-FIRST','analysis-result']);
 assert.throws(() => checkAttempt(supplementalExit,undefined,supplemental.plan.candidate,gate,[]), /0xC0000005/);
 
+// The independent comparison can also fail inside the immutable baseline.
+// Its log does not attest to a run of the revised source.
+const comparison = read('verification/evidence/phase21/diagnostics/windows-baseline-b583a440.json');
+assert.equal(comparison.activeCommit,'c66c08e9dc3d026d3851b114831b97e39b3e89f3');
+assert.equal(comparison.referenceCommit,'b583a440c3300669c72a6fd42c02782cd92e6592');
+assert.equal(comparison.status,'FAIL');
+assert.equal(comparison.outputFiles,0);
+const originalExit = recordExit({status:comparison.exitCode},comparison.log);
+assert.equal(originalExit.logSha256,comparison.logSha256);
+assert.equal(originalExit.completedCycles,0);
+assert.equal(originalExit.exitHex,'0xC0000005');
+assert.throws(() => checkAttempt(originalExit,undefined,comparison.activeCommit,gate,profile),/0xC0000005/);
+
 const pass = recordExit({ status: 0 }, log);
 assert.equal(pass.exitHex, '0x00000000');
 checkAttempt(pass, report, expected, gate, profile);
