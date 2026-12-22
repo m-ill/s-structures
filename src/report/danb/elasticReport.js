@@ -42,6 +42,8 @@ function staticCover(doc) {
       ['해석 구분',source.method==='direct'?'2차 탄성해석':'1차 선형정적해석',source.caseId || '일반 해석'],
       ...(s.direct ? [['2차 수렴',s.direct.completedLoadSteps+' / '+s.direct.loadStepCount+' 단계',
         '최종 하중계수 '+number(s.direct.finalLoadFactor)+' · 안정성 검사 통과']] : []),
+      ...(s.direct?.elasticGeometricStiffness ? [['기하강성', '전단변형 일관식 선택',
+        'Timoshenko 적용 부재 '+s.direct.timoshenkoConsistentCount+'개']] : []),
       ['하중계수',factors.length>130?'하중조합표 참조':factors || '입력 참조',s.combinationType || ''],
       ['단위','m · kN · kN·m','절점 이동은 mm, 회전은 rad로 표기'],
       ['최대 이동 절점',s.maximum.id,'세 방향 이동량의 벡터 크기'],
@@ -143,8 +145,12 @@ export function eigenElasticReport(doc) {
   const norm = modal?'질량 정규화':'자유 성분의 최대 절댓값 1';
   const units = modal?'병진 1/√t · 회전 1/(m·√t)':'병진·회전 모두 정규화된 상대값';
   const basis = modal ? (s.comboId?'선행하중 포함':'탄성 강성') : (s.comparisonOnly?'비교용 축력':'선행하중 조합');
+  const tension = s.includeTensionKg ? '인장 포함' : '인장 제외 '+s.excludedTensionMemberCount+'개';
+  const kg = s.elasticGeometricStiffness ? '전단변형 일관식 선택' : '기본 기하강성';
+  const applied = s.elasticGeometricStiffness ? '일관식 '+s.timoshenkoConsistentCount+'개 · ' : '';
   const metadata = keyValues([
     ['해석 기준',basis,s.comboId || '선행하중 조합 없음'],
+    ...(s.geometricStiffnessFormulation ? [['기하강성',kg,applied+(modal?tension:'압축력만 반영')]] : []),
     ['모드 형상',norm,units],
     ['고유방정식 잔차',number(s.maximumEigenResidual),'최대 상대값 · 허용값 '+number(s.eigenResidualTolerance)],
     ...(modal ? [] : [['축력 가정',s.assumedZeroMemberCount+'개 부재','압축력 산정에서 0으로 가정']]),
@@ -158,6 +164,19 @@ export function eigenElasticReport(doc) {
     note('모드 형상은 부호가 반전되어도 같은 모드를 나타냅니다. 실제 하중에 의한 변위로 해석할 수 없습니다.') +
     warningNote(notes) + note(scope,true) + provenance(doc)];
   let no = warningTable(pages,modal?2:1,notes);
+  if (!modal && s.timoshenkoConsistentCount > 0) {
+    const r = s.shearReview;
+    if (!notes.includes('TIMOSHENKO_KG_MESH_REFINEMENT_REQUIRED') || !r ||
+        !(r.criticalShearRatio >= 0 && r.criticalShearRatio <= r.highestShearRatio && r.highestShearRatio < 1)) {
+      throw new Error('EIGEN_PRELOAD_UNQUALIFIED');
+    }
+    pages[pages.length-1] += header(++no,'전단강성 검토','λP/(GAₛ)') + keyValues([
+      ['지배 부재',r.memberId,r.plane==='local-y'?'국부 y축 처짐':'국부 z축 처짐'],
+      ['기준 압축력 P',number(r.compression)+' kN','전단강성 GAₛ = '+number(r.shearRigidity)+' kN'],
+      ['1차 비율',number(r.criticalShearRatio),'최소 양의 좌굴계수 λ = '+number(r.criticalLoadFactor)],
+      ['최대 비율',number(r.highestShearRatio),'출력 모드 중 최대 λ = '+number(modes.at(-1).loadFactor)],
+    ]) + note('두 비율이 1 미만이어도 부재 분할 수에 따른 좌굴계수의 수렴을 별도로 검토해야 합니다.');
+  }
   if (modal) {
     appendTable(pages,++no,'고유주기와 진동수','질량 정규화',
       ['모드','주기 (s)','진동수 (Hz)','각진동수 (rad/s)','고유치 (1/s²)','평형 잔차'],

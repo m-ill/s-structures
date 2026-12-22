@@ -1,4 +1,5 @@
 import { needsSupportReactionReanalysis } from './elasticResultPacket.js';
+import { needsGeometricReanalysis } from './elasticPrestress.js';
 
 // A stored run may contain both the original linear solves and the updated
 // Direct solves. Neither family may import pre-fix constraint reactions.
@@ -7,7 +8,8 @@ export function requiresElasticReanalysis(model, analysis) {
   const direct = Object.entries(analysis?.pDelta?.byCombo || {});
   if (!linear.length && !direct.length) return needsSupportReactionReanalysis(model, analysis);
   return linear.some(([, row]) => needsSupportReactionReanalysis(model, row))
-    || direct.some(([id, run]) => needsSupportReactionReanalysis(model, run?.result, analysis.byCombo?.[id]?.solver));
+    || direct.some(([id, run]) => needsSupportReactionReanalysis(model, run?.result, analysis.byCombo?.[id]?.solver)
+      || (analysis.pDelta.method === 'direct' && run?.ok && needsGeometricReanalysis(model, run)));
 }
 
 export function elasticDemandSources(model, analysis, options = {}) {

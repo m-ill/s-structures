@@ -1,5 +1,5 @@
 import { stableHash, stableStringify } from '../../core/stableHash.js';
-import { resolveGlobalShearDeformation, resolveMemberShearDeformationSetting } from '../../core/shearDeformation.js';
+import { resolveGlobalShearDeformation, resolveMemberShearDeformationSetting, elasticGeometricSettings } from '../../core/shearDeformation.js';
 import { resolveSectionShearAreas } from '../../materials/sectionProperties.js';
 import { normalizeSectionRecord } from '../../materials/sectionSchema.js';
 import { normalizeGeneralConstraints } from '../../core/constraintDefinitions.js';
@@ -345,6 +345,7 @@ export function packDomainBinary(model = {}) {
     endianness: DOMAIN_BINARY_ENDIANNESS,
     units: canonicalUnits(model),
     schemaVersion: model.schemaVersion ?? null,
+    ...elasticGeometricSettings(model),
     payloadEncoding: 'utf8-stable-json',
     bufferLayouts: {
       analysisFlags: ['shearDeformation'],

@@ -1,9 +1,14 @@
 import { buildAnalysisDomainHashes } from './analysisDomainHashes.js';
 import { checkBucklingPreloadInput } from './bucklingPreload.js';
+import { materialOf, sectionOf } from './catalogs.js';
 import { normalizeGeneralConstraints } from './constraintDefinitions.js';
 import { resolveRigidDiaphragms } from './diaphragmGroups.js';
 import { PARTICIPATION_CEILING } from './directionalMass.js';
 import { elasticDocumentHash } from './elasticDocumentHash.js';
+import { geometricBasis, gravityTangentBasis } from './elasticPrestress.js';
+import { effectiveSectionMaterial } from './effectiveSectionMaterial.js';
+import { resolveMemberShearDeformationSetting } from './shearDeformation.js';
+import { stableHash } from './stableHash.js';
 import { SIGN_CONVENTION } from './signConvention.js';
 import { GLOBAL_BUCKLING_TRACE_VERSION } from '../metadata/numericVersions.js';
 import { buildFixedDofs, STRUCTURAL_DOF_KEYS } from '../solver/domain/supportConstraints.js';
@@ -81,7 +86,7 @@ function checkModel(model, p, modal) {
   need(general.ok, mismatch);
   const indices = new Map(ids.map((id,i) => [id,i]));
   const groups = resolveRigidDiaphragms(model,ordered).map(group => group.nodeIds.map(id => indices.get(id)));
-  return {nodes:ordered, members, domainHash:hashes.domainHash, fixed, equations:general.equations, groups};
+  return {nodes:ordered, members, domainHash:hashes.domainHash, loadHash:hashes.loadHash, fixed, equations:general.equations, groups};
 }
 
 function checkKinematics(values, view) {
@@ -145,7 +150,8 @@ function checkCombo(model, comboId, allowStaticDefaults = false) {
     : allowStaticDefaults && ['CO1','SLS1'].includes(comboId)), mismatch);
 }
 
-function checkPrestress(p, model, comboId) {
+function checkPrestress(p, model, view, summary) {
+  const {comboId} = summary;
   const d = p.prestress?.direct, tangent = p.prestress?.tangent;
   checkCombo(model,comboId);
   const c = d?.convergence, r = d?.result;
@@ -162,22 +168,21 @@ function checkPrestress(p, model, comboId) {
   const directDomain = d.analysisDomain;
   need(directDomain?.adapter === 'direct-pdelta' && same(directDomain.nodeIds,p.analysisDomain.nodeIds)
     && ['topologyHash','propertyHash','constraintHash'].every(key => directDomain[key] === p.analysisDomain[key]),mismatch);
-  // Direct axial forces are tension-positive. Buckling's separate preload
-  // contract below uses the opposite sign for the compressive force map.
-  let compression = 0, tension = 0, maximum = 0;
-  need(r.axialForces && Object.keys(r.axialForces).length === tangent.geometricMemberCount,preloadError);
-  for (const id of directDomain.elementIds) {
-    const axial = finite(r.axialForces[id]);
-    if (axial < 0) compression++;
-    if (axial > 0) tension++;
-    maximum = Math.max(maximum,Math.abs(axial));
-  }
-  need(compression === tangent.compressionMemberCount && tension === tangent.tensionMemberCount
-    && maximum === tangent.maxAbsAxialForce,preloadError);
+  need(same(directDomain.elementIds,p.analysisDomain.elementIds),mismatch);
+  const basis = gravityTangentBasis(model,comboId,view.loadHash,d,tangent);
+  need(basis,preloadError);
+  // Older default runs have no compact basis. Their final Direct iteration
+  // must independently agree. Never infer an opt-in or a tension exclusion.
+  if (Object.hasOwn(p.prestress,'basis')) {
+    need(p.prestress.basis && stableHash(p.prestress.basis) === stableHash(basis),preloadError);
+  } else need(!basis.elasticGeometricStiffness && !basis.excludedTensionMemberCount
+    && p.analysisDomain.domainHash === view.domainHash,preloadError);
   for (const key of ['translationIncrement','rotationIncrement','forceResidual','momentResidual']) {
     need(finite(c.finalNorms?.[key]) >= 0 && c.finalNorms[key] <= finite(c.criteria?.[key]),preloadError);
   }
-  return [...tangent.limitationCodes];
+  const {version,limitationCodes,...fields} = basis;
+  Object.assign(summary,fields,{prestressBasisVersion:p.prestress.basis ? version : null});
+  return limitationCodes;
 }
 function checkModalUnits(units) {
   need(units?.length === 'm' && units.mass === 't' && units.period === 's' && units.frequency === 'Hz'
@@ -196,7 +201,7 @@ function modalRows(p, model, view, summary) {
     && same(provenance.staticCaseReferences,references) && (gravity || (p.prestress == null && summary.comboId === null))
     && p.rsa == null && p.qualification === 'candidate' && p.designBlocked === false && sized(p.designBlockers,0)
     && p.shellFemQualification?.designTransferAllowed !== false,preloadError);
-  const limitationCodes = gravity ? checkPrestress(p,model,summary.comboId) : [];
+  const limitationCodes = gravity ? checkPrestress(p,model,view,summary) : [];
   checkModalUnits(p.units);
   need(mass?.unit === 't' && mass.dimension === 'mass' && mass.sixDof?.units?.translation === 't'
     && mass.sixDof.units.rotation === 't.m2',unitsError);
@@ -273,6 +278,43 @@ function modalRows(p, model, view, summary) {
   return rows;
 }
 
+function checkShearReview(p,model,geometry,summary) {
+  const geo = p.geometricStiffness;
+  const required = geometry.timoshenkoConsistentCount > 0;
+  const warning = 'TIMOSHENKO_KG_MESH_REFINEMENT_REQUIRED';
+  need(geo.limitationCodes.includes(warning) === required && Object.hasOwn(geo,'shearReview') === required,preloadError);
+  if (!required) return;
+  const review = geo.shearReview;
+  need(review && p.limitations?.includes(warning) && ['local-y','local-z'].includes(review.plane)
+    && finite(review.criticalLoadFactor) === p.criticalLoadFactor && finite(review.compression) > 0
+    && finite(review.shearRigidity) > 0 && finite(review.criticalShearRatio) >= 0
+    && finite(review.highestShearRatio) >= review.criticalShearRatio && review.highestShearRatio < 1,preloadError);
+  // Recover G As from the project, including custom unit conversions. A
+  // numerically self-consistent row for a non-governing plane is insufficient.
+  let worst = 0, matched = false;
+  const getSec = id => sectionOf(model,id), getMat = id => materialOf(model,id);
+  for (const m of model.members) {
+    const axial = p.preload.referenceAxialForces[m.id];
+    if (!axial || (m.behavior || m.type) === 'truss' || !resolveMemberShearDeformationSetting(model,m).requested) continue;
+    const {section,material} = effectiveSectionMaterial(getSec,getMat,m);
+    for (const [plane,area] of [['local-y',section.Ay],['local-z',section.Az]]) {
+      const ga = finite(material.G * area);
+      need(ga > 0,preloadError);
+      worst = Math.max(worst,axial/ga);
+      if (m.id === review.memberId && plane === review.plane) {
+        need(axial === review.compression && ga === review.shearRigidity,preloadError);
+        matched = true;
+      }
+    }
+  }
+  need(matched,preloadError);
+  close(review.compression / review.shearRigidity,worst,preloadError);
+  close(review.criticalShearRatio,p.criticalLoadFactor*worst,preloadError);
+  close(review.highestShearRatio,p.modes.at(-1).loadFactor*worst,preloadError);
+  const {memberId,plane,compression,shearRigidity,criticalLoadFactor,criticalShearRatio,highestShearRatio} = review;
+  summary.shearReview = {memberId,plane,compression,shearRigidity,criticalLoadFactor,criticalShearRatio,highestShearRatio};
+}
+
 function checkBucklingPreload(p, model, view, summary) {
   const pre = p.preload, q = pre?.qualification, geo = p.geometricStiffness;
   const n = view.members.size;
@@ -310,11 +352,15 @@ function checkBucklingPreload(p, model, view, summary) {
   need(compressed.size > 0 && pre.compressionMemberCount === compressed.size && geo?.compressionMemberCount === compressed.size
     && geo.memberCount === compressed.size && geo.tensionMemberCount === 0 && geo.maxAbsAxialForce === maximum
     && sized(p.referenceCompression,compressed.size) && Array.isArray(geo.limitationCodes),preloadError);
+  const geometry = geometricBasis(model,geo,compressed);
+  need(geo.version === 'p25-geometric-stiffness-coupled-axial-v3',wrongVersion);
+  need(geometry && geo.formulation === geometry.geometricStiffnessFormulation,preloadError);
+  checkShearReview(p,model,geometry,summary);
   for (const entry of p.referenceCompression) {
     need(compressed.delete(entry?.memberId) && entry.source === pre.source && entry.combinationId === summary.comboId
       && entry.compression === pre.referenceAxialForces[entry.memberId],preloadError);
   }
-  Object.assign(summary,{comparisonOnly, preloadBasis:p.preloadBasis, compressionMemberCount:geo.compressionMemberCount,
+  Object.assign(summary,{...geometry, comparisonOnly, preloadBasis:p.preloadBasis, compressionMemberCount:geo.compressionMemberCount,
     assumedZeroMemberCount:assumed.size, limitationCodes:[...geo.limitationCodes,...(comparisonOnly ? [p.designBlockReason] : [])]});
 }
 

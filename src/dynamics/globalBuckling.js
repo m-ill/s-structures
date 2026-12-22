@@ -5,6 +5,7 @@ import { migrateToV3 } from '../core/migration.js';
 export { GLOBAL_BUCKLING_TRACE_VERSION };
 import { assembleStiffness3D } from '../solver/linear3dAssembly.js';
 import { assembleGlobalGeometricStiffness } from '../solver/geometricStiffness.js';
+import { TIMOSHENKO_CONSISTENT_KG } from '../core/shearDeformation.js';
 import { matMul, matTrans, solveLinear } from '../solver/linear3dElement.js';
 import { materialOf, sectionOf } from '../core/catalogs.js';
 import { memberHasPartialFixity } from '../core/memberReleaseContract.js';
@@ -143,6 +144,14 @@ function solveBuckling(model, options, comparisonPreload) {
     mode: 'buckling',
     referenceAxialForces: preload.referenceAxialForces,
   });
+  if (geometricRaw.ok === false) {
+    return baseTrace('blocked', geometricRaw.reason, {
+      preload, requestedModeCount, freeDofCount: assembly.free?.length || 0,
+      domain: domainGuard.domain,
+      guidance: { code: geometricRaw.reason, memberId: geometricRaw.memberId ?? null,
+        message: 'Check the requested geometric stiffness and the shear properties of each frame member.' },
+    });
+  }
   const geometric = releaseCompatibleGeometricAssembly(assembly, geometricRaw);
   if (!geometric.releaseCompatibility.ok) {
     return baseTrace('blocked', geometric.releaseCompatibility.reason, {
@@ -213,6 +222,10 @@ function solveBuckling(model, options, comparisonPreload) {
     });
     eigen = solveGeneralizedBucklingOperators(elasticOperator, geometricOperator, {
       ...options,
+      // Shear-flexible higher modes can cluster below the shear limit.
+      // Allow more shift-invert sweeps without relaxing residuals, changing
+      // the projected dimension or overriding an explicit iteration cap.
+      maxIterations: options.maxIterations ?? (geometric.summary.timoshenkoConsistentCount > 0 ? 180 : undefined),
       modeCount: requestedModeCount,
     });
   } catch (error) {
@@ -227,6 +240,20 @@ function solveBuckling(model, options, comparisonPreload) {
   ));
   const status = eigen.ok ? 'available' : 'blocked';
   const firstMode = modes[0] || null;
+  if (eigen.ok && geometric.summary.timoshenkoConsistentCount > 0) {
+    const review = reviewShearModes(assembly, geometric.rows, modes);
+    if (!review.ok) return baseTrace('blocked', 'TIMOSHENKO_KG_BUCKLING_REFINEMENT_REQUIRED', {
+      preload, requestedModeCount, freeDofCount: free.length,
+      domain: domainGuard.domain,
+      guidance: {
+        code: 'TIMOSHENKO_KG_BUCKLING_REFINEMENT_REQUIRED', memberId: review.memberId,
+        plane: review.plane, check: review.check,
+        message: 'Refine compressed members. Check both shear areas and reduce the requested mode count if higher modes reach the shear bound.',
+      },
+    });
+    geometric.summary.shearReview = review.summary;
+    geometric.summary.limitationCodes = [...geometric.summary.limitationCodes, 'TIMOSHENKO_KG_MESH_REFINEMENT_REQUIRED'];
+  }
   const exposePrimaryMode = options.modeCount !== undefined || options.numberOfModes !== undefined;
   return {
     version: GLOBAL_BUCKLING_TRACE_VERSION,
@@ -274,7 +301,8 @@ function solveBuckling(model, options, comparisonPreload) {
     })),
     geometricStiffness: {
       version: geometric.version,
-      formulation: 'euler-bernoulli-small-displacement',
+      formulation: geometric.summary.timoshenkoConsistentCount > 0
+        ? TIMOSHENKO_CONSISTENT_KG : 'euler-bernoulli-small-displacement',
       ...geometric.summary,
     },
     guidance: eigen.ok ? null : {
@@ -501,6 +529,38 @@ function validatePreloadCoverage(preload, activeMemberIds) {
   };
 }
 
+// The reference pattern scales every compressed member by the same
+// eigenvalue. The largest P/(G As) therefore governs every reported mode.
+// A displacement field confined to one span with both ends fixed is also
+// admissible in the assembled frame. Its first continuum pole bounds the
+// lowest eigenvalue from above, even if both end rotations are restrained.
+function reviewShearModes(assembly, rows, modes) {
+  const criticalLoadFactor = modes[0]?.loadFactor;
+  const highest = Math.max(...modes.map(mode => mode.loadFactor));
+  let worst = null;
+  for (const { memberId, axialForce: compression } of rows) {
+    const md = assembly.memData[memberId];
+    const t = md.timoshenko;
+    if (!t?.enabled) continue;
+    for (const [plane,area,I] of [['local-y',t.shearAreaY,md.section.Iz],['local-z',t.shearAreaZ,md.section.Iy]]) {
+      const shearRigidity = md.material.G * area;
+      const criticalShearRatio = criticalLoadFactor * compression / shearRigidity;
+      const highestShearRatio = highest * compression / shearRigidity;
+      const fixedEndRatio = criticalShearRatio + criticalLoadFactor * compression *
+        md.ax.L ** 2 / (4 * Math.PI ** 2 * md.material.E * I);
+      if (!(Number.isFinite(shearRigidity) && shearRigidity > 0 &&
+        criticalShearRatio >= 0 && highestShearRatio >= criticalShearRatio && highestShearRatio < 1)) {
+        return { ok:false, memberId, plane, check:'shear-rigidity' };
+      }
+      if (!(fixedEndRatio < 1)) return { ok:false, memberId, plane, check:'fixed-end-mode' };
+      if (!worst || criticalShearRatio > worst.criticalShearRatio) {
+        worst = {memberId, plane, compression, shearRigidity, criticalLoadFactor, criticalShearRatio, highestShearRatio};
+      }
+    }
+  }
+  return worst ? {ok:true,summary:worst} : {ok:false,check:'missing-shear-row'};
+}
+
 function releaseCompatibleGeometricAssembly(assembly, geometric) {
   const KG = Array.from({ length: assembly.ndof }, () => new Array(assembly.ndof).fill(0));
   let releasedMemberCount = 0;
@@ -510,6 +570,13 @@ function releaseCompatibleGeometricAssembly(assembly, geometric) {
     if (!md || !data) continue;
     let local = data.local;
     if (md.rel?.length) {
+      // Condensing with Ke alone can hide an internal buckling mode. It
+      // cannot qualify a shear-flexible compression member in the new basis.
+      if (geometric.summary.elasticGeometricStiffness === TIMOSHENKO_CONSISTENT_KG && md.timoshenko?.enabled) {
+        return { ...geometric, KG, rows: [], releaseCompatibility: {
+          ok: false, reason: 'TIMOSHENKO_KG_BUCKLING_RELEASE_UNSUPPORTED', memberId: row.memberId,
+        } };
+      }
       const transformation = elasticReleaseTransformation(md.kl, md.rel);
       if (!transformation) {
         return {

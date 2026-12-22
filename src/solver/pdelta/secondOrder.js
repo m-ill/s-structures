@@ -1,7 +1,8 @@
 import { resolveCriterion } from '../../core/analysisCriteria.js';
+import { stableHash } from '../../core/stableHash.js';
 import { memberRotationalSpringEntries } from '../../core/memberReleaseContract.js';
 import { buildFixedEndLoad, fixedEndTraceRow } from '../../loads/fixedEnd/index.js';
-import { axialForcesFromDisplacements } from '../geometricStiffness.js';
+import { axialForcesFromDisplacements, TIMOSHENKO_CONSISTENT_KG } from '../geometricStiffness.js';
 import { buildFixedDofs, conditionMemberLocalSystem } from '../linear3dAssembly.js';
 import {
   dirVec,
@@ -106,6 +107,20 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
     message: 'The canonical analysis domain is invalid.',
     status: 'blocked',
   });
+  // A supplied domain can predate a change of geometry policy, section or
+  // member override. An opted-in result must correspond to this source model.
+  if (options.domain || options.canonicalBase) {
+    const requested = model.analysisSettings || {};
+    const supplied = domain.solverModel?.analysisSettings || {};
+    const key = 'elasticGeometricStiffness';
+    if (Object.hasOwn(requested,key) !== Object.hasOwn(supplied,key)
+      || (Object.hasOwn(requested,key) && (requested[key] !== supplied[key]
+        || domain.sourceModelHash !== stableHash(model)))) {
+      return failedDirectResult('TIMOSHENKO_KG_SETTING_INVALID', {
+        domain, status:'blocked', message:'Rebuild the analysis domain with the current member and shear settings.',
+      });
+    }
+  }
   const compatibility = directCompatibility(model, domain);
   if (!compatibility.supported) return blockedDirectResult(compatibility, domain);
   yield { progress: { stage: 'direct-pdelta-domain' } };
@@ -134,6 +149,8 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
   const seedTangent = buildPDeltaTangentStiffness(directModel, { axialForces: {}, constraint: sourceConstraint, activeSet });
   if (!seedTangent.ok) {
     return failedDirectResult(seedTangent.reason || 'TANGENT_ASSEMBLY_FAILED', {
+      ...(Object.hasOwn(directModel.analysisSettings || {}, 'elasticGeometricStiffness')
+        && seedTangent.designEligibility?.status === 'blocked' ? { status: 'blocked' } : {}),
       linear,
       tangent: seedTangent,
       compatibility,
@@ -210,7 +227,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
     directModel,
     assembly,
     referenceAxialForces,
-    criteria.stabilityTolerance,
+    criteria,
     tangentMatrix(seedTangent),
     constraint,
   );
@@ -405,6 +422,9 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
         maxVerticalDisplacement: maxVerticalDisplacement(domain.nodes, nextD, assembly),
         stability: updatedStability,
         tangent: {
+          ...(updatedTangent.summary.elasticGeometricStiffness ? {
+            elasticGeometricStiffness: updatedTangent.summary.elasticGeometricStiffness,
+          } : {}),
           geometricMemberCount: updatedTangent.summary.geometricMemberCount,
           compressionMemberCount: updatedTangent.summary.compressionMemberCount,
           maxAbsAxialForce: updatedTangent.summary.maxAbsAxialForce,
@@ -459,7 +479,9 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
       tangent: { reason: tangent.reason, memberId: tangent.memberId, stage, step, iteration },
       stability: { status: unstable ? 'unstable' : 'not-qualified', stable: false,
         internal: tangent.internal, memberId: tangent.memberId },
-      message: 'An internal end rotation could not be stably condensed.',
+      message: tangent.internal?.basis && tangent.internal?.reason === 'FIXED_END_INTERIOR_MODE'
+        ? 'A member has reached its fixed-end internal buckling load.'
+        : 'An internal end rotation could not be stably condensed.',
     });
   }
   const stability = {
@@ -516,6 +538,9 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
   result.pDelta = {
     enabled: true,
     method: 'direct',
+    ...(finalTangent.summary.elasticGeometricStiffness ? {
+      elasticGeometricStiffness: finalTangent.summary.elasticGeometricStiffness,
+    } : {}),
     solverMethod: DIRECT_METHOD,
     iterationMethod: ITERATION_METHOD,
     convergence,
@@ -551,6 +576,7 @@ function* runSecondOrderPDeltaMachine(model = {}, factors = null, options = {}) 
     method: DIRECT_METHOD,
     iterationMethod: ITERATION_METHOD,
     algorithm: 'load-step Picard fixed-point iteration with updated member axial geometric stiffness',
+    ...(finalTangent.summary.elasticGeometricStiffness ? { tangent: finalTangent.summary } : {}),
     newtonRaphson: false,
     criteria,
     loadStepCount,
@@ -601,7 +627,8 @@ function directCriteria(model, options) {
   };
 }
 
-function* estimateCriticalStability(model, assembly, referenceAxialForces, tolerance, referenceMatrix, constraint) {
+function* estimateCriticalStability(model, assembly, referenceAxialForces, criteria, referenceMatrix, constraint) {
+  const { stabilityTolerance: tolerance, includeTensionKg } = criteria;
   const compressionByMember = Object.fromEntries(Object.entries(referenceAxialForces)
     .filter(([, value]) => Number(value) < 0)
     .map(([memberId, value]) => [memberId, -Number(value)]));
@@ -611,16 +638,19 @@ function* estimateCriticalStability(model, assembly, referenceAxialForces, toler
     constraint,
     axialForces: scaleAxialForces(referenceAxialForces, scale),
     stabilityTolerance: tolerance,
+    includeTensionKg,
   }), constraint ? Array.from({ length: constraint.reducedDofCount }, (_, i) => i) : assembly.free, {
     tolerance,
     referenceCompression,
-    hasInternalDofs: Object.values(assembly.memData).some(md => md.rel.length || md.partialFixity?.enabled),
+    hasInternalDofs: Object.values(assembly.memData).some(md => md.rel.length || md.partialFixity?.enabled
+      || (model.analysisSettings?.elasticGeometricStiffness === TIMOSHENKO_CONSISTENT_KG && md.timoshenko?.enabled)),
     referenceMatrix,
     dofKinds: constraint ? constraintCoordinateKinds(constraint) : null,
   });
   const criticalLoadFactor = Number(critical.criticalLoadFactor);
   return {
     ...critical,
+    ...(includeTensionKg === false ? { includeTensionKg: false } : {}),
     referenceAxialForces,
     referenceCompressionByMember: compressionByMember,
     referenceCompression,
@@ -924,6 +954,9 @@ function recoverConsistentMemberResult(member, md, D, loads, stationCount, geome
     ? { ...md, rel: [], partialFixityApplication: connection.application }
     : md;
   const recovered = recoverMemberResult(member, recoveryData, D, loads, stationCount);
+  if (geometricData?.timoshenko?.geometricStiffness?.formulation === TIMOSHENKO_CONSISTENT_KG) {
+    recovered.timoshenko = geometricData.timoshenko;
+  }
   const elasticEnd = (recovered.structuralEnd || recovered.end).slice();
   const jointLocalDisplacement = matVec(md.T, md.dof.map((dof) => Number(D[dof]) || 0));
   const geometricEnd = geometricData?.local

@@ -1,3 +1,4 @@
+import { TIMOSHENKO_CONSISTENT_KG } from './shearDeformation.js';
 import { resolveElasticLinkProperty } from './elasticLinkProperty.js';
 import { MATERIALS, SECTIONS, materialOf, sectionOf } from './catalogs.js';
 import {
@@ -139,6 +140,12 @@ function validateShearDeformationSettings(model, error) {
   if (settings != null && (typeof settings !== 'object' || Array.isArray(settings))) {
     error(ERROR_CODES.BAD_SHEAR_DEFORMATION_SETTING, 'analysisSettings must be an object when provided.', 'analysisSettings');
     return;
+  }
+  if (settings && Object.hasOwn(settings, 'elasticGeometricStiffness')
+    && settings.elasticGeometricStiffness !== TIMOSHENKO_CONSISTENT_KG) {
+    error(ERROR_CODES.BAD_SHEAR_DEFORMATION_SETTING,
+      'Unknown elastic geometric stiffness. Select timoshenko-consistent-v1 or omit the setting.',
+      'analysisSettings.elasticGeometricStiffness');
   }
   validateBooleanSetting(settings, 'shearDeformation', 'analysisSettings.shearDeformation', error);
   validateBooleanSetting(settings, 'includeShearDeformation', 'analysisSettings.includeShearDeformation', error);

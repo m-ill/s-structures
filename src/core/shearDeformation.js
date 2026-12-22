@@ -1,3 +1,33 @@
+// The legacy geometry is represented by an absent key. Do not write
+// a default into older projects: that would change their input identities.
+export const TIMOSHENKO_CONSISTENT_KG = 'timoshenko-consistent-v1';
+
+export function elasticGeometricSettings(model) {
+  const settings = model?.analysisSettings;
+  return settings && Object.hasOwn(settings, 'elasticGeometricStiffness')
+    ? { elasticGeometricStiffness: settings.elasticGeometricStiffness }
+    : {};
+}
+
+// Edit only the two controls the user reviewed. Keep the input dialect of
+// older books, including a matching pair of canonical and compatibility flags.
+export function updatedElasticSettings(model, shear, geometry) {
+  if (typeof shear !== 'boolean' || (geometry !== 'standard' && geometry !== TIMOSHENKO_CONSISTENT_KG)) {
+    throw new Error('전단변형과 기하강성 방식을 확인하세요.');
+  }
+  const current = resolveGlobalShearDeformation(model);
+  if (!current.valid) throw new Error('기존 전단변형 설정의 충돌을 먼저 해소하세요.');
+  const settings = { ...model.analysisSettings };
+  if (current.enabled !== shear) {
+    const legacy = Object.hasOwn(settings, 'includeShearDeformation');
+    if (legacy) settings.includeShearDeformation = shear;
+    if (!legacy || Object.hasOwn(settings, 'shearDeformation')) settings.shearDeformation = shear;
+  }
+  if (geometry === 'standard') delete settings.elasticGeometricStiffness;
+  else settings.elasticGeometricStiffness = geometry;
+  return settings;
+}
+
 export function resolveGlobalShearDeformation(modelOrSettings = {}) {
   const settings = settingsOf(modelOrSettings);
   if (Object.hasOwn(settings, 'shearDeformation') && Object.hasOwn(settings, 'includeShearDeformation')) {

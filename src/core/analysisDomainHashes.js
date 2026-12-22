@@ -1,5 +1,5 @@
 import { stableHash } from './stableHash.js';
-import { resolveGlobalShearDeformation } from './shearDeformation.js';
+import { resolveGlobalShearDeformation, elasticGeometricSettings } from './shearDeformation.js';
 
 export const ANALYSIS_DOMAIN_HASH_CONTRACT_VERSION = 'p18-analysis-domain-hashes-v4-elastic-link';
 
@@ -26,6 +26,7 @@ export function buildAnalysisDomainHashes(model = {}, analysisCase = null) {
       ...(Array.isArray(model.links) && model.links.some(link => link?.property) ? { inlineLinkProperties: rows(model.links, ['id', 'property']) } : {}),
       ...(model.links?.length && model.linkProperties?.length ? { elasticLinkProperties: sortedRecords(model.linkProperties) } : {}),
       shearDeformation: resolveGlobalShearDeformation(model),
+      ...elasticGeometricSettings(model),
     }),
     constraintHash: hash({
       supports: rows(model.nodes, ['id', 'support', 'fix', 'spring', 'settlement', 'prescribed', 'prescribedDisplacement', 'panelZone']),

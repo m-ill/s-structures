@@ -1,6 +1,7 @@
 import { stableHash } from '../../core/stableHash.js';
 import { checkBucklingPreloadInput } from '../../core/bucklingPreload.js';
 import { resolvePrestress } from '../../dynamics/prestress.js';
+import { modalCaseSettings } from '../product/eigenCasePayload.js';
 import { analyzeDynamics } from '../../dynamics/modal.js';
 import { blockedBucklingInput, estimateGlobalBucklingTrace } from '../../dynamics/globalBuckling.js';
 import {
@@ -55,8 +56,17 @@ export async function executeProductionEigen(operation, payload = {}, context = 
     ? inputModel.analysisCases?.find(c => c.id === requested)
       ?? (payload.analysisCase?.kind ? payload.analysisCase : null)
     : null;
-  const settings = saved ? { ...saved.settings, ...saved.input, ...payload.settings }
-    : payload.settings || payload.analysisCase || {};
+  const settings = kind === PRODUCTION_EIGEN_OPERATIONS.modalRsa
+    ? modalCaseSettings(inputModel,requested,payload.settings || payload.analysisCase?.settings || payload.analysisCase || {})
+    : saved ? { ...saved.settings, ...saved.input, ...payload.settings }
+      : payload.settings || payload.analysisCase || {};
+  for (const source of [settings,payload.options]) {
+    if (source && Object.hasOwn(source,'elasticGeometricStiffness')
+      && (!Object.hasOwn(inputModel.analysisSettings || {},'elasticGeometricStiffness')
+        || source.elasticGeometricStiffness !== inputModel.analysisSettings.elasticGeometricStiffness)) {
+      throw eigenAdapterError('ELASTIC_GEOMETRIC_STIFFNESS_UNSUPPORTED','Geometric stiffness must be selected on the input model.');
+    }
+  }
   const model = applySettings(inputModel, settings);
   let result;
   if (kind === PRODUCTION_EIGEN_OPERATIONS.modalRsa) {
@@ -144,8 +154,7 @@ export function createProductionEigenExecutor() {
     if (job.operation?.backendId !== backend.id) {
       throw eigenAdapterError('ANALYSIS_BACKEND_ROUTE_MISMATCH', 'Execution plan selected an unavailable production eigen adapter.');
     }
-    const payload = job.operation.kind === PRODUCTION_EIGEN_OPERATIONS.globalBuckling
-      ? { ...job.payload, caseId:job.plan.caseId ?? job.payload.caseId } : job.payload;
+    const payload = { ...job.payload, caseId:job.plan.caseId ?? job.payload.caseId };
     return backend.execute(job.operation.kind, payload, context);
   };
 }

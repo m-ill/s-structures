@@ -1,5 +1,5 @@
 import { stableHash } from '../../core/stableHash.js';
-import { resolveGlobalShearDeformation, resolveMemberShearDeformationSetting } from '../../core/shearDeformation.js';
+import { resolveGlobalShearDeformation, resolveMemberShearDeformationSetting, elasticGeometricSettings } from '../../core/shearDeformation.js';
 
 export const ELASTIC_FACTOR_GROUP_VERSION = 'p14-m1-elastic-factor-groups-v2-foundation';
 
@@ -77,6 +77,7 @@ function stiffnessIdentity(model) {
   return {
     analysisSettings: {
       shearDeformation: globalShearDeformation,
+      ...elasticGeometricSettings(model),
     },
     nodes: (model.nodes || []).map((node) => ({
       id: node.id,

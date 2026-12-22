@@ -5,6 +5,7 @@ import {
 } from '../adapters/eigenProductionAdapter.js';
 import { createAnalysisExecutionPlan } from '../execution/executionPlan.js';
 import { createComputeWorkerClient } from '../runtime/workerClient.js';
+import { modalCaseSettings } from './eigenCasePayload.js';
 
 export const EIGEN_ANALYSIS_SERVICE_VERSION = 'p9-m6-eigen-analysis-service-v1';
 
@@ -41,6 +42,11 @@ export function createEigenAnalysisService(options = {}) {
     if (!['auto', 'cpu'].includes(computeTarget)) {
       return Promise.reject(serviceError('EIGEN_GPU_NOT_QUALIFIED', 'M6 eigen analysis is qualified only for CPU f64 execution.'));
     }
+    let settings = runOptions.settings || {};
+    if (operation === PRODUCTION_EIGEN_OPERATIONS.modalRsa) {
+      try { settings = modalCaseSettings(model,runOptions.caseId,settings); }
+      catch (error) { return Promise.reject(error); }
+    }
     const contracts = prepareAnalysisContracts(model, runOptions.contractOptions);
     const runId = String(runOptions.runId || `eigen-${Date.now()}-${++sequence}`);
     const plan = createAnalysisExecutionPlan({
@@ -59,11 +65,11 @@ export function createEigenAnalysisService(options = {}) {
         production: true,
         estimatedBytes: Number(runOptions.estimatedBytes || 0),
       }],
-      settings: runOptions.settings || {},
+      settings,
     });
     return client.start(plan, operation, {
       model,
-      settings: runOptions.settings || {},
+      settings,
       options: runOptions.options || {},
       preloadResult: runOptions.preloadResult || null,
       contractOptions: runOptions.contractOptions,

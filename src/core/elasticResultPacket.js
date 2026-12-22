@@ -6,6 +6,7 @@ import { memberForceStations } from './memberForceStations.js';
 import { resolveRigidDiaphragms } from './diaphragmGroups.js';
 import { SIGN_CONVENTION } from './signConvention.js';
 import { stableHash } from './stableHash.js';
+import { needsGeometricReanalysis } from './elasticPrestress.js';
 
 // One packet describes exactly one solved combination and method. Its identity
 // is issued by the host, never inferred from a label or the currently drawn envelope.
@@ -310,8 +311,10 @@ function pick(source, payload, model, prepare = () => expectedRows(model)) {
   const row = direct ? entry?.result : entry;
   need(entry?.ok && row?.ok && !row.isEnvelope && (row.comboId ?? comboId) === comboId
     && (row.combo?.id ?? comboId) === comboId, 'COMBINATION_RESULT_UNAVAILABLE');
-  if (direct) verifyDirectRun(entry, row, comboId);
-  else need(row.method !== 'direct' && row.solverMethod !== DIRECT_SOLVER && row.pDelta?.method !== 'direct'
+  if (direct) {
+    verifyDirectRun(entry, row, comboId);
+    need(!needsGeometricReanalysis(model ?? payload.model, entry), 'ELASTIC_REANALYSIS_REQUIRED');
+  } else need(row.method !== 'direct' && row.solverMethod !== DIRECT_SOLVER && row.pDelta?.method !== 'direct'
     && row.provenance?.routedMethod !== 'direct', 'ELASTIC_METHOD_MISMATCH');
   const s = row.summary;
   if (row.unilateral?.enabled) need(row.unilateral.converged === true, 'UNILATERAL_NOT_CONVERGED');
@@ -523,6 +526,10 @@ function summary(view, model, payload, source, document) {
       solverMethod: row.solverMethod, converged: entry.converged, stable: entry.stability.stable,
       completedLoadSteps: entry.convergence.completedLoadSteps, loadStepCount: entry.loadStepCount,
       finalLoadFactor: entry.convergence.finalLoadFactor,
+      ...(entry.tangent?.elasticGeometricStiffness ? {
+        elasticGeometricStiffness: entry.tangent.elasticGeometricStiffness,
+        timoshenkoConsistentCount: entry.tangent.timoshenkoConsistentCount,
+      } : {}),
     } } : {}),
     supportReactionRecoveryVersion: row.summary.supportReactionRecoveryVersion ?? null,
     counts: { nodes: view.nodes.length, supports: view.supports.length, members: view.members.length,

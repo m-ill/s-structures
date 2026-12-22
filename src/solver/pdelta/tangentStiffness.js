@@ -1,6 +1,6 @@
 import { materialOf, sectionOf } from '../../core/catalogs.js';
 import { condenseTangentConnections } from './connectionCondensation.js';
-import { applyStabilityCorrections } from './beamColumnStability.js';
+import { applyStabilityCorrections, connectionStabilityCorrections } from './beamColumnStability.js';
 import { assembleStiffness3D } from '../linear3dAssembly.js';
 import { isUnilateral } from '../elastic/unilateral.js';
 import { resolveRigidDiaphragms } from '../../core/diaphragmGroups.js';
@@ -89,15 +89,26 @@ export function buildPDeltaTangentStiffness(model = {}, options = {}) {
     axialForces,
     includeTension: options.includeTensionKg !== false,
   });
+  if (geometric.ok === false) return {
+    version: PDELTA_TANGENT_STIFFNESS_VERSION, ...geometric,
+    method: 'geometric-stiffness-second-order-direct',
+    designEligibility: { eligible: false, status: 'blocked', reason: geometric.reason },
+  };
   const connectionIds = [...new Set([...releaseMemberIds, ...partialFixityRows.map(row => row.memberId)])];
   const connections = connectionIds.length
     ? condenseTangentConnections(assembly, geometric, connectionIds, options.stabilityTolerance)
     : null;
-  if (connections && !connections.ok) return {
+  // A fixed-fixed segment has no released face DOF, but can still buckle
+  // between its nodes. Use the continuous stability check on that path too.
+  const stability = connections?.stability || (!connections && geometric.summary.timoshenkoConsistentCount > 0
+    ? connectionStabilityCorrections(assembly, geometric, Object.create(null), null, options.stabilityTolerance)
+    : null);
+  const failure = connections?.ok === false ? connections : stability?.ok === false ? stability : null;
+  if (failure) return {
     version: PDELTA_TANGENT_STIFFNESS_VERSION,
-    ...connections, assembly, reason: connections.reason, releaseMemberIds, releaseLimitMemberIds,
+    ...failure, assembly, reason: failure.reason, releaseMemberIds, releaseLimitMemberIds,
     method: 'geometric-stiffness-second-order-direct',
-    designEligibility: { eligible: false, status: 'blocked', reason: connections.reason },
+    designEligibility: { eligible: false, status: 'blocked', reason: failure.reason },
   };
   const Kt = addMatrices(activeSet?.K || assembly.K, geometric.KG);
   const groups = resolveRigidDiaphragms(model, model.nodes || []);
@@ -108,12 +119,12 @@ export function buildPDeltaTangentStiffness(model = {}, options = {}) {
     return { version: PDELTA_TANGENT_STIFFNESS_VERSION, ok: false, reason: constraint.reason, assembly, constraint };
   }
   const constrainedKt = constraint ? reduceConstraintMatrix(constraint, Kt) : null;
-  const checked = applyStabilityCorrections(Kt, connections?.stability);
+  const checked = applyStabilityCorrections(Kt, stability);
   const stabilityKt = constraint && checked ? reduceConstraintMatrix(constraint, checked) : checked;
   const limitationCodes = Array.from(new Set(geometric.summary.limitationCodes || []));
   if (activeSet) limitationCodes.push('UNILATERAL_ACTIVE_SET_LOAD_DEPENDENT');
   if (assembly.linkData?.length) limitationCodes.push('ELASTIC_LINK_LINEAR_STIFFNESS_ONLY');
-  if (connections?.stability.approximatedMemberIds.length) limitationCodes.push('CONNECTION_STABILITY_MESH_REFINEMENT_REQUIRED');
+  if (stability?.approximatedMemberIds.length) limitationCodes.push('CONNECTION_STABILITY_MESH_REFINEMENT_REQUIRED');
   return {
     version: PDELTA_TANGENT_STIFFNESS_VERSION,
     ok: true,
@@ -139,9 +150,13 @@ export function buildPDeltaTangentStiffness(model = {}, options = {}) {
       tensionMemberCount: geometric.summary.tensionMemberCount,
       maxAbsAxialForce: geometric.summary.maxAbsAxialForce,
       timoshenkoApproximationCount: geometric.summary.timoshenkoApproximationCount,
-      ...(connections ? { connectionCondensation: connections.version, condensedMemberIds: connectionIds,
-        stabilityBasis: connections.stability.basis,
-        approximateStabilityMemberIds: connections.stability.approximatedMemberIds } : {}),
+      ...(geometric.summary.elasticGeometricStiffness ? {
+        elasticGeometricStiffness: geometric.summary.elasticGeometricStiffness,
+        timoshenkoConsistentCount: geometric.summary.timoshenkoConsistentCount,
+      } : {}),
+      ...(connections ? { connectionCondensation: connections.version, condensedMemberIds: connectionIds } : {}),
+      ...(stability ? { stabilityBasis: stability.basis,
+        approximateStabilityMemberIds: stability.approximatedMemberIds } : {}),
       partialFixityApproximationCount: geometric.summary.partialFixityApproximationCount,
       partialFixityMemberIds: partialFixityRows.map((row) => row.memberId),
       limitationCodes,

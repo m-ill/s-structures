@@ -1,5 +1,6 @@
 import { materialOf, sectionOf } from '../core/catalogs.js';
 import { resolveCriterion } from '../core/analysisCriteria.js';
+import { PRESTRESS_RSA_BLOCKER } from '../core/elasticPrestress.js';
 import { assertSupportedRcStiffness } from '../core/rcStiffnessContract.js';
 import { resolveRigidDiaphragms } from '../core/diaphragmGroups.js';
 import { buildMassSourceTrace } from '../loads/loadsV2.js';
@@ -352,6 +353,7 @@ function solveDynamics(model, options, recovery) {
       gravityCombinationId: prestressRequested ? settings.gravityCombinationId || null : null,
     });
 
+  if (prestressRequested && rsa) reviewPrestressedSpectrum(rsa,settings.prestressTrace?.basis);
   const result = {
     version: prestressRequested ? PRESTRESSED_MODAL_VERSION : MODAL_RSA_RECOVERY_VERSION,
     ok: modes.length > 0,
@@ -391,6 +393,12 @@ function solveDynamics(model, options, recovery) {
     },
     rsa,
     prestress: prestressRequested ? settings.prestressTrace || null : null,
+    ...(prestressRequested && rsa ? {
+      qualification:shellFemQualification?.designTransferAllowed === false ? 'blocked' : 'preliminary',
+      designBlocked:true, designTransferAllowed:false,
+      designBlockReason:shellFemQualification?.blockers?.[0] || rsa.designBlockReason,
+      designBlockers:[...new Set([...(shellFemQualification?.blockers || []),...rsa.designBlockers])],
+    } : {}),
   };
   if (recovery) Object.assign(recovery, {
     model, system: elasticSystem, mass, constraintDomain, rigidGroups,
@@ -411,6 +419,38 @@ function solveDynamics(model, options, recovery) {
     },
   });
   return result;
+}
+
+// The eigenproblem uses Kt, but the existing RSA recovery uses the elastic
+// member matrix. Retain those values as diagnostics, never as qualified demand.
+function reviewPrestressedSpectrum(rsa,basis) {
+  const code = PRESTRESS_RSA_BLOCKER;
+  const message = '중력 접선강성으로 구한 모드의 부재력은 탄성 강성으로 회복한 검토값입니다. 설계에 전달할 수 없습니다.';
+  const reason = rsa.designTransferQualification.reason || code;
+  const qualification = {status:'blocked',eligible:false};
+  const blocked = {designBlocked:true,designTransferAllowed:false};
+  const members = rsa.memberForces;
+  Object.assign(rsa,{
+    ...blocked, designBlockReason:reason,
+    status:rsa.status === 'candidate' ? 'preliminary' : rsa.status,
+    designBlockers:[...new Set([...rsa.designBlockers,code])],
+    designTransferQualification:{...rsa.designTransferQualification,...qualification,reason},
+    prestress:{basis:basis || null}, limitationCodes:[...new Set([...(basis?.limitationCodes || []),code])],
+    guidance:{code,message},
+  });
+  rsa.provenance.memberRecoveryStiffnessBasis = 'elastic-Ke';
+  rsa.review = {...rsa.review,status:'review-required',designBlockReason:reason,productionReady:false,
+    missing:[...new Set([...(rsa.review?.missing || []),code])]};
+  members.designTransferQualification = {...members.designTransferQualification,...qualification,
+    reason:members.designTransferQualification.reason || code};
+  members.checks.scopePassed = false;
+  for (const row of [members,...members.directions,...Object.values(rsa.combined).map(r => r.memberForces),
+    ...rsa.modal.flatMap(r => r.responses.map(v => v.memberForceRecovery))]) {
+    if (!row) continue;
+    Object.assign(row,blocked,{qualified:false,designBlockReason:row.blockers?.[0]?.code || code,
+      blockers:[...(row.blockers || []),{code,message}],warnings:[...(row.warnings || []),message]});
+    if (row.qualification?.qualified === true) row.qualification = {...row.qualification,status:'preliminary',qualified:false};
+  }
 }
 
 function summarizeModalShellQualification(shellData = []) {

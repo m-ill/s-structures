@@ -1,4 +1,5 @@
 import { materialOf, sectionOf } from '../../core/catalogs.js';
+import { needsGeometricReanalysis } from '../../core/elasticPrestress.js';
 import { buildAnalysisCriteriaTrace, resolveCriterion } from '../../core/model.js';
 import { AXIS, dirVec, memberAxes } from '../linear3dElement.js';
 import { comboSnapshot, makeEnvelope } from '../linear3dPost.js';
@@ -126,7 +127,11 @@ export function analyzeDirectPDeltaCombinations(model, combos, options = {}) {
   const settings = { ...(model.analysisSettings || {}), ...options, pDeltaMethod: 'direct' };
   for (const combo of combos) {
     const comboInfo = comboSnapshot(combo);
-    const run = options.runByCombo?.[combo.id] || runSecondOrderPDelta(model, combo.factors, settings);
+    const supplied = options.runByCombo?.[combo.id];
+    // A restored success can have an older tangent or critical-load policy.
+    // Re-solve it before assembling the envelope. Preserve an actual failure.
+    const run = !supplied || (supplied.ok === true && needsGeometricReanalysis(model, supplied))
+      ? runSecondOrderPDelta(model, combo.factors, settings) : supplied;
     run.combo = comboInfo;
     run.requestedMethod = 'direct';
     run.provenance = {
