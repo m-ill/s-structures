@@ -68,7 +68,7 @@ export function installInputLoadDisplay(target = globalThis) {
   tablet.addEventListener('change',place);
   doc.head.append(element('style','ssLoadDisplayStyle',styles));
 
-  let filter=all, printing=false, capturing=false;
+  let filter=all, printing=false, capturing=false, bookCapture=false;
   let lastModel, project, sessionId, modelId, loads, count, cases, caseCount, revision;
   function updateSelection() {
     select.value=filter;
@@ -103,7 +103,7 @@ export function installInputLoadDisplay(target = globalThis) {
     const id = model?.meta?.projectId;
     const session = target.SStructuresSelection?.session?.();
     const changed = model!==lastModel || id!==project || session?.sessionId!==sessionId || session?.modelId!==modelId;
-    if (changed) filter=all;
+    if (changed && !(bookCapture && model===lastModel && id===project)) filter=all;
     if (force || changed || loads!==model?.loads || count!==model?.loads?.length
       || cases!==model?.loadCases || caseCount!==model?.loadCases?.length || revision!==target.__SStructuresResultRevision) {
       lastModel=model; project=id;
@@ -150,6 +150,12 @@ export function installInputLoadDisplay(target = globalThis) {
   const capture=target.captureJpeg;
   if (typeof capture==='function') target.captureJpeg=function() {
     if (!filter) return capture.apply(this,arguments);
+    // Exporting the whole book visits the other pages synchronously and
+    // creates a fresh selection session when it returns to this same object.
+    if (native.model()!==lastModel && !bookCapture) {
+      bookCapture=true;
+      queueMicrotask(()=>{ bookCapture=false; });
+    }
     capturing=true;
     try { return capture.apply(this,arguments); }
     finally {

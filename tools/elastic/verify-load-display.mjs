@@ -154,6 +154,22 @@ async function desktop(page) {
   // Replacing the model can preserve the JS object and the project name.
   await page.evaluate(m=>{window.SStructuresAgent.setModel(m);},model);
   assert.equal(await select.inputValue(),'');
+  await select.selectOption('case:L');
+  await page.locator('#newPage').click();
+  assert.equal(await select.inputValue(),'');
+  await page.locator('#prevPage').click();
+  await select.selectOption('case:EY');
+  const pages = await page.evaluate(()=>{
+    const download=window.downloadPdf;
+    let size=0;
+    window.downloadPdf=blob=>{size=blob.size;};
+    try {document.getElementById('mExportPdfAll').click();}
+    finally {window.downloadPdf=download;}
+    return {page:ST.cur,pages:ST.pages.length,size};
+  });
+  assert.ok(pages.size>0 && pages.pages===2 && pages.page===0);
+  assert.equal(await select.inputValue(),'case:EY');
+  assert.equal((await page.evaluate(measure))[0].values.length,18);
   const duplicate=structuredClone(model);
   const q=duplicate.loads.find(load=>load.type==='udl');
   duplicate.loads=[{...q,id:'A',case:'D'},{...q,id:'B',case:'L'}];
