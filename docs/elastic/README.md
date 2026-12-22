@@ -15,6 +15,16 @@
 
 계산서는 해석 결과 검토용입니다. 모든 출력에 `designTransferAllowed: false`를 유지합니다. 검정 가능한 조건과 단면·배근·연결부, 모델의 실제 적합성, 적용 기준과 최종 승인을 별도로 확인해야 합니다. 과거의 지점 반력·동적 응답이 현행 검증 정보를 포함하지 않으면 현재 입력으로 다시 실행합니다.
 
+## 골조의 전단변형과 기하강성
+
+1. **일반구조설계 → 해석 절차 → 6 고급해석**에서 **전단변형 고려**를 확인합니다. 부재에 지정한 값이 전체 설정보다 우선합니다.
+2. **기하강성**에서 기존식 또는 **전단변형 일관식 · Timoshenko**를 선택한 뒤 **모델 설정 적용**을 누릅니다. 적용하면 이전 결과가 무효가 됩니다. 필요한 케이스를 다시 실행합니다.
+3. 계산서의 기하강성 방식과 적용 부재 수를 확인합니다. 전단변형이 꺼져 있거나 트러스만 있는 경우, 인장을 모두 제외한 경우에는 적용 개수가 0일 수 있습니다. 일관식을 선택해도 단면의 전단변형을 강제로 켜지 않습니다.
+
+일관식은 전단변형을 켠 등단면 보·기둥의 Direct, 선형좌굴, 중력 선행 모달 및 응답스펙트럼에 적용합니다. 두 축의 유효 전단면적이 필요합니다. 변단면, 분포 탄성기초와 임의로 대체한 전단면적은 지원하지 않습니다. 좌굴은 압축 부재의 요소 수를 늘려 하중계수와 모드가 수렴하는지 확인해야 합니다. 세부 식과 한계는 [전단변형 기하강성](SHEAR_GEOMETRIC.md), [중력 선행해석](PRESTRESS.md)을 참조하세요.
+
+기존 모델은 따로 바꾸지 않는 한 기존식을 유지합니다. 외부 입력에서는 `analysisSettings.elasticGeometricStiffness`에 `timoshenko-consistent-v1`을 지정합니다. 기존식으로 돌아갈 때는 그 키를 제거합니다. 해석별로 서로 다른 값을 지정할 수 없습니다.
+
 ## 단비 양식과 파일
 
 - 단비 데스크톱 1.8.0의 구조설계 도우미에서 쓰는 `rep3` A4 계산서의 표제, 요약 카드, 번호가 있는 절 제목, 표, 도형, 주석, 바닥글과 글꼴을 사용합니다. 탄성해석 항목은 이 양식 안에 배치했습니다. 버전은 `danb-structure-1.8.0-rep3`입니다.
@@ -90,4 +100,4 @@ node tools/elastic/audit-modules.mjs --probe-ui --strict
 node verification/harnesses/check-agent-contract.mjs
 ```
 
-실제 화면은 설치된 브라우저와 Playwright 모듈로 검사합니다. `tools/elastic/verify-browser.mjs`는 복원한 Phase 21 3층 모델을 사용합니다. 과거 원본 입력 파일과 바이트 일치를 뜻하지 않습니다. `verify-case-center.mjs`는 기본 여섯 케이스, `verify-workspace.mjs`는 화면 크기와 메뉴, `verify-design-windows.mjs`는 설계 연결, `verify-nonlinear-memo.mjs`는 비선형 화면과 메모를 확인합니다. 인수는 Playwright 모듈 파일, 브라우저 실행 파일, 새 출력 폴더 순서입니다. 검사기가 브라우저를 설치하지 않습니다.
+실제 화면은 설치된 브라우저와 Playwright 모듈로 검사합니다. `tools/elastic/verify-browser.mjs`는 복원한 Phase 21 3층 모델을 사용합니다. 과거 원본 입력 파일과 바이트 일치를 뜻하지 않습니다. `verify-case-center.mjs`는 기본 여섯 케이스, `verify-workspace.mjs`는 화면 크기와 메뉴, `verify-camera.mjs`는 불러오기·화면 맞춤·저장된 시점, `verify-load-display.mjs`는 입력 하중값 필터와 편집 대상, `verify-design-windows.mjs`는 설계 연결, `verify-nonlinear-memo.mjs`는 비선형 화면과 메모를 확인합니다. 인수는 Playwright 모듈 파일, 브라우저 실행 파일, 새 출력 폴더 순서입니다. 검사기가 브라우저를 설치하지 않습니다.

@@ -16,6 +16,7 @@ import {
 import { stableHash } from '../core/stableHash.js';
 import { modernizeLegacyDefaultCombinations } from '../core/schema.js';
 import { createLegacyCombinationEditor } from './legacyCombinationEditor.js';
+import { TIMOSHENKO_CONSISTENT_KG, resolveGlobalShearDeformation } from '../core/shearDeformation.js';
 
 export const ELASTIC_SETUP_WORKFLOW_VERSION = 'p7-m11-elastic-setup-workflow-v1';
 
@@ -315,6 +316,23 @@ export function installElasticSetupWorkflow(target = globalThis, options = {}) {
       render(target, bridge, state, panel, api);
       return api.getState();
     },
+    applyElasticFrameOptions() {
+      try {
+        assertDraftCurrent(target,state);
+        const shear = panel.querySelector('#ssEwFrameShear')?.checked;
+        const geometry = panel.querySelector('#ssEwFrameGeometry')?.value;
+        const changed = bridge.setElasticFrameOptions({inputHash:state.baseInputKey, shear, geometry});
+        if (changed) {
+          state.validation = null;
+          state.comboPreview = null;
+          state.baseInputKey = draftInputKey(target);
+        }
+        state.message = changed ? '모델에 적용했습니다. 이전 결과는 사용할 수 없습니다. 필요한 케이스를 다시 실행하세요.' : '기존 설정과 같습니다.';
+        state.messageKind = changed ? 'ok' : 'info';
+      } catch (error) { state.message = error.message; state.messageKind = 'error'; }
+      render(target, bridge, state, panel, api);
+      return api.getState();
+    },
     selectAdvanced(key) {
       api.close();
       target.SStructuresElasticAnalysisRibbon?.select?.(key);
@@ -543,7 +561,7 @@ function renderStep(target, bridge, state, body, api) {
   if (state.step === 2) return renderCombinationStep(target, body, state, api);
   if (state.step === 3) return renderValidationStep(target, bridge, body, state, api);
   if (state.step === 4) return renderFirstOrderStep(target, body, api);
-  if (state.step === 5) return renderAdvancedStep(body, api);
+  if (state.step === 5) return renderAdvancedStep(body, api, target, bridge);
   return renderReviewStep(target, body, api);
 }
 
@@ -672,8 +690,25 @@ function renderFirstOrderStep(target, body, api) {
   body.appendChild(note(doc, '완료 후 전역 평형 잔차, 실패 조합, 최대변위와 비정상적으로 큰 부재력을 먼저 확인합니다.', 'info'));
 }
 
-function renderAdvancedStep(body, api) {
+function renderAdvancedStep(body, api, target, bridge) {
   const doc = body.ownerDocument;
+  if (bridge.setElasticFrameOptions) {
+    const model = currentModel(target);
+    const global = resolveGlobalShearDeformation(model);
+    const selected = model.analysisSettings?.elasticGeometricStiffness ?? 'standard';
+    body.appendChild(sectionTitle(doc,'골조 해석 설정'));
+    body.appendChild(checkField(doc,'ssEwFrameShear','전단변형 고려 · 부재별 지정 우선',global.enabled));
+    body.appendChild(selectField(doc,'ssEwFrameGeometry','기하강성',[
+      {value:'standard',label:'기존식 · Euler–Bernoulli'},
+      {value:TIMOSHENKO_CONSISTENT_KG,label:'전단변형 일관식 · Timoshenko'},
+    ],selected));
+    body.appendChild(note(doc,'전단변형은 모델 전체에 적용됩니다. 일관식은 전단변형을 고려한 등단면 골조의 Direct, 선형좌굴, 중력 선행 모달·RSA에 적용합니다. 두 방향 전단면적이 필요합니다.'));
+    const actions = doc.createElement('div');
+    actions.className = 'ss-ew-actions';
+    actions.appendChild(actionButton(doc, 'ssEwApplyFrame', '모델 설정 적용', () => api.applyElasticFrameOptions(), 'primary'));
+    body.appendChild(actions);
+    body.appendChild(sectionTitle(doc, '해석 종류'));
+  }
   const rows = [
     ['direct-pdelta', 'Direct P-Delta', '축력에 의한 2차효과와 안정성 검토'],
     ['modal', '모달', '고유주기·모드형상·질량참여율 확인'],

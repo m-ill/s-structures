@@ -29,6 +29,7 @@ import { buildPhase3PointCloudValidationReview } from '../platform/phase3PointCl
 import { getLibraryItem as getCoreLibraryItem, listLibrary as listCoreLibrary, upsertMaterial as upsertCoreMaterial, upsertSection as upsertCoreSection } from '../materials/libraryEdit.js';
 import { buildLibraryAudit } from '../materials/registry.js';
 import { installIndexSelection } from './indexSelection.js';
+import { fitOpenedModel, shouldFitOpenedModel } from './indexModelCamera.js';
 import { resolveNativeVisualContext } from './nativeCombo.js';
 import { getViewerState as getCoreViewerState, setViewerSlice as setCoreViewerSlice } from '../viewer/viewerState.js';
 import { buildPhase10ProductIntegrationContract, buildPhase10ReleaseGate } from '../platform/phase10ReleaseReadiness.js';
@@ -207,14 +208,19 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
     getModel() {
       return cloneJson(getCurrentModel(target));
     },
-    setModel(nextModel) {
+    setModel(nextModel, input = null) {
       const current = getCurrentModel(target);
       if (!current) throw new Error('Current UI model is not available.');
-      replaceObject(current, migrateToV3(nextModel));
+      const migrated = migrateToV3(nextModel);
+      const fit = shouldFitOpenedModel(current, migrated, input);
+      replaceObject(current, migrated);
+      const openedNodes = current.nodes;
       standaloneResult = standaloneIdentity = null;
       selection.replaceModel();
-      runUiAnalysis(target);
-      return api.getSnapshot();
+      const result = runUiAnalysis(target);
+      const snapshot = api.getSnapshot();
+      if (fit && result?.ok !== false) fitOpenedModel(target, current, openedNodes);
+      return snapshot;
     },
     getSnapshot() {
       const model = getCurrentModel(target);
@@ -763,7 +769,7 @@ export function createIndexAgentApi(target = globalThis, bridge = target?.SStruc
         case 'runAnalysis':
           return api.runAnalysis();
         case 'setModel':
-          return api.setModel(payload.model || payload);
+          return api.setModel(payload.model || payload, payload);
         case 'setAnalysisSetting':
           return setAnalysisSetting(target, payload.key, payload.value, api);
         case 'setViewerSlice':
@@ -1374,8 +1380,9 @@ function runUiAnalysis(target) {
   markAnalysisCenterCasesStale(target, target?.SStructuresEngine, 'model-changed');
   target.SStructuresAnalysisCenter?.refresh?.();
   target.SStructuresPhase13Workspace?.refresh?.();
-  if (typeof target?.reanalyze === 'function') target.reanalyze(true);
+  const result = typeof target?.reanalyze === 'function' ? target.reanalyze(true) : null;
   if (!target.SStructuresNativeRuntime?.setSelection) target.SStructuresSelection?.afterAnalysis();
+  return result;
 }
 
 function getCurrentModel(target) {

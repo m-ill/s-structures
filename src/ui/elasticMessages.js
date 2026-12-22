@@ -1,6 +1,17 @@
 // Show the same corrective action for saved cases and a fresh report query.
 // Solver diagnostics stay in the machine-readable response.
 const messages = {
+  TIMOSHENKO_KG_SHEAR_AREA_REQUIRED:'두 방향 유효 전단면적 Ay와 Az를 확인하세요. 일반 대체값은 일관식에 쓸 수 없습니다.',
+  TIMOSHENKO_KG_TAPER_UNSUPPORTED:'단면이 변하는 전단변형 부재에는 일관 기하강성을 적용할 수 없습니다.',
+  TIMOSHENKO_KG_FOUNDATION_UNSUPPORTED:'분포 지반스프링을 가진 전단변형 부재에는 일관 기하강성을 적용할 수 없습니다.',
+  TIMOSHENKO_KG_SETTING_INVALID:'전역 전단변형과 부재별 지정이 유효한지 확인하세요.',
+  TIMOSHENKO_KG_COEFFICIENT_INVALID:'부재 길이, 탄성계수, 전단탄성계수와 두 축 단면 성능을 확인하세요.',
+  TIMOSHENKO_KG_MEMBER_MISSING:'해석에 필요한 부재를 찾지 못했습니다. 모델을 검증한 뒤 다시 실행하세요.',
+  ELASTIC_GEOMETRIC_STIFFNESS_UNSUPPORTED:'해석 절차의 고급해석에서 기하강성 방식을 다시 지정하세요.',
+  TIMOSHENKO_KG_BUCKLING_RELEASE_UNSUPPORTED:'압축 부재의 단부 회전을 해제한 모델에는 전단변형 일관식 좌굴 검토를 지원하지 않습니다.',
+  TIMOSHENKO_KG_BUCKLING_REFINEMENT_REQUIRED:'좌굴모드가 부재의 전단 또는 내부 좌굴 한계에 이르렀습니다. 단면을 확인하고 압축 부재를 세분하세요. 고차 모드는 요청 개수도 검토하세요.',
+  BUCKLING_RESIDUAL_NOT_CONVERGED:'요청한 좌굴모드가 오차 기준을 만족하지 못했습니다. 부재 분할, 모드 수와 반복 상한을 확인하세요.',
+  PRESTRESS_GRAVITY_COMBINATION_CONFLICT:'저장된 선행 중력조합과 실행 조건이 다릅니다. 케이스 설정을 확인하세요.',
   PRESTRESS_GRAVITY_COMBINATION_DISABLED:'선행 중력하중 조합이 꺼져 있습니다. 사용 중인 하중조합을 선택하세요.',
   PRESTRESS_GRAVITY_COMBINATION_AMBIGUOUS:'선행 중력하중 조합 ID가 중복되었습니다. 조합 ID를 구분하고 다시 실행하세요.',
   BUCKLING_PRELOAD_MODEL_MISMATCH:'현재 모델이나 하중 조건이 선행해석과 다릅니다. 같은 입력에서 선행해석을 다시 실행하세요.',

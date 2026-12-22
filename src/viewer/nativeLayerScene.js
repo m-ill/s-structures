@@ -231,12 +231,12 @@ export function fittedCamera(points, { width, height, focal, basis }, { reserveL
     hi[i] = Math.max(hi[i], p[i]);
   }
   const target = between(lo, hi, 0.5);
-  // The touch fit button leaves room for end values and load arrows in CSS
-  // pixels. Cap the inset at a quarter of either axis in very small panes.
+  // Reserve CSS pixels for load arrows and text, including the top of the
+  // glyphs. Leave at least 40% of each axis for geometry in a shallow pane.
   const halfSpan = (extent, inset) => reserveLabels
-    ? Math.max(extent * 0.25, Math.min(extent * 0.42, extent * 0.5 - inset))
+    ? Math.max(extent * 0.20, Math.min(extent * 0.42, extent * 0.5 - inset))
     : extent * 0.42;
-  const halfW = halfSpan(width, 36), halfH = halfSpan(height, 47);
+  const halfW = halfSpan(width, 36), halfH = halfSpan(height, 50);
   let dist = 2;
   for (const p of points) {
     const d = vsub(p, target);

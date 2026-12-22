@@ -79,6 +79,9 @@ export const layoutStyles = `
 .ss-workspace #palette .tool-btn.active {background:#084e84}
 .ss-workspace #palette select {max-width:100%}
 .ss-workspace #canvasWrap {min-width:0;min-height:0}
+/* The native canvas uses its actual client box for both projection and picks. */
+.ss-workspace:not(.ss-model-only) #main {box-sizing:border-box;
+ padding-left:var(--ss-panel-left,0px);padding-right:var(--ss-panel-right,0px)}
 .ss-workspace #canvasWrap #paletteToggle {display:none!important}
 .ss-workspace #canvasWrap #quickBar {left:12px;transform:none;width:max-content;max-width:calc(100% - 158px);overflow:auto;scrollbar-width:thin}
 .ss-workspace #canvasWrap #quickBar button {flex:none}

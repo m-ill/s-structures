@@ -136,15 +136,23 @@ async function workspace(p,width,height) {
   await mode('elastic');
   const search=q('#ssCommandDialog input');
   const desk=q('#ssElasticDesk');
-  for (const [term,value] of [['반력','static'],['응답스펙트럼','responseSpectrum'],['시간이력','linearTha']]) {
+  for (const [term,value] of [['반력','static'],['응답스펙트럼','responseSpectrum'],['시간이력','linearTha'],
+    ['모달','modal'],['선형 좌굴','buckling']]) {
     await key('Control+k');await search.fill(term);await key('Enter');
     await desk.waitFor({state:'visible'});
     assert.equal(await desk.locator('#mode').inputValue(),value);
     await rect(desk,'calculation sheet');await rect(desk.locator('#close'),'report close');
     await desk.locator('#close').click();
   }
+  await key('Control+k');await search.fill('전단변형');await key('Enter');
+  await q('#ssEwFrameGeometry').waitFor({state:'visible'});
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'ssEwFrameGeometry');
+  await click('#ssEwClose');
+  await key('Control+k');await search.fill('하중값');await key('Enter');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'ssInputLoadCase');
+  await rect(q('#ssInputLoadCase'),'load label filter');
   assert.equal(await p.evaluate(()=>SStructuresAgent.getElasticContext().modelInputHash),before,'navigation must preserve model');
-  return {width,height,layouts,steps:7,searches:3};
+  return {width,height,layouts,steps:7,searches:7};
 }
 try {
   for(const [width,height] of sizes) {

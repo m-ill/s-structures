@@ -89,7 +89,7 @@ try {
   assert.ok(directSource?.available,JSON.stringify(directSource) || 'Direct result not found');
   await trigger.click();
   await desk('#source').selectOption(directSource.sourceId);
-  await verifyReport('direct',{method:'direct',comboId:'MAX-EX-P'});
+  const legacyDirect=await verifyReport('direct',{method:'direct',comboId:'MAX-EX-P'});
   await desk('#mode').selectOption('responseSpectrum');
   await desk('#compute').click();
   await verifyReport('spectrum',{kind:'responseSpectrum',rows:540});
@@ -121,8 +121,61 @@ try {
   await desk('#json').click();
   assert.match(await desk('#status').innerText(),/STALE_INPUT|ELASTIC_SOURCE_STALE/);
   assert.equal(await desk('#save').isEnabled(),false);
+  await desk('#close').click();
+  await page.setViewportSize({width:1440,height:960});
+  await page.evaluate(m=>{window.SStructuresAgent.setModel(m);},model);
+  await page.waitForFunction(()=>window.SStructuresAgent.getElasticContext().sources.some(s=>s.comboId==='D-ONLY'));
+  assert.equal(await fetchModel(),initial);
+  const advanced=async()=>{
+    const setup=page.locator('.ss-setup-more>summary');
+    if(await setup.isVisible())await setup.click();
+    await page.locator('[data-ss-elastic-step]').first().click();
+    await page.locator('.ss-ew-nav-step').nth(5).click();
+    await page.locator('#ssEwFrameGeometry').waitFor({state:'visible'});
+  };
+  await advanced();
+  const choice=page.locator('#ssEwFrameGeometry');
+  assert.equal(await choice.inputValue(),'standard');
+  assert.ok(await page.locator('#ssEwFrameShear').isChecked());
+  const shearMode='timoshenko-consistent-v1';
+  await choice.selectOption(shearMode);
+  assert.equal(await fetchModel(),initial,'selecting a draft must not edit the model');
+  await page.locator('#ssEwApplyFrame').click();
+  assert.equal(await choice.inputValue(),shearMode);
+  const shearInput=await fetchModel();
+  assert.notEqual(shearInput,initial);
+  assert.ok(await page.evaluate(()=>!window.SStructuresEngine.getLastResult()));
+  assert.ok(await page.evaluate(()=>!window.SStructuresAgent.getElasticContext({limit:25}).sources.some(s=>s.available)));
+  await screenshot('shear-selection');
+  await page.locator('#ssEwClose').click();
+  const shearSource=await page.evaluate(async()=>{
+    const e=window.SStructuresEngine;
+    const job=e.startAnalysisRun({caseId:'A-DIRECT-X',computeTarget:'cpu'});
+    const record=await e.getProductAnalysisService().wait(job.id);
+    const source=window.SStructuresAgent.getElasticContext({limit:25}).sources.find(
+      s=>s.caseId==='A-DIRECT-X'&&s.method==='direct'&&s.comboId==='MAX-EX-P');
+    return source || {error:record?.reason||record?.status};
+  });
+  assert.ok(shearSource?.available,JSON.stringify(shearSource));
+  await trigger.click();
+  await desk('#source').selectOption(shearSource.sourceId);
+  const shearDirect=await verifyReport('shear-direct',{method:'direct',comboId:'MAX-EX-P'});
+  assert.ok(legacyDirect.summary.warnings.includes('TIMOSHENKO_CONSISTENT_KG_NOT_IMPLEMENTED'));
+  assert.equal(shearDirect.summary.warnings.includes('TIMOSHENKO_CONSISTENT_KG_NOT_IMPLEMENTED'),false);
+  assert.equal(shearDirect.summary.direct.elasticGeometricStiffness,shearMode);
+  assert.equal(shearDirect.summary.direct.timoshenkoConsistentCount,39);
+  assert.notEqual(shearDirect.summary.maximum.magnitude,legacyDirect.summary.maximum.magnitude);
+  assert.match(fs.readFileSync(file('shear-direct.html'),'utf8'),/전단변형 일관식/);
+  await desk('#close').click();
+  await advanced();
+  assert.equal(await choice.inputValue(),shearMode);
+  await choice.selectOption('standard');
+  await page.locator('#ssEwApplyFrame').click();
+  assert.equal(await fetchModel(),initial);
+  assert.ok(await page.evaluate(()=>!window.SStructuresAgent.getElasticContext({limit:25}).sources.some(s=>s.available&&s.method==='direct')));
+  await page.locator('#ssEwClose').click();
   assert.deepEqual(errors,[]);
-  const observations={version:1,browser:browser.version(),fixture:RECONSTRUCTION,modelInputHash:initial,
+  const observations={version:2,browser:browser.version(),fixture:RECONSTRUCTION,modelInputHash:initial,shearInput,
     reports,assets:[...new Set(requests)],errors};
   fs.writeFileSync(file('observations.json'),JSON.stringify(observations,null,2)+'\n');
   console.log('PASS',browser.version(),reports.length,'local reports, responsive viewport, invalid time grid, stale input');

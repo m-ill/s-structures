@@ -1,7 +1,11 @@
 // A small, local command palette. Entries only navigate to an existing
 // control or a review window. Typing a query cannot edit or run a model.
 const entries = [
-  ['탄성해석 계산서','정적 · 1차 / Direct','반력 변위 부재력 판 쉘 PDF 정적 MPC pdelta', 'static'],
+  ['탄성해석 계산서','정적 · 1차 / Direct','반력 변위 부재력 판 쉘 PDF 정적 MPC 2차 pdelta p-delta', 'static'],
+  ['고유진동 · 모달','탄성해석 계산서','고유치 주기 진동수 모드 질량참여율 modal','modal'],
+  ['선형 좌굴','탄성해석 계산서','좌굴계수 임계하중 선행하중 buckling','buckling'],
+  ['골조 해석 설정','고급해석','전단변형 기하강성 전단면적 일관식 Timoshenko Euler Bernoulli','frameOptions'],
+  ['입력 하중값 표시','도면','표시 필터 하중 케이스 숫자 숨김 겹침','loadDisplay'],
   ['응답스펙트럼','탄성해석 계산서','RSA CQC SRSS 동적해석 모드 방향 질량원 지진','responseSpectrum'],
   ['선형 시간이력','탄성해석 계산서','THA 가속도 지반운동 직접적분 모드중첩 감쇠','linearTha'],
   ['해석 케이스','해석 관리','조건 기록 case 조합 동적 좌굴 모드','cases'],
@@ -40,7 +44,20 @@ export function installCommandSearch(target,bridge,{closeMenus}) {
     const mode=id=>target.SStructuresNativeUI?.setMode(id);
     dialog.close();
     switch(key){
-      case 'linearTha': case 'responseSpectrum': case 'static': mode('elastic');bridge.elasticDesk?.open({kind:key});break;
+      case 'linearTha': case 'responseSpectrum': case 'static': case 'modal': case 'buckling':
+        mode('elastic');bridge.elasticDesk?.open({kind:key});break;
+      case 'frameOptions':
+        mode('elastic');
+        target.SStructuresElasticSetupWorkflow?.open(5);
+        doc.getElementById('ssEwFrameGeometry')?.focus();
+        break;
+      case 'loadDisplay': {
+        mode('elastic');
+        const field=doc.getElementById('ssInputLoadCase');
+        if (field && !field.disabled) field.focus();
+        else target.SStructuresElasticSetupWorkflow?.open(1);
+        break;
+      }
       case 'cases': target.SStructuresAnalysisCenter?.open();break;
       case 'inputs': mode('elastic');bridge.designInputPanel?.open();break;
       case 'review': mode('elastic');bridge.designReviewPanel?.open();break;

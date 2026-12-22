@@ -1,4 +1,6 @@
 import {installWorkspaceUx} from './workspaceUx.js';
+import {installInputLoadDisplay} from './indexLoadDisplay.js';
+import { updatedElasticSettings } from '../core/shearDeformation.js';
 import { installNativeLayers } from '../viewer/nativeLayers.js';
 import { createGeometryPatchService, GEOMETRY_PATCH_VERSION } from '../modeling/geometryPatchService.js';
 import { readMemberForces } from './memberForceQuery.js';
@@ -469,6 +471,26 @@ export function installIndexEngineBridge(target = globalThis) {
     getAnalysisCases() {
       const model = bridge.getCurrentModel();
       return model?.analysisCases || [];
+    },
+    setElasticFrameOptions({ inputHash, shear, geometry } = {}) {
+      const model = bridge.getCurrentModel();
+      if (!model || !inputHash || bridge.getWorkflowInputIdentity({model}).inputHash !== inputHash) {
+        throw new Error('모델이 바뀌었습니다. 현재 모델을 다시 읽은 뒤 적용하세요.');
+      }
+      if (target.__SStructuresElasticBatchState?.running ||
+        model.analysisCases?.some(row=>['running','queued','cancelling'].includes(row.status))) {
+        throw new Error('해석이 끝난 뒤 적용하세요.');
+      }
+      const settings = updatedElasticSettings(model, shear, geometry);
+      if (JSON.stringify(model.analysisSettings ?? {}) === JSON.stringify(settings)) return false;
+      // Check identity construction before the one model write. Do not start a
+      // solve in the background or continue displaying the old envelope.
+      bridge.getWorkflowInputIdentity({model:{...model, analysisSettings:settings}});
+      model.analysisSettings = settings;
+      markAnalysisCenterCasesStale(target, bridge, 'elastic-frame-options-changed');
+      target.SStructuresNativeRuntime?.clearAnalysisView?.();
+      invalidateInputResults({}, 'analysis-case');
+      return true;
     },
     addAnalysisCase(input = {}) {
       const model = bridge.getCurrentModel();
@@ -1246,6 +1268,7 @@ export function installIndexEngineBridge(target = globalThis) {
     );
     decorateAgentControls(target.document);
     bridge.workspaceUx = installWorkspaceUx(target, bridge);
+    installInputLoadDisplay(target);
     if (bridge.experimentalUi) {
       bridge.resultsPanel = installIndexResultsPanel(target, bridge);
       bridge.resultOverlay = installIndexResultOverlay(target, bridge);

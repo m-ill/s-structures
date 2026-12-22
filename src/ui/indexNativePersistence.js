@@ -1,5 +1,6 @@
 import { migrateToCurrent } from '../core/migration.js';
 import {installNativeBookFileInput} from './nativeBookFileInput.js';
+import { fitOpenedModel, shouldFitOpenedModel } from './indexModelCamera.js';
 import { validateModel } from '../core/validation.js';
 import { stableHash } from '../core/stableHash.js';
 import { createIndexStartupSampleModel, INDEX_STARTUP_SAMPLE_VERSION } from '../examples/indexStartupSample.js';
@@ -32,8 +33,9 @@ export function installIndexNativePersistence(target = globalThis, options = {})
       return createProductBook(getCurrentModel(target, options.bridge), exportOptions);
     },
     importBook(input) {
-      const model = extractProductModel(input);
-      replaceLiveModel(target, options.bridge, model);
+      const source = typeof input === 'string' ? JSON.parse(input) : input;
+      const model = extractProductModel(source);
+      replaceLiveModel(target, options.bridge, model, source);
       return api.getState();
     },
     saveAutosave(saveOptions = {}) {
@@ -45,7 +47,7 @@ export function installIndexNativePersistence(target = globalThis, options = {})
       const payload = readAutosave(target);
       if (!payload) throw new Error('Native autosave is not available.');
       const model = extractProductModel(payload);
-      replaceLiveModel(target, options.bridge, model);
+      replaceLiveModel(target, options.bridge, model, payload);
       return { ...api.getState(), restored: true, autosave: summarizeAutosave(payload) };
     },
     readAutosave() {
@@ -161,16 +163,19 @@ function verifyEmbeddedSignature(model, expected) {
   }
 }
 
-function replaceLiveModel(target, bridge, nextModel) {
+function replaceLiveModel(target, bridge, nextModel, source) {
   const current = getCurrentModel(target, bridge);
   if (!current) throw new Error('Current UI model is not available.');
   const migrated = prepareProductModel(nextModel);
+  const fit = shouldFitOpenedModel(current, migrated, source);
   const previous = cloneJson(current);
   try {
     replaceObject(current, migrated);
+    const openedNodes = current.nodes;
     target.SStructuresSelection?.replaceModel();
     const analysis = typeof target?.reanalyze === 'function' ? target.reanalyze(true) : null;
     if (analysis?.ok === false) throw new Error('Reanalysis rejected the restored model.');
+    if (fit) fitOpenedModel(target, current, openedNodes);
     return current;
   } catch (cause) {
     replaceObject(current, previous);

@@ -223,19 +223,69 @@ export function installWorkspaceLayout(target,bridge) {
   // the intermediate size. Observe both sides and reconcile after layout.
   const canvasWrap=id('canvasWrap'), canvas=id('cv');
   if (target.ResizeObserver && canvasWrap && canvas) {
-    let previous='',frame=0;
+    const main=id('main');
+    if (main) installDrawingSpace(target, main, palette, [id('ssElasticWorkflow'), id('ssAnalysisCenter')].filter(Boolean));
+    let previousHeight=0,frame=0;
     const observer=new target.ResizeObserver(()=>{
       if (frame) return;
       frame=target.requestAnimationFrame(()=>{
         frame=0;
-        const {clientWidth:w,clientHeight:h}=canvasWrap, size=w+'x'+h;
-        if (w && h && (size!==previous || canvas.clientWidth!==w || canvas.clientHeight!==h)){
-          previous=size;
+        const {clientWidth:w,clientHeight:h}=canvasWrap;
+        if (!w || !h) return;
+        const mismatch=canvas.clientWidth!==w || canvas.clientHeight!==h;
+        // A ribbon height change also moves the tools' vertical bounds.
+        // Width-only docking must not make floating panels clamp, persist
+        // their state or trigger a second round of layout while dragging.
+        if (h!==previousHeight || (mismatch && !target.resize)) {
+          previousHeight=h;
           target.dispatchEvent(new target.Event('resize'));
-        }
+        } else if (mismatch) target.resize();
       });
     });
     observer.observe(canvasWrap); observer.observe(canvas); observers.push(observer);
   }
   return {search,closeMenus:closeExcept};
+}
+
+function installDrawingSpace(target,main,palette,panels) {
+  const desktop=target.matchMedia('(min-width:1025px) and (min-height:531px)');
+  // The two floating panels snap within 18px of the viewport's 8px inset.
+  const gap=8, edge=gap+18, minDrawingWidth=400;
+  let frame=0, lastLeft=0, lastRight=0;
+  function layout() {
+    frame=0;
+    let left=0, right=0;
+    if (desktop.matches && !target.document.body.classList.contains('ss-model-only')) {
+      // Fixed panel positions are independent of the flex row's padding.
+      // Reading the outer border box avoids feeding a narrowed canvas width
+      // into the next measurement. Keep the modeling palette usable too.
+      const area=main.getBoundingClientRect();
+      const tools=palette?.getBoundingClientRect().width || 0;
+      for (const panel of panels) {
+        if (panel.hidden || !panel.classList.contains('is-open') || panel.getAttribute('aria-hidden')==='true') continue;
+        const box=panel.getBoundingClientRect();
+        if (!box.width || !box.height || box.bottom<=area.top || box.top>=area.bottom
+          || target.getComputedStyle(panel).visibility!=='visible') continue;
+        if (Math.abs(box.left-area.left)<=edge) left=Math.max(left,Math.ceil(box.right-area.left)+gap);
+        else if (Math.abs(area.right-box.right)<=edge) right=Math.max(right,Math.ceil(area.right-box.left)+gap);
+      }
+      if (area.width-tools-left-right<minDrawingWidth) left=right=0;
+    }
+    if (left===lastLeft && right===lastRight) return;
+    lastLeft=left; lastRight=right;
+    main.style.setProperty('--ss-panel-left',left+'px');
+    main.style.setProperty('--ss-panel-right',right+'px');
+  }
+  function schedule() {
+    if (!frame) frame=target.requestAnimationFrame(layout);
+  }
+  const changes=new target.MutationObserver(schedule);
+  const sizes=new target.ResizeObserver(schedule);
+  for (const node of [...panels,palette].filter(Boolean)) {
+    changes.observe(node,{attributes:true,attributeFilter:['class','style','hidden','aria-hidden']});
+    sizes.observe(node);
+  }
+  changes.observe(target.document.body,{attributes:true,attributeFilter:['class','data-ss-active-mode']});
+  target.addEventListener('resize',schedule);
+  schedule();
 }
