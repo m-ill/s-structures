@@ -98,6 +98,25 @@ assert.equal(originalExit.completedCycles,0);
 assert.equal(originalExit.exitHex,'0xC0000005');
 assert.throws(() => checkAttempt(originalExit,undefined,comparison.activeCommit,gate,profile),/0xC0000005/);
 
+// Reject a native exit after the raw-result progress event even if prior
+// warmups succeeded. Neither a debugger session nor CPU diagnostics qualify it.
+const rawResult = read('verification/evidence/phase21/diagnostics/windows-688834f9.json');
+assert.equal(rawResult.summary.candidate,'688834f98ce0f77cc4d2aaa5802ec7907530ce63');
+assert.equal(rawResult.summary.status,'FAIL');
+assert.deepEqual(rawResult.summary.flags,profile);
+assert.equal(rawResult.summary.attempts.length,1);
+const rawFault = rawResult.summary.attempts[0];
+const rawExit = recordExit({status:rawFault.exitCode},rawResult.failedProcessLog);
+assert.equal(rawExit.logSha256,rawFault.logSha256);
+assert.equal(rawExit.completedCycles,3);
+assert.equal(rawExit.completedCancellations,0);
+const rawLast = rawResult.failedProcessLog.trimEnd().split('\n').at(-1);
+assert.ok(rawLast.startsWith(tracePrefix));
+assert.deepEqual(JSON.parse(rawLast.slice(tracePrefix.length)),rawResult.last);
+assert.deepEqual([rawResult.last.cycle,rawResult.last.caseId,rawResult.last.stage],[3,'M-DIRECT','analysis-result']);
+assert.throws(() => checkAttempt(rawExit,undefined,rawResult.summary.candidate,gate,profile),/0xC0000005/);
+assert.ok(rawResult.diagnostics.attempts.every(row => row.status === 'FAIL' && row.maxProgressGapMs > 1000));
+
 const pass = recordExit({ status: 0 }, log);
 assert.equal(pass.exitHex, '0x00000000');
 checkAttempt(pass, report, expected, gate, profile);

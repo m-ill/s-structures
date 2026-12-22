@@ -101,7 +101,7 @@ export async function stagePhase7AnalysisAttempt(target, model, analysisCase, re
   }
   const requested = { qualification: result?.qualification };
   const pending = createAnalysisRunRecordAsync(attemptInput(target, model, analysisCase, result, options), {
-    signal, onBytes: bytes => progress('analysis-integrity', bytes),
+    signal, freezeForPublication: true, onBytes: bytes => progress('analysis-integrity', bytes),
   });
   result = null; // The private record now owns the result data.
   const mutable = await pending;

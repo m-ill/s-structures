@@ -7,7 +7,7 @@ import { staticCandidates, projectElasticResult, projectElasticDocument } from '
 import { stableHash, cooperativeStableHash } from '../../core/stableHash.js';
 import { sameWorkflowInput, validIdentity } from '../../core/workflowIdentity.js';
 import { analysisRunCanTransferToDesign } from '../../core/analysisRunRecord.js';
-import { workflowResultProjection, WORKFLOW_RESULT_PROJECTION_VERSION } from '../../core/workflowResultProjection.js';
+import { workflowResultProjection, publicationProjection, WORKFLOW_RESULT_PROJECTION_VERSION } from '../../core/workflowResultProjection.js';
 import { createDesignDependencyIdentity, DESIGN_DEPENDENCY_VERSION } from '../../core/designDependencyIdentity.js';
 import { validateStoredDesignDetails } from '../../modeling/designDetailValidation.js';
 
@@ -89,7 +89,7 @@ export function createWorkflowResultStore({budget=createResourceBudget()} = {}) 
       const source = copy(identity);
       const digest = (value, stage) => cooperativeStableHash(value, {signal, onBytes: bytes => progress?.(stage, bytes)});
       const raw = await digest(record.result, 'analysis-result');
-      const canonical = await digest(workflowResultProjection(record.result), 'analysis-projection');
+      const canonical = await digest(publicationProjection(record.result), 'analysis-projection');
       return () => {
         signal?.throwIfAborted();
         commitAnalysis(record, source, model, true, raw, canonical);

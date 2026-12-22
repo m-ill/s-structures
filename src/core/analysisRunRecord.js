@@ -21,7 +21,38 @@ export async function createAnalysisRunRecordAsync(input, options) {
   const record = buildRunRecord(input);
   input = null; // The suspended verifier only needs its own snapshot.
   const integrityHash = await cooperativeStableHash(integritySubject(record), options);
+  if (options?.freezeForPublication && record.result) sealPublicationResult(record.result);
   return { ...record, integrityHash };
+}
+
+// Only the private clone above can be registered. Object.freeze on a
+// caller's top-level result alone says nothing about its nested data.
+const sealedResults = new WeakSet();
+const nonstandardArrays = new WeakSet();
+function sealPublicationResult(result) {
+  function seal(value) {
+    if (!value || typeof value !== 'object' || Object.isFrozen(value)) return;
+    Object.freeze(value);
+    let count = 0;
+    for (const key in value) {
+      if (!Object.hasOwn(value, key)) continue;
+      count++;
+      seal(value[key]);
+    }
+    // Some solver arrays carry an extra "issues" field. Project these
+    // arrays normally without copying the entire surrounding result.
+    if (Array.isArray(value) && count !== value.length) nonstandardArrays.add(value);
+  }
+  seal(result);
+  if (typeof result === 'object') sealedResults.add(result);
+}
+
+export function isSealedPublicationResult(result) {
+  return sealedResults.has(result);
+}
+
+export function hasNonstandardPublicationKeys(array) {
+  return nonstandardArrays.has(array);
 }
 
 function buildRunRecord({

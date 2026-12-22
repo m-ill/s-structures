@@ -1,0 +1,195 @@
+{
+  "purpose": "Original Windows rejection. First process stopped after three warmups. The last logged event is not proof of a cause. None of these results are qualification passes.",
+  "summary": {
+    "schema": "p21-windows-series-v1",
+    "candidate": "688834f98ce0f77cc4d2aaa5802ec7907530ce63",
+    "startedAt": "2026-12-22T17:03:41.942Z",
+    "node": "v24.16.0",
+    "v8": "13.6.233.17-node.49",
+    "flags": [
+      "--no-maglev"
+    ],
+    "runtimeSha256": "b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3",
+    "controllerSha256": "716e0938171c07c76b6271487bca25071850bd825a9134a123edcc50959e54df",
+    "toolSha256": "cb00bc6a110125c130b5d52737e9206151420fed084ccb35fd67afe206eebcc1",
+    "attempts": [
+      {
+        "index": 1,
+        "startedAt": "2026-12-22T17:03:42.000Z",
+        "status": "FAIL",
+        "exitCode": 3221225477,
+        "exitHex": "0xC0000005",
+        "errorCode": null,
+        "signal": null,
+        "lastCompletedCycle": 2,
+        "completedCycles": 3,
+        "completedCancellations": 0,
+        "logSha256": "bd2759ad1675323e8f9603e483b7c771878af7b25a1a6f1a7554d72cb3cd1f6e",
+        "finishedAt": "2026-12-22T17:04:14.853Z"
+      }
+    ],
+    "status": "FAIL",
+    "failure": "M process failed: 0xC0000005\n\n3221225477 !== 0\n",
+    "finishedAt": "2026-12-22T17:04:14.853Z"
+  },
+  "last": {
+    "cycle": 3,
+    "warmup": false,
+    "traceMs": 5591.3,
+    "event": "progress",
+    "caseId": "M-DIRECT",
+    "stage": "analysis-result"
+  },
+  "failedProcessLog": "[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":0,\"event\":\"open\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":15.9,\"event\":\"planned\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":44.3,\"event\":\"started\",\"caseId\":\"M-FIRST\",\"stage\":\"solve\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":101.2,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-plan-dispatched\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":101.5,\"event\":\"worker-open\",\"threadId\":1}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":125,\"event\":\"worker-ACCEPTED\",\"caseId\":\"M-FIRST\",\"threadId\":1}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":125.2,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-input-received\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":354.5,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"contract-ready\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":471,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-domain-prepared\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":599.3,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"combination-complete\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":599.4,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"recovery-envelope-design-audit\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":683.9,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-audit-complete\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":767.2,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-result-hash\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":894.1,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"complete\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":956.5,\"event\":\"worker-RESULT\",\"caseId\":\"M-FIRST\",\"threadId\":1}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1043.9,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-integrity\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1205.2,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-result\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1356.8,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-projection\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1541.5,\"event\":\"completed\",\"caseId\":\"M-FIRST\",\"stage\":\"results\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1554.8,\"event\":\"started\",\"caseId\":\"M-DIRECT\",\"stage\":\"solve\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1590.3,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-plan-dispatched\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1591.2,\"event\":\"worker-ACCEPTED\",\"caseId\":\"M-DIRECT\",\"threadId\":1}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1591.3,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-input-received\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1624.4,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"contract-ready\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1714.9,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-domain-prepared\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1796.8,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"combination-complete\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1796.9,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"recovery-envelope-design-audit\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":1896.9,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-domain\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":2062.2,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-seed\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":2196.9,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-stability\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":3691.7,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-iteration\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":4733.8,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-recovered\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":4798.6,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-audit-complete\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":4903.5,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-result-hash\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":5187.3,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"complete\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":5309.7,\"event\":\"worker-RESULT\",\"caseId\":\"M-DIRECT\",\"threadId\":1}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":5500.2,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"analysis-integrity\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":5828.4,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"analysis-result\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":6162.6,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"analysis-projection\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":6551.5,\"event\":\"completed\",\"caseId\":\"M-DIRECT\",\"stage\":\"results\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":6554.7,\"event\":\"workflow-returned\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":6554.9,\"event\":\"dispose-start\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":6555.6,\"event\":\"worker-DISPOSED\",\"threadId\":1}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":6561.2,\"event\":\"worker-EXIT\",\"threadId\":1,\"code\":0}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":6561.8,\"event\":\"dispose-done\",\"maxRSSBytes\":994156544,\"disposeUsedBytes\":0}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":6561.9,\"event\":\"inspect-start\",\"caseId\":\"M-FIRST\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":6807,\"event\":\"inspect-start\",\"caseId\":\"M-DIRECT\"}\n[P21-M-TRACE] {\"cycle\":0,\"warmup\":true,\"traceMs\":7362.6,\"event\":\"inspect-done\",\"maxRSSBytes\":1073864704}\nM cycle 0 elapsed ms 6550.019800000001 largest gap ms 312.85019999999895\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":0,\"event\":\"open\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":5,\"event\":\"planned\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":16.4,\"event\":\"started\",\"caseId\":\"M-FIRST\",\"stage\":\"solve\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":51.8,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-plan-dispatched\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":52,\"event\":\"worker-open\",\"threadId\":2}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":63.9,\"event\":\"worker-ACCEPTED\",\"caseId\":\"M-FIRST\",\"threadId\":2}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":64,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-input-received\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":289,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"contract-ready\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":401.5,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-domain-prepared\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":519.1,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"combination-complete\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":519.2,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"recovery-envelope-design-audit\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":597.3,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-audit-complete\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":673.7,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-result-hash\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":802.8,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"complete\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":862.7,\"event\":\"worker-RESULT\",\"caseId\":\"M-FIRST\",\"threadId\":2}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":939.7,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-integrity\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1084.3,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-result\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1231.6,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-projection\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1399.3,\"event\":\"completed\",\"caseId\":\"M-FIRST\",\"stage\":\"results\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1410.8,\"event\":\"started\",\"caseId\":\"M-DIRECT\",\"stage\":\"solve\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1442.4,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-plan-dispatched\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1443.3,\"event\":\"worker-ACCEPTED\",\"caseId\":\"M-DIRECT\",\"threadId\":2}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1443.5,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-input-received\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1477.6,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"contract-ready\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1571.1,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-domain-prepared\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1657.2,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"combination-complete\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1657.4,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"recovery-envelope-design-audit\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1751.1,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-domain\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":1897.4,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-seed\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":2028.7,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-stability\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":3445.6,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-iteration\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":4468.8,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-recovered\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":4530,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-audit-complete\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":4645.9,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-result-hash\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":4930,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"complete\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":5067.9,\"event\":\"worker-RESULT\",\"caseId\":\"M-DIRECT\",\"threadId\":2}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":5266,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"analysis-integrity\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":5600.5,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"analysis-result\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":5930.1,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"analysis-projection\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":6291.3,\"event\":\"completed\",\"caseId\":\"M-DIRECT\",\"stage\":\"results\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":6294.6,\"event\":\"workflow-returned\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":6294.7,\"event\":\"dispose-start\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":6295.1,\"event\":\"worker-DISPOSED\",\"threadId\":2}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":6300.8,\"event\":\"worker-EXIT\",\"threadId\":2,\"code\":0}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":6301.1,\"event\":\"dispose-done\",\"maxRSSBytes\":1349849088,\"disposeUsedBytes\":0}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":6301.2,\"event\":\"inspect-start\",\"caseId\":\"M-FIRST\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":6544.8,\"event\":\"inspect-start\",\"caseId\":\"M-DIRECT\"}\n[P21-M-TRACE] {\"cycle\":1,\"warmup\":true,\"traceMs\":7106.9,\"event\":\"inspect-done\",\"maxRSSBytes\":1349849088}\nM cycle 1 elapsed ms 6292.511200000001 largest gap ms 335.97229999999763\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":0,\"event\":\"open\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":5,\"event\":\"planned\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":16.3,\"event\":\"started\",\"caseId\":\"M-FIRST\",\"stage\":\"solve\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":51.8,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-plan-dispatched\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":51.9,\"event\":\"worker-open\",\"threadId\":3}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":63.5,\"event\":\"worker-ACCEPTED\",\"caseId\":\"M-FIRST\",\"threadId\":3}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":63.7,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-input-received\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":298.5,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"contract-ready\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":410.8,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-domain-prepared\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":530.3,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"combination-complete\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":530.4,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"recovery-envelope-design-audit\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":611.1,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-audit-complete\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":686.2,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-result-hash\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":815,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"complete\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":873.3,\"event\":\"worker-RESULT\",\"caseId\":\"M-FIRST\",\"threadId\":3}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":946.9,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-integrity\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1095.8,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-result\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1246.2,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-projection\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1424.5,\"event\":\"completed\",\"caseId\":\"M-FIRST\",\"stage\":\"results\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1435.6,\"event\":\"started\",\"caseId\":\"M-DIRECT\",\"stage\":\"solve\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1469.1,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-plan-dispatched\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1469.8,\"event\":\"worker-ACCEPTED\",\"caseId\":\"M-DIRECT\",\"threadId\":3}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1470,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-input-received\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1506.3,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"contract-ready\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1600.1,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-domain-prepared\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1687.2,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"combination-complete\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1687.3,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"recovery-envelope-design-audit\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1781.3,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-domain\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":1927.4,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-seed\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":2057.7,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-stability\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":3507.3,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-iteration\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":4556.5,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-recovered\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":4624.7,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-audit-complete\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":4741.7,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-result-hash\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":5023,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"complete\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":5158.1,\"event\":\"worker-RESULT\",\"caseId\":\"M-DIRECT\",\"threadId\":3}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":5336.9,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"analysis-integrity\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":5667.4,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"analysis-result\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":5986.4,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"analysis-projection\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":6345.7,\"event\":\"completed\",\"caseId\":\"M-DIRECT\",\"stage\":\"results\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":6348.7,\"event\":\"workflow-returned\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":6348.8,\"event\":\"dispose-start\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":6349.2,\"event\":\"worker-DISPOSED\",\"threadId\":3}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":6354.6,\"event\":\"worker-EXIT\",\"threadId\":3,\"code\":0}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":6354.9,\"event\":\"dispose-done\",\"maxRSSBytes\":1351163904,\"disposeUsedBytes\":0}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":6354.9,\"event\":\"inspect-start\",\"caseId\":\"M-FIRST\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":6596.3,\"event\":\"inspect-start\",\"caseId\":\"M-DIRECT\"}\n[P21-M-TRACE] {\"cycle\":2,\"warmup\":true,\"traceMs\":7137.4,\"event\":\"inspect-done\",\"maxRSSBytes\":1351163904}\nM cycle 2 elapsed ms 6346.694800000001 largest gap ms 313.82310000000143\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":0,\"event\":\"open\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":5.4,\"event\":\"planned\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":16.9,\"event\":\"started\",\"caseId\":\"M-FIRST\",\"stage\":\"solve\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":50.7,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-plan-dispatched\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":50.8,\"event\":\"worker-open\",\"threadId\":4}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":62.1,\"event\":\"worker-ACCEPTED\",\"caseId\":\"M-FIRST\",\"threadId\":4}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":64.3,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-input-received\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":296.6,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"contract-ready\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":407.6,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-domain-prepared\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":536.7,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"combination-complete\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":536.8,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"recovery-envelope-design-audit\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":613.6,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-audit-complete\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":690,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"elastic-result-hash\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":831.9,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"complete\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":899,\"event\":\"worker-RESULT\",\"caseId\":\"M-FIRST\",\"threadId\":4}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":978.5,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-integrity\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1131.3,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-result\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1279.3,\"event\":\"progress\",\"caseId\":\"M-FIRST\",\"stage\":\"analysis-projection\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1470,\"event\":\"completed\",\"caseId\":\"M-FIRST\",\"stage\":\"results\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1482,\"event\":\"started\",\"caseId\":\"M-DIRECT\",\"stage\":\"solve\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1515,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-plan-dispatched\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1515.7,\"event\":\"worker-ACCEPTED\",\"caseId\":\"M-DIRECT\",\"threadId\":4}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1515.8,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-input-received\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1550.9,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"contract-ready\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1643,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-domain-prepared\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1727.8,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"combination-complete\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1727.9,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"recovery-envelope-design-audit\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1820.9,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-domain\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":1970.2,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-seed\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":2096.4,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-stability\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":3498.3,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-iteration\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":4525.7,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"direct-pdelta-recovered\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":4583.5,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-audit-complete\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":4689.5,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"elastic-result-hash\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":4977.5,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"complete\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":5112.6,\"event\":\"worker-RESULT\",\"caseId\":\"M-DIRECT\",\"threadId\":4}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":5295.7,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"analysis-integrity\"}\n[P21-M-TRACE] {\"cycle\":3,\"warmup\":false,\"traceMs\":5591.3,\"event\":\"progress\",\"caseId\":\"M-DIRECT\",\"stage\":\"analysis-result\"}\n",
+  "diagnostics": {
+    "purpose": "Separate supervised debugger observations of the synthetic workload. Each process exceeded the 1 s limit. No native fault observed in these three runs.",
+    "attempts": [
+      {
+        "run": 1,
+        "reportSha256": "6a3d671f9d16ad3c461bc8ef1feb815ada1d65efd4e7dbce69a290a02d2aed0a",
+        "measuredPairs": 8,
+        "cancellations": 3,
+        "maxProgressGapMs": 1327.6244000000006,
+        "status": "FAIL",
+        "reason": "progressGap"
+      },
+      {
+        "run": 2,
+        "reportSha256": "9f1590d7ae172fbb74c4d97dcfc0954c6c5f8a790df969c86f1097f9d2fa2bda",
+        "measuredPairs": 8,
+        "cancellations": 3,
+        "maxProgressGapMs": 1320.320600000001,
+        "status": "FAIL",
+        "reason": "progressGap"
+      },
+      {
+        "run": 3,
+        "reportSha256": "7dfbb537fc29305cb4a10a5b8d212776cc42acb73b543afbdc531e9f35046ae6",
+        "measuredPairs": 8,
+        "cancellations": 3,
+        "maxProgressGapMs": 1726.2892999999985,
+        "status": "FAIL",
+        "reason": "progressGap"
+      }
+    ]
+  },
+  "affinityDiagnostics": {
+    "purpose": "Independent local diagnostics only. The compared pair is a pair of logical processors. A group is marked if at least one of the two was included. The groups differ in other ways. No claim of a hardware or software cause. No timing or exit from these runs counts toward release.",
+    "controlled": [
+      {
+        "logicalProcessors": 8,
+        "includesComparedPair": false,
+        "status": "PASS",
+        "attempts": [
+          {
+            "code": "0x00000000",
+            "cycles": 8,
+            "cancellations": 3,
+            "ms": 11084.141600000003,
+            "gap": 581.1830000000045,
+            "logSha256": "370dafac90959998e8e7701524920d86f17a0be36fa2d10afb6b15cb23b60b0d"
+          },
+          {
+            "code": "0x00000000",
+            "cycles": 8,
+            "cancellations": 3,
+            "ms": 10924.7794,
+            "gap": 570.0313000000024,
+            "logSha256": "0264539b8f906bd500c43f2dd7e191b87930ab50f5aa4ea40e23decf121f5284"
+          },
+          {
+            "code": "0x00000000",
+            "cycles": 8,
+            "cancellations": 3,
+            "ms": 10845.510900000008,
+            "gap": 574.9714000000022,
+            "logSha256": "929e45f1c34237f228a948f43cd3a2d6b41329ce4ba96b46c8a93992b5a2590b"
+          }
+        ]
+      },
+      {
+        "logicalProcessors": 8,
+        "includesComparedPair": true,
+        "status": "FAIL",
+        "attempts": [
+          {
+            "code": "0xC0000005",
+            "cycles": 4,
+            "cancellations": 0,
+            "ms": null,
+            "gap": null,
+            "logSha256": "15889ef4f993671c44e5b1a679edceef3313569ac1f46853e5ff802cf374522a"
+          }
+        ]
+      }
+    ],
+    "stageMarkers": {
+      "purpose": "Separate default runs with synchronous diagnostic output before and after projection. Each row is one process. The final marker cannot identify the instruction or thread at fault.",
+      "runs": [
+        {
+          "logicalProcessors": 8,
+          "includesComparedPair": true,
+          "exitHex": "0xC0000005",
+          "cycles": 2,
+          "cancellations": 0,
+          "lastStage": "analysis-integrity",
+          "logSha256": "cd6e60a2a6af8ff5780131c4ff8b196053653469f6e000163b5fe0206c92205e"
+        },
+        {
+          "logicalProcessors": 4,
+          "includesComparedPair": false,
+          "exitHex": "0x00000000",
+          "cycles": 8,
+          "cancellations": 3,
+          "lastStage": "finished",
+          "logSha256": "56e2cf17b4b19a996476dee30eb09dd29e72cc4643091fcbe900d1dd3b9c0f2d"
+        },
+        {
+          "logicalProcessors": 4,
+          "includesComparedPair": true,
+          "exitHex": "0xC0000005",
+          "cycles": 0,
+          "cancellations": 0,
+          "lastStage": "raw-done",
+          "logSha256": "2ae745b4ca4e87119726348c442eb9bb33f0cfb0bc9a3f32083a79a4013d9a61"
+        },
+        {
+          "logicalProcessors": 2,
+          "includesComparedPair": true,
+          "exitHex": "0xC0000005",
+          "cycles": 8,
+          "cancellations": 0,
+          "lastStage": "raw-done",
+          "logSha256": "73ea2bcf883a80bafceb6e11a8887dd74423c374b6a63c5b21749925f04cbb05"
+        },
+        {
+          "logicalProcessors": 2,
+          "includesComparedPair": false,
+          "exitHex": "0x00000000",
+          "cycles": 8,
+          "cancellations": 3,
+          "lastStage": "finished",
+          "logSha256": "f19aa2ea1b1a6c4cfd6e1668493949442492b52d8c09d9e990eb61bde860c311"
+        },
+        {
+          "logicalProcessors": 2,
+          "includesComparedPair": true,
+          "exitHex": "0xC0000005",
+          "cycles": 0,
+          "cancellations": 0,
+          "lastStage": "raw-done",
+          "logSha256": "4bd15871c79d094f36a92f56884396cb4de27a8e51a4eb2c7aa28b50ae7c11bf"
+        },
+        {
+          "logicalProcessors": 2,
+          "includesComparedPair": false,
+          "exitHex": "0x00000000",
+          "cycles": 8,
+          "cancellations": 3,
+          "lastStage": "finished",
+          "logSha256": "f2432727e29f1f7bed0e88e9c845a096d381f7c0ba9a476fefe6bedaf3276fc9"
+        }
+      ]
+    }
+  }
+}

@@ -3,6 +3,8 @@ import {createAnalysisProductService} from '../src/compute/product/analysisProdu
 import {createHash} from 'node:crypto';
 import {cooperativeStableHash, stableHash, stableStringify} from '../src/core/stableHash.js';
 import {createAnalysisRunRecord, createAnalysisRunRecordAsync} from '../src/core/analysisRunRecord.js';
+import {createWorkflowInputIdentity} from '../src/core/workflowIdentity.js';
+import {publicationProjection,workflowResultProjection} from '../src/core/workflowResultProjection.js';
 import {createWorkflowResultStore} from '../src/compute/product/workflowResults.js';
 import {PRACTICAL_DESIGN_LIMITS, reviewFitsBudget} from '../src/metadata/practicalDesignLimits.js';
 import {createResourceBudget} from '../src/core/resourceBudget.js';
@@ -60,6 +62,64 @@ assert.equal(record.result.payload.nested[0][0].n, 1.25);
 const store = createWorkflowResultStore();
 await assert.rejects(store.prepareAnalysis(record, {}, {}), /INPUT_IDENTITY_INVALID/);
 store.dispose();
+
+// The internal comparison can share unchanged frozen branches, while public
+// projections and caller-supplied results must stay fully independent.
+{
+  const unchanged = {forces:[[1,2,3],{moment:-2}],name:'부재'};
+  const timed = {elapsedMs:4,stage:{completedAt:'end',durationMs:52,force:1}};
+  const protectedInput = {timed,alias:timed,flags:new Set(['authored'])};
+  const diagnostics = Object.assign([],{issues:[{code:'test'}]});
+  const ordinary = {unchanged,timed,diagnostics,path:[unchanged,timed],date:new Date(123),flags:new Set(['x'])};
+  const candidate = {...input,result:{ok:true,completedAt:'done',payload:{
+    ...ordinary, model:protectedInput, input:protectedInput, settings:protectedInput,
+    analysisCase:protectedInput, ['__proto__']:timed,
+  }}};
+  const captured = await createAnalysisRunRecordAsync(candidate,{freezeForPublication:true});
+  const source = captured.result;
+  const view = publicationProjection(source);
+  assert.deepEqual(view,workflowResultProjection(source));
+  assert.equal(view.payload.unchanged,source.payload.unchanged);
+  assert.deepEqual(view.payload.diagnostics,[]);
+  assert.equal(source.payload.diagnostics.issues[0].code,'test');
+  assert.ok(Object.isFrozen(source.payload.diagnostics.issues[0]));
+  assert.equal(view.payload.path[0],source.payload.unchanged);
+  assert.notEqual(view.payload.path,source.payload.path);
+  assert.ok(Object.isFrozen(view.payload.path[0].forces[1]));
+  assert.equal(view.payload.timed.elapsedMs,undefined);
+  assert.equal(view.payload.timed.stage.durationMs,undefined);
+  assert.equal(view.payload.model.timed.elapsedMs,4);
+  assert.equal(view.payload.model.timed,view.payload.model.alias);
+  assert.notEqual(view.payload.input,source.payload.input);
+  assert.notEqual(view.payload.input,view.payload.model);
+  assert.equal(view.payload['__proto__'].elapsedMs,undefined);
+  assert.equal(Object.getPrototypeOf(view.payload),Object.prototype);
+  assert.equal(source.completedAt,'done');
+  assert.equal(source.payload.timed.stage.durationMs,52);
+  assert.notEqual(workflowResultProjection(source).payload.unchanged,source.payload.unchanged);
+  assert.notEqual(publicationProjection(Object.freeze({...source})).payload.unchanged,source.payload.unchanged);
+  const shallow = Object.freeze({row:{x:1}});
+  const external = publicationProjection(shallow);
+  shallow.row.x = 9;
+  assert.equal(external.row.x,1);
+  unchanged.forces[1].moment=0;
+  assert.equal(view.payload.unchanged.forces[1].moment,-2);
+  for (const array of [Object.assign([,timed],{extra:1}),[1,,2],Object.assign([3],{tag:'extra'})]) {
+    const edge = await createAnalysisRunRecordAsync({...input,result:{ok:true,payload:array}},
+      {freezeForPublication:true});
+    assert.deepEqual(publicationProjection(edge.result),workflowResultProjection(edge.result));
+  }
+  const identity = createWorkflowInputIdentity(input);
+  const staged = createWorkflowResultStore();
+  const persist = await staged.prepareAnalysis(Object.freeze(captured),identity);
+  assert.equal(staged.getResourceState().analyses,0);
+  persist();
+  const [entry]=staged.exportState().analyses;
+  assert.equal(entry.resultHash,stableHash(source));
+  assert.equal(entry.canonicalResultHash,stableHash(workflowResultProjection(source)));
+  assert.deepEqual(entry.result,source);
+  staged.dispose();
+}
 
 // A runner may retain or mutate the object it handed to the service. All
 // post-await decisions must be made from the same isolated snapshot.
