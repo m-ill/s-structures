@@ -1,7 +1,7 @@
 import {resolveSectionRecord,resolveMaterialRecord} from '../../materials/registry.js';
 import {getKcscRuleSources} from '../../metadata/kcscRuleSources.js';
 import {jointCrossTieTopology} from '../connection/jointCrossTieTopology.js';
-import {kdsJointHoopQuantity} from '../connection/kdsJointHoops.js';
+import {kdsJointHoopQuantity} from '../connection/kdsJointHoopQuantity.js';
 import {evaluateKdsSection} from './kdsStrength.js';
 
 // Additional dimensional screens for continuous rectangular cages. Ordinary

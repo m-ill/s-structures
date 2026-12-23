@@ -6,16 +6,16 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 952,
+  "plannedCount": 958,
   "categoryCounts": {
     "e2e": 17,
-    "integration": 54,
+    "integration": 55,
     "qualification": 228,
-    "unit": 653
+    "unit": 658
   },
   "executionCounts": {
-    "default": 371,
-    "release-long": 581
+    "default": 372,
+    "release-long": 586
   },
   "records": [
     {
@@ -206,6 +206,12 @@
     },
     {
       "file": "tests/elastic-project-restore.mjs",
+      "taxonomy": "unit",
+      "execution": "default",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/elastic-rc31.mjs",
       "taxonomy": "unit",
       "execution": "default",
       "owner": "release-verification"
@@ -5675,6 +5681,36 @@
       "taxonomy": "qualification",
       "execution": "default",
       "owner": "phase9"
+    },
+    {
+      "file": "tests/rc31-direct.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/rc31-footing-equilibrium.mjs",
+      "taxonomy": "integration",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/rc31-footing-model.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/rc31-joints.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/rc31-members.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
     },
     {
       "file": "tests/report-agent-portability.mjs",
