@@ -48,3 +48,7 @@ reports/opensees/report.aux
 reports/opensees/report.log
 reports/opensees/report.out
 verification/opensees/__pycache__/
+
+# Private reference collection and unfinished browser transfers stay local.
+/실제설계자료/
+*.crdownload

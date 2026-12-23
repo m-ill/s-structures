@@ -1,4 +1,5 @@
 import {solveCrackedElasticSection} from './crackedElasticSection.js';
+import {columnCrackEnvelope} from './columnCrackEnvelope.js';
 import {crackWidthBasis,kdsCrackWidth} from './kdsCrackWidth.js';
 import {toRcSectionDemand,RC_FRAME_CONVENTION_VERSION} from '../../core/rcFrameConvention.js';
 import {resolveMaterialRecord} from '../../materials/registry.js';
@@ -28,6 +29,8 @@ export function evaluateCrackWidthStation(model,member,detail,tuple,{B,H},source
  let demand;try{demand=toRcSectionDemand(tuple);}catch(error){return nc(error.code);}
  const concrete=resolveMaterialRecord(model,member.matId),steel=resolveMaterialRecord(model,detail.barMaterialId),Ec=concrete?.elastic?.E,Es=steel?.elastic?.E,fy=steel?.strength?.steel?.Fy;
  if(!Number.isFinite(fy)||fy<=0)return nc('CRACK_WIDTH_STEEL_STRENGTH_REQUIRED');
+ if(detail.serviceabilityMode==='instant-live-frame-envelope'&&detail.memberRole==='compression-member'&&!sustainedStress)
+  return columnCrackEnvelope({base,detail,demand,B,H,Ec,Es,fy,fc:concrete?.strength?.concrete?.fck});
  // The appendix effective tension area here has a neutral axis parallel to a face.
  // Biaxial demand must use a separate verified effective-area construction.
  if(Math.abs(demand.My)>1e-8&&Math.abs(demand.Mz)>1e-8)return nc('CRACK_WIDTH_BIAXIAL_EFFECTIVE_AREA_REQUIRED');

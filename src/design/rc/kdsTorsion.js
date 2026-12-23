@@ -25,7 +25,7 @@ export function evaluateProvidedTorsion(model,member,details,tuples,{preparedDet
   let r=found.length===1&&d.torsionStandard==='KDS-142022-2022'?{...kdsTorsionThreshold({B:section.params.B/1000,H:(section.params.H||section.params.B)/1000,fck:mat?.strength?.concrete?.fck,lambda:d.concreteWeight==='normal'?1:d.concreteWeight==='lightweight'?d.lightweightFactor:null,N:t.N,T:t.T}),detailId:d.id,detailVersion:d.version,concurrentDemand:t}:{status:'NOT_CHECKED',ratio:null,reason:'TORSION_REGION_REQUIRED'};
   if(r.reason==='TORSION_REINFORCEMENT_DESIGN_REQUIRED'&&d.torsionDesignMode==='solid-rectangular-45deg')r={...evaluateReinforcedTorsionAt(model,member,section,d,t,{preparedDetails}),neglectThreshold:r.threshold};
   if(r.neglectThreshold!==undefined){
-   const key=`${d.id}@${d.version}`;if(!anchorage.has(key))anchorage.set(key,torsionEndAnchorage(model,member,d));
+   const key=`${d.id}@${d.version}`;if(!anchorage.has(key))anchorage.set(key,torsionEndAnchorage(model,member,d,preparedDetails));
    const endAnchorage=anchorage.get(key);r={...r,endAnchorage,codeReferences:[...(r.codeReferences||[]),...(endAnchorage.codeReferences||[])]};
    if(!hooks.has(key))hooks.set(key,torsionTransverseHook({B:section.params.B/1000,H:(section.params.H||section.params.B)/1000,cover:d.cover,tieDiameter:d.stirrups?.diameter,insideRadius:d.tieBendInsideRadius,tail:d.tieHookTail,closure:d.tieClosure,corner:d.torsionHookCorner,bars:d.bars}));
    const transverseHook=hooks.get(key);r={...r,transverseHook,codeReferences:[...r.codeReferences,...transverseHook.codeReferences]};

@@ -6,7 +6,9 @@ try {
  const data=await ctx.call('get_design_rule_catalog');
  assert.equal(data.version,'p25-rule-catalog-v5-service-methods');
  assert.equal(data.profiles.length,3);
- assert.deepEqual(data.serviceabilityMethods.map(m=>m.id),['instant-live-curvature','long-term-curvature','instant-live-frame']);
+ assert.deepEqual(data.serviceabilityMethods.map(m=>m.id),['instant-live-curvature','long-term-curvature','instant-live-frame','instant-live-frame-envelope']);
+ assert.equal(data.serviceabilityMethods.at(-1).methodReviewRequired,true);
+ assert.equal(data.serviceabilityMethods.at(-1).designTransferAllowed,false);
  const long=data.serviceabilityMethods.find(m=>m.id==='long-term-curvature');
  assert.equal(long.axialForceSupported,false);assert.equal(long.postAttachmentDeflection,true);
  assert.ok(long.conditionalFields.some(f=>f.field==='servicePreAttachmentReference'));

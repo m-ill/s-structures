@@ -1,4 +1,5 @@
 import {finalizeMemberHoopDetail} from './finalizeMemberHoopDetail.js';
+import {withSpecialFrameConfinement} from './specialFrameConfinement.js';
 import {rectangularTieRequirements} from './rectangularTieRequirements.js';
 import {anchorBoltTies} from './anchorBoltTies.js';
 import {stirrupDistribution} from './stirrupDistribution.js';
@@ -77,7 +78,7 @@ export function evaluateProvidedKdsConfinement(model,member,details,tuples,{prep
   }
   worst=mergeLocatedCheck(worst,{...r,...(outerHoop?{outerHoop}:{}),...(collision?{status:'NG',ratio:null,reason:outerHoop.actualPathAssembly.reason||'OUTER_HOOP_LONGITUDINAL_COLLISION'}:{}),...(t.geometryOnly?{x:t.x,geometryStation:{x:t.x,side:t.side,basis:'region-partition-midpoint; no interpolated force'}}:{concurrentDemand:t})});
  }
- return worst?{'rc-confinement':{...worst,tieSpacingRequirements:[...spacingRequirements.values()],tieSpacingRequirementsTruncated:spacingRequirementsTruncated}}:{};
+ return worst?{'rc-confinement':{...withSpecialFrameConfinement(model,member,details,section,L,tuples,preparedDetails,worst),tieSpacingRequirements:[...spacingRequirements.values()],tieSpacingRequirementsTruncated:spacingRequirementsTruncated}}:{};
 }
 
 function crossTiedColumn(x){

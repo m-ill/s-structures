@@ -89,11 +89,17 @@ export function continuousMomentComparisonPoints(first,second,limit,relativeTole
    // On each fixed-sign interval |M2|-limit*|M1| is one of four polynomials (degree at most five).
    // Its maximum lies at an endpoint, a moment zero, or a derivative root.
    for(const k of ['My','Mz']){
-    const roots=[...zeroes(polys[0][k]),...zeroes(polys[1][k])];
+    const roots=[...zeroes(polys[0][k]),...zeroes(polys[1][k]),
+     ...derivativeRoots(polys[0][k]),...derivativeRoots(polys[1][k])];
     // Positive excess implies |M2|>|M1|, so the relative tolerance uses |M2|.
     // Include critical points for both the raw excess and the tolerance-adjusted excess.
     for(const scale of [1,1-relativeTolerance])for(const a of [-1,1])for(const b of [-1,1])roots.push(...derivativeRoots(polys[1][k].map((v,j)=>scale*a*v-b*limit*polys[0][k][j])));
-    for(const s of new Set(roots.filter(s=>Number.isFinite(s)&&s>0&&s<1)))add(from+h*s,'point');
+    for(const s of new Set(roots.filter(s=>Number.isFinite(s)&&s>0&&s<1))){
+     // A root strictly inside the normalized interval can round to a
+     // physical endpoint. Both one-sided endpoint values are already present.
+     const x=from+h*s;
+     if(x>from&&x<to)add(x,'point');
+    }
    }
   }
   points.sort((a,b)=>a.x-b.x||({left:0,point:1,right:2}[a.side]-{left:0,point:1,right:2}[b.side]));

@@ -20,9 +20,9 @@ import {memberAxes} from '../../core/memberAxes.js';
 import {memberReleaseState} from '../../core/memberReleaseContract.js';
 import {evaluateProvidedJointShear} from './kdsJointShear.js';
 const missing=reason=>({status:'NOT_CHECKED',ratio:null,reason});
-function evaluateRcJointChecks(model,joint,set,{preparedJoint}={}) {
- const result={'joint-equilibrium':missing('JOINT_ACTIONS_REQUIRED'),'joint-shear':missing('JOINT_PANEL_SHEAR_RULE_REQUIRED'),'joint-confinement':missing('JOINT_CONFINEMENT_RULE_REQUIRED'),'joint-anchorage':missing('ANCHORAGE_RULE_REQUIRED'),'joint-stiffness':missing('STIFFNESS_MAPPING_REQUIRED')};
- if(joint.connectionType!=='rc-joint')return result;
+const staticIds=new Set(['joint-probable-forces','joint-confinement','joint-hoop-detail','joint-anchorage','joint-bar-congestion']);
+function staticChecks(model,joint,preparedJoint){
+ const result={};
  const probable=deriveJointProbableForces(model,joint);result['joint-probable-forces']=probable;
  result['joint-confinement']=evaluateProvidedJointHoops(model,joint);
  result['joint-hoop-detail']=evaluateProvidedJointHoopDetail(model,joint,{preparedJoint});
@@ -49,6 +49,17 @@ function evaluateRcJointChecks(model,joint,set,{preparedJoint}={}) {
 
  const spliceProof=jointSpliceLayoutProof(model,joint);
  if(spliceProof.status!=='N_A')for(const key of ['joint-confinement','joint-hoop-detail'])result[key]={...result[key],spliceLayoutProof:spliceProof,spliceLayoutEvaluated:spliceProof.status==='OK'};
+ return result;
+}
+function evaluateRcJointChecks(model,joint,set,{preparedJoint}={},staticCache) {
+ const result={'joint-equilibrium':missing('JOINT_ACTIONS_REQUIRED'),'joint-shear':missing('JOINT_PANEL_SHEAR_RULE_REQUIRED'),'joint-confinement':missing('JOINT_CONFINEMENT_RULE_REQUIRED'),'joint-anchorage':missing('ANCHORAGE_RULE_REQUIRED'),'joint-stiffness':missing('STIFFNESS_MAPPING_REQUIRED')};
+ if(joint.connectionType!=='rc-joint')return result;
+ const cached=staticCache?.get(joint);
+ if(!cached){
+  Object.assign(result,staticChecks(model,joint,preparedJoint));
+  if(staticCache)staticCache.set(joint,structuredClone(Object.fromEntries(Object.entries(result).filter(([key])=>staticIds.has(key)))));
+ }else Object.assign(result,structuredClone(cached));
+ const probable=result['joint-probable-forces'];
  result['joint-member-strength-ratio']=evaluateJointStrengthRelation(model,joint,set);
  const incident=(model.members||[]).filter(m=>m.n1===joint.nodeId||m.n2===joint.nodeId);
  if(incident.length!==joint.memberIds.length||incident.some(m=>!joint.memberIds.includes(m.id))){result['joint-equilibrium']=missing('INCOMPLETE_JOINT_MEMBERS');return result;}
@@ -98,7 +109,16 @@ import {resolveMomentDirection} from '../../loads/momentDirection.js';
 
 // Explain an unmet calculation dependency without treating it as an absent KDS rule.
 export function evaluateRcJoint(model,joint,set,options={}) {
- const result=evaluateRcJointChecks(model,joint,set,options);
+ return evaluateWithDetails(model,joint,set,options);
+}
+// Private cache scoped to one immutable model evaluation. Never reuse action,
+// equilibrium, stiffness, shear or member strength results across combinations.
+export function createJointEvaluator(model){
+ const cache=new WeakMap();
+ return (joint,set,options)=>evaluateWithDetails(model,joint,set,options,cache);
+}
+function evaluateWithDetails(model,joint,set,options,cache){
+ const result=evaluateRcJointChecks(model,joint,set,options,cache);
  const topology=jointTopology(model,joint);
  for(const row of Object.values(result))row.jointTopology=topology;
  if(joint.connectionType!=='rc-joint'||result['joint-shear']?.reason!=='JOINT_PANEL_SHEAR_RULE_REQUIRED')return result;

@@ -1,6 +1,6 @@
 import {toRcSectionDemand,RC_FRAME_CONVENTION_VERSION} from '../../core/rcFrameConvention.js';
 import {getKcscRuleSources} from '../../metadata/kcscRuleSources.js';
-import {sectionCapacityAtAxial} from './providedSection.js';
+import {sectionCapacityAtAxial,createAxialCapacityCurve} from './providedSection.js';
 const refs=()=>getKcscRuleSources(['142020','142010']).map(x=>({...x,clause:x.id==='142020'?'4.1.1(3),(8) Table 4.1-2; 4.1.2(3)-(7) Eq.4.1-17':'4.2.3(2)'}));
 export function kdsStressBlock(fc) {
  if(!Number.isFinite(fc)||fc<=0||fc>90)return null;
@@ -17,6 +17,17 @@ export function kdsStrengthPhi(et,fy,Es) {
  return 0.65+0.2*(et-ey)/(limit-ey);
 }
 export function evaluateKdsSection(section,bars,material,demand) {
+ return evaluate(section,bars,material,demand,null);
+}
+
+// Evaluation-local reuse. Including ordered coordinates, displaced and active
+// steel areas in the key prevents a splice or torsion allocation crossing over.
+export function createKdsSectionEvaluator(){
+ const curves=new Map();
+ return (section,bars,material,demand)=>evaluate(section,bars,material,demand,curves);
+}
+
+function evaluate(section,bars,material,demand,curves) {
  const codeReferences=refs(),base={codeReferences,qualification:'clause-scoped-not-whole-design',designTransferAllowed:false};
  const nc=reason=>({...base,status:'NOT_CHECKED',ratio:null,reason});
  const {fc,fy,Es}=material,law=kdsStressBlock(fc);
@@ -33,7 +44,17 @@ export function evaluateKdsSection(section,bars,material,demand) {
  const moment=Math.hypot(demand.My,demand.Mz);
  if(moment<=1e-9){const capacity=demand.N<0?axialCap:0.85*As*fy*1000;return checked(capacity,{ratio:Math.abs(demand.N)/capacity,phi:demand.N<0?0.65:0.85,law});}
  const transform=r=>{const et=Math.max(...r.steel.map(b=>b.strain)),phi=kdsStrengthPhi(et,fy,Es);return {...r,N:r.N*phi,My:r.My*phi,Mz:r.Mz*phi,phi,et,nominal:{N:r.N,My:r.My,Mz:r.Mz}};};
- const capacity=sectionCapacityAtAxial(section,bars,material,law,demand.N,{My:demand.My,Mz:demand.Mz},transform);
+ const direction={My:demand.My,Mz:demand.Mz};
+ let capacity;
+ if(curves){
+  const key=JSON.stringify([section.B,section.H,fc,fy,Es,demand.N,
+    bars.map(b=>[b.y,b.z,b.area,b.physicalArea??b.area])]);
+  if(!curves.has(key)){
+   if(curves.size>=8)curves.delete(curves.keys().next().value);
+   curves.set(key,createAxialCapacityCurve(section,bars,material,law,demand.N,transform));
+  }
+  capacity=curves.get(key)(direction);
+ }else capacity=sectionCapacityAtAxial(section,bars,material,law,demand.N,direction,transform);
  if(!capacity.ok)return nc(capacity.reason);
  const minStrain=fy<=400?0.004:2*fy/Es;
  const requiresDuctility=-demand.N<0.1*fc*Ag*1000;

@@ -29,7 +29,7 @@ import {evaluateProvidedMember,validateMechanicsLaw} from '../rc/providedMember.
 import {evaluateProvidedAnchorage} from '../rc/providedAnchorage.js';
 import {evaluateProvidedDeflection} from '../rc/kdsServiceability.js';
 import {evaluateProvidedKdsShear} from '../rc/kdsShear.js';
-import {evaluateRcJoint} from '../connection/rcJoint.js';
+import {createJointEvaluator} from '../connection/rcJoint.js';
 export {evaluateRcJoint} from '../connection/rcJoint.js';
 import {evaluateProvidedFooting} from '../foundation/providedFooting.js';
 export {footingContact} from '../foundation/providedFooting.js';
@@ -64,12 +64,22 @@ export function summarizePracticalChecks(checks,combinationCoverage) {
  const scopeComplete=checks.length>0&&checks.every(x=>(x.status==='OK'||x.status==='N_A')&&!checkIncomplete(x));
  return {...(combinationCoverage?{scopeComplete,combinationCoverage}:{}),counts,closureDiagnosticCounts,incompleteCheckCount:checks.filter(checkIncomplete).length,checkCount:checks.length,failedEntityCount:new Set(checks.filter(x=>x.status==='NG').map(x=>x.entityId)).size,uncheckedEntityCount:new Set(checks.filter(checkIncomplete).map(x=>x.entityId)).size,complete:scopeComplete&&(!combinationCoverage||(!combinationCoverage.missingIds.length&&!(combinationCoverage.missingEvaluationIds?.length)&&!combinationCoverage.missingPurposes.length&&combinationCoverage.projectProfile?.status==='OK'))};
 }
+const jointEvaluations=new WeakMap();
+function solveJoints(model,prepared){
+ if(!prepared)return createJointEvaluator(model);
+ const hash=stableHash(model),entry=jointEvaluations.get(prepared);
+ if(entry?.model===model&&entry.hash===hash)return entry.evaluate;
+ const evaluate=createJointEvaluator(model);
+ jointEvaluations.set(prepared,{model,hash,evaluate});
+ return evaluate;
+}
 export function evaluatePracticalDesign(model,analysis,options={}) {
  if(options.mechanicsLaw)validateMechanicsLaw(options.mechanicsLaw);
  const checks=[],demands=[];
  const materialEvidence=evaluateMaterialEvidenceUsage(model);
  const hasDetails=['reinforcement','foundations','splices','connections'].some(key=>model.designDetails?.[key]?.length);
  const preparedDetails=options.preparedDetails?requirePreparedDetailGeometry(model,options.preparedDetails):hasDetails?prepareDetailGeometry(model):null;
+ const solveJoint=model.designDetails?.connections?.length?solveJoints(model,preparedDetails):null;
  const pathMembers=new Set(latestDetails(model,'splices').filter(s=>s.continuationSide).map(s=>s.memberId));
  const pendingPath=referenceLayoutResult=>{const collision=referenceLayoutResult.geometry?.actualPathAssembly?.status==='NG',reason=collision?'ACTUAL_LONGITUDINAL_PATH_COLLISION':'SPLICE_PIECE_STATION_LAYOUT_REVIEW_REQUIRED';return {...referenceLayoutResult,status:collision||referenceLayoutResult.status==='NG'?'NG':'NOT_CHECKED',ratio:referenceLayoutResult.ratio??null,reason,incomplete:true,incompleteReasons:[...new Set([...(referenceLayoutResult.incompleteReasons||[]),reason])],referenceLayoutResult,methodReviewRequired:true};};
  const selected=options.resultSet;
@@ -100,7 +110,7 @@ export function evaluatePracticalDesign(model,analysis,options={}) {
    const provided=material?.kind==='concrete'&&details.length&&tuples.length?evaluateProvidedMember(model,member,details,stability?.strengthTuples||tuples,options.mechanicsLaw,layoutResolver):{};
    if(stability)provided['rc-stability']=stability.check;
    if(material?.kind==='concrete')provided['rc-splices']=evaluateMemberSplices(model,member,stability?.strengthTuples||tuples,set?.memberResults?.[member.id]);
-   if(material?.kind==='concrete'&&details.length&&tuples.length)provided['rc-anchorage']=evaluateProvidedAnchorage(model,member,details);
+   if(material?.kind==='concrete'&&details.length&&tuples.length)provided['rc-anchorage']=evaluateProvidedAnchorage(model,member,details,preparedDetails);
    if(material?.kind==='concrete'&&details.length&&tuples.length)Object.assign(provided,evaluateProvidedKdsShear(model,member,details,tuples,layoutResolver));
    if(material?.kind==='concrete'&&details.length&&tuples.length)Object.assign(provided,evaluateProvidedKdsDetailing(model,member,details,tuples,layoutResolver));
    if(material?.kind==='concrete'&&details.length&&tuples.length)Object.assign(provided,evaluateProvidedKdsCover(model,member,details,tuples,layoutResolver));
@@ -146,7 +156,7 @@ export function evaluatePracticalDesign(model,analysis,options={}) {
   for(const footing of latestDetails(model,'foundations')){planContexts.set(footing.id,{footing,node:nodeById.get(footing.nodeId)});const rows=footingsByNode.get(footing.nodeId)||[];rows.push(footing);footingsByNode.set(footing.nodeId,rows);}
   for(const node of model.nodes||[]) {
    const incident=(model.members||[]).filter(m=>(m.n1===node.id||m.n2===node.id)&&resolveMaterialRecord(model,m.matId)?.kind==='concrete');
-   const matchingJoints=joints.filter(x=>x.nodeId===node.id),joint=matchingJoints.length===1?matchingJoints[0]:null,jointChecks=joint&&set?evaluateRcJoint(model,joint,set,{preparedJoint:preparedDetails?.connections?.[`${joint.id}@${joint.version}`]}):{};
+   const matchingJoints=joints.filter(x=>x.nodeId===node.id),joint=matchingJoints.length===1?matchingJoints[0]:null,jointChecks=joint&&set?solveJoint(joint,set,{preparedJoint:preparedDetails?.connections?.[`${joint.id}@${joint.version}`]}):{};
    if(incident.some(m=>pathMembers.has(m.id)))for(const key of Object.keys(jointChecks))if(!(['joint-confinement','joint-hoop-detail'].includes(key)&&jointChecks[key].spliceLayoutProof?.status==='OK'))jointChecks[key]=pendingPath(jointChecks[key]);
    if(incident.length>1)for(const checkId of REQUIRED_JOINT_CHECKS)push(`joint:${node.id}`,checkId,{reason:matchingJoints.length>1?'AMBIGUOUS_CONNECTION_DETAILS':joint?'RULE_UNAVAILABLE':'MISSING_CONNECTION_DETAILS',...jointChecks[checkId]});
    const matchingFootings=footingsByNode.get(node.id)||[],footing=matchingFootings.length===1?matchingFootings[0]:null,footingChecks=footing&&set?evaluateProvidedFooting(model,footing,set,options.mechanicsLaw,{preparedFoundation:preparedDetails?.foundations?.[`${footing.id}@${footing.version}`]}):{};

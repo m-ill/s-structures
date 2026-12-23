@@ -15,6 +15,8 @@ function solve(matrix,rhs) {
  return a.map(r=>r[3]);
 }
 export function compressionContact(B,L,N,ex,ey) {
+ if(![B,L,N,ex,ey].every(Number.isFinite)||B<=0||L<=0)return {ok:false,reason:'FOOTING_CONTACT_INPUT_INVALID'};
+ if(N<=0)return {ok:false,reason:'NO_COMPRESSION_CONTACT',contact:'none'};
  const target=[1,2*ex/B,2*ey/L],box=[[-1,-1],[1,-1],[1,1],[-1,1]];
  const evaluate=p=>{const polygon=clipPolygon(box,...p),m=polygonMoments(polygon),J=[[m.A,m.X,m.Y],[m.X,m.XX,m.XY],[m.Y,m.XY,m.YY]],r=J.map((row,i)=>row.reduce((s,x,k)=>s+x*p[k],0)-target[i]);return {polygon,m,J,r,norm:Math.hypot(...r)};};
  let p=[0.25,0.75*target[1],0.75*target[2]],state=evaluate(p),iteration=0;
@@ -27,5 +29,9 @@ export function compressionContact(B,L,N,ex,ey) {
  if(state.norm>1e-9)return {ok:false,contact:'partial-biaxial',reason:'CONTACT_EQUILIBRIUM_NOT_CONVERGED',residual:state.norm,iterations:iteration};
  const factor=4*N/(B*L),plane=[p[0]*factor,p[1]*factor*2/B,p[2]*factor*2/L];
  const polygon=state.polygon.map(([u,v])=>[u*B/2,v*L/2]);
- return {ok:true,contact:'partial-biaxial',ex,ey,qmin:0,qmax:Math.max(...polygon.map(([x,y])=>plane[0]+plane[1]*x+plane[2]*y)),area:state.m.A*B*L/4,pressurePlane:plane,polygon,residual:state.norm,iterations:iteration};
+ // Direct callers also supply centered or mildly eccentric resultants. When
+ // the trial plane stays compressive over the whole base the minimum need
+ // not be zero. Use the original rectangle, not the already clipped polygon.
+ const minimum=Math.min(...box.map(([x,y])=>plane[0]+plane[1]*x*B/2+plane[2]*y*L/2));
+ return {ok:true,contact:minimum>=-1e-10?'full':'partial-biaxial',ex,ey,qmin:Math.max(0,minimum),qmax:Math.max(...polygon.map(([x,y])=>plane[0]+plane[1]*x+plane[2]*y)),area:state.m.A*B*L/4,pressurePlane:plane,polygon,residual:state.norm,iterations:iteration};
 }

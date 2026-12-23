@@ -91,13 +91,15 @@ detailFields['reinforcement-record'].push(
  select('fabricationShape','주근 끝 형상',['straight','L90','J180'],false),
  select('startFabricationShape','주근 시작단 형상',['straight','L90','J180'],false),
  select('endFabricationShape','주근 종료단 형상',['straight','L90','J180'],false),
+ select('sideBarTermination','명시한 좌우 측면 철근의 양단 형상',['straight'],false),
+ number('barStockLength','이음 없이 가공 가능한 주근 원장 길이','m',false,0,40),
  number('startBendInsideRadius','시작단 구부림 내면 반지름','m',false),
  number('endBendInsideRadius','종료단 구부림 내면 반지름','m',false),
  number('startHookTailLength','시작단 후크 꼬리 길이','m',false),
  number('endHookTailLength','종료단 후크 꼬리 길이','m',false),
  {...number('endSetbackStart','시작단 철근 끝 거리','m',false),allowZero:true},{...number('endSetbackEnd','종료단 철근 끝 거리','m',false),allowZero:true},
  number('bendInsideRadius','후크 안쪽 반지름','m',false),number('hookTailLength','후크 직선 꼬리길이','m',false),
- select('serviceabilityMode','사용성 검토 방식 (배근 구간별 강성)',['instant-live-curvature','long-term-curvature','instant-live-frame'],false),
+ select('serviceabilityMode','사용성 검토 방식 (배근 구간별 강성)',['instant-live-curvature','long-term-curvature','instant-live-frame','instant-live-frame-envelope'],false),
  select('serviceBoundary','처짐 경계',['chord','cantilever-start','cantilever-end'],false),
  select('serviceDeflectionLimit','KDS 순간 활하중 처짐 한계',['live-floor','live-roof'],false),
  text('serviceSustainedComboId','지속하중 SLS 조합 ID',false),
@@ -127,6 +129,7 @@ detailFields['foundation-record'].push(number('aggregateMaxSize','기초 굵은 
 detailFields['foundation-record'].push(select('barDistribution','기초 철근 분배 (균등 / KDS 중앙 유효폭)',['uniform','kds-centered-band'],false));
 detailFields['foundation-record'].push(select('columnInterfaceSurface','기둥 접촉면 시공면',['monolithic','roughened-6mm','unroughened'],false),{key:'columnInterfaceClean',label:'접촉면 청소·레이턴스 제거 확인',kind:'boolean',required:false},text('columnInterfacePreparationReference','접촉면 처리 근거',false));
 detailFields['foundation-record'].push(select('columnTransferType','기둥-기초 전달 상세',['cast-in-place-continuous-straight-bars'],false),text('columnMemberId','기초에 연결된 기둥 ID',false),number('columnEmbedmentLength','기둥 연속 주근의 기초 내 매입길이','m',false),number('columnDevelopmentAbove','접촉면 위 기둥 주근 연속길이','m',false));
+detailFields['foundation-record'].push(select('columnTorsionMethod','기둥 비틀림 동시작용 검토',['local-friction-annuli'],false));
 detailFields['foundation-record'].push(...['B','L'].flatMap(axis=>[number(`topDiameter${axis}`,`상부 ${axis}방향 철근 직경`,'mm',false),number(`topSpacing${axis}`,`상부 ${axis}방향 철근 간격`,'mm',false)]));
 detailFields['foundation-record'].push(select('punchingMomentMethod','편심 펀칭 검토 방법',['conservative-perimeter-shear'],false),select('punchingPerimeterScope','펀칭 위험둘레 범위',['interior-solid-no-openings','rectangular-solid-no-openings'],false));
 detailFields['foundation-record'].push(select('shrinkageRestraint','기초 수축·온도 구속 조건',['ordinary-not-severely-restrained'],false));
@@ -143,7 +146,7 @@ detailFields['connection-record'].push(select('jointColumnContinuity','Column lo
 detailFields['reinforcement-record'].push(select('barCatalogId','주근 공칭 규격표 (선택 시 직경란 16 → D16 15.9mm)',[REBAR_CATALOG_ID],false),select('stirrupCatalogId','스터럽 공칭 규격표 (선택 시 10 → D10 9.53mm)',[REBAR_CATALOG_ID],false));
 detailFields['foundation-record'].push(...detailFields['reinforcement-record'].filter(f=>['barCatalogId','barAreaBasis','barProductGrade','barProductReference','barProductEdition'].includes(f.key)));
 detailFields['connection-record'].push(...detailFields['reinforcement-record'].filter(f=>['barCatalogId','barAreaBasis','barProductGrade','barProductReference','barProductEdition'].includes(f.key)).map(f=>({...f,label:f.key==='barCatalogId'?'접합부 후프 공칭 규격표':f.label})));
-detailFields['connection-record'].push(select('jointAnchorageMode','특수골조 보 철근 정착 경로',['special-frame-beam-90-hooks','special-frame-beam-through-bars','special-frame-beam-mixed'],false),select('jointThroughAxis','관통 철근 방향 (혼합 정착)',['X','Y'],false),select('jointBeamContinuity','보 관통 철근 연속성',['aligned-through-bars'],false));
+detailFields['connection-record'].push(select('jointAnchorageMode','특수골조 보 철근 정착 경로',['special-frame-beam-90-hooks','special-frame-beam-straight','special-frame-beam-through-bars','special-frame-beam-mixed'],false),select('jointThroughAxis','관통 철근 방향 (혼합 정착)',['X','Y'],false),select('jointBeamContinuity','보 관통 철근 연속성',['aligned-through-bars'],false));
 detailFields['connection-record'].push(select('capacityBeamScope','예상강도 보·슬래브 참여 범위',['rectangular-no-slab-participation'],false));
 detailFields['connection-record'].push(select('jointTieClosure','접합부 후프 양단 후크',['seismic-135'],false),number('jointHookTail','후프 내진갈고리 꼬리 길이','m',false),number('jointBendInsideRadius','후프 내면 구부림 반지름','m',false),number('jointPanelHeight','후프 배치 패널 높이','m',false),{...number('jointFirstStart','패널 하단 첫 후프 거리','m',false),allowZero:true},{...number('jointFirstEnd','패널 상단 첫 후프 거리','m',false),allowZero:true});
 detailFields['connection-record'].push(select('jointCrossTiePattern','접합부 크로스타이 반복 방향',['fixed-hook-side','alternating-hook-side'],false));
@@ -156,6 +159,7 @@ detailFields['ground-record'].push({...ids('consolidationStages','단계별 재�
 detailFields['ground-record'].push(select('consolidationModel','시간별 압밀 모델',['independent-uniform-layers'],false),{...ids('consolidationLayers','침하 지층과 같은 순서: 압밀계수(m²/day):배수(single 또는 double)'),required:false,unique:false},{...number('consolidationElapsedDays','재하 일정 기준일 이후 경과시간','day',false,0,1000000),allowZero:true},text('consolidationReference','압밀계수 시험·독립 배수층·균등 초기 간극수압 가정 근거',false));
 detailFields['ground-record'].push(select('settlementMethod','침하 계산 방법',['layered-constrained-modulus','layered-two-to-one-gross'],false),{...ids('settlementLayers','지층별 두께(m):구속탄성계수(kPa), 직접 영향계수 방법은 :유효응력증가/qmax 추가 (위에서 아래 순서)'),required:false,unique:false},text('settlementReference','지층 시험·유효응력 영향계수·적용범위 근거',false));
 detailFields['ground-record'].push(select('slidingMethod','미끄럼 검토 방법',['coulomb-service-safety-factor'],false),number('slidingSafetyFactor','미끄럼 저항 안전율','-',false,1,100),text('slidingFactorReference','미끄럼 안전율 선정 근거',false));
+detailFields['ground-record'].push(select('slidingTorsionMethod','전면 접촉 시 수평력·비틀림 동시 검토',['full-contact-affine-traction'],false));
 detailFields['ground-record'].push({...ids('reviewScopeHashes','동일 외부 보고서가 검토한 결과 해시 목록 (최대 50개)'),required:false});
 detailFields['ground-record'].push(...['reviewer','reviewDocument','reviewEdition','reviewDate','reviewEvidenceSha256','reviewScopeHash','reviewMethod','reviewConditions','reviewKdsReferences'].map(key=>text(key,({reviewer:'독립 검토자',reviewDocument:'검토 보고서',reviewEdition:'보고서 판본',reviewDate:'검토일 YYYY-MM-DD',reviewEvidenceSha256:'검토 증거 SHA-256',reviewScopeHash:'평가 결과의 지반 검토 대상 해시',reviewMethod:'외부 지반 검토 방법',reviewConditions:'검토 적용 조건',reviewKdsReferences:'외부 검토 KDS 근거'})[key],false)),select('reviewConclusion','외부 검토 결론',['accepted','rejected'],false));
 detailFields['ground-record'].push({...number('overburdenPressure','순지지력 기준 상재압','kPa',false,0,100000),allowZero:true});
@@ -228,8 +232,20 @@ export function validatePracticalCommand(input) {
   }
   if(command.type==='ground-record'&&command.settlementLayers!==undefined){try{parseSettlementLayers(command.settlementLayers,{automaticStress:command.settlementMethod==='layered-two-to-one-gross'});}catch{errors.push('settlementLayers:invalid-layer-data');}if(!['layered-constrained-modulus','layered-two-to-one-gross'].includes(command.settlementMethod))errors.push('settlementMethod:required-for-layers');}
   if(command.type==='ground-record'&&(command.slidingSafetyFactor!==undefined||command.slidingFactorReference!==undefined)&&command.slidingMethod!=='coulomb-service-safety-factor')errors.push('slidingMethod:required-for-factor');
+  if(command.type==='ground-record'&&command.slidingTorsionMethod!==undefined&&command.slidingMethod!=='coulomb-service-safety-factor')errors.push('slidingMethod:required-for-torsion');
+  if(command.type==='foundation-record'&&command.columnTorsionMethod!==undefined&&command.columnTransferType!=='cast-in-place-continuous-straight-bars')errors.push('columnTransferType:required-for-torsion');
   if(command.type==='ground-record'&&command.reviewScopeHashes!==undefined&&(command.reviewScopeHash!==undefined||!Array.isArray(command.reviewScopeHashes)||command.reviewScopeHashes.some(h=>typeof h!=='string'||!/^[a-f0-9]{64}$/.test(h))))errors.push('reviewScopeHashes:exclusive-valid-hashes-required');
-  if(command.type==='reinforcement-record'&&command.barLayerGroups!==undefined){try{parseBarLayerGroups(command.barLayerGroups,command.bars);}catch{errors.push('barLayerGroups:partition-or-horizontal-geometry');}}
+  if(command.type==='reinforcement-record'&&command.barStockLength!==undefined&&
+    (command.lapRequired!==false||!command.startFabricationShape||!command.endFabricationShape||
+      !Number.isFinite(command.anchorageStartCriticalX)||!Number.isFinite(command.anchorageEndCriticalX)))
+    errors.push('barStockLength:unspliced-both-end-critical-sections-required');
+  if(command.type==='reinforcement-record'&&(command.barLayerGroups!==undefined||command.sideBarTermination!==undefined)){
+    try{
+      const groups=parseBarLayerGroups(command.barLayerGroups,command.bars);
+      if(command.sideBarTermination!==undefined&&(!groups?.some(g=>g.face==='side')||!command.startFabricationShape||!command.endFabricationShape))
+        errors.push('sideBarTermination:explicit-layer-and-end-shapes-required');
+    }catch{errors.push('barLayerGroups:partition-or-horizontal-geometry');}
+  }
   if(command.barAreaBasis==='specified-nominal')for(const key of ['barProductReference','barProductEdition','barProductGrade'])if(typeof command[key]!=='string'||!command[key].trim())errors.push(`${key}:required`);
   if(command.type==='connection-record'&&command.barAreaBasis==='specified-nominal'&&!command.barCatalogId)errors.push('connection:nominal-catalog-required');
   if(command.type==='foundation-record'&&command.barAreaBasis==='specified-nominal'&&!command.barCatalogId)errors.push('foundation:nominal-catalog-required');

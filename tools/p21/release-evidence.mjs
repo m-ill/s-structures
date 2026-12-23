@@ -15,12 +15,19 @@ export const checks = [
 ];
 export const nodeFiles = ['medium-node.json', 'medium-node-repeat2.json', 'medium-node-repeat3.json'];
 export const defaultNodeFiles = nodeFiles.map(file => file.replace('medium-node', 'medium-node-default'));
+// The published 2026-12-22 run used the exact Git objects of the pinned
+// numerical reference. Every subsequent run needs a second, current replay.
+const originalRelease = 'fe5d0eafa01c5065c5a3a55eaa3f5a6b6e728f12';
+export const currentComparisonFile = 'medium-current-comparison.json';
 export const evidenceFiles = [
   'ci-artifacts.json', 'validation-ubuntu.json', 'validation-windows.json',
   ...nodeFiles, ...defaultNodeFiles, 'windows-series.json', 'medium-node-baseline.json', 'medium-comparison.json',
   'medium-chrome.json', 'medium-edge.json',
   'pilot-summary.json', 'node-pilot.json', 'projection.json', 'native-iab.json', 'rollback.json', 'capture-qa.json', 'pilot-report.pdf',
+  currentComparisonFile,
 ];
+const requiredFiles = commit => commit === originalRelease ?
+  evidenceFiles.filter(file => file !== currentComparisonFile) : evidenceFiles;
 const keys = ['src', 'server', 'index.html', 'package.json'];
 const fixture = 'tests/fixtures/p21-medium.js';
 const git = (...args) => execFileSync('git', ['-c', 'safe.directory=' + process.cwd().replaceAll('\\', '/'), ...args],
@@ -82,7 +89,7 @@ export function verifyBinding(gate, current) {
   assert.equal(JSON.parse(history).status, 'BLOCKED');
   assert.equal(gate.evidenceDirectory, base);
   assert.equal(gate.nodePilotScriptSha256, nodePilotScriptSha256());
-  assert.deepEqual(Object.keys(gate.sha256).sort(), [...evidenceFiles].sort());
+  assert.deepEqual(Object.keys(gate.sha256).sort(), [...requiredFiles(gate.candidate.commit)].sort());
 }
 
 export function verifyCaptureQA(qa, pdf, pilot) {
@@ -295,7 +302,7 @@ export function verifyRollback(report, pilot, assets) {
 
 // c66c08e9 failed timing. Keep the original observation as a numerical anchor
 // only. The independent replay maps both immutable runtimes to the same input.
-export function verifyReference(reference, measured, audit) {
+export function verifyReference(reference, measured, audit, replay) {
   assert.equal(reference.mode, 'baseline');
   assert.equal(reference.candidate, 'c66c08e9dc3d026d3851b114831b97e39b3e89f3');
   assert.equal(measured.reference.candidate, '8be7d74e9b660f84b861227c62087f0db1210574');
@@ -319,8 +326,26 @@ export function verifyReference(reference, measured, audit) {
   // A future numerical rebaseline must explicitly review this sealed comparison,
   // including the independent frame calculation, sample counts and tolerances.
   assert.equal(sha256(JSON.stringify(audit)), '2658c9ef90cb3709fb416577c6684ed710f69e862bd652494a6050c96461a420', 'Unreviewed numerical comparison');
+  // Keep every reviewed numerical observation, count, tolerance, independent
+  // calculation and original-source byte binding. A new build may change only
+  // the revised snapshot identity. Its archive and payloads must agree with
+  // both Windows series. No prior report may substitute for this replay.
+  const legacy = measured.candidate === originalRelease;
+  if (!legacy) {
+    assert.match(measured.candidate, /^[a-f0-9]{40}$/);
+    assert.match(measured.archiveSha256, /^[a-f0-9]{64}$/);
+    assert.deepEqual(Object.keys(measured.verifiedGitObjects).sort(), [...keys].sort());
+    for (const id of Object.values(measured.verifiedGitObjects)) assert.match(id, /^[a-f0-9]{40}$/);
+    const revised = { ...audit.revised, candidate: measured.candidate,
+      verifiedGitObjects: measured.verifiedGitObjects, archiveSha256: measured.archiveSha256 };
+    assert.ok(replay, 'Missing independent current-candidate comparison');
+    assert.deepEqual(replay, { ...audit, revised, sourceSha256: sha256(JSON.stringify(revised)),
+      runnerSha256: sha256(readRegular('tools/p21/medium-node-compare.mjs').toString('utf8').replaceAll('\r\n', '\n')),
+    }, 'Current comparison differs from the sealed numerical proof or measured source');
+  }
   for (const [source, summary, commit] of [
-    [reference, audit.original, reference.candidate], [measured, audit.revised, measured.reference.candidate],
+    [reference, audit.original, reference.candidate],
+    [measured, legacy ? audit.revised : replay.revised, legacy ? measured.reference.candidate : measured.candidate],
   ]) {
     assert.equal(summary.candidate, commit);
     assert.deepEqual(summary.verifiedGitObjects, source.verifiedGitObjects);
@@ -397,8 +422,9 @@ export function verifyReleaseEvidence(gate, ciFolder) {
   assert.ok(Date.parse(nodes.at(-1).finishedAt) <= Date.parse(defaults[0].startedAt));
   const reference = read('medium-node-baseline.json');
   const comparison = read('medium-comparison.json');
-  verifyReference(reference, nodes[0], comparison);
-  verifyReference(reference, defaults[0], comparison);
+  const replay = gate.candidate.commit === originalRelease ? undefined : read(currentComparisonFile);
+  verifyReference(reference, nodes[0], comparison, replay);
+  verifyReference(reference, defaults[0], comparison, replay);
   const cycles = {};
   for (const [channel, report] of Object.entries(browsers)) {
     assert.equal(report.environment.cpu, nodes[0].environment.cpu);

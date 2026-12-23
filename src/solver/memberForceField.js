@@ -19,7 +19,11 @@ export function memberForceFromRecovery(input,x,side='point'){
   const part=pieces.find(p=>x>=p.startX&&(x<p.endX||x===p.endX&&(side==='left'||x===input.L)));
   // Preserve exact recorded local boundaries after a floating-point origin shift.
   // This is an equality-based mapping, not tolerance snapping of nearby samples.
+  // Two independently computed lengths can differ by a few ulps. Map
+  // interior points by their fraction if the translated point crosses the
+  // physical endpoint. Out-of-range global positions were rejected above.
   let localX=x===part.startX?0:x===part.endX?part.input.L:x-part.startX;
+  if(localX>part.input.L)localX=(x-part.startX)/(part.endX-part.startX)*part.input.L;
   for(const load of part.input.spanLoads||[])for(const key of ['a','b'])if(Number.isFinite(load[key])&&x===part.startX+load[key])localX=load[key];
   return memberForceFromRecovery(part.input,localX,side);
  }

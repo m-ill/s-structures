@@ -1,4 +1,4 @@
-// node --no-maglev tools/p21/medium-node-compare.mjs tmp/p21/<new-directory>
+// node --no-maglev tools/p21/medium-node-compare.mjs tmp/p21/<new-directory> [--head]
 // One independent replay of two immutable runtimes. The compressed payloads stay
 // local. Neither execution contributes to the performance series.
 import assert from 'node:assert/strict';
@@ -10,8 +10,10 @@ import { gzipSync } from 'node:zlib';
 import { nodeSource, sha256 } from './medium-node-source.mjs';
 import { caseIds, createMeasurement, omittedTimings } from './medium-node-workflow.mjs';
 
-const [folder, ...extra] = process.argv.slice(2);
+const [folder, option, ...extra] = process.argv.slice(2);
 assert.ok(folder && !extra.length, 'NEW_DIRECTORY_REQUIRED');
+assert.ok(option === undefined || option === '--head', 'EXPECTED_OPTIONAL_HEAD');
+const head = option === '--head';
 assert.equal(process.versions.node, '24.16.0');
 assert.deepEqual(process.execArgv, ['--no-maglev']);
 mkdirSync(folder);
@@ -85,7 +87,7 @@ function compare(a, b, limits) {
 }
 
 const original = await replay('original', 'baseline');
-const revised = await replay('revised', 'reference');
+const revised = await replay('revised', head ? 'qualification' : 'reference');
 assert.equal(original.source.fixtureSha256, revised.source.fixtureSha256);
 const models = {};
 for (const id of caseIds) {
@@ -119,5 +121,10 @@ const evidence = {
   original: original.source, revised: revised.source, models, comparison,
   checkerSha256: sha256(readFileSync(checker, 'utf8').replaceAll('\r\n', '\n')), independent,
 };
-writeFileSync(join(folder, 'medium-comparison.json'), JSON.stringify(evidence, null, 2) + '\n', { flag: 'wx' });
+if (head) {
+  evidence.sourceSha256 = sha256(JSON.stringify(revised.source));
+  evidence.runnerSha256 = sha256(readFileSync(new URL(import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
+}
+writeFileSync(join(folder, head ? 'medium-current-comparison.json' : 'medium-comparison.json'),
+  JSON.stringify(evidence, null, 2) + '\n', { flag: 'wx' });
 console.log('PASS immutable medium fixture comparison and independent frame solution');

@@ -36,10 +36,10 @@ export function calculateRcServiceProfiles(source,analysis,{liveComboId}={}){
  if(!profiles.length)throw Error('RC_SERVICE_MEMBERS_REQUIRED');
  return {profiles,method:'instant-service-uniaxial-effective-inertia-fixed-point',codeReferences:[...references.values()],preparedResults:{serviceabilityByMember}};
 }
-export async function runRcServiceIteration(source,{liveComboId,maxIterations,tolerance,signal,stiffnessMode='effective-inertia',comboIds,spatialTolerance,maxRefinements,timeEffect}={}){
+export async function runRcServiceIteration(source,{liveComboId,maxIterations,tolerance,signal,prismaticStudy=false,stiffnessMode='effective-inertia',comboIds,spatialTolerance,maxRefinements,timeEffect}={}){
  if(stiffnessMode==='kds-elastic-second-order'){
   if(timeEffect!==undefined||liveComboId!==undefined)throw Error('RC_STIFFNESS_MODE_INPUT_CONFLICT');
-  return withStiffnessPolicy({...await runKdsSecondOrderIteration(source,{comboIds,maxIterations,tolerance,signal,spatialTolerance,maxRefinements}),rcPolicyVersion:RC_SERVICE_ITERATION_VERSION,stiffnessMode},{stiffnessMode,timeEffect:'specified-lateral-sustained-ratio'});
+  return withStiffnessPolicy({...await runKdsSecondOrderIteration(source,{prismaticStudy,comboIds,maxIterations,tolerance,signal,spatialTolerance,maxRefinements}),rcPolicyVersion:RC_SERVICE_ITERATION_VERSION,stiffnessMode},{stiffnessMode,timeEffect:'specified-lateral-sustained-ratio'});
  }
  if(stiffnessMode==='fully-cracked-elastic')return withStiffnessPolicy({...await runRcCoupledIteration(source,{comboIds,maxIterations,tolerance,signal,spatialTolerance,maxRefinements,timeEffect}),rcPolicyVersion:RC_SERVICE_ITERATION_VERSION,stiffnessMode},{stiffnessMode,timeEffect:timeEffect??'instantaneous'});
  if(timeEffect!==undefined)throw Error('RC_TIME_EFFECT_MODE_CONFLICT');

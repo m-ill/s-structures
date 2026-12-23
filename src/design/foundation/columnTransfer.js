@@ -1,6 +1,7 @@
 import {requiresOffsetAwareDesign} from '../../core/memberDesignGeometry.js';
 import {columnTransferSpliceProof} from './columnTransferSpliceProof.js';
 import {interfaceBarSteelAllocation} from './interfaceBarSteelAllocation.js';
+import {interfaceClampField} from './interfaceClampField.js';
 import {interfaceShearTorsionDistribution} from './interfaceShearTorsionDistribution.js';
 import {interfaceSteelAllocation} from './interfaceSteelAllocation.js';
 import {columnInterfaceShear} from './columnInterfaceShear.js';
@@ -32,7 +33,23 @@ function evaluateColumnTransferReference(model,f,reaction,ledger){
   const torsionSteelAllocation=interfaceBarSteelAllocation({normal:normalTransfer.normalTransfer,distribution:torsionDistribution,friction:torsionFrictionBasis});
   const candidates=[normalTransfer,torsionSteelAllocation,...(torsionFrictionBasis?[torsionFrictionBasis]:[])].filter(r=>['NG','FAILED'].includes(r.status));
   const governing=candidates.reduce((a,b)=>!a||(b.ratio??-Infinity)>(a.ratio??-Infinity)?b:a,null),failed=!!governing;
+  const clampField=f.columnTorsionMethod==='local-friction-annuli'&&!failed
+   ?interfaceClampField({footing:f,detail,normalTransfer,distribution:torsionDistribution,allocation:torsionSteelAllocation,friction:torsionFrictionBasis}):null;
+  if(clampField?.admissible){
+   const criteria=[...normalTransfer.criteria,
+    {id:'local-interface-steel',ratio:torsionSteelAllocation.ratio,status:'OK'},
+    {id:'interface-friction-envelope',ratio:torsionFrictionBasis.ratio,status:'OK',demand:torsionFrictionBasis.demand,capacity:torsionFrictionBasis.capacity,unit:'kN'},
+    {id:'local-clamp-field',ratio:clampField.ratio,status:'OK',demand:clampField.ratio,capacity:1,unit:'-'}];
+   const worst=criteria.reduce((a,b)=>a.ratio>=b.ratio?a:b);
+   return {...normalTransfer,status:'OK',ratio:worst.ratio,reason:null,governingCriterion:worst.id,criteria,
+    demand:worst.demand??worst.ratio,capacity:worst.capacity??1,unit:worst.unit??'-',
+    method:clampField.method,methodReviewRequired:true,designTransferAllowed:false,
+    steelAllocation:{...normalTransfer.steelAllocation,localClampingBearingCoupling:'static-field-independent-method-review-required'},
+    normalTransfer,torsionDistribution,torsionSteelAllocation,torsionFrictionBasis,clampField,
+    scope:'concurrent interface actions; bounded normal traction, local friction and concentric clamp bearing; static field only; independent review required'};
+  }
   return {...normalTransfer,status:failed?governing.status:'NOT_CHECKED',ratio:failed?governing.ratio:null,
+   ...(clampField?{clampField}:{}),
    governingCriterion:governing===torsionSteelAllocation?'local-interface-steel':governing===torsionFrictionBasis?'interface-friction-envelope':normalTransfer.governingCriterion,
    codeReferences:[...new Map([...(normalTransfer.codeReferences||[]),...(torsionFrictionBasis?.codeReferences||[])].map(r=>[r.id+' '+r.clause,r])).values()],
 

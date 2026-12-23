@@ -382,6 +382,12 @@ function controls(target,access,dialog,root) {
   get('settings').oninput=changed;
   get('filters').oninput=changed;
   get('integration').onchange=()=>{get('dampingType').value=get('integration').value==='direct'?'rayleigh':'modal';changed();};
+  get('rc31').onclick=async()=>{
+    try{
+      const {openRc31}=await import('./rc31Desk.js');
+      if(dialog.open)openRc31(target);
+    }catch(e){status('3층 RC 설계 도구를 열 수 없습니다. '+e.message,'error');}
+  };
   get('reload').onclick=()=>load();
   get('compute').onclick=()=>compute();
   get('stop').onclick=()=>controller?.abort();

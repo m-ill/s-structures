@@ -1,5 +1,19 @@
 import {getKcscRuleSources} from '../../metadata/kcscRuleSources.js';
+import {parseBarLayerGroups} from '../../metadata/barLayerGroups.js';
 export function buildBarFabrication(detail,bar,{length,H,interiorStart=false,interiorEnd=false}) {
+ // Side steel may be developed straight even when the main bars hook at an
+ // exterior support. Keep the same physical end planes and cover. No bar is
+ // inferred to be side steel from its size, location or order alone.
+ if(detail.sideBarTermination!==undefined){
+  const invalid=()=>({cutLength:null,reason:'SIDE_BAR_TERMINATION_MAPPING_REQUIRED',fabricationApproved:false});
+  let groups;
+  try{groups=parseBarLayerGroups(detail.barLayerGroups,detail.bars);}catch{return invalid();}
+  if(detail.sideBarTermination!=='straight'||!groups?.some(g=>g.face==='side')||!detail.startFabricationShape||!detail.endFabricationShape)return invalid();
+  const indices=detail.bars.flatMap((b,i)=>b.y===bar.y&&b.z===bar.z&&b.diameter===bar.diameter?[i+1]:[]);
+  if(indices.length!==1)return invalid();
+  const side=groups.some(g=>g.face==='side'&&g.indices.includes(indices[0]));
+  detail={...detail,sideBarTermination:undefined,...(side?{startFabricationShape:'straight',endFabricationShape:'straight'}:{})};
+ }
  const startExtension=detail.startExtension??0,endExtension=detail.endExtension??0;
  if(![startExtension,endExtension].every(x=>Number.isFinite(x)&&x>=0&&x<=5))return {cutLength:null,reason:'BAR_EXTENSION_RANGE',fabricationApproved:false};
  if(startExtension||endExtension){

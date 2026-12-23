@@ -4,6 +4,25 @@ import {requiresOffsetAwareDesign} from '../../core/memberDesignGeometry.js';
 import {resolveMaterialRecord,resolveSectionRecord} from '../../materials/registry.js';
 import {reinforcementRegionsAt} from '../rc/reinforcementRegions.js';
 import {getKcscRuleSources} from '../../metadata/kcscRuleSources.js';
+
+// A hooked exterior end can belong to a bar that continues through a
+// different joint at the other end. Only a verified pairing at that node
+// permits the zero-setback fabrication plane on the remote end.
+export function oppositeThroughEnd(model,member,detail,atStart){
+ const nodeId=atStart?member.n2:member.n1;
+ if((atStart?detail.endSetbackEnd:detail.endSetbackStart)!==0)return {};
+ const latest=new Map();
+ for(const r of model.designDetails?.connections||[]){
+  if(!latest.has(r.id)||latest.get(r.id).version<r.version)latest.set(r.id,r);
+ }
+ const matches=[...latest.values()].filter(r=>r.nodeId===nodeId&&r.connectionType==='rc-joint');
+ if(matches.length!==1)return {};
+ const result=jointThroughBars(model,matches[0]);
+ if(!result.continuityVerified)return {};
+ const bars=result.pairs.flatMap(p=>[p.a,p.b]).filter(b=>b.memberId===member.id&&b.detailId===detail.id&&b.detailVersion===detail.version);
+ return bars.length===detail.bars.length?{[atStart?'interiorEnd':'interiorStart']:true}:{};
+}
+
 export function jointThroughBars(model,joint){
  const base={codeReferences:getKcscRuleSources(['142080']).map(r=>({...r,clause:'4.6.1(4); Eq.4.6-1a; Eq.4.6-1b'})),methodReviewRequired:true,designTransferAllowed:false,scope:'explicit paired straight beam bars meeting at joint plane; normal concrete special frame; external anchorage and fabrication review separate'};
  const no=reason=>({...base,status:'NOT_CHECKED',ratio:null,reason,continuityVerified:false});

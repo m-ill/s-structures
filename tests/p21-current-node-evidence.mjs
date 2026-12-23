@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { verifyMediumNode } from '../tools/p21/verify-medium-node.mjs';
 import { verifyWindowsProcesses } from '../tools/p21/verify-windows-processes.mjs';
-import { nodeFiles, defaultNodeFiles, verifyNodeSeries, verifyReference } from '../tools/p21/release-evidence.mjs';
+import { nodeFiles, defaultNodeFiles, verifyNodeSeries, verifyReference, currentComparisonFile } from '../tools/p21/release-evidence.mjs';
+import { sha256 } from '../tools/p21/regression-evidence.mjs';
 const nodes = nodeFiles.map(file => JSON.parse(readFileSync(
   new URL('../verification/evidence/phase21/current/' + file, import.meta.url))));
 const defaults = defaultNodeFiles.map(file => JSON.parse(readFileSync(
@@ -33,7 +34,11 @@ const baseline = JSON.parse(readFileSync(
   new URL('../verification/evidence/phase21/current/medium-node-baseline.json', import.meta.url)));
 const comparison = JSON.parse(readFileSync(
   new URL('../verification/evidence/phase21/current/medium-comparison.json', import.meta.url)));
-verifyReference(baseline, report, comparison);
+const priorRelease = report.candidate === 'fe5d0eafa01c5065c5a3a55eaa3f5a6b6e728f12';
+const current = priorRelease ? undefined : JSON.parse(readFileSync(
+  new URL('../verification/evidence/phase21/current/' + currentComparisonFile, import.meta.url)));
+verifyReference(baseline, report, comparison, current);
+verifyReference(baseline, defaults[0], comparison, current);
 const invalidComparisons = [
   d => { d.original.signatures[1].payloadSha256 = d.revised.signatures[1].payloadSha256; },
   d => { d.revised.signatures[0].parityHash = '0'.repeat(64); },
@@ -49,19 +54,47 @@ const invalidComparisons = [
 for (const edit of invalidComparisons) {
   const changed = structuredClone(comparison);
   edit(changed);
-  assert.throws(() => verifyReference(baseline, report, changed));
+  assert.throws(() => verifyReference(baseline, report, changed, current));
 }
 const wrongRevision = structuredClone(report);
 wrongRevision.cycles[0].steps[1].parityHash = baseline.cycles[0].steps[1].parityHash;
-assert.throws(() => verifyReference(baseline, wrongRevision, comparison));
+assert.throws(() => verifyReference(baseline, wrongRevision, comparison, current));
+// Exercise the new-candidate path even in the archived release checkout.
+const fresh = structuredClone(report);
+fresh.candidate = '1'.repeat(40);
+fresh.verifiedGitObjects.src = '2'.repeat(40);
+fresh.archiveSha256 = '3'.repeat(64);
+const replay = structuredClone(comparison);
+Object.assign(replay.revised, { candidate: fresh.candidate, verifiedGitObjects: structuredClone(fresh.verifiedGitObjects),
+  archiveSha256: fresh.archiveSha256 });
+replay.sourceSha256 = sha256(JSON.stringify(replay.revised));
+replay.runnerSha256 = sha256(readFileSync(new URL('../tools/p21/medium-node-compare.mjs',
+  import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
+verifyReference(baseline, fresh, comparison, replay);
+assert.throws(() => verifyReference(baseline, fresh, comparison));
+assert.throws(() => verifyReference(baseline, fresh, comparison, comparison));
+assert.throws(() => verifyReference(baseline, fresh, comparison, current));
+for (const edit of [...invalidComparisons,
+  d => { d.sourceSha256 = '0'.repeat(64); },
+  d => { d.runnerSha256 = '0'.repeat(64); },
+  d => { d.revised.archiveSha256 = '0'.repeat(64); },
+  d => { d.revised.verifiedGitObjects.src = '0'.repeat(40); },
+]) {
+  const changed = structuredClone(replay);
+  edit(changed);
+  assert.throws(() => verifyReference(baseline, fresh, comparison, changed));
+}
+const badAnchor = structuredClone(comparison);
+badAnchor.comparison.first.reactions.limit = 1;
+assert.throws(() => verifyReference(baseline, fresh, badAnchor, replay));
 console.log('PASS revision comparison, rejected', invalidComparisons.length + 1, 'invalid records');
 assert.deepEqual(verifyNodeSeries(defaults, inputs, true), { processes: 3, workers: 33 });
 assert.throws(() => verifyNodeSeries(defaults, inputs));
 assert.throws(() => verifyNodeSeries(nodes, inputs, true));
 const altered = structuredClone(baseline);
 altered.cycles[0].steps[1].payloadSha256 = '0'.repeat(64);
-assert.throws(() => verifyReference(altered, report, comparison));
-assert.throws(() => verifyReference(report, report, comparison));
+assert.throws(() => verifyReference(altered, report, comparison, current));
+assert.throws(() => verifyReference(report, report, comparison, current));
 assert.deepEqual(verifyNodeSeries(nodes, inputs), { processes: 3, workers: 33 });
 assert.throws(() => verifyNodeSeries(nodes.slice(1), inputs));
 assert.throws(() => verifyNodeSeries([report, report, nodes[2]], inputs));

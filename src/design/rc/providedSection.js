@@ -48,10 +48,29 @@ function axialPoint(section,bars,material,law,N,theta,transform) {
  return Math.abs(r.N-N)<1e-5*Math.max(1,Math.abs(N))?r:null;
 }
 export function sectionCapacityAtAxial(section,bars,material,law,N,direction,transform=x=>x) {
+ return solveMomentRay(N,direction,theta=>axialPoint(section,bars,material,law,N,theta,transform));
+}
+
+// A member may have hundreds of directions at the very same axial force.
+// Reuse exact angle evaluations only. No interpolation, load grouping or
+// change to the angular scan, stopping tolerances or root selection.
+export function createAxialCapacityCurve(section,bars,material,law,N,transform) {
+ const points=new Map();
+ const snapshot={section:{...section},bars:bars.map(b=>({...b})),material:{...material},law:{...law}};
+ const point=theta=>{
+  if(points.has(theta))return points.get(theta);
+  const row=axialPoint(snapshot.section,snapshot.bars,snapshot.material,snapshot.law,N,theta,transform);
+  if(points.size<1024)points.set(theta,row);
+  return row;
+ };
+ return direction=>solveMomentRay(N,direction,point);
+}
+
+function solveMomentRay(N,direction,point) {
  const magnitude=Math.hypot(direction.My,direction.Mz);
  if(!Number.isFinite(N)||!(magnitude>0))return {ok:false,reason:'NONZERO_MOMENT_DIRECTION_REQUIRED'};
  const cross=r=>r.My*direction.Mz-r.Mz*direction.My,dot=r=>r.My*direction.My+r.Mz*direction.Mz;
- let prior=axialPoint(section,bars,material,law,N,0,transform),best=null;
+ let prior=point(0),best=null;
  if(!prior)return {ok:false,reason:'AXIAL_CAPACITY_EXCEEDED'};
  // A converged axial solution may already lie on the requested moment ray.
  // Do not bisect an endpoint root using the sign of floating-point roundoff.
@@ -59,12 +78,12 @@ export function sectionCapacityAtAxial(section,bars,material,law,N,direction,tra
  const accept=r=>{if(dot(r)>0){const capacity=Math.hypot(r.My,r.Mz);if(!best||capacity<best.capacity)best={...r,capacity};}};
  if(aligned(prior))accept(prior);
  for(let i=1;i<=48;i++) {
-  let lo=(i-1)*Math.PI/24,hi=i*Math.PI/24,next=axialPoint(section,bars,material,law,N,hi,transform);
+  let lo=(i-1)*Math.PI/24,hi=i*Math.PI/24,next=point(hi);
   if(!next)return {ok:false,reason:'SECTION_EQUILIBRIUM_FAILED'};
   if(aligned(next))accept(next);
   if(!aligned(prior)&&!aligned(next)&&cross(prior)*cross(next)<=0) {
    let left=prior,mid=next;
-   for(let j=0;j<32;j++){const theta=(lo+hi)/2;mid=axialPoint(section,bars,material,law,N,theta,transform);if(!mid)return {ok:false,reason:'SECTION_EQUILIBRIUM_FAILED'};if(cross(left)*cross(mid)<=0)hi=theta;else {lo=theta;left=mid;}}
+   for(let j=0;j<32;j++){const theta=(lo+hi)/2;mid=point(theta);if(!mid)return {ok:false,reason:'SECTION_EQUILIBRIUM_FAILED'};if(cross(left)*cross(mid)<=0)hi=theta;else {lo=theta;left=mid;}}
    if(dot(mid)>0){const capacity=Math.hypot(mid.My,mid.Mz);if(!best||capacity<best.capacity)best={...mid,capacity};}
   }
   prior=next;

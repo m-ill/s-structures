@@ -1,5 +1,5 @@
 import {requiresOffsetAwareDesign} from '../../core/memberDesignGeometry.js';
-import {jointThroughBars} from './jointThroughBars.js';
+import {jointThroughBars,oppositeThroughEnd} from './jointThroughBars.js';
 import {memberAxes} from '../../core/memberAxes.js';
 import {resolveSectionRecord} from '../../materials/registry.js';
 import {reinforcementRegionsAt} from '../rc/reinforcementRegions.js';
@@ -60,14 +60,23 @@ export function evaluateJointCongestion(model,joint){
    // A through-bar declaration must not override a hook, termination or splice.
    const shape=d[at===0?'startFabricationShape':'endFabricationShape']??d.fabricationShape??'straight';
    if(shape!=='straight'||latest(model.designDetails?.splices).some(s=>s.memberId===id&&s.reinforcementId===`${d.id}@${d.version}`&&(at===0?s.start*axes.L<=half[2]:(1-s.end)*axes.L<=half[2])))return nc('COLUMN_CONTINUITY_STRAIGHT_UNSPLICED_PATH_REQUIRED');
+   // A declared straight terminal has a finite length. In particular, a
+   // roof column cannot provide contact beyond its physical bar end.
+   const setback=at===0?d.endSetbackStart:d.endSetbackEnd;
+   const extension=at===0?d.startExtension:d.endExtension;
+   if(extension!==undefined||setback!==undefined){
+    if(!Number.isFinite(setback)||setback<0||!Number.isFinite(extension??0)||(extension??0)<0)return nc('COLUMN_BAR_END_PLANE_REQUIRED');
+    group.endPlane=group.side*((at===0?d.start:1-d.end)*axes.L+setback-(extension??0));
+   }
    columnGroups.push(group);
   }
+  const opposite=vertical?{}:oppositeThroughEnd(model,member,d,at===0);
   for(const [i,bar] of d.bars.entries()){
    if(bars.length>=100)return nc('JOINT_CLEARANCE_INPUT_OR_SIZE_LIMIT');
    let points,sagitta=0,sourceErrors;
    if(vertical){const plan=origin.map((x,k)=>x+axes.y[k]*bar.y+axes.z[k]*bar.z);points=[plan.map((x,k)=>x-ca.x[k]*half[2]),plan.map((x,k)=>x+ca.x[k]*half[2])];}
    else{
-    const g=buildBarFabrication(d,bar,{length:axes.L*(d.end-d.start),H:(section.params.H||section.params.B)/1000,interiorStart:throughMembers.has(id)&&at===0,interiorEnd:throughMembers.has(id)&&at===1});if(g.cutLength===null||!g.points?.length)return nc('JOINT_ACTUAL_BAR_PATH_REQUIRED');
+    const g=buildBarFabrication(d,bar,{length:axes.L*(d.end-d.start),H:(section.params.H||section.params.B)/1000,interiorStart:throughMembers.has(id)&&at===0,interiorEnd:throughMembers.has(id)&&at===1,...opposite});if(g.cutLength===null||!g.points?.length)return nc('JOINT_ACTUAL_BAR_PATH_REQUIRED');
     points=g.points.map(([x,y])=>[0,1,2].map(k=>[nodes[0].x,nodes[0].y,nodes[0].z][k]+axes.x[k]*(d.start*axes.L+x)+axes.y[k]*y+axes.z[k]*bar.z));
     sourceErrors=g.segmentErrors;
     const ends=g.ends?Object.values(g.ends):[g];sagitta=Math.max(0,...ends.map(e=>e.centerlineRadius?e.centerlineRadius*(1-Math.cos((e.shape==='J180'?Math.PI:Math.PI/2)/48)):0));
@@ -78,10 +87,20 @@ export function evaluateJointCongestion(model,joint){
   }
  }
  let columnContinuity=null;
+ if(columnGroups.length===1&&columnGroups[0].endPlane!==undefined){
+  const {memberId,side,bars:groupBars,endPlane}=columnGroups[0];
+  if(side*endPlane>=half[2])return nc('COLUMN_BAR_END_OUTSIDE_JOINT');
+  const clipped=Math.min(half[2],Math.max(-half[2],endPlane));
+  for(const {path} of groupBars)path.segments[0][side===1?0:1][2]=clipped;
+  columnContinuity={mode:'terminal-straight-bars',memberId,endPlane,clipped,units:{length:'m'}};
+ }
  if(columnGroups.length===2){
   if(joint.jointColumnContinuity!=='aligned-through-bars')return nc('PAIRED_COLUMN_BAR_CONTINUITY_REQUIRED');
   const [a,b]=columnGroups;
   if(a.side===b.side)return nc('COLUMN_CONTINUITY_OPPOSITE_MEMBERS_REQUIRED');
+  if((a.endPlane!==undefined||b.endPlane!==undefined)&&
+    (!Number.isFinite(a.endPlane)||!Number.isFinite(b.endPlane)||Math.abs(a.endPlane-b.endPlane)>1e-9))
+    return nc('COLUMN_CONTINUITY_END_PLANE_MISMATCH');
   if(!a.bars.length||a.bars.length!==b.bars.length)return nc('COLUMN_CONTINUITY_BAR_MATCH_REQUIRED');
   const unmatched=new Set(b.bars),pairs=[];
   for(const x of a.bars){

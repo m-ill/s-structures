@@ -37,6 +37,7 @@ iframe{border:0;background:#fff;transform-origin:left top;display:block}
 </header>
 <main>
 <aside>
+  <button id="rc31" class="wide" style="margin:0 0 12px">3층 RC 설계 · 자동보완</button>
   <label>해석 결과<select id="mode">
     <option value="static">정적 · 1차 / 2차</option><option value="modal">고유진동</option><option value="buckling">선형 좌굴</option>
     <option value="responseSpectrum">응답스펙트럼</option><option value="linearTha">선형 시간이력</option>

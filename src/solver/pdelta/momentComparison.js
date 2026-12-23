@@ -1,7 +1,7 @@
 import {DIRECT_MOMENT_COMPARISON_VERSION} from '../../metadata/directMomentComparisonPolicy.js';
 import {stableHash} from '../../core/stableHash.js';
 import {continuousMomentComparisonPoints} from './continuousMomentComparison.js';
-export function compareFirstSecondOrderMoments(first,second){
+export function compareFirstSecondOrderMoments(first,second,{includePeaks=false}={}){
  const limit=1.4,absoluteTolerance=1e-9,relativeTolerance=1e-9,members={};
  for(const [id,originalSecond] of Object.entries(second.memberResults||{})){
   let a=first.memberResults?.[id],b=originalSecond;
@@ -31,6 +31,18 @@ export function compareFirstSecondOrderMoments(first,second){
     if(score>maxScore){maxScore=score;governing={x:a.xs[i],side:side(a,i),firstOrder:before,secondOrder:after,ratio,excess,tolerance};}
    }
    axes[axis]={governing,exceedanceCount,zeroReferenceExceedance,maximumFiniteRatio};
+   if(includePeaks){
+    // Additional signed extrema for reviewing shifts in the point of
+    // contraflexure. These never override the pointwise amplification test.
+    const peak=(r,sign)=>{
+     let value=0,x=null,atSide=null;
+     for(let i=0;i<n;i++)if(sign*r[axis][i]>value){
+      value=sign*r[axis][i];x=r.xs[i];atSide=side(r,i);
+     }
+     return {value,x,side:atSide};
+    };
+    axes[axis].peaks=[1,-1].map(sign=>({sign,first:peak(a,sign),second:peak(b,sign)}));
+   }
   }
   const exceeds=Object.values(axes).some(a=>a.exceedanceCount);
   members[id]={status:intervalCoverageVerified?(exceeds?'EXCEEDS_IN_RECOVERY_INTERVALS':'WITHIN_RECOVERY_INTERVALS'):(exceeds?'EXCEEDS_AT_RECORDED_STATIONS':'WITHIN_AT_RECORDED_STATIONS'),axes,stationCount:n,intervalCoverageVerified,intervalCount:continuous.intervalCount??null,continuousComparisonReason:continuous.reason??null,comparisonBasis:continuous.basis??'recorded-stations-only',sourceHash:stableHash({first:{xs:Array.from(a.xs),My:Array.from(a.My),Mz:Array.from(a.Mz),recovery:a.forceRecoveryInput},second:{My:Array.from(b.My),Mz:Array.from(b.Mz),recovery:b.forceRecoveryInput},ax:a.ax,sides:Array.from(a.xs,(_,i)=>side(a,i))}),fullMemberQualified:false};

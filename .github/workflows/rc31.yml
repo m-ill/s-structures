@@ -1,0 +1,36 @@
+name: RC31 elastic design validation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
+jobs:
+  rc31:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    timeout-minutes: 20
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /tools/p21/browser-pilot-input.mjs
+            /tests/rc31-*.mjs
+            /tests/elastic-rc31.mjs
+            /package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - run: node tests/elastic-rc31.mjs
+      - run: node tests/rc31-members.mjs
+      - run: node tests/rc31-joints.mjs
+      - run: node tests/rc31-footing-equilibrium.mjs
+      - run: node tests/rc31-footing-model.mjs
+      - run: node tests/rc31-direct.mjs

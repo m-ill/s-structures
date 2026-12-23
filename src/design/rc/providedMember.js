@@ -4,7 +4,7 @@ import {mergeLocatedCheck} from '../evaluation/locationCoverage.js';
 import {reinforcementRegionsAt} from './reinforcementRegions.js';
 import {resolveMaterialRecord,resolveSectionRecord} from '../../materials/registry.js';
 import {sectionCapacityAtAxial,sectionStressBlockResponse} from './providedSection.js';
-import {evaluateKdsSection} from './kdsStrength.js';
+import {createKdsSectionEvaluator} from './kdsStrength.js';
 import {torsionSteelAllocation} from './torsionAllocation.js';
 
 export function validateMechanicsLaw(law) {
@@ -13,6 +13,7 @@ export function validateMechanicsLaw(law) {
 }
 export function evaluateProvidedMember(model,member,details,tuples,law,layoutResolver) {
  const result={};
+ const evaluateKdsSection=createKdsSectionEvaluator();
  if(!law&&!details.some(d=>d.strengthStandard==='KDS-142020-2022'))return result;
  if(law)validateMechanicsLaw(law);
  const record=resolveSectionRecord(model,member.secId),concrete=resolveMaterialRecord(model,member.matId);

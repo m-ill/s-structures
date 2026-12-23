@@ -22,7 +22,7 @@ export function prepareRefinedFrameServiceResponses(refinement,result){
 export function verifyRefinedFrameServiceResponses(set,divisions){
  if(!Number.isInteger(divisions)||divisions<2||divisions>8)return false;
  const ids=Object.keys(set?.memberResults||{}),responses=set?.memberServiceResponses;
- if(!ids.length||ids.length>30||!responses||Object.keys(responses).length!==ids.length)return false;
+ if(!ids.length||ids.length>48||!responses||Object.keys(responses).length!==ids.length)return false;
  const segments=[];
  for(const id of ids){
   const r=responses[id],length=set.memberResults[id]?.forceRecoveryInput?.L;

@@ -1,4 +1,5 @@
 import {evaluateFrameServiceability} from './frameServiceability.js';
+import {evaluateFrameServiceEnvelope} from './frameServiceEnvelope.js';
 import {crackedRectangularStiffness} from './crackedSectionStiffness.js';
 import {getKcscRuleSources} from '../../metadata/kcscRuleSources.js';
 import {integrateCurvatureSegments} from './curvatureIntegration.js';
@@ -59,6 +60,7 @@ function evaluateInstantDeflection(model,member,details,set,allSets) {
 }
 
 export function evaluateProvidedDeflection(model,member,details,set,allSets) {
+ if(details.some(d=>d.serviceabilityMode==='instant-live-frame-envelope'))return evaluateFrameServiceEnvelope(model,member,details,set,allSets);
  if(details.some(d=>d.serviceabilityMode==='instant-live-frame'))return evaluateFrameServiceability(model,member,details,set,allSets);
  const selectedId=set?.combo?.id;
  if(details.some(d=>['instant-live-curvature','long-term-curvature'].includes(d.serviceabilityMode))){

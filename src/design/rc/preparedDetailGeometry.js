@@ -30,7 +30,7 @@ import {reinforcementRegionsAt} from './reinforcementRegions.js';
 import {stableHash} from '../../core/stableHash.js';
 import {resolveSectionRecord} from '../../materials/registry.js';
 import {buildBarFabrication} from './barGeometry.js';
-export const PREPARED_DETAIL_VERSION='p25-prepared-detail-v43-canonical-through-bars';
+export const PREPARED_DETAIL_VERSION='p25-prepared-detail-v44-continuous-columns';
 export function detailGeometryInputHash(model){return stableHash(selectDetailGeometryModel(model));}
 function latest(rows=[]){const map=new Map();for(const r of rows)if(!map.has(r.id)||map.get(r.id).version<r.version)map.set(r.id,r);return [...map.values()];}
 export function prepareDetailGeometry(model){

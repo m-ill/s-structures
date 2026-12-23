@@ -3,7 +3,7 @@ import {requiresOffsetAwareDesign} from '../../core/memberDesignGeometry.js';
 import {memberReleaseDofs,memberRotationalSpringEntries} from '../../core/memberReleaseContract.js';
 export const DIRECT_FRAME_REFINEMENT_VERSION='p25-direct-frame-refinement-v1';
 // Private analysis topology. No original support, load, section or member is edited.
-export function refineDirectFrameModel(source,{divisions=2}={}){
+export function refineDirectFrameModel(source,{divisions=2,preserveUniform=false}={}){
  if(!Number.isInteger(divisions)||divisions<1||divisions>16)throw Error('REFINEMENT_DIVISIONS_INVALID');
  if(source.panels?.length||source.slabs?.length)throw Error('REFINEMENT_PANEL_MAPPING_REQUIRED');
  const model=structuredClone(source),nodes=new Map((model.nodes||[]).map(n=>[n.id,n]));
@@ -41,6 +41,13 @@ export function refineDirectFrameModel(source,{divisions=2}={}){
    emit(part,{t:position,at:position});continue;
   }
   if(['temperature','tgradient'].includes(load.type)){for(const part of row.parts)emit(part,{});continue;}
+  // Avoid introducing artificial trapezoid endpoints at every cut of
+  // a continuous uniform load. The intensity and local axes are unchanged.
+  if(preserveUniform&&load.type==='udl'&&[undefined,'uniform'].includes(load.shape)){
+   if(!Number.isFinite(load.w))throw Error('REFINEMENT_LOAD_MAGNITUDE_INVALID');
+   for(const part of row.parts)emit(part,{});
+   continue;
+  }
   if(!['udl','udl-partial','trapezoid'].includes(load.type))throw Error('REFINEMENT_LOAD_MAPPING_REQUIRED');
   const start=load.type==='udl'?0:load.from,end=load.type==='udl'?1:load.to;
   if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>1||end<=start)throw Error('REFINEMENT_LOAD_RANGE_INVALID');

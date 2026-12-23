@@ -2,15 +2,20 @@ import {resolveMaterialRecord,resolveSectionRecord} from '../../materials/regist
 import {tensionDevelopment,compressionDevelopment,hookDevelopment,tensionLap} from './kdsAnchorage.js';
 import {mergeLocatedCheck} from '../evaluation/locationCoverage.js';
 import {buildBarFabrication} from './barGeometry.js';
+import {prepareDetailGeometry} from './preparedDetailGeometry.js';
+import {continuousBarDevelopment} from './continuousBarDevelopment.js';
 
-function evaluateAnchorageRegion(model,member,details,barIndex=null) {
+function evaluateAnchorageRegion(model,member,details,barIndex=null,prepared=null) {
  const rows=[];
  const finish=issue=>{
   if(!rows.length)return issue;
   let result=null;
   for(const row of rows)result=mergeLocatedCheck(result,{...row,status:row.status??(row.ratio>1?'NG':'OK'),reason:row.reason??null,governing:row});
   if(issue)result=mergeLocatedCheck(result,issue);
-  return {...result,qualification:'clause-scoped-not-whole-design',calculations:rows,...(issue?.status==='NOT_CHECKED'?{incompleteReasons:[issue.reason]}:{}),...(issue?.requiredInputFields?{requiredInputFields:issue.requiredInputFields,inputTargets:issue.inputTargets,blockerKind:'input-required'}:{})};
+  const codes=rows.filter(r=>r.source).map(r=>r.source);
+  return {...result,qualification:'clause-scoped-not-whole-design',calculations:rows,
+   ...(rows.some(r=>r.kind==='stock-length')?{codeReferences:codes,stockLengthBasis:'project-specified-unspliced-stock; development lengths checked separately'}:{}),
+   ...(issue?.status==='NOT_CHECKED'?{incompleteReasons:[issue.reason]}:{}),...(issue?.requiredInputFields?{requiredInputFields:issue.requiredInputFields,inputTargets:issue.inputTargets,blockerKind:'input-required'}:{})};
  };
  const nc=reason=>{
   const required={SPLICE_APPLICABILITY_REQUIRED:['lapRequired'],PROVIDED_LAP_LENGTH_REQUIRED:['lapLength'],PROVIDED_ANCHORAGE_LENGTH_REQUIRED:['anchorageLength']}[reason],detail=details[0];
@@ -24,6 +29,9 @@ function evaluateAnchorageRegion(model,member,details,barIndex=null) {
  const memberLength=ends.every(Boolean)?Math.hypot(ends[0].x-ends[1].x,ends[0].y-ends[1].y,ends[0].z-ends[1].z):NaN;
  for(const detail of details) {
   const explicitSplices=(model.designDetails?.splices||[]).some(s=>s.reinforcementId===`${detail.id}@${detail.version}`);
+  if(detail.barStockLength!==undefined&&(explicitSplices||detail.lapRequired!==false||
+    !Number.isFinite(detail.anchorageStartCriticalX)||!Number.isFinite(detail.anchorageEndCriticalX)))
+   return nc('UNSPLICED_BOTH_END_DEVELOPMENT_REQUIRED');
   if(detail.anchorageStandard!=='KDS-142052-2024'||detail.reinforcementForm!=='single-deformed'||!['straight-tension','straight-compression','hook-tension'].includes(detail.anchorageMode)){
    const requiredInputFields=['anchorageStandard','reinforcementForm','anchorageMode'].filter(k=>detail[k]==null||detail[k]==='');
    return {...nc('ANCHORAGE_SCOPE_REQUIRED'),blockerKind:requiredInputFields.length?'input-required':'scope-review-required',requiredInputFields,inputTargets:[{type:'reinforcement-record',id:detail.id,version:detail.version,memberId:member.id}],automaticSelectionAllowed:false};
@@ -43,9 +51,17 @@ function evaluateAnchorageRegion(model,member,details,barIndex=null) {
     if(![length,start,end].every(Number.isFinite)||start<0||start>length/2||end<length/2||end>length)return nc('BOTH_END_CRITICAL_SECTIONS_REQUIRED');
     if(detail.lapRequired!==false&&!explicitSplices)return nc('TWO_END_WITHOUT_SPLICE_SCOPE_REQUIRED');
     if(detail.anchorageMode==='straight-compression'&&[detail.startFabricationShape,detail.endFabricationShape].some(x=>x!=='straight'))return nc('COMPRESSION_REQUIRES_STRAIGHT_END_GEOMETRY');
-    const geometry=buildBarFabrication(detail,bar,{length,H:H/1000});
+    const run=detail.barStockLength!==undefined?continuousBarDevelopment(model,member,detail,i,prepared):null;
+    if(run?.reason)return nc(run.reason);
+    const geometry=buildBarFabrication(detail,bar,{length,H:H/1000,interiorStart:run?.start>0,interiorEnd:run?.end>0});
     if(geometry.cutLength===null||!geometry.ends)return {...nc('BOTH_END_STANDARD_GEOMETRY_REQUIRED'),geometry};
-    for(const [side,available] of [['start',start-detail.endSetbackStart+(detail.startExtension||0)],['end',length-detail.endSetbackEnd-end+(detail.endExtension||0)]]){
+    if(run){
+     const ratio=run.cutLength/detail.barStockLength;
+     rows.push({detailId:detail.id,detailVersion:detail.version,bar:i,kind:'stock-length',ratio,requiredMm:run.cutLength*1000,
+      providedMm:detail.barStockLength*1000,physicalBarId:run.physicalBarId,fragments:run.fragments,
+      ...(ratio>1?{status:'NG',reason:'UNSPLICED_BAR_EXCEEDS_STOCK_LENGTH'}:{})});
+    }
+    for(const [side,available] of [['start',start-detail.endSetbackStart+(detail.startExtension||0)+(run?.start||0)],['end',length-detail.endSetbackEnd-end+(detail.endExtension||0)+(run?.end||0)]]){
      const shape=geometry.ends[side].shape,hookAngle=shape==='L90'?90:shape==='J180'?180:null;
      const calc=detail.anchorageMode==='straight-compression'?compressionDevelopment(input):hookAngle?hookDevelopment({...input,hookAngle}):tensionDevelopment(input);
      if(calc.status!=='CALCULATED')return {...nc(calc.reason),calculation:calc};
@@ -71,12 +87,13 @@ function evaluateAnchorageRegion(model,member,details,barIndex=null) {
 }
 
 // Region input gaps must not erase an already calculated failure elsewhere.
-export function evaluateProvidedAnchorage(model,member,details){
+export function evaluateProvidedAnchorage(model,member,details,prepared){
  if(!details.length)return evaluateAnchorageRegion(model,member,details);
- if(details.length===1&&(details[0].bars?.length??0)<=1)return evaluateAnchorageRegion(model,member,details);
+ if(!prepared&&details.some(d=>d.barStockLength!==undefined))prepared=prepareDetailGeometry(model);
+ if(details.length===1&&(details[0].bars?.length??0)<=1)return evaluateAnchorageRegion(model,member,details,null,prepared);
  let result=null;const calculations=[],fields=new Set(),targets=new Map(),reasons=new Set();
  for(const detail of details)for(let barIndex=0;barIndex<Math.max(1,detail.bars?.length??0);barIndex++){
-  const row={...evaluateAnchorageRegion(model,member,[detail],barIndex),detailId:detail.id,detailVersion:detail.version,bar:barIndex};
+  const row={...evaluateAnchorageRegion(model,member,[detail],barIndex,prepared),detailId:detail.id,detailVersion:detail.version,bar:barIndex};
   result=mergeLocatedCheck(result,row);
   for(const calculation of row.calculations||[])calculations.push(calculation);
   for(const field of row.requiredInputFields||[])fields.add(field);
