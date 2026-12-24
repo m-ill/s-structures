@@ -1,5 +1,5 @@
 import {header,note,keyValues,table} from './reportKit.js';
-import {columnDrawing,beamDrawing,footingDrawing,intervalDrawing,panelMap,contactCurve,contactPair,bandDrawing} from './rc34Figures.js';
+import {columnDrawing,beamDrawing,footingDrawing,intervalDrawing,panelMap,offsetPlan,contactCurve,contactPair,bandDrawing} from './rc34Figures.js';
 import {createRc31Model} from '../../design/rc31/model.js';
 
 const f=(n,k=4)=>Number.isFinite(n)?Number(n.toFixed(k)):'—';
@@ -31,7 +31,7 @@ function decision(v){
    ['확대·구속보 검산이 연결된 NG',prev.linked,m.linked],
    ['초과 구간 합계 폭',mm(zones.totalWidth.previous),mm(zones.totalWidth.current)],
    ['가장 넓은 초과 구간',mm(zones.maximumWidth.previous),mm(zones.maximumWidth.current)]])+
-  note('총 초과 폭과 개별 최댓값이 서로 다르게 변합니다. 후보는 검산을 위한 대안이며 원래 선택 모델과 판정을 보존합니다.',true)+
+  note(s.eccentric?'기본 18조합과 별도로 지진 편심 16조합에서 단부 '+s.eccentric.endExcess+'곳이 1.4배를 초과합니다. 29절에서 위치와 양쪽 모멘트를 확인합니다.':'총 초과 폭과 개별 최댓값이 서로 다르게 변합니다. 후보는 검산을 위한 대안이며 원래 선택 모델과 판정을 보존합니다.',true)+
   header(null,'원래 미검토 항목별 보충 계산','중복 없는 원행 기준')+
   table(['구분','원행','수치 근거 연결','외부 자료 대기'],[
    ...Object.entries(labels).map(([id,name])=>[name,g[id].source,g[id].computed,g[id].open]),
@@ -303,6 +303,29 @@ function rectangular(v){
   note('간격·폭·편심 변경 시 배근을 다시 확인합니다. 공차와 지반 허용값, 부지 적합성, 굴착 및 지반과의 상호작용이 확인되지 않아 시공용으로 채택하지 않습니다.');
 }
 
+function eccentricFrame(v){
+ const e=v.summary.eccentric,s=v.summary.restraint,n=v.direct.stability;
+ const above=v.baseSeismic.rows.flatMap(({comboId,offset,axes})=>axes.flatMap(({memberId,axis,ends})=>
+  ends.filter(p=>p.overLimit).map(p=>[comboId,(offset>0?'+':'')+100*offset+'%',memberId,
+   axis+' '+p.end,f(p.first,6),f(p.second,6),f(p.ratio,5)])));
+ return title(29,'지진 편심과 기둥 단부모멘트','KDS 14 20 20 4.4.2 및 4.4.5')+
+  keyValues([['해석 범위','추가 16조합 · 기초 검토와 같은 골조에서 1차와 직접 2차를 각각 해석'],
+   ['편심 가정','예제의 층별 지진력 유지 · X하중은 Y로 ±360 mm, Y하중은 X로 ±250 mm 이동'],
+   ['하중 조합','양축·정역·두 중력조합·두 편심 위치 · 기본 조합과 분리 집계']])+
+  header(null,'위치별 1.4배 한계와 기둥 단부 5% 검사','강도 조합')+
+  table(['확인 항목','기본 18조합','편심 추가 16조합'],[
+   ['초과 / 전체',n.memberCases+' / 702',e.ng+' / '+e.cases],
+   ['구간 / 영점 포함',n.intervals+' / '+n.firstZeroIntervals,e.intervals+' / '+e.zeroes],
+   ['단부 1.4배 초과',n.ends.length+'곳',e.endExcess+'곳'],
+   ['단부 5% 초과',s.exceptions+' / '+s.ends,e.overFive+' / '+e.columnEnds]])+
+  header(null,'단부 1.4배 초과 위치','i 하단, j 상단 · kN·m · 절댓값 배율')+
+  table(['조합','편심','부재','축·단','1차','2차','배율'],above.slice(0,8))+
+  header(null,'기둥 단부별 최대 배율','평면 개념도 · 주황색은 한계 초과')+
+  offsetPlan(above)+
+  note('부호 반전 '+e.signReversals+'곳과 절댓값 증가를 구분합니다. 1차 영점 이동으로 설명되지 않는 단부 초과입니다. 편심 골조 CSV에 '+e.axes+'축의 양단 모멘트를 실었습니다.',true)+
+  note('5% 검사는 기둥의 횡구속 가정에 쓰는 별도 조건입니다. 지진력과 강성, 질량 분포, 지반 및 실제 부지 조건을 확인해야 합니다. 기초의 강도 검토가 골조 승인을 대신할 수 없습니다.');
+}
+
 function service(v){
  const s=v.service.summary,rows=v.service.rows;
  const worst=rows.filter(r=>r.sustained).sort((a,b)=>Math.max(b.direct.crack.widthBoundMm,b.linear.crack.widthBoundMm)-
@@ -313,7 +336,7 @@ function service(v){
   return [id,list.length,...['linear','direct'].map(k=>f(max(list,r=>r[k].chord.boundMm),6)),
    f(max(list,r=>r.direct.increment.boundMm),6),f(max(list,r=>r.direct.shorteningMm),6)];
  });
- return title(v.option?29:27,'사용성 및 검토 인계','KDS 14 20 30')+
+ return title(v.summary.eccentric?30:v.option?29:27,'사용성 및 검토 인계','KDS 14 20 30')+
   header(null,'기둥 변형 상한','단위 mm')+
   table(['사용 조합','기둥','1차 현변형','2차 현변형','2차 D 차분','2차 축단축'],data)+
   note('기둥 0.70 Ig, 보 0.35 Ig와 전단변형을 반영했습니다. 양단을 잇는 현에서의 상대변형과 D 조합 대비 순간 증가분을 구했습니다. 기둥의 허용 변형은 별도로 정해야 합니다.')+
@@ -337,5 +360,6 @@ function service(v){
 export function rc34Pages(v){
  const model=createRc31Model(v.proposed),foot=model.designDetails.foundations[0];
  return [decision(v),comparison(v),restraint(v),magnification(v),earthquake(v),detailing(v),
-  beams(v),joints(v,model),bases(v,foot),bearing(v,foot),...(v.option?[pressureReview(v),rectangular(v)]:[]),service(v)];
+  beams(v),joints(v,model),bases(v,foot),bearing(v,foot),...(v.option?[pressureReview(v),rectangular(v)]:[]),
+  ...(v.summary.eccentric?[eccentricFrame(v)]:[]),service(v)];
 }

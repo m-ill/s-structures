@@ -5,6 +5,7 @@ import {readFileSync as read} from 'node:fs';
 import {join} from 'node:path';
 import {extractProductModel} from '../../src/ui/indexNativePersistence.js';
 import {stableHash} from '../../src/core/stableHash.js';
+import {offsetSummary} from '../../src/design/rc31/rc34OffsetStability.js';
 import {frameHash} from '../../src/design/rc31/analysis.js';
 import {createRc31Model} from '../../src/design/rc31/model.js';
 import {verifyRows,summarizeRows} from '../../src/design/rc31/review.js';
@@ -71,7 +72,12 @@ function load(folder){
  assert.deepEqual(v.external,compareOpenSees(extractProductModel(raw('selected-book.json')),previous.trial,model,direct,cuts,seismic));
  assert.deepEqual(v.energy,energyStudy(model,direct,linear));
  assert.deepEqual(v.restraint,restraintRows(direct,linear));
- assert.ok(v.external.matched&&v.summary.candidateBoundsMet&&Object.values(v.summary.protectedChecks).every(x=>x===true));
+ assert.ok(v.external.matched&&!v.summary.candidateBoundsMet);
+ assert.deepEqual(Object.entries(v.summary.protectedChecks).filter(([,ok])=>!ok),[['eccentricEndLimit',false]]);
+ const eccentric=offsetSummary(model,v.baseSeismic);
+ assert.deepEqual(eccentric,v.summary.eccentric);
+ assert.deepEqual([eccentric.ng,eccentric.axes,eccentric.intervals,eccentric.zeroes,eccentric.endExcess,
+  eccentric.overFive,eccentric.peakExcess],[624,1248,1004,996,8,18,0]);
  assert.deepEqual(v.summary.pending,{source:999,computed:927,open:72,directNGIncluded:692,reclassified:0,externalGround:54});
  assert.equal(v.direct.summary.counts.NG,692);assert.equal(v.linear.summary.counts.NG,0);
  assert.equal(v.ledger.rows.filter(r=>r.reviewRequired).length,999);
@@ -97,10 +103,10 @@ function load(folder){
    assert.ok(Object.values(r.ratios).every(x=>Number.isFinite(x)&&x>=0&&x<=1+1e-10));
   }
  }
- const exports=detailFiles(candidate,()=>book);assert.equal(exports.length,22);
+ const exports=detailFiles(candidate,()=>book);assert.equal(exports.length,23);
  for(const [name,make] of exports)assert.ok(raw(name)===make(),name+' bytes');
  const html=raw('danb.html');
- for(const value of [v.sourceHash.slice(0,12),'OpenSees','직접 2차 해석의 초과 위치','독립기초의 배근과 정착','허용응력 조합과 부분 접촉','직사각형 독립기초 검토안'])
+ for(const value of [v.sourceHash.slice(0,12),'OpenSees','직접 2차 해석의 초과 위치','독립기초의 배근과 정착','허용응력 조합과 부분 접촉','직사각형 독립기초 검토안','지진 편심과 기둥 단부모멘트'])
   assert.ok(html.includes(value),value);
  assert.ok(!html.match(/\b(NaN|Infinity|undefined)\b/));
  return v;
@@ -132,6 +138,7 @@ for(const key of ['transfer','energy','restraint','service','seismic','ledger','
  compare(key,a[key].rows,b[key].rows,1e-8,true);
 for(const [i,x] of a.baseSeismic.rows.entries()){
  const y=b.baseSeismic.rows[i];
+ compare('eccentricMembers',x.axes,y.axes,1e-6,true);
  assert.equal(y.comboId,x.comboId);assert.equal(y.offset,x.offset);assert.equal(y.pattern,x.pattern);
  for(const mode of ['linear','direct'])compare('eccentricReaction',x[mode],y[mode],1e-6);
 }

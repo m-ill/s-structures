@@ -48,7 +48,7 @@ try{
  await page.screenshot({path:session.file('complete.png')});
  const final=await progress.innerText();
  assert.match(final,/보완안 채택.*NG [0-9]+건\s+미완료 [0-9]+건 · 설계 전달 차단/);
- assert.equal(await q('file').locator('option').count(),35);
+ assert.equal(await q('file').locator('option').count(),36);
  await q('zones').locator('summary').click();
  assert.match(await q('measure').textContent(),/NG.*구간 폭/s);
  await q('kind').selectOption('end');
@@ -75,7 +75,7 @@ try{
   'detail-columns.csv','detail-earthquake.csv','detail-ties.csv','detail-shapes.json','detail-joints.csv',
   'detail-bases.csv','detail-ground.json','detail-open.csv','detail-cuts.csv','detail-redistribution.json',
   'detail-service.csv','detail-restraint.csv','detail-energy.csv','detail-opensees.json','detail-contact.csv',
-  'detail-bearing.csv','detail-base-option.json'].entries()){
+  'detail-bearing.csv','detail-base-option.json','detail-offsets.csv'].entries()){
   await q('file').selectOption(String(i));
   await collect('download',name);
  }
@@ -165,12 +165,17 @@ try{
  assert.equal(v.selected,false);assert.equal(v.designTransferAllowed,false);
  assert.equal(v.sourceHash,frameHash(extractProductModel(await read('detail-book.json'))));
  assert.equal(v.external.matched,true,JSON.stringify(v.external));
- assert.equal(v.summary.candidateBoundsMet,true,JSON.stringify(v.summary.protectedChecks));
+ assert.equal(v.summary.candidateBoundsMet,false);
+ assert.deepEqual(Object.entries(v.summary.protectedChecks).filter(([,ok])=>!ok),[['eccentricEndLimit',false]]);
+ const ecc=v.summary.eccentric;
+ assert.deepEqual([ecc.cases,ecc.ng,ecc.ngAxes,ecc.intervals,ecc.zeroes,ecc.endExcess,ecc.overFive,ecc.peakExcess],
+  [624,624,844,1004,996,8,18,0]);
+ assert.equal((await read('detail-offsets.csv')).trim().split(/\r?\n/).length,1249);
  assert.equal(v.summary.pending.computed,927);assert.equal(v.summary.pending.reclassified,0);
  assert.equal(v.cuts.detail.summary.met,1186);assert.equal(v.cuts.detail.summary.cases,692);
  assert.match(await q('record').innerText(),/사전 기록 일치/);
  await q('detail').locator('summary').click();
- const inventory={zones:1186,member:702,ties:57,joint:36,base:126,pressure:1560,option:2040,service:54,restraint:108,open:999};
+ const inventory={zones:1186,eccentric:1248,member:702,ties:57,joint:36,base:126,pressure:1560,option:2040,service:54,restraint:108,open:999};
  for(const [type,n] of Object.entries(inventory)){
   await q('domain').selectOption(type);
   const ids=await q('subject').locator('option').evaluateAll(options=>options.map(o=>o.value));
@@ -188,6 +193,11 @@ try{
  assert.equal(v.option.summary.checked,2040);assert.equal(v.option.summary.regenerated,4);
  assert.deepEqual(JSON.parse(await read('detail-base-option.json')),v.option);
  assert.equal((await read('detail-bearing.csv')).trim().split(/\r?\n/).length,1561);
+ await q('domain').selectOption('eccentric');
+ assert.match(await q('valueReading').innerText(),/1\.4배 초과/);
+ assert.match(await q('valueReading').innerText(),/5% 초과/);
+ await q('valueReading').scrollIntoViewIfNeeded();
+ await page.screenshot({path:session.file('eccentric.png')});
  await q('domain').selectOption('pressure');
  assert.match(await q('valueReading').innerText(),/부분 접촉.*98\.203%/);
  assert.match(await q('valueReading').innerText(),/대안 폭 4240 mm · 전면 접촉/);
@@ -209,7 +219,7 @@ try{
  await q('detail').locator('summary').click();
  await q('chapter').selectOption('0');
  log.pages=await panel.frameLocator('iframe').locator('.page').count();
- assert.equal(log.pages,30);
+ assert.equal(log.pages,31);
  await page.screenshot({path:session.file('report.png')});
  await page.setViewportSize({width:390,height:844});
  await q('download').scrollIntoViewIfNeeded();

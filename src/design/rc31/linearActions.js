@@ -1,3 +1,4 @@
+import {endMoment} from './rc34EndMoment.js';
 import {sectionOf,materialOf} from '../../core/catalogs.js';
 import {localK12,memberAxes,matVec,matTrans,transform12,fixedEndForces3D} from '../../solver/linear3dElement.js';
 import {resolveMemberTimoshenko} from '../../solver/timoshenko.js';
@@ -59,7 +60,7 @@ export function auditDirectReferences(direct,run){
    if(row.entityId.startsWith('C'))for(const p of d.ends){
     columnEnds++;
     const first=Math.abs(p.firstOrder),second=Math.abs(p.secondOrder);
-    if(second>1.05*first+1e-9+1e-9*Math.max(first,second))aboveFivePercent++;
+    if(endMoment(first,second,1.05).exceeds)aboveFivePercent++;
     if(first>1e-9&&(!governing||second/first>governing.ratio))
      governing={memberId:row.entityId,comboId:row.comboId,axis:m.axis,x:p.x,ratio:second/first};
    }

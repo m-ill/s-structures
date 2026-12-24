@@ -19,6 +19,7 @@ import {compareOpenSees} from './rc34Reference.js';
 import {redistribution} from './rc34Redistribution.js';
 import {buildRc34ServiceReview} from './rc34Service.js';
 import {bearingStudy} from './rc34Bearing.js';
+import {offsetSummary} from './rc34OffsetStability.js';
 import {baseSeismic} from './rc34BaseSeismic.js';
 import {baseOptionReview,selectWiderBase} from './rc34BaseOption.js';
 import {detailLedger} from './rc34Ledger.js';
@@ -130,6 +131,7 @@ export async function reviewRc34Candidate(packet,study,model,direct,linear,optio
  tick('contact');
  const pressure=bearingStudy(model,linear,seismic);
  const factored=await baseSeismic(model,options);
+ const eccentric=offsetSummary(model,factored);
  const option=baseOptionReview(model,direct,linear,pressure,factored,options);
  const ledger=detailLedger(model,direct,linear,magnification,details,ties,seismic,joints,base,transfer,service);
  const comparison={direct:changes(packet.trial,direct),linear:changes(study.trial,linear),
@@ -139,6 +141,7 @@ export async function reviewRc34Candidate(packet,study,model,direct,linear,optio
   original:original.summary};
  const newProblems=[comparison.direct,comparison.linear].some(t=>t.added.length||t.unresolved.length||t.worse.length);
  const protectedChecks={noNewFailures:!newProblems,zeroEndExcess:!direct.stability.ends.length,
+  eccentricEndLimit:!eccentric.endExcess,eccentricPeakLimit:!eccentric.peakExcess,
   magnifiedColumns:magnification.summary.columns.boundsMet===324,
   restraintSensitivity:magnification.summary.beams.boundsMet===378,
   redistributedActions:transfer.summary.met===378&&transfer.summary.columnMet===324&&transfer.summary.torsionExceeded===0,
@@ -157,7 +160,7 @@ export async function reviewRc34Candidate(packet,study,model,direct,linear,optio
   previous:original.summary,magnification:magnification.summary,seismic:seismic.summary,
   detailing:details.candidate.summary,reinforcement:ties.total,joints:joints.summary,foundation:base.summary,
   cuts:{trial:cuts.trial.summary,detail:cuts.detail.summary},energy:energy.summary,restraint:restraint.summary,matchedOpenSees:external.matched,
-  pressure:pressure.summary,option:option.summary,
+  pressure:pressure.summary,option:option.summary,eccentric,
   redistribution:transfer.summary,service:service.summary,pending:ledger.summary,protectedChecks,
   candidateBoundsMet:Object.values(protectedChecks).every(Boolean)};
  tick('detail-finished',1);
@@ -188,6 +191,9 @@ export function validateRc34(packet,study,value,{live=false}={}){
   same(magnification.summary,summary.magnification)&&same(transfer.summary,summary.redistribution)&&
   same(seismic.summary,summary.seismic)&&same(joints.summary,summary.joints)&&same(base.summary,summary.foundation)&&
   same(summary.pressure,pressure.summary)&&same(summary.option,option.summary)&&
+  same(summary.eccentric,offsetSummary(model,content.baseSeismic))&&
+  summary.protectedChecks.eccentricEndLimit===!summary.eccentric.endExcess&&
+  summary.protectedChecks.eccentricPeakLimit===!summary.eccentric.peakExcess&&
   pressure.soilApproved===false&&pressure.serviceReclassified===0&&option.soilApproved===false&&
   option.appliedToModel===false&&option.optionHash===stableHash(option.proposal.foundations)&&
   same(service.summary,summary.service)&&same(restraint.summary,summary.restraint)&&same(energy.summary,summary.energy)&&

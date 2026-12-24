@@ -1,3 +1,4 @@
+import {offsetRows} from './rc34OffsetStability.js';
 import {rc31Csv} from './workflow.js';
 
 function csv(rows){
@@ -11,7 +12,7 @@ export const detailLabels=[
  'NG별 KDS 확대·보 검산 CSV','기둥 양축 계산 CSV','지진 편심·안정계수 CSV','횡철근 제안 일람 CSV',
  '횡철근 형상·좌표 JSON','내진전단·접합부 CSV','기초 126개 검산 CSV','기초 지반 검토 요청 JSON','미검토별 보완 근거 CSV',
  '2차 초과 위치별 동시 단면력 CSV','재분배 부재력 JSON','기둥 변형·균열 CSV','횡구속 판정과 단부 예외 CSV',
- '골조 에너지 검산 CSV','OpenSees 대조 기록 JSON','후보 지점별 검토 CSV','허용응력용 기초 접촉 비교 CSV','직사각형 기초 대안 JSON'
+ '골조 에너지 검산 CSV','OpenSees 대조 기록 JSON','후보 지점별 검토 CSV','허용응력용 기초 접촉 비교 CSV','직사각형 기초 대안 JSON','편심 16조합 골조 확대 CSV'
 ];
 
 function audit(detail){
@@ -97,6 +98,7 @@ export function detailFiles(v,book){
     option_B_mm:v.option.summary.widthMm,option_N:w.N,option_min_kPa:w.qMinKPa,
     option_max_kPa:w.qMaxKPa,option_partial:w.partial,soil_approved:false};
   }))],
-  ['detail-base-option.json',()=>JSON.stringify(v.option)]
+  ['detail-base-option.json',()=>JSON.stringify(v.option)],
+  ['detail-offsets.csv',()=>csv(offsetRows(v.baseSeismic))]
  ];
 }

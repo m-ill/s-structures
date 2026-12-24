@@ -209,3 +209,28 @@ export function bandDrawing(proposal){
  }
  return svg('X방향 폭을 늘린 기초의 상부망과 하부망 실제 배근 위치',190,h);
 }
+
+// One marker per column, even where opposite directions produce two hits.
+// This plan uses the grid of the fixed public three-storey example.
+export function offsetPlan(rows){
+ const frame=(level,x)=>{
+  const group=rows.filter(r=>r[2].startsWith('C'+level));
+  const axes=[...new Set(group.map(r=>r[3]))].join(', ');
+  let g=rect(x,2,328,164,'#f7fafc','#d7e1e8')+
+   text(x+164,23,level+'층 기둥 · '+(axes||'단부 초과 없음')+' · '+group.length+'건',13);
+  for(const a of [x+116,x+212])g+=line(a,49,a,138,dim);
+  for(let j=0;j<3;j++){
+   const y=138-j*44;
+   g+=line(x+116,y,x+212,y,dim);
+   for(let i=0;i<2;i++){
+    const id='C'+level+i+j,hit=group.filter(r=>r[2]===id);
+    const left=x+116+96*i,inkColor=hit.length?warm:dim;
+    g+=dot(left,y,hit.length?6:4,inkColor)+text(left+(i?49:-49),y+4,id,12,inkColor);
+    if(hit.length)g+=text(left+(i?49:-49),y+18,hit.some(r=>r.at(-1)==='—')?'비율 미정':Math.max(...hit.map(r=>r.at(-1))).toFixed(3)+'배',11,warm);
+   }
+  }
+  return g;
+ };
+ return svg('지진 편심 단부 1.4배 초과 위치 · 좌측 1층 하단 및 우측 2층 상단',169,
+  frame(1,5)+frame(2,353));
+}

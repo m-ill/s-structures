@@ -1,3 +1,4 @@
+import {endMoment} from './rc34EndMoment.js';
 import {matMul} from '../../solver/linear3dElement.js';
 import {localCompressionGeometricStiffness12} from '../../solver/geometricStiffness.js';
 import {constrainedFrame} from './rc34Redistribution.js';
@@ -84,7 +85,7 @@ export function restraintRows(direct,linear){
   const ends=group.flatMap(r=>r.moments.find(m=>m.axis===(axis==='X'?'Mz':'My')).diagnostic.ends
    .map(p=>({id:r.entityId,x:p.x,first:p.firstOrder,second:p.secondOrder,
     extra:Math.abs(p.secondOrder)-1.05*Math.abs(p.firstOrder)})));
-  const above=ends.filter(p=>p.extra>1e-9+1e-9*Math.abs(p.first));
+  const above=ends.filter(p=>endMoment(p.first,p.second,1.05).exceeds);
   need(ends.length===12&&Number.isFinite(envelope)&&envelope>0&&
    (s.shear===0?q===null:Number.isFinite(q)&&q>0));
   return {comboId,level,axis,q,observed:q!==null,pattern:s.governingPattern,envelope,

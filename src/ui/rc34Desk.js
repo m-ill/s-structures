@@ -1,10 +1,12 @@
 // S-Structures example only. The model being edited stays outside this worker.
+import {offsetRows} from '../design/rc31/rc34OffsetStability.js';
+
 export const candidatePanel=`<div id="candidate" hidden>
  <div class="rc34Title"><b>상세 후보</b><small>미채택</small></div>
  <div id="record"></div>
  <details class="review" id="detail"><summary>부재·조합별 추가 검산</summary>
  <label>검토 종류<select id="domain">
-  <option value="zones">직접 2차 초과 위치</option><option value="member">기둥·보 확대 및 재분배</option>
+  <option value="zones">직접 2차 초과 위치</option><option value="eccentric">지진 편심 · 골조 확대</option><option value="member">기둥·보 확대 및 재분배</option>
   <option value="ties">횡보강 배치</option><option value="joint">접합부 전단·정착</option>
   <option value="base">기초 접지와 안전 여유</option><option value="pressure">허용응력용 접촉 비교</option>
   <option value="option">직사각형 기초 강도·배근</option><option value="service">기둥 처짐과 균열</option>
@@ -48,12 +50,27 @@ export function showCandidate(target,get,v,checkLabel){
  get('detail').hidden=false;
  get('domain').value='zones';
  get('record').textContent=join(['직접 NG '+s.direct.NG+'건 · 1차 NG '+s.linear.NG+'건',
+  '추가 지진 편심 '+s.eccentric.cases+'건 중 단부 1.4배 초과 '+s.eccentric.endExcess+'곳',
   '동시 검산 '+s.cuts.detail.met+' / '+s.cuts.detail.stations+'곳',
   '미검토 '+s.pending.source+'건 중 '+s.pending.computed+'건 계산 보충',
   '외부 근거 대기 '+s.pending.open+'건 · 승인 전환 0건',
   '부분 접촉 '+s.pressure.total.partial+' → '+s.option.partial+'건 · 기초 대안 미채택',
   'OpenSees '+v.external.candidate.version+' · '+rec]);
  function entries(type){
+  if(type==='eccentric')return offsetRows(v.baseSeismic)
+   .sort((a,b)=>Number(b.overLimitI||b.overLimitJ)-Number(a.overLimitI||a.overLimitJ)||
+    Number(b.overFiveI||b.overFiveJ)-Number(a.overFiveI||a.overFiveJ)||b.maxExcess-a.maxExcess)
+   .map(r=>{
+    const label=r.comboId+' · '+(r.offset>0?'+':'')+r.offset*100+'% · '+r.axis;
+    const end=(id,p,q,limit,five,reversal)=>id+'단 '+fixed(p,6)+' → '+fixed(q,6)+' kN·m'+
+     (limit?' · 1.4배 초과':'')+(five?' · 5% 초과':'')+(reversal?' · 부호 반전':'');
+    return [r.memberId,label+(r.overLimitI||r.overLimitJ?' · 단부 NG':''),()=>[
+     r.memberId+' · '+label,'1차 → 직접 2차 · 추가 16조합',
+     end('i',r.firstI,r.secondI,r.overLimitI,r.overFiveI,r.reversedI),end('j',r.firstJ,r.secondJ,r.overLimitJ,r.overFiveJ,r.reversedJ),
+     '위치별 초과 '+r.intervals+'구간 · 1차 영점 포함 '+r.zeroes+'구간',
+     '최대 초과 '+fixed(r.maxExcess,7)+' kN·m',
+     r.memberId.startsWith('C')?'기둥 단부 5% 검사는 횡구속 판단용입니다.':'보는 기둥 단부 5% 검사 대상에서 제외합니다.']];
+   });
   if(type==='member')return v.magnification.rows.map(r=>[r.memberId,r.comboId+' · 직접 '+r.directStatus,()=>{
    const t=transfer.get(key(r));
    const axis=a=>'δ '+fixed(a.delta,6)+' · Mc '+fixed(a.Mc,3)+' kN·m';

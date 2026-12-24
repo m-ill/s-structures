@@ -1,5 +1,6 @@
-// Additional factored eccentric cases for the rectangular foundation
-// sensitivity only. Direct second-order solutions must not be superposed.
+// Additional factored eccentric cases for the foundation and frame.
+// Direct second-order solutions must not be superposed.
+import {offsetStability} from './rc34OffsetStability.js';
 import {eccentricModel} from './rc34Seismic.js';
 import {response} from './frameResponse.js';
 import {frameHash,solveRc31Combo} from './analysis.js';
@@ -8,7 +9,7 @@ import {requireBase as need} from './rc34BaseStrength.js';
 import {verifyMemberActions} from './linearActions.js';
 
 export async function baseSeismic(model,{signal,onProgress=()=>{},solve=solveRc31Combo,concurrency=1}={}){
- const tasks=[];
+ const baseHash=frameHash(model),tasks=[];
  for(const combo of model.loadCombinations){
   const pattern=Object.keys(combo.factors).find(k=>['EX','EX-NEG','EY','EY-NEG'].includes(k));
   if(!pattern)continue;
@@ -33,13 +34,15 @@ export async function baseSeismic(model,{signal,onProgress=()=>{},solve=solveRc3
      r.profileHash===linearProfileHash(m),'OPTION_SEISMIC_MESH');
     return {mesh:r.mesh.divisions,reactions:r.reactions};
    };
+   const axes=offsetStability(m,set);
    need(sourceHash===frameHash(m),'OPTION_MODEL_CHANGED');
-   rows[index]={sourceHash,pattern,offset,comboId:combo.id,direct:compact(direct),linear:compact(linear)};
+   rows[index]={sourceHash,pattern,offset,comboId:combo.id,direct:compact(direct),linear:compact(linear),
+    axes};
    done++;progress(combo.id);
   }
  }
  progress();
  await Promise.all(Array.from({length:concurrency},consume));
- need(done===tasks.length,'OPTION_SEISMIC_COMPLETE');
- return {sourceHash:frameHash(model),rows,designTransferAllowed:false,methodReviewRequired:true};
+ need(baseHash===frameHash(model)&&done===tasks.length,'OPTION_SEISMIC_COMPLETE');
+ return {sourceHash:baseHash,rows,designTransferAllowed:false,methodReviewRequired:true};
 }
