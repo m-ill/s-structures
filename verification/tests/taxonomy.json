@@ -6,16 +6,16 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 964,
+  "plannedCount": 965,
   "categoryCounts": {
     "e2e": 17,
     "integration": 55,
     "qualification": 228,
-    "unit": 664
+    "unit": 665
   },
   "executionCounts": {
     "default": 372,
-    "release-long": 592
+    "release-long": 593
   },
   "records": [
     {
