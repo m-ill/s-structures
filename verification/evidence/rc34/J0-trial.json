@@ -1,0 +1,169 @@
+{
+  "sourceHash": "82f3e48e7b7191d62195992bb160cd5d05d78dc68d135e3ede722cbf81b4acda",
+  "trialHash": "1d57bb47f1d57d4491f4585fb33dea8ba49ff6f9dda6dbc9f909151ed51420be",
+  "controlScheduleHash": "5ff4a193308b0eef0b69ad879d2de74e2203ca0ead390d072d8ecf0d3664545a",
+  "units": {
+    "length": "m",
+    "mass": "kg"
+  },
+  "geometryStatus": "OK",
+  "status": "NOT_CHECKED",
+  "methodReviewRequired": true,
+  "qualifiedSeismicCredit": false,
+  "appliedToModel": false,
+  "designTransferAllowed": false,
+  "fabricationApproved": false,
+  "layout": {
+    "tieClosureSeparation": 0.013,
+    "tieHookTail": 0.076,
+    "beamPlane": -0.019,
+    "offsets": [
+      -0.016,
+      -0.016,
+      -0.017,
+      0.019,
+      0.019,
+      0.019
+    ],
+    "maxMainShift": 7.725024573869956e-7
+  },
+  "cages": [
+    {
+      "id": "C100",
+      "B": 0.66,
+      "H": 0.66,
+      "nominalCover": 0.04,
+      "transverseCover": 0.04,
+      "maxSupportedClear": 0.1269669613818186
+    },
+    {
+      "id": "BX10",
+      "B": 0.274,
+      "H": 0.829,
+      "nominalCover": 0.052,
+      "transverseCover": 0.05199999999999997,
+      "maxSupportedClear": 0.14529015903286305
+    },
+    {
+      "id": "BY100",
+      "B": 0.26,
+      "H": 0.669,
+      "nominalCover": 0.042,
+      "transverseCover": 0.04199999999999999,
+      "maxSupportedClear": 0.14621665932448522
+    },
+    {
+      "id": "BX20",
+      "B": 0.262,
+      "H": 0.813,
+      "nominalCover": 0.052,
+      "transverseCover": 0.05199999999999997,
+      "maxSupportedClear": 0.14239385280841244
+    },
+    {
+      "id": "BY200",
+      "B": 0.26,
+      "H": 0.664,
+      "nominalCover": 0.042,
+      "transverseCover": 0.04199999999999999,
+      "maxSupportedClear": 0.14491384864332518
+    },
+    {
+      "id": "BX30",
+      "B": 0.262,
+      "H": 0.839,
+      "nominalCover": 0.052,
+      "transverseCover": 0.05199999999999997,
+      "maxSupportedClear": 0.14774985606147442
+    },
+    {
+      "id": "BY300",
+      "B": 0.266,
+      "H": 0.681,
+      "nominalCover": 0.042,
+      "transverseCover": 0.04199999999999999,
+      "maxSupportedClear": 0.14954176270572733
+    }
+  ],
+  "quantity": {
+    "levels": 1932,
+    "ties": 9000,
+    "mass": 5209.935157565566,
+    "length": 9303.455638509944,
+    "levelsInPanels": 0
+  },
+  "faces": 42,
+  "columns": 18,
+  "hookContacts": 18000,
+  "maxSupportedClear": 0.14954176270572733,
+  "minSupportFace": 0.008854047619047619,
+  "hoopTie": {
+    "id": "C100",
+    "kind": "hoop-cross-tie",
+    "mark": "CT3-1",
+    "hoopLevel": 0,
+    "tieLevel": 0,
+    "lowerBound": 0.0023861838524316895,
+    "upperBound": 0.0024833466141642394,
+    "hoopXYZ": [
+      0.285235,
+      0.13421012993004489,
+      0.028194789092701313
+    ],
+    "tieXYZ": [
+      0.285235,
+      0.13406729274454204,
+      0.016182291666666668
+    ]
+  },
+  "panelBar": {
+    "id": "N100",
+    "kind": "panel-beam-bar",
+    "bar": "BY100:B10",
+    "mark": "CT6-2",
+    "level": 7,
+    "station": 0.518125,
+    "segment": 32,
+    "lowerBound": 0.0027086635944404275,
+    "upperBound": 0.0027086635944404275
+  },
+  "byStorey": [
+    {
+      "id": "N100",
+      "kind": "panel-beam-bar",
+      "bar": "BY100:B10",
+      "mark": "CT6-2",
+      "level": 7,
+      "station": 0.518125,
+      "segment": 32,
+      "lowerBound": 0.0027086635944404275,
+      "upperBound": 0.0027086635944404275
+    },
+    {
+      "id": "N200",
+      "kind": "panel-beam-bar",
+      "bar": "BX20:B1",
+      "mark": "CT2-2",
+      "level": 1,
+      "station": 0.101625,
+      "segment": 32,
+      "lowerBound": 0.0029079729490970874,
+      "upperBound": 0.0029079729490970874
+    },
+    {
+      "id": "N300",
+      "kind": "panel-beam-bar",
+      "bar": "BY300:B3",
+      "mark": "CT3-1",
+      "level": 10,
+      "station": 0.734125,
+      "segment": 19,
+      "lowerBound": 0.004313430345089339,
+      "upperBound": 0.004313430345089339
+    }
+  ],
+  "minimumInterface": 0.022193958333333336,
+  "interfaces": 30,
+  "evidenceHash": "8bfeab6950033a9d8dc20e109cbee3bccc4c35767b57e1f4ec69d9767a9bc394",
+  "scope": "Separate offset study. Control schedule identifies the input to rechecks only. No prior analysis or approval transferred."
+}

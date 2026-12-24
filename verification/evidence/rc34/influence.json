@@ -1,0 +1,49 @@
+{
+  "version": "rc34-influence-v1",
+  "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+  "summary": {
+    "dofs": 63,
+    "unitActions": 72,
+    "cases": 378,
+    "torsionExceeded": 0,
+    "duplicateTransferExceeded": 41,
+    "peakTorsion": {
+      "comboId": "ULS-G1",
+      "memberId": "BX11",
+      "Vy": 114.67161822414691,
+      "Vz": 2.0059413497772662e-17,
+      "My": 5.5061770552518274e-17,
+      "Mz": 82.4398807454203,
+      "x": 0.0,
+      "T": 0.8641947023685267,
+      "threshold": 8.57023242671597,
+      "torsionRatio": 0.10083678707179214,
+      "duplicateTransferExceeded": true
+    },
+    "maxAxialChange": 4.983568766473697,
+    "freeResidual": 2.1740501858208565e-13,
+    "baseResidual": 9.992930471805145e-13
+  },
+  "scope": "Independent component action bounds. No strength or code certification.",
+  "designTransferAllowed": false,
+  "methodReviewRequired": true,
+  "firstOrder": {
+    "cases": 18,
+    "maxDisplacementDifference": 1.8345568120192723e-14,
+    "maxEndDifference": 5.58642909709306e-10
+  },
+  "application": {
+    "rows": 378,
+    "maxAbsoluteDifference": {
+      "My": 3.240375239824252e-12,
+      "Mz": 2.68030930783425e-10,
+      "Vy": 1.5486989468627144e-10,
+      "Vz": 7.297208408817559e-12,
+      "T": 6.044054146059352e-12,
+      "threshold": 0.0,
+      "torsionRatio": 7.05238066498434e-13
+    },
+    "maxMzDifferenceAtReportedX": 6.394884621840902e-14,
+    "alternatePeakLocations": 43
+  }
+}

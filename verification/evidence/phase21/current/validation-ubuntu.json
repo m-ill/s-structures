@@ -1,20 +1,20 @@
 {
   "version": "p19-validation-v1",
   "source": {
-    "commit": "c5c777722da69ae75606dda95049b2474179364e",
-    "tree": "52b01694d74c082c1acecbcd1e3da35e644db8aa",
+    "commit": "105712fb7de1b8b7594a0a2686eab4cda71505b0",
+    "tree": "8f18ae38fe96704c9b90da744cdcf80a0fff6a6c",
     "trackedChanges": ""
   },
   "scope": "Phase21 M0-M6 contract and inherited regression; actual browser and release gates separately evidenced",
   "manifestPath": "verification/specs/phase21/tests.json",
   "manifestHash": "ae31d27e2567ca70b68920f8a58334ed2ce43f5fe75cbc914b0cd7ed1cce48eb",
-  "sourceArchiveSha256": "84b38b003268cd3475ad49effb06d458f89cec7e3cb39c5249dacab08795fc8b",
+  "sourceArchiveSha256": "b784081db733a62c187b2f513e1a4f09f66249cb44a9cbb22bfbe95020cb9023",
   "runtime": {
     "node": "v24.16.0",
     "platform": "linux",
     "arch": "x64"
   },
-  "startedAt": "2026-12-24T08:37:32.375Z",
+  "startedAt": "2026-12-24T15:08:10.179Z",
   "results": [
     {
       "test": "tests/p21-m5-resource-recovery.mjs",
@@ -23,7 +23,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "01-p21-m5-resource-recovery.mjs.log",
-      "sha256": "f5527205166cedff4ae6b600abb87da6e5c48486fa21053437ae6d1fcb36dcf5"
+      "sha256": "12ef76a7d4c9bedd10c21f98355286d49d04e5720cb730dfcad533f7a1aad984"
     },
     {
       "test": "tests/p21-m5-lifecycle-memory.mjs",
@@ -32,7 +32,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "02-p21-m5-lifecycle-memory.mjs.log",
-      "sha256": "47a9c6fa15bba000e8c82d0c8692e9f3b4cc7b35168722b8f561fee61fb2f73a"
+      "sha256": "8448d341b9e530a42480ad9f6cf7ab3708b1b1abc0caf3fa691ebecee00014e2"
     },
     {
       "test": "tests/p21-m4-review-artifact.mjs",
@@ -41,7 +41,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "03-p21-m4-review-artifact.mjs.log",
-      "sha256": "7db4a916ba42f7a25c769e1e7c2f61e3c347aa074560febe528c866755389696"
+      "sha256": "81d597b5c6f45eef39b0449231e7e57c27eae27ac10b0447d603fa9b55c80b87"
     },
     {
       "test": "tests/p21-m3-execution-selection.mjs",
@@ -419,7 +419,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "45-p7-m11-ui-run-records.mjs.log",
-      "sha256": "d275fec37dd161247bfcee77a7dcb06f1435579705dee6b189fc3455400843ba"
+      "sha256": "32e4782f082033cf16adb212c841f79bb393571ed48c396743b775c68d40d302"
     },
     {
       "test": "tests/p7-m11-elastic-setup-workflow.mjs",
@@ -482,7 +482,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "52-p11-m6-dual-pdf-export.mjs.log",
-      "sha256": "dce2389ab8b044c5511fa94d7019d11faeca92d2b5b037581deaf6bbca388c5c"
+      "sha256": "628e2e48d855004e595defc5c04caeebea8caf3f0644475b268fae828856596c"
     },
     {
       "test": "tests/p11-m7-product-agent-export.mjs",
@@ -491,7 +491,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "53-p11-m7-product-agent-export.mjs.log",
-      "sha256": "cafa49b1aef05cdde61831c0332e8b8a199a66400539c0fa468ce6ae7a12e57c"
+      "sha256": "1063ad324e26a89a76d26bc412239756ae2062fb6f36608a60312f4b8ca82771"
     },
     {
       "test": "tests/p11-m8-qualification-hardening.mjs",
@@ -509,7 +509,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "55-p3-app-shell.mjs.log",
-      "sha256": "62c7f6be4345f7c81336ff2af3978e4d97e4a9edb1e4575b64dbfe7d20e66ada"
+      "sha256": "b79da20fb2229c60c0ebdba0a339f9c33d433ab2fdd5f3104a749264bad6f918"
     },
     {
       "test": "tests/p4-modeler-save-flow.mjs",
@@ -518,7 +518,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "56-p4-modeler-save-flow.mjs.log",
-      "sha256": "e48be5f9de47e92ce548fbc1aa42b95a6b57112b8889036ba31da65ca4266fd5"
+      "sha256": "bc71d403fd8b646a055625e6dda43933c9b4928e372ac3205f02d5c92becaa33"
     },
     {
       "test": "tests/p4-security-headers.mjs",
@@ -581,7 +581,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "63-p8-m10-job-agent-api.mjs.log",
-      "sha256": "bfbe517334ee8b011f91ce64916b4224ccce1a1ffa5c78f15472420e9c99085d"
+      "sha256": "32f168e17a5ddb36cbf6ec3d195befabbf7245e452e0c4df9ce9b2535c0973bd"
     },
     {
       "test": "tests/p8-m10-product-preflight.mjs",
@@ -608,7 +608,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "66-p8-m10-result-access.mjs.log",
-      "sha256": "17b11c98a2a04685fb7e9435090cd468fe9cdd460dffef46b7dd637083577d10"
+      "sha256": "438a0c409c887cc8dd55f4494a30ee6239fe77494d646002673da7ad93f907b8"
     },
     {
       "test": "tests/p8-m11-independent-reference.mjs",
@@ -788,7 +788,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "86-p8-m6-pmm-runtime.mjs.log",
-      "sha256": "8610f6d745989627bfa518d3b0ce27157083020deac532bb61664aec88a50e0b"
+      "sha256": "cb60cfeeb31e3fb4ef42c81b9bfc2a0200468462e3efdb441d9f29e0c83e62a0"
     },
     {
       "test": "tests/p8-m6-pmm-surface.mjs",
@@ -1067,7 +1067,7 @@
       "signal": null,
       "timeoutMs": 180000,
       "log": "117-p9-m6-eigen-dynamics.mjs.log",
-      "sha256": "0a94ebe189d7a92fc9e3338889fdcc143a244a4ce85318e530a92b380df05917"
+      "sha256": "c159593a3a30e7f9d9fb9baf9a95857473654458dd533401d79aa3fc1cd5fd92"
     },
     {
       "test": "tests/p10-m0-quick-corrections.mjs",
@@ -1295,7 +1295,7 @@
       "sha256": "90064de31cd116211f64e271044fcc35fe86671ed569ea025ef530ffe1e6af6e"
     }
   ],
-  "completedAt": "2026-12-24T08:40:06.264Z",
+  "completedAt": "2026-12-24T15:10:56.530Z",
   "passed": 142,
   "failed": 0,
   "planned": 142,

@@ -1,0 +1,836 @@
+{
+  "alternatives": {
+    "sourceHash": "8cf4a0062cd87f1bb863174442253d563c67b48a8a32d938a59f2367b9eb4358",
+    "optionHash": "eb0e05a4ed9e8167789289c35126eb77fcb6f0c71b7393acca255e00d977ccca",
+    "square": {
+      "direct": {
+        "nominalMinKPa": 0.5084540762466077,
+        "limitMm": 9.169780424885063,
+        "offsetMinKPa": -0.046034747571638945,
+        "issues": [
+          {
+            "comboId": "MIN-EY-N",
+            "node": "N002",
+            "limitMm": 9.169780425364491
+          },
+          {
+            "comboId": "MIN-EY-N",
+            "node": "N012",
+            "limitMm": 9.169780425561559
+          },
+          {
+            "comboId": "MIN-EY-P",
+            "node": "N000",
+            "limitMm": 9.169780424885063
+          },
+          {
+            "comboId": "MIN-EY-P",
+            "node": "N010",
+            "limitMm": 9.169780425819447
+          }
+        ]
+      },
+      "linear": {
+        "nominalMinKPa": 0.5771504144398456,
+        "limitMm": 10.396560307112038,
+        "offsetMinKPa": 0.02201448737267242,
+        "issues": []
+      }
+    },
+    "replay": {
+      "compared": 20400,
+      "methodReview": {
+        "column-transfer": 2040,
+        "punching": 2040
+      },
+      "excluded": {
+        "bearing": {
+          "NOT_CHECKED": 2040
+        },
+        "ground-review": {
+          "NOT_CHECKED": 2040
+        },
+        "sliding": {
+          "N_A": 2040
+        },
+        "settlement": {
+          "N_A": 2040
+        }
+      },
+      "extensionRatio": {
+        "ratio": 0.9642098382088578,
+        "mode": "direct",
+        "node": "N000",
+        "comboId": "MAX-EX-N",
+        "offset": 0,
+        "dxMm": -10,
+        "dyMm": -10
+      },
+      "shearRatio": {
+        "ratio": 0.3518000990786217,
+        "mode": "direct",
+        "node": "N011",
+        "comboId": "MAX-EX-P",
+        "offset": 0.05,
+        "dxMm": -10,
+        "dyMm": 10
+      }
+    },
+    "plan": {
+      "pairs": 15,
+      "minGapMm": 201.99999999999994,
+      "minimumRequiredMm": 200,
+      "positionMm": 10,
+      "siteConfirmed": false
+    },
+    "sensitivity": {
+      "regenerationReview": false,
+      "atTwoPointFiveMm": 1.3499999999999623,
+      "atEndFiftyMm": -23.650000000000038
+    },
+    "expanded": {
+      "strengthRows": 2040,
+      "serviceBasis": "linear",
+      "serviceRows": 1560,
+      "matchedCaseKeys": 108,
+      "strengthKeysHash": "f04a3b8d94bb3f0f1a6823467c145a652fe92359fe3210935183d3bda7d60b69",
+      "checks": 10,
+      "peaks": {
+        "anchorage": {
+          "ratio": 0.3902256089554874,
+          "case": "MAX-EX-N/N000/0",
+          "mode": "direct",
+          "dxMm": -10,
+          "dyMm": -10
+        },
+        "distribution": {
+          "ratio": 0.9996405140648872,
+          "case": "MAX-EX-N/N000/0",
+          "mode": "direct",
+          "dxMm": 0,
+          "dyMm": 0
+        },
+        "depth": {
+          "ratio": 0.3151591553734636,
+          "case": "MAX-EX-N/N000/0",
+          "mode": "direct",
+          "dxMm": 0,
+          "dyMm": 0
+        },
+        "spacing": {
+          "ratio": 0.4983647406945992,
+          "case": "MAX-EX-N/N000/0",
+          "mode": "direct",
+          "dxMm": 0,
+          "dyMm": 0
+        },
+        "column-transfer": {
+          "ratio": 0.8697528476527112,
+          "case": "MAX-EX-N/N000/0",
+          "mode": "direct",
+          "dxMm": 0,
+          "dyMm": 0
+        },
+        "punching": {
+          "ratio": 0.9642098382088578,
+          "case": "MAX-EX-N/N000/0",
+          "mode": "direct",
+          "dxMm": -10,
+          "dyMm": -10
+        },
+        "flexure": {
+          "ratio": 0.34498183337828603,
+          "case": "MAX-EX-P/N011/-0.05",
+          "mode": "direct",
+          "dxMm": -10,
+          "dyMm": -10
+        },
+        "one-way-shear": {
+          "ratio": 0.1749368340167027,
+          "case": "MAX-EX-P/N011/-0.05",
+          "mode": "direct",
+          "dxMm": 10,
+          "dyMm": -10
+        },
+        "reinforcement": {
+          "ratio": 0.9170925414364641,
+          "case": "MAX-EX-N/N000/0",
+          "mode": "direct",
+          "dxMm": 0,
+          "dyMm": 0
+        },
+        "overturning": {
+          "ratio": 0.2776617511602834,
+          "case": "MIN-EY-N/N012/0.05",
+          "mode": "direct",
+          "dxMm": -10,
+          "dyMm": -10
+        }
+      },
+      "strengthMinKPa": 2.1108288821344017,
+      "strengthMaxKPa": 76.26507891609754
+    },
+    "originalReclassified": 0,
+    "designTransferAllowed": false,
+    "appliedToModel": false,
+    "soilApproved": false,
+    "methodReviewRequired": true
+  },
+  "trial": "S40",
+  "sourceHash": "8cf4a0062cd87f1bb863174442253d563c67b48a8a32d938a59f2367b9eb4358",
+  "designTransferAllowed": false,
+  "methodReviewRequired": true,
+  "selected": false,
+  "sourceDigest": "c0a9defb68a3bf0fff5cbe04cf5a3080bd4c275b9f1170e69ad60c0428c48083",
+  "eccentric": {
+    "cases": 624,
+    "ng": 624,
+    "axes": 1248,
+    "ngAxes": 836,
+    "intervals": 1000,
+    "zeroes": 1000,
+    "columnEnds": 1152,
+    "overFive": 8,
+    "endCount": 2496,
+    "endExcess": 0,
+    "peakExcess": 0,
+    "signReversals": 0,
+    "zeroAndEnd": 0,
+    "onlyEnds": 0,
+    "other": 0,
+    "designTransferAllowed": false,
+    "methodReviewRequired": true,
+    "largest": null
+  },
+  "pending": {
+    "source": 999,
+    "computed": 819,
+    "open": 180,
+    "directNGIncluded": 692,
+    "reclassified": 0,
+    "externalGround": 54
+  },
+  "groups": {
+    "columnService": {
+      "source": 54,
+      "computed": 54,
+      "open": 0
+    },
+    "beamService": {
+      "source": 63,
+      "computed": 63,
+      "open": 0
+    },
+    "externalGround": {
+      "source": 54,
+      "computed": 0,
+      "open": 54
+    },
+    "baseService": {
+      "source": 18,
+      "computed": 0,
+      "open": 18
+    },
+    "memberStrength": {
+      "source": 702,
+      "computed": 702,
+      "open": 0
+    },
+    "baseStrength": {
+      "source": 108,
+      "computed": 0,
+      "open": 108
+    }
+  },
+  "direct": {
+    "OK": 11737,
+    "N_A": 3582,
+    "NG": 692,
+    "WARN": 0,
+    "FAILED": 0,
+    "NOT_CHECKED": 999
+  },
+  "linear": {
+    "OK": 12051,
+    "N_A": 3960,
+    "NG": 0,
+    "WARN": 0,
+    "FAILED": 0,
+    "NOT_CHECKED": 999
+  },
+  "magnification": {
+    "directNG": 692,
+    "linked": 692,
+    "columns": {
+      "cases": 324,
+      "boundsMet": 324,
+      "sections": 1296,
+      "maxRatio": 0.22825621837261953
+    },
+    "beams": {
+      "cases": 378,
+      "boundsMet": 378,
+      "sections": 1512,
+      "maxRatio": 0.7997294615209677
+    },
+    "axes": 648,
+    "minimumControls": 144,
+    "rawExcess": 140,
+    "amplificationNG": 0,
+    "maxDelta": 1.009658920724673,
+    "minPc": 72269.70580191283,
+    "clearSpanReview": 0,
+    "fullIncrementMet": 338,
+    "fullIncrementNG": 0,
+    "maxQ": 0.0038769646483271455,
+    "maxEnvelope": 0.004150934060738249,
+    "memberEndAboveFive": 4,
+    "minimumEccentricityInterpretation": "REVIEW_REQUIRED"
+  },
+  "transfer": {
+    "dofs": 63,
+    "unitActions": 72,
+    "cases": 378,
+    "met": 378,
+    "torsionExceeded": 0,
+    "duplicateTransferExceeded": 40,
+    "peakTorsion": {
+      "comboId": "ULS-G1",
+      "memberId": "BX11",
+      "Vy": 114.24893737472176,
+      "Vz": 1.0353778967027459e-16,
+      "My": 1.5581940514579917e-16,
+      "Mz": 82.51216277563825,
+      "T": 0.852394270693169,
+      "x": 0,
+      "threshold": 8.30563940751766,
+      "torsionRatio": 0.1026283743936251,
+      "sectionRatio": 0.42785756045466283,
+      "shearY": 0.18301403881105283,
+      "shearZ": 0,
+      "met": true,
+      "duplicateTransferExceeded": true
+    },
+    "columnCases": 324,
+    "columnMet": 324,
+    "maxColumn": 0.23497498241651812,
+    "maxAxialChange": 4.930018472968607,
+    "maxSection": 0.7985177029151336,
+    "freeResidual": 5.814234392762473e-13,
+    "baseResidual": 5.30770603873378e-13
+  },
+  "seismic": {
+    "limit": 0.09090909090909091,
+    "maxTheta": 0.0031110083475646743,
+    "maxEdgeTheta": 0.0032108641580980814,
+    "maxDriftRatio": 1.075648946333936,
+    "maxFloorRatio": 1.075648946333936,
+    "baseShear": 240.00793631999997,
+    "torsionReview": false,
+    "independentDrifts": 36,
+    "maxDriftRatioBound": 0.1970548171459336,
+    "driftAbove": 0,
+    "scenarios": 108,
+    "above": 0
+  },
+  "service": {
+    "computed": 54,
+    "sustained": 18,
+    "reviewRequired": 54,
+    "maxChordMm": 0.04266955348423578,
+    "maxIncrementMm": 0.007562766056882529,
+    "maxShorteningMm": 0.10578914411872735,
+    "maxEndResidual": 1.1198153515579179e-11,
+    "maxDemandErrorMm": 2.5847379792054426e-16,
+    "maxShearDifferenceMm": 0.000055760007699674416,
+    "maxCrackMm": 0.05923336121691416,
+    "maxCrackErrorMm": 3.12944115066216e-15,
+    "maxTensionMPa": 0.636685253510481
+  },
+  "placement": {
+    "quantity": {
+      "levels": 1932,
+      "ties": 9000,
+      "mass": 5212.397324453803,
+      "length": 9307.852365096092,
+      "levelsInPanels": 0
+    },
+    "faceCount": 42,
+    "projectionCrossings": 0,
+    "minimumFaceClearance": 0.003854047619047749,
+    "maxFirstHoop": 0.03283333333333349,
+    "maxHoopExtent": 0.04834464312714799,
+    "verifiedFaces": 42,
+    "columnCount": 18,
+    "verifiedColumns": 18,
+    "columnDirections": 36,
+    "outerOnlyShortfalls": 36,
+    "maxColumnNominalRatio": 0.7847461457311087,
+    "jointCount": 18,
+    "verifiedJoints": 18,
+    "criticalClearance": {
+      "id": "N200",
+      "kind": "panel-beam-bar",
+      "bar": "BY200:B1",
+      "mark": "CT3-1",
+      "level": 2,
+      "station": 0.17083333333333334,
+      "segment": 19,
+      "lowerBound": 0.0016166433540330122,
+      "upperBound": 0.0016166433540330122
+    },
+    "maxSupportedClear": 0.14954177140845099,
+    "hookContacts": 18000,
+    "massChange": -1172.8158999182378,
+    "panelInterfaces": 30,
+    "maxColumnPanelPitch": 0.06890625
+  },
+  "scheduleHash": "9d3cfa3e01bffbee6bad342e617f52be34a60a5f87d1014b218809b704aae525",
+  "coverage": {
+    "rows": 702,
+    "numericPass": 702,
+    "geometryCovered": 702,
+    "methodReview": 702
+  },
+  "joints": {
+    "status": "OK",
+    "ng": 0,
+    "unresolved": 0,
+    "beamAxes": 21,
+    "columnAxes": 36,
+    "panels": 36,
+    "memberCases": 1026,
+    "earthquakeCases": 456,
+    "panelCases": 648,
+    "thresholdCases": 0,
+    "perimeterExceeded": 648,
+    "candidateExceeded": 0,
+    "torsionReview": 0,
+    "torsion": {
+      "member": "BY300",
+      "axis": "Y",
+      "combo": "ULS-G1",
+      "T": 0.5677245340182298,
+      "limit": 6.861257248271598,
+      "ratio": 0.08274351383068224,
+      "neglectPermitted": true,
+      "At": 5.724279815802909e-7,
+      "available": 0.0001415151440368394,
+      "residual": 334.207154179605,
+      "combined": 0.42917658463581704,
+      "transverse": 0.4479699380897099,
+      "demandRatio": 0.4479699380897099,
+      "reserveRatio": 0.4479699380897099,
+      "additionalLongitudinal": 0.000016692062617477808,
+      "closedLegRatio": 0.008025066333664531
+    },
+    "combined": {
+      "member": "C211",
+      "axis": "X",
+      "combo": "MAX-EX-P",
+      "Ve": 681.8700721332144,
+      "T": 0.0014079366586800864,
+      "limit": 32.97622588936902,
+      "ratio": 0.00004269550625361229,
+      "neglectPermitted": true,
+      "At": 4.750456511106623e-10,
+      "available": 0.00035664904990869773,
+      "residual": 864.8209990398443,
+      "combined": 0.7217815334383542,
+      "transverse": 0.7884528246412346,
+      "demandRatio": 0.7884528246412346,
+      "reserveRatio": 0.7884528246412346,
+      "additionalLongitudinal": 1.9357092327792826e-8,
+      "closedLegRatio": 0.000006659829680508374
+    },
+    "maximumPu": 518.7639090287644,
+    "axialLimit": 1742.4000000000003,
+    "beam": {
+      "member": "BY100",
+      "axis": "Y",
+      "combo": "MAX-EX-N",
+      "ratio": 0.6520148826917226,
+      "Ve": 142.83011118323145,
+      "capacity": 328.19802995382855,
+      "governing": "spacing",
+      "strengthRatio": 0.4351949071824868,
+      "spacingRatio": 0.6520148826917226,
+      "residual": 326.366509897817,
+      "reserveRatio": 0.4407754405460454
+    },
+    "column": {
+      "member": "C211",
+      "axis": "X",
+      "combo": "MAX-EX-P",
+      "ratio": 0.7884528246412346,
+      "Ve": 681.8700721332144,
+      "capacity": 864.8233028702048,
+      "governing": "combined",
+      "strengthRatio": 0.7884501607093622,
+      "spacingRatio": 0.618594570965545,
+      "residual": 864.8209990398443,
+      "reserveRatio": 0.7884528246412346
+    },
+    "columnBeam": {
+      "node": "N301",
+      "axis": "Y",
+      "ratio": 0.6828514556882983
+    },
+    "panel": {
+      "node": "N101",
+      "axis": "Y",
+      "ratio": 0.9431999222034781
+    },
+    "beamX": {
+      "member": "BX21",
+      "axis": "X",
+      "combo": "ULS-G2",
+      "ratio": 0.647557884707479,
+      "Ve": 251.68535799686978,
+      "capacity": 388.66850970483324,
+      "governing": "strength",
+      "strengthRatio": 0.6475578847074782,
+      "spacingRatio": 0.5505720032798915,
+      "residual": 388.668509704833,
+      "reserveRatio": 0.647557884707479
+    },
+    "beamY": {
+      "member": "BY100",
+      "axis": "Y",
+      "combo": "MAX-EX-N",
+      "ratio": 0.6520148826917226,
+      "Ve": 142.83011118323145,
+      "capacity": 328.19802995382855,
+      "governing": "spacing",
+      "strengthRatio": 0.4351949071824868,
+      "spacingRatio": 0.6520148826917226,
+      "residual": 326.366509897817,
+      "reserveRatio": 0.4407754405460454
+    },
+    "anchorage": {
+      "straightBars": 336,
+      "throughPairs": 60,
+      "ends": 456,
+      "tension": {
+        "node": "N100",
+        "member": "BX10",
+        "bar": 1,
+        "ratio": 0.8869797705256622,
+        "tension": 0.525,
+        "available": 0.59189625,
+        "physical": 0.6104700000000001,
+        "compression": 0.21843999999999997,
+        "core": 0.56094,
+        "compressionRatio": 0.3894177630406104
+      },
+      "compression": {
+        "node": "N100",
+        "member": "BX10",
+        "bar": 1,
+        "ratio": 0.8869797705256622,
+        "tension": 0.525,
+        "available": 0.59189625,
+        "physical": 0.6104700000000001,
+        "compression": 0.21843999999999997,
+        "core": 0.56094,
+        "compressionRatio": 0.3894177630406104
+      },
+      "crossing": {
+        "node": "N101",
+        "member": "BY101",
+        "bar": 1,
+        "columnDepth": 0.66,
+        "required": 0.254,
+        "ratio": 0.38484848484848483
+      },
+      "noShorteningEnds": 336,
+      "minDevelopmentSurplus": 0.06689624999999999,
+      "status": "OK",
+      "methodReviewRequired": true,
+      "designTransferAllowed": false
+    },
+    "tensionPlusShearMax": 0.8205612385354848,
+    "allBarsMax": 0.6131934183399658
+  },
+  "linearJoints": {
+    "status": "OK",
+    "ng": 0,
+    "unresolved": 0,
+    "beamAxes": 21,
+    "columnAxes": 36,
+    "panels": 36,
+    "memberCases": 1026,
+    "earthquakeCases": 456,
+    "panelCases": 648,
+    "thresholdCases": 0,
+    "perimeterExceeded": 648,
+    "candidateExceeded": 0,
+    "torsionReview": 0,
+    "torsion": {
+      "member": "BY301",
+      "axis": "Y",
+      "combo": "ULS-G1",
+      "T": 0.5676391104595897,
+      "limit": 6.861257248271596,
+      "ratio": 0.0827310636986512,
+      "neglectPermitted": true,
+      "At": 5.723418503100679e-7,
+      "available": 0.00014151531629937985,
+      "residual": 334.20756100089477,
+      "combined": 0.42917649929474694,
+      "transverse": 0.44796873058557113,
+      "demandRatio": 0.44796873058557113,
+      "reserveRatio": 0.44796873058557113,
+      "additionalLongitudinal": 0.000016689551020207678,
+      "closedLegRatio": 0.008023858829525696
+    },
+    "combined": {
+      "member": "C201",
+      "axis": "X",
+      "combo": "MAX-EX-N",
+      "Ve": 681.8394495586025,
+      "T": 6.6418146935723024e-12,
+      "limit": 32.9745208537471,
+      "ratio": 2.0142262940016461e-13,
+      "neglectPermitted": true,
+      "At": 2.240985179420163e-18,
+      "available": 0.00035664999999999547,
+      "residual": 864.8233028701939,
+      "combined": 0.7217491184302695,
+      "transverse": 0.7884147516558604,
+      "demandRatio": 0.7884147516558604,
+      "reserveRatio": 0.7884147516558604,
+      "additionalLongitudinal": 9.131534395027289e-17,
+      "closedLegRatio": 3.141714817636567e-14
+    },
+    "maximumPu": 518.527107130712,
+    "axialLimit": 1742.4000000000003,
+    "beam": {
+      "member": "BY100",
+      "axis": "Y",
+      "combo": "MAX-EX-N",
+      "ratio": 0.6520148826917226,
+      "Ve": 142.83011118323145,
+      "capacity": 328.19802995382855,
+      "governing": "spacing",
+      "strengthRatio": 0.4351949071824868,
+      "spacingRatio": 0.6520148826917226,
+      "residual": 326.36767717753196,
+      "reserveRatio": 0.44077188391374267
+    },
+    "column": {
+      "member": "C201",
+      "axis": "X",
+      "combo": "MAX-EX-N",
+      "ratio": 0.7884147516558604,
+      "Ve": 681.8394495586025,
+      "capacity": 864.8233028702048,
+      "governing": "strength",
+      "strengthRatio": 0.7884147516558477,
+      "spacingRatio": 0.618594570965545,
+      "residual": 864.8233028701939,
+      "reserveRatio": 0.7884147516558604
+    },
+    "columnBeam": {
+      "node": "N301",
+      "axis": "Y",
+      "ratio": 0.6828386903094166
+    },
+    "panel": {
+      "node": "N101",
+      "axis": "Y",
+      "ratio": 0.9431851017131824
+    },
+    "beamX": {
+      "member": "BX21",
+      "axis": "X",
+      "combo": "ULS-G2",
+      "ratio": 0.6475578847074785,
+      "Ve": 251.68535799686978,
+      "capacity": 388.66850970483324,
+      "governing": "strength",
+      "strengthRatio": 0.6475578847074782,
+      "spacingRatio": 0.5505720032798915,
+      "residual": 388.668509704833,
+      "reserveRatio": 0.6475578847074785
+    },
+    "beamY": {
+      "member": "BY100",
+      "axis": "Y",
+      "combo": "MAX-EX-N",
+      "ratio": 0.6520148826917226,
+      "Ve": 142.83011118323145,
+      "capacity": 328.19802995382855,
+      "governing": "spacing",
+      "strengthRatio": 0.4351949071824868,
+      "spacingRatio": 0.6520148826917226,
+      "residual": 326.36767717753196,
+      "reserveRatio": 0.44077188391374267
+    },
+    "anchorage": {
+      "straightBars": 336,
+      "throughPairs": 60,
+      "ends": 456,
+      "tension": {
+        "node": "N100",
+        "member": "BX10",
+        "bar": 1,
+        "ratio": 0.8869797705256622,
+        "tension": 0.525,
+        "available": 0.59189625,
+        "physical": 0.6104700000000001,
+        "compression": 0.21843999999999997,
+        "core": 0.56094,
+        "compressionRatio": 0.3894177630406104
+      },
+      "compression": {
+        "node": "N100",
+        "member": "BX10",
+        "bar": 1,
+        "ratio": 0.8869797705256622,
+        "tension": 0.525,
+        "available": 0.59189625,
+        "physical": 0.6104700000000001,
+        "compression": 0.21843999999999997,
+        "core": 0.56094,
+        "compressionRatio": 0.3894177630406104
+      },
+      "crossing": {
+        "node": "N101",
+        "member": "BY101",
+        "bar": 1,
+        "columnDepth": 0.66,
+        "required": 0.254,
+        "ratio": 0.38484848484848483
+      },
+      "noShorteningEnds": 336,
+      "minDevelopmentSurplus": 0.06689624999999999,
+      "status": "OK",
+      "methodReviewRequired": true,
+      "designTransferAllowed": false
+    },
+    "tensionPlusShearMax": 0.820546418045189,
+    "allBarsMax": 0.6131934183399658
+  },
+  "base": {
+    "strength": 108,
+    "service": 18,
+    "planPairs": 15,
+    "externalGround": 54,
+    "aggregatePending": 126,
+    "sourceFailures": 0,
+    "strengthBoundsMet": 108,
+    "transferBoundsMet": 108,
+    "punchingBoundsMet": 108,
+    "slidingBoundsMet": 18,
+    "minEdgeMoment": 301.0667408313071,
+    "minPressure": 0.5084540762466077,
+    "contactLimitMm": 9.169780424885063,
+    "endLimitMm": 26.35,
+    "positionLimitMm": 9.169780424885063,
+    "depthLimitMm": 15,
+    "maxInterfaceResidual": 6.394884621840902e-14
+  },
+  "linearBase": {
+    "strength": 108,
+    "service": 18,
+    "planPairs": 15,
+    "externalGround": 54,
+    "aggregatePending": 126,
+    "sourceFailures": 0,
+    "strengthBoundsMet": 108,
+    "transferBoundsMet": 108,
+    "punchingBoundsMet": 108,
+    "slidingBoundsMet": 18,
+    "minEdgeMoment": 301.6161653014576,
+    "minPressure": 0.5771504144398456,
+    "contactLimitMm": 10.396560307112038,
+    "endLimitMm": 26.35,
+    "positionLimitMm": 10.396560307112038,
+    "depthLimitMm": 15,
+    "maxInterfaceResidual": 6.750155989720952e-14
+  },
+  "pressure": {
+    "rows": 1560,
+    "partial": 60,
+    "partialCases": 12,
+    "minimum": {
+      "comboId": "ASD-15-EY-NEG-N5",
+      "node": "N002",
+      "dxMm": -10,
+      "dyMm": -10,
+      "areaRatio": 0.9787312888553145,
+      "qMaxKPa": 38.38541570061055,
+      "trialMinKPa": -2.5205802530255044,
+      "forceResidualKN": 0,
+      "momentResidualKNm": 1.4210854715202004e-14
+    },
+    "area": {
+      "comboId": "ASD-15-EY-NEG-N5",
+      "node": "N002",
+      "dxMm": -10,
+      "dyMm": -10,
+      "areaRatio": 0.9787312888553145,
+      "qMaxKPa": 38.38541570061055,
+      "trialMinKPa": -2.5205802530255044,
+      "forceResidualKN": 0,
+      "momentResidualKNm": 1.4210854715202004e-14
+    },
+    "maximum": {
+      "comboId": "ASD-12-EX-N5",
+      "node": "N011",
+      "dxMm": 10,
+      "dyMm": 10,
+      "areaRatio": 1,
+      "qMaxKPa": 78.07535247051037,
+      "trialMinKPa": 30.88522885499218,
+      "forceResidualKN": 0,
+      "momentResidualKNm": 3.197442310920451e-14
+    },
+    "forceErrorKN": 9.06169361769571e-10,
+    "momentErrorKNm": 1.3718732816414558e-9
+  },
+  "option": {
+    "widthMm": 4240,
+    "minimum": {
+      "comboId": "ASD-15-EY-NEG-N5",
+      "node": "N002",
+      "dxMm": -10,
+      "dyMm": -10,
+      "N": 208.61577036328694,
+      "qMinKPa": 0.5908513962371743,
+      "qMaxKPa": 30.37317165779095,
+      "partial": false,
+      "trialMinKPa": 0.590851396237171
+    },
+    "maximum": {
+      "comboId": "ASD-12-EY-NEG-N5",
+      "node": "N001",
+      "dxMm": -10,
+      "dyMm": -10,
+      "N": 544.0436287825431,
+      "qMinKPa": 22.685298377269422,
+      "qMaxKPa": 58.06497009325065,
+      "partial": false,
+      "trialMinKPa": 22.685298377269422
+    },
+    "partial": 0,
+    "rows": 1560,
+    "placementMarginMm": 0.9179188224172318,
+    "gapAtOffsetMm": 201.99999999999997,
+    "volumeChangeM3": 11.84637636,
+    "direct": 108,
+    "linear": 108,
+    "directEccentric": 96,
+    "linearEccentric": 96,
+    "maxDistribution": 0.9996405140648872,
+    "checked": 2040,
+    "expected": 2040,
+    "regenerated": 4
+  },
+  "optionHash": "eb0e05a4ed9e8167789289c35126eb77fcb6f0c71b7393acca255e00d977ccca",
+  "fabricationApproved": false,
+  "soilApproved": false,
+  "issued": false,
+  "appliedToModel": false
+}

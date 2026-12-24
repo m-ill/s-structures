@@ -29,9 +29,16 @@ const checks = [
   'tests/p21-windows-qualification.mjs',
   'tests/p21-current-gate.mjs',
 ];
+// In this Windows/V8 build the viewer test intermittently terminated in a
+// native stack-frame assertion. Another process exited during gate checks.
+// Limit helper threads and use the interpreter for the preview
+// test subprocesses. Keep the default-engine qualification runs separate.
+const engine = process.platform === 'win32' && process.versions.node === '24.16.0'
+  ? ['--no-sparkplug', '--no-maglev', '--no-turbofan', '--no-concurrent-recompilation', '--v8-pool-size=1', '--single-threaded-gc'] : [];
+if (engine.length) console.log('Windows preview test flags', engine.join(' '));
 for (const check of checks) {
   console.log(`\nPreview check: ${check}`);
-  const result = spawnSync(process.execPath, [check], {stdio:'inherit', timeout:120000});
+  const result = spawnSync(process.execPath, [...engine, check], {stdio:'inherit', timeout:120000});
   if (result.error) console.error(result.error.message);
   if (result.status !== 0) process.exit(result.status || 1);
 }

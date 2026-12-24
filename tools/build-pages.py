@@ -32,12 +32,15 @@ identity = {
     'trackedChanges': '',
 }
 roots = {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'LICENSE.txt', 'docs/releases/DEVELOPMENT_PREVIEW.md',
-         'docs/releases/PHASE21_VALIDATION.md', 'docs/elastic/RC31.md'}
+         'docs/releases/PHASE21_VALIDATION.md', 'docs/elastic/RC31.md',
+         'docs/elastic/RC34.md', 'docs/elastic/RC34-C675.md', 'reports/rc34/index.html'}
 extensions = {'.js', '.mjs', '.json', '.html', '.css', '.wasm', '.svg', '.md', '.txt', '.csv'}
 font_assets = {'assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json'}
 font_assets.update('assets/fonts/danb/' + name for name in
                    ('regular.woff2', 'bold.woff2', 'extra-bold.woff2', 'OFL.txt'))
-review_assets = {
+# The review page opens these three public synthetic reports only on demand.
+rc34_pdfs = {'verification/evidence/rc34/' + name for name in ('three-storey-danb.pdf', 's40-danb.pdf', 'c675-danb.pdf')}
+review_assets = rc34_pdfs | {
     'reports/opensees/' + name for name in
     ('index.html', 'report.js', 'report.css', 'report.pdf', 'report.tex', 'cases.json')
 } | {
@@ -49,7 +52,7 @@ files = {}
 # before git archive materializes any of their files.
 with tarfile.open(fileobj=io.BytesIO(git(
         '-c', 'core.autocrlf=false', '-c', 'core.eol=lf',
-        'archive', '--worktree-attributes', '--format=tar', 'HEAD', '--', *sorted(roots), 'src', 'docs/user-manual',
+        'archive', '--worktree-attributes', '--format=tar', 'HEAD', '--', *sorted(roots | rc34_pdfs), 'src', 'docs/user-manual',
         'assets/fonts/phase24', 'assets/fonts/danb', 'reports/opensees', 'verification/opensees'))) as archive:
     for item in archive.getmembers():
         path = PurePosixPath(item.name)
@@ -69,7 +72,7 @@ required = {
     'src/nonlinear/equilibrium/backends/phase8_solver.wasm',
 }
 required |= font_assets
-required |= review_assets
+required |= review_assets | roots
 if not required <= files.keys():
     raise SystemExit(f'Missing required browser assets: {sorted(required - files.keys())}')
 validate_pages_assets(files)

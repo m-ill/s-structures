@@ -61,6 +61,9 @@ for name in sorted(filter(None, files)):
         'verification/evidence/rc31/three-storey-danb.pdf',
         'verification/evidence/rc33/three-storey-danb.pdf',
         'verification/evidence/rc33/detail-trial-danb.pdf',
+        'verification/evidence/rc34/three-storey-danb.pdf',
+        'verification/evidence/rc34/s40-danb.pdf',
+        'verification/evidence/rc34/c675-danb.pdf',
     }: reason = 'binary-or-unreviewed-format'
     if reason:
         excluded.append({'path': name, 'reason': reason})

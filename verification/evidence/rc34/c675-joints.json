@@ -1,0 +1,606 @@
+{
+  "version": "rc34-c675-comparison-v1",
+  "status": "NOT_CHECKED",
+  "sourceHash": "9c647cb7bb3378f46ac79f43ce90d54b778400d3ae5c43388612cd11a1eaa4c3",
+  "inputs": {
+    "test-book.json": "b6c20f15a891ea96d8e858236bf6efdde89b26f50b4cee239f8520be7f79c88d",
+    "physical.json": "b0e95e952173f91d10559c8b5d586945807f083f863c137a98b90ca5fec107ad",
+    "direct.json": "cf602fed472cba1064d98c931ac96f9d7b5fbbc9c6c1133e7b013d267a0f0e85",
+    "linear.json": "d6c15f402af270548b9c1aba375861c17515bc1ab5a3256846e766f426333a43",
+    "offsets.json": "881023a2962abf46bae2268724f262ae90efc0b36d1658297b1a799a84c608be"
+  },
+  "designTransferAllowed": false,
+  "appliedToModel": false,
+  "methodReviewRequired": true,
+  "independentFrameSolve": false,
+  "fabricationApproved": false,
+  "qualifiedSeismicCredit": false,
+  "sourceRowsReclassified": 0,
+  "units": "kN, kN.m, MPa. Native coordinates and numerical errors in m. Geometry and pitches in mm. Mass in kg.",
+  "geometry": {
+    "scheduleHash": "ec3274e43468cfbe2e1eac800d4252d768c1e46953d1ec17fd41ed846a7ecea6",
+    "zones": 57,
+    "hookContacts": 18000,
+    "beamBarFragments": 456,
+    "crossingsBefore": 21,
+    "crossingsAfter": 0,
+    "overlapRemoved": 390,
+    "levels": 1932,
+    "crossTies": 9000,
+    "massBefore": 6474.086359,
+    "massTrial": 5288.021349,
+    "maximumSupportGap": 149.5414416,
+    "maximumHoopExtent": 48.21964313,
+    "minHoopToTie": 2.446740765,
+    "minTieToTieBound": 20.47,
+    "minBeamToCage": 1.616643354,
+    "beamWitness": {
+      "id": "N200",
+      "bar": "BY200:B1",
+      "mark": "CT3-1",
+      "level": 2
+    },
+    "minInterface": 18.86583333,
+    "minBeamClearMinus4H": 5.0,
+    "longitudinalFraction": 0.01006090535
+  },
+  "pitchStudy": {
+    "diameter": 9.53,
+    "legs": 4,
+    "maximumPitch": 67.68541134,
+    "maxProjectedSpacing": 316.56,
+    "physicalLegs": 5,
+    "offsets": [
+      -18.0,
+      -18.0,
+      -19.0,
+      20.0,
+      20.0,
+      20.0
+    ],
+    "restriction": "Fixed beam bars, closure and six CT planes. Both edge centres within half pitch. Variable pitch also assumes disjoint vertical envelopes.",
+    "floors": [
+      {
+        "storey": 1,
+        "clearColumn": 3190.0,
+        "columnCountAtLimit": 48,
+        "columnCountAt65": 50,
+        "panelHeight": 820.0,
+        "at65Count": 13,
+        "firstAt65": 20.0,
+        "minFaceAt65": -4.765,
+        "crossingAt65": -11.115,
+        "uniformRejectedCounts": [
+          13,
+          37
+        ],
+        "nonInterlacedMinPitch": 48.53,
+        "nonuniformNecessaryCounts": []
+      },
+      {
+        "storey": 2,
+        "clearColumn": 2180.0,
+        "columnCountAtLimit": 34,
+        "columnCountAt65": 34,
+        "panelHeight": 820.0,
+        "at65Count": 13,
+        "firstAt65": 20.0,
+        "minFaceAt65": -4.765,
+        "crossingAt65": -11.115,
+        "uniformRejectedCounts": [
+          13,
+          37
+        ],
+        "nonInterlacedMinPitch": 48.53,
+        "nonuniformNecessaryCounts": []
+      },
+      {
+        "storey": 3,
+        "clearColumn": 2170.0,
+        "columnCountAtLimit": 34,
+        "columnCountAt65": 34,
+        "panelHeight": 840.0,
+        "at65Count": 13,
+        "firstAt65": 30.0,
+        "minFaceAt65": 5.235,
+        "crossingAt65": -11.115,
+        "uniformRejectedCounts": [
+          13,
+          38
+        ],
+        "nonInterlacedMinPitch": 48.53,
+        "nonuniformNecessaryCounts": []
+      }
+    ]
+  },
+  "legs": {
+    "2": {
+      "providedMM2": 142.66,
+      "limitMM": 33.84270567,
+      "ratioAt70": 2.068392542,
+      "exceed": 66
+    },
+    "3": {
+      "providedMM2": 213.99,
+      "limitMM": 50.76405851,
+      "ratioAt70": 1.378928361,
+      "exceed": 66
+    },
+    "4": {
+      "providedMM2": 285.32,
+      "limitMM": 67.68541134,
+      "ratioAt70": 1.034196271,
+      "exceed": 54
+    },
+    "5": {
+      "providedMM2": 356.65,
+      "limitMM": 84.60676418,
+      "ratioAt70": 0.8273570167,
+      "exceed": 0
+    }
+  },
+  "modes": {
+    "direct": {
+      "mode": "direct",
+      "savedCases": 21,
+      "nominalStrength": 18,
+      "eccentricStrength": 16,
+      "sourceNG": {
+        "rc-stability": 692
+      },
+      "sourceJointRows": {
+        "joint-anchorage": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 108
+        },
+        "joint-confinement": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 0
+        },
+        "joint-hoop-detail": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 324
+        },
+        "joint-shear": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 324
+        },
+        "joint-equilibrium": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 0
+        },
+        "joint-member-strength-ratio": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 324
+        }
+      },
+      "confinement": {
+        "rows": 702,
+        "numericPass": 702,
+        "geometryCovered": 702,
+        "methodReview": 702
+      },
+      "compared": {
+        "compared": 1938,
+        "rootInstances": 438,
+        "nonlowestChoices": 398,
+        "multiRootMembers": [
+          "BX10",
+          "BX11",
+          "BX12",
+          "C100",
+          "C101",
+          "C102",
+          "C110",
+          "C111",
+          "C112",
+          "C200",
+          "C201",
+          "C202",
+          "C210",
+          "C211",
+          "C212"
+        ],
+        "beforeSplitLayerTest": {
+          "aboveTolerance": 56,
+          "maxMomentError": 0.003304405899,
+          "tolerance": 0.002
+        },
+        "worstRootSpread": {
+          "case": "MAX-EX-P@-5%",
+          "axis": "C212-Y",
+          "side": "positive",
+          "field": "design",
+          "spread": 0.01642793292
+        },
+        "kernelDeltas": {
+          "probable": 1.204000125e-05,
+          "neutralDepth": 1.866785504e-09,
+          "design": 1.215812858e-05,
+          "tensionBars": 0,
+          "tensionArea": 4.33680869e-19,
+          "d": 5.551115123e-17,
+          "VeOver": 6.709500781e-06,
+          "VeUnder": 5.531687123e-06,
+          "torsion": 1.21055943e-13,
+          "upperOver": 7.575651328e-09,
+          "ratioUnder": 4.978218393e-09,
+          "fourOver": 9.469564355e-09
+        },
+        "unmatched": 0,
+        "firstMismatch": [],
+        "nominalPanelMaxGap": 1.611754508e-09,
+        "nominalColumnBeamMaxGap": 1.143203754e-09,
+        "nativeOverUpper": 0
+      },
+      "nominalEquilibrium": {
+        "balance": 2.147901342e-09
+      },
+      "equilibrium": {
+        "beamInPlane": 3.971267759e-12,
+        "jointXYMoments": 2.571667324e-10,
+        "floorShear": 5.300435646e-10,
+        "support-rx": 2.025046797e-12,
+        "support-ry": 4.540368082e-12,
+        "support-rz": 6.011191545e-11,
+        "support-rmx": 0.0,
+        "support-rmy": 0.0,
+        "support-rmz": 3.029871909e-10,
+        "supportPhysical": 0.0,
+        "allDirectEnds": 3.03027603e-10,
+        "serviceEndForces": 1.631406121e-11,
+        "N": 1.818989404e-10,
+        "Vy": 2.683719913e-11,
+        "Vz": 1.392841398e-10,
+        "Tq": 1.058708676e-12
+      },
+      "fullStrength": {
+        "memberAxes": 1938,
+        "panelPlanes": 1224,
+        "over": {
+          "trial": 0,
+          "originalPerimeter": 1224,
+          "panel": 0,
+          "relation": 0,
+          "axialThreshold": 0,
+          "torsion": 0
+        },
+        "maxima": {
+          "trial": 0.7985929975,
+          "torque": 0.1146039528,
+          "panel": 0.9110115898,
+          "columnBeam": 0.6624987266
+        },
+        "criticalPanel": {
+          "node": "N101",
+          "axis": "Y",
+          "case": "MAX-EX-N@-5%",
+          "upper": 0.9110115898,
+          "upperDemand": 1968.895683,
+          "margin": 192.3234553,
+          "requiredFc": 33.19768467,
+          "maxExtraAreaMM2": 384.6469106
+        },
+        "panelDiagnostics": {
+          "activeUpper": 0.7937629519,
+          "uniqueCut": 0.6765143141,
+          "flexuralCut": 0.6178899952,
+          "actualVAdverse": 0.4909872108
+        },
+        "nominalPanelByConcrete": {
+          "nominal": 0.9110115793,
+          "weakestBeam": 0.9110115793,
+          "all36": 0.9602905218,
+          "all30": 1.051945561
+        },
+        "compatibleDirections": 0.6615370395,
+        "columnShearAt70": {
+          "2": {
+            "over": 1224,
+            "peak": 2.011881726,
+            "maxResidualRatio": 2.011881726,
+            "Ve": 701.8956831,
+            "residualCapacity": 348.8752217,
+            "member": "C211",
+            "axis": "Y",
+            "case": "MAX-EX-P@-5%"
+          },
+          "3": {
+            "over": 816,
+            "peak": 1.334380826,
+            "maxResidualRatio": 1.334380826,
+            "Ve": 701.8956831,
+            "residualCapacity": 526.0085198,
+            "member": "C211",
+            "axis": "Y",
+            "case": "MAX-EX-P@-5%"
+          },
+          "4": {
+            "over": 0,
+            "peak": 0.9982412469,
+            "maxResidualRatio": 0.9982277616,
+            "Ve": 701.8956831,
+            "residualCapacity": 703.141818,
+            "member": "C211",
+            "axis": "Y",
+            "case": "MAX-EX-P@-5%"
+          },
+          "5": {
+            "over": 0,
+            "peak": 0.7985929975,
+            "maxResidualRatio": 0.7973594507,
+            "Ve": 701.8956831,
+            "residualCapacity": 880.2751162,
+            "member": "C211",
+            "axis": "Y",
+            "case": "MAX-EX-P@-5%"
+          }
+        }
+      }
+    },
+    "linear": {
+      "mode": "linear",
+      "savedCases": 21,
+      "nominalStrength": 18,
+      "eccentricStrength": 16,
+      "sourceNG": {},
+      "sourceJointRows": {
+        "joint-anchorage": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 108
+        },
+        "joint-confinement": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 0
+        },
+        "joint-hoop-detail": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 324
+        },
+        "joint-shear": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 324
+        },
+        "joint-equilibrium": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 0
+        },
+        "joint-member-strength-ratio": {
+          "OK": 324,
+          "NG": 0,
+          "pending": 0,
+          "review": 324
+        }
+      },
+      "confinement": {
+        "rows": 702,
+        "numericPass": 702,
+        "geometryCovered": 702,
+        "methodReview": 702
+      },
+      "compared": {
+        "compared": 1938,
+        "rootInstances": 446,
+        "nonlowestChoices": 398,
+        "multiRootMembers": [
+          "BX10",
+          "BX11",
+          "BX12",
+          "C100",
+          "C101",
+          "C102",
+          "C110",
+          "C111",
+          "C112",
+          "C200",
+          "C201",
+          "C202",
+          "C210",
+          "C211",
+          "C212"
+        ],
+        "beforeSplitLayerTest": {
+          "aboveTolerance": 56,
+          "maxMomentError": 0.003305724388,
+          "tolerance": 0.002
+        },
+        "worstRootSpread": {
+          "case": "MAX-EY-P@+5%",
+          "axis": "C212-Y",
+          "side": "positive",
+          "field": "design",
+          "spread": 0.01668701221
+        },
+        "kernelDeltas": {
+          "probable": 1.329588486e-05,
+          "neutralDepth": 2.073452882e-09,
+          "design": 1.090785679e-05,
+          "tensionBars": 0,
+          "tensionArea": 4.33680869e-19,
+          "d": 5.551115123e-17,
+          "VeOver": 6.145014254e-06,
+          "VeUnder": 6.098256222e-06,
+          "torsion": 1.310756903e-11,
+          "upperOver": 3.927793091e-09,
+          "ratioUnder": 6.885724435e-09,
+          "fourOver": 8.67240102e-09
+        },
+        "unmatched": 0,
+        "firstMismatch": [],
+        "nominalPanelMaxGap": 1.524294913e-09,
+        "nominalColumnBeamMaxGap": 5.597453612e-10,
+        "nativeOverUpper": 0
+      },
+      "nominalEquilibrium": {
+        "balance": 3.991601716e-09,
+        "compatibility": 5.171156472e-15,
+        "displacement": 1.532438456e-15,
+        "ends": 6.548361853e-11
+      },
+      "equilibrium": {
+        "beamInPlane": 2.275213453e-12,
+        "jointXYMoments": 1.424069751e-10,
+        "floorShear": 4.784030949e-10,
+        "support-rx": 1.378452907e-12,
+        "support-ry": 3.510081115e-12,
+        "support-rz": 5.593392416e-11,
+        "support-rmx": 0.0,
+        "support-rmy": 0.0,
+        "support-rmz": 3.448838992e-10,
+        "compatibility": 4.317672522e-14,
+        "serviceEndForces": 1.745092959e-11,
+        "N": 8.003553376e-11,
+        "Vy": 3.359090783e-11,
+        "Vz": 1.467022059e-10,
+        "Tq": 2.07982322e-10,
+        "allLinearEnds": 3.281414201e-10
+      },
+      "fullStrength": {
+        "memberAxes": 1938,
+        "panelPlanes": 1224,
+        "over": {
+          "trial": 0,
+          "originalPerimeter": 1224,
+          "panel": 0,
+          "relation": 0,
+          "axialThreshold": 0,
+          "torsion": 0
+        },
+        "maxima": {
+          "trial": 0.7985421568,
+          "torque": 0.1144148098,
+          "panel": 0.9109970891,
+          "columnBeam": 0.6624861545
+        },
+        "criticalPanel": {
+          "node": "N111",
+          "axis": "Y",
+          "case": "MAX-EX-P",
+          "upper": 0.9109970891,
+          "upperDemand": 1968.864344,
+          "margin": 192.3547945,
+          "requiredFc": 33.19662785,
+          "maxExtraAreaMM2": 384.7095889
+        },
+        "panelDiagnostics": {
+          "activeUpper": 0.7937484513,
+          "uniqueCut": 0.6764998134,
+          "flexuralCut": 0.6178754945,
+          "actualVAdverse": 0.4909945146
+        },
+        "nominalPanelByConcrete": {
+          "nominal": 0.9109970891,
+          "weakestBeam": 0.9109970891,
+          "all36": 0.9602752478,
+          "all30": 1.051928829
+        },
+        "compatibleDirections": 0.6615244856,
+        "columnShearAt70": {
+          "2": {
+            "over": 1224,
+            "peak": 2.011712963,
+            "maxResidualRatio": 2.011712963,
+            "Ve": 701.8643439,
+            "residualCapacity": 348.8889105,
+            "member": "C211",
+            "axis": "Y",
+            "case": "MAX-EX-P@-5%"
+          },
+          "3": {
+            "over": 816,
+            "peak": 1.334286523,
+            "maxResidualRatio": 1.334286523,
+            "Ve": 701.8643439,
+            "residualCapacity": 526.0222087,
+            "member": "C211",
+            "axis": "Y",
+            "case": "MAX-EX-P@-5%"
+          },
+          "4": {
+            "over": 0,
+            "peak": 0.9981776959,
+            "maxResidualRatio": 0.9981637591,
+            "Ve": 701.8643439,
+            "residualCapacity": 703.1555068,
+            "member": "C211",
+            "axis": "Y",
+            "case": "MAX-EX-P@-5%"
+          },
+          "5": {
+            "over": 0,
+            "peak": 0.7985421568,
+            "maxResidualRatio": 0.7973114504,
+            "Ve": 701.8643439,
+            "residualCapacity": 880.288805,
+            "member": "C211",
+            "axis": "Y",
+            "case": "MAX-EX-P@-5%"
+          }
+        }
+      }
+    }
+  },
+  "anchorage": {
+    "straight": 336,
+    "throughPairs": 60,
+    "worstTension": {
+      "node": "N100",
+      "member": "BX10",
+      "bar": 1,
+      "beamFc": 40,
+      "panelFc": 40,
+      "available": 0.60689625,
+      "core": 0.57594,
+      "requiredTension": 0.525,
+      "requiredCompression": 0.21844,
+      "ratio": 0.8650572483,
+      "compressionRatio": 0.379275619,
+      "minPanelFcForTension": 29.4338509
+    },
+    "outsideRange": {
+      "nominal": 0,
+      "weakestBeam": 0,
+      "all36": 0,
+      "all30": 0
+    },
+    "farCoreMargin": 0
+  },
+  "guards": [
+    "eccentric input hash",
+    "complete paired results",
+    "allDirectEnds",
+    "compatibility"
+  ],
+  "limits": [
+    "18 original strength cases and 16 eccentric cases per method. The other 3 nominal cases have equilibrium checks only.",
+    "The 16 eccentric linear end vectors were recovered from end moments, loads and reactions with compatibility checks.",
+    "Conditional five-leg credit. Four-leg shear sensitivity cannot qualify confinement or replace the original rows.",
+    "Panel upper uses every beam bar and adverse adjacent shear. Slab, signed joint equilibrium and steel overstrength remain open.",
+    "Alternative cut ratios and extra slab area are diagnostics only. No assumed reductions or extra reinforcement approval.",
+    "Multiple neutral-axis roots are tracked separately. Numerical comparisons do not resolve physical branch choice.",
+    "No load reanalysis, ground check, construction tolerances, fabrication approval or design transfer."
+  ],
+  "digest": "452eb2abdb41046794ea36d812ae76c3d051a40c52ab02e37f0b417b0fa969a2"
+}

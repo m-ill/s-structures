@@ -1,0 +1,305 @@
+{
+  "version": "rc34-tie-sensitivity-v1",
+  "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+  "scheduleHash": "feb9daef8237c296b979370f16140e62978c451915cc360a2b8ac0752d0c9a52",
+  "status": "NOT_CHECKED",
+  "appliedToModel": false,
+  "designTransferAllowed": false,
+  "fabricationApproved": false,
+  "methodReviewRequired": true,
+  "scenarioOnly": {
+    "perPieceMm": null,
+    "totalAddedAdverseKN": null
+  },
+  "zones": [
+    {
+      "zones": [
+        "C100",
+        "C101",
+        "C102",
+        "C110",
+        "C111",
+        "C112",
+        "C200",
+        "C201",
+        "C202",
+        "C210",
+        "C211",
+        "C212",
+        "C300",
+        "C301",
+        "C302",
+        "C310",
+        "C311",
+        "C312",
+        "N100",
+        "N101",
+        "N102",
+        "N110",
+        "N111",
+        "N112",
+        "N200",
+        "N201",
+        "N202",
+        "N210",
+        "N211",
+        "N212",
+        "N300",
+        "N301",
+        "N302",
+        "N310",
+        "N311",
+        "N312"
+      ],
+      "levels": 876,
+      "hoopToTie": {
+        "lowerMm": 2.4398628541511327,
+        "equalPerPieceBoundaryMm": 1.2199314270755663,
+        "equalPerAxisSufficientBoundaryMm": 0.7043277378149626
+      },
+      "refinedIntervalMm": [
+        2.490709146174011,
+        2.490727289947925
+      ],
+      "criticalMarks": [
+        "CT3-1",
+        "CT3-2"
+      ],
+      "sameLevelTiePairLowerMm": 28.470000000000002,
+      "adjacentLevelLowerMm": 18.969999999999995,
+      "alongHoop": {
+        "barPair": [
+          10,
+          16
+        ],
+        "maximumMm": 126.97864349242526,
+        "growthTo150Mm": 23.021356507574737,
+        "equalStationChangeMm": 11.510678253787368
+      }
+    },
+    {
+      "zones": [
+        "BX10",
+        "BX11",
+        "BX12",
+        "BX20",
+        "BX21",
+        "BX22",
+        "BX30",
+        "BX31",
+        "BX32"
+      ],
+      "levels": 540,
+      "hoopToTie": {
+        "lowerMm": 2.7665468953158787,
+        "equalPerPieceBoundaryMm": 1.3832734476579394,
+        "equalPerAxisSufficientBoundaryMm": 0.798633297368173
+      },
+      "refinedIntervalMm": [
+        2.7665468953158787,
+        2.7665468953158787
+      ],
+      "criticalMarks": [
+        "CT4-1"
+      ],
+      "sameLevelTiePairLowerMm": 36.12410322479184,
+      "adjacentLevelLowerMm": 16.612600669476585,
+      "alongHoop": {
+        "barPair": [
+          4,
+          12
+        ],
+        "maximumMm": 148.021780301259,
+        "growthTo150Mm": 1.9782196987409861,
+        "equalStationChangeMm": 0.9891098493704931
+      }
+    },
+    {
+      "zones": [
+        "BY100",
+        "BY101",
+        "BY110",
+        "BY111",
+        "BY200",
+        "BY201",
+        "BY210",
+        "BY211",
+        "BY300",
+        "BY301",
+        "BY310",
+        "BY311"
+      ],
+      "levels": 504,
+      "hoopToTie": {
+        "lowerMm": 3.154015138405358,
+        "equalPerPieceBoundaryMm": 1.577007569202679,
+        "equalPerAxisSufficientBoundaryMm": 0.9104857445932442
+      },
+      "refinedIntervalMm": [
+        3.15401513840536,
+        3.15401513840536
+      ],
+      "criticalMarks": [
+        "CT3-1"
+      ],
+      "sameLevelTiePairLowerMm": 35.96383594367994,
+      "adjacentLevelLowerMm": 16.5330008976763,
+      "alongHoop": {
+        "barPair": [
+          4,
+          10
+        ],
+        "maximumMm": 149.078234265199,
+        "growthTo150Mm": 0.9217657348009993,
+        "equalStationChangeMm": 0.46088286740049966
+      }
+    }
+  ],
+  "panelToBeam": {
+    "lowerMm": 3.08366359444057,
+    "equalPerPieceBoundaryMm": 1.541831797220285,
+    "equalPerAxisSufficientBoundaryMm": 0.8901770031702562,
+    "criticalNodes": [
+      "N100",
+      "N101",
+      "N102",
+      "N110",
+      "N111",
+      "N112",
+      "N200",
+      "N201",
+      "N202",
+      "N210",
+      "N211",
+      "N212",
+      "N300",
+      "N301",
+      "N302",
+      "N310",
+      "N311",
+      "N312"
+    ],
+    "example": {
+      "node": "N200",
+      "beamBar": "BY200:B10",
+      "mark": "CT6-2",
+      "level": 8,
+      "hoopMm": 524.9999999999999,
+      "tieMm": 544.9999999999999,
+      "barMm": 559.1986635944405,
+      "lowerMm": 3.08366359444057,
+      "upperMm": 3.08366359444057
+    }
+  },
+  "directionalScreens": {
+    "beamFaces": 42,
+    "maxFirstStationTo50Mm": 17.166666666666508,
+    "bentEnvelopeTo50Mm": 1.6553568728520034,
+    "bentExample": [
+      "BX10",
+      "N110"
+    ],
+    "beamFaceProjectionMm": 3.854047619047749,
+    "columnPanelInterfaces": 30,
+    "interfaceProjectionMm": 20.219999999999946,
+    "pitchIncreaseUntil70Mm": 0.4347826086956559,
+    "fullPitchPanels": 18,
+    "hook90TailMinus6dbMm": 0,
+    "hook135TailMinus75Mm": 0
+  },
+  "anchorage": {
+    "straight": 336,
+    "throughPairs": 60,
+    "farFaceMm": 280.47,
+    "example": [
+      "N100",
+      "BX10",
+      "start"
+    ],
+    "zeroShorteningEnds": 336,
+    "tensionLengthSurplusMm": 66.89625,
+    "compressionLengthSurplusMm": 342.5,
+    "throughDepthSurplusMm": 406.0,
+    "coreRule": "Full crossing required. Overreach is also outside the app's contained-core model.",
+    "throughRule": "Continuous bar at the interface. Column depth surplus is not a splice allowance."
+  },
+  "panel": {
+    "direct": {
+      "planes": 36,
+      "boundaryKN": 111.31893276369692,
+      "critical": [
+        "N101:Y",
+        "N111:Y",
+        "N201:Y",
+        "N211:Y"
+      ],
+      "example": {
+        "node": "N101",
+        "axis": "Y",
+        "beams": [
+          "BY100",
+          "BY101"
+        ],
+        "adjacentMember": "C201",
+        "combo": "MAX-EX-N",
+        "packetKN": 111.31893754658108,
+        "independentKN": 111.31893276369692,
+        "boundaryKN": 111.31893276369692,
+        "capacityKN": 2066.2322231540193,
+        "allBarsKN": 1267.0,
+        "adjacentKN": 687.9132903903223
+      },
+      "equalTwoSidesKN": 55.65946638184846
+    },
+    "linear": {
+      "planes": 36,
+      "boundaryKN": 111.34862791091018,
+      "critical": [
+        "N101:Y",
+        "N111:Y",
+        "N201:Y",
+        "N211:Y"
+      ],
+      "example": {
+        "node": "N101",
+        "axis": "Y",
+        "beams": [
+          "BY100",
+          "BY101"
+        ],
+        "adjacentMember": "C201",
+        "combo": "MAX-EX-N",
+        "packetKN": 111.34862957094674,
+        "independentKN": 111.34862791091018,
+        "boundaryKN": 111.34862791091018,
+        "capacityKN": 2066.2322231540193,
+        "allBarsKN": 1267.0,
+        "adjacentKN": 687.8835952431091
+      },
+      "equalTwoSidesKN": 55.67431395545509
+    }
+  },
+  "basis": [
+    "Separate synthetic proposal. Surface movement includes centreline, shape and radius error.",
+    "Independent adverse movements e1+e2 must be below the lower gap for strict separation.",
+    "Equal boundary = gap/2 per piece. A sufficient three-axis component screen divides by sqrt(3).",
+    "Common rigid translation cancels. Keep fabrication and radius uncertainty in the same budget.",
+    "For a shared translation of one whole cage relative to fixed bars use the full gap.",
+    "Failure of a lower bound is not proof of a collision. No allowance at intended contacts.",
+    "150 mm tests along-hoop support stations. Bent 50 mm and 70 mm pitch are study screens.",
+    "Fixed panel. Sum of extra adverse tension, extra adjacent shear and capacity loss <= boundary.",
+    "Use one total per panel and direction, not per face. sum(A_mm2 * stress_MPa)/1000 gives kN.",
+    "Take the smaller application and independent force reserve, no cancellation of column shear."
+  ],
+  "openItems": [
+    "No prescribed fabrication tolerance. Recheck cover, support, hooks, anchorage and actual fit.",
+    "No slab allowance or steel certification. Verify effective width, stress, development and signs.",
+    "Changing slab, reinforcement or geometry requires new section, joint and frame analysis."
+  ],
+  "sources": [
+    "KDS 14 20 50 4.2.1-2 and 4.4.2(3)",
+    "KDS 14 20 52 4.1.3",
+    "KDS 14 20 80 4.4.3, 4.5.2, 4.6.1-4",
+    "KDS 14 20 10 3.3, 4.10"
+  ]
+}

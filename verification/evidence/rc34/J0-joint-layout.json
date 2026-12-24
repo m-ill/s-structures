@@ -1,0 +1,555 @@
+{
+  "sourceHash": "82f3e48e7b7191d62195992bb160cd5d05d78dc68d135e3ede722cbf81b4acda",
+  "status": "NOT_CHECKED",
+  "methodReviewRequired": true,
+  "appliedToModel": false,
+  "designTransferAllowed": false,
+  "fabricationApproved": false,
+  "qualifiedSeismicCredit": false,
+  "units": {
+    "length": "m",
+    "area": "m2"
+  },
+  "count": {
+    "direct": {
+      "joint-confinement": {
+        "cases": 126,
+        "NG": 126,
+        "OK": 0
+      },
+      "joint-hoop-detail": {
+        "cases": 126,
+        "NG": 126,
+        "OK": 0
+      }
+    },
+    "linear": {
+      "joint-confinement": {
+        "cases": 126,
+        "NG": 126,
+        "OK": 0
+      },
+      "joint-hoop-detail": {
+        "cases": 126,
+        "NG": 126,
+        "OK": 0
+      }
+    }
+  },
+  "review": [
+    {
+      "node": "N200",
+      "original": {
+        "status": "NG",
+        "witness": {
+          "id": "N200",
+          "kind": "panel-beam-bar",
+          "bar": "BX20:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 0,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "areaCheck": "NG",
+        "areaRatio": 1.950618715827842,
+        "collisions": [
+          [
+            "BX20:B1",
+            "CT2-2"
+          ]
+        ]
+      },
+      "anglesOnly": {
+        "offsets": [
+          -0.019,
+          -0.019,
+          -0.019,
+          0.019,
+          0.019,
+          0.019
+        ],
+        "detail": "OK",
+        "assembly": "NG",
+        "hoopToTie": 0.0016236519425842678,
+        "witness": {
+          "id": "N200",
+          "kind": "panel-beam-bar",
+          "bar": "BX20:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "unresolved"
+      },
+      "standardTrial": {
+        "offsets": [
+          -0.018,
+          -0.018,
+          -0.019,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "detail": "OK",
+        "assembly": "OK",
+        "hoopToTie": 0.0024398628541511327,
+        "witness": {
+          "id": "N200",
+          "kind": "panel-beam-bar",
+          "bar": "BX20:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": 0.0009079729490970856,
+          "upperBound": 0.0009079729490970856
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "geometric-and-quantity-only"
+      },
+      "flippedCT2Test": {
+        "detail": "NG",
+        "assembly": "NG",
+        "witness": {
+          "id": "N200",
+          "kind": "panel-beam-bar",
+          "bar": "BX20:B2",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        }
+      }
+    },
+    {
+      "node": "N201",
+      "original": {
+        "status": "NG",
+        "witness": {
+          "id": "N201",
+          "kind": "panel-beam-bar",
+          "bar": "BX21:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 0,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "areaCheck": "NG",
+        "areaRatio": 1.950618715827842,
+        "collisions": [
+          [
+            "BX21:B1",
+            "CT2-2"
+          ]
+        ]
+      },
+      "anglesOnly": {
+        "offsets": [
+          -0.019,
+          -0.019,
+          -0.019,
+          0.019,
+          0.019,
+          0.019
+        ],
+        "detail": "OK",
+        "assembly": "NG",
+        "hoopToTie": 0.0016236519425842678,
+        "witness": {
+          "id": "N201",
+          "kind": "panel-beam-bar",
+          "bar": "BX21:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "unresolved"
+      },
+      "standardTrial": {
+        "offsets": [
+          -0.018,
+          -0.018,
+          -0.019,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "detail": "OK",
+        "assembly": "OK",
+        "hoopToTie": 0.0024398628541511327,
+        "witness": {
+          "id": "N201",
+          "kind": "panel-beam-bar",
+          "bar": "BX21:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": 0.0009079729490970856,
+          "upperBound": 0.0009079729490970856
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "geometric-and-quantity-only"
+      }
+    },
+    {
+      "node": "N202",
+      "original": {
+        "status": "NG",
+        "witness": {
+          "id": "N202",
+          "kind": "panel-beam-bar",
+          "bar": "BX22:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 0,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "areaCheck": "NG",
+        "areaRatio": 1.950618715827842,
+        "collisions": [
+          [
+            "BX22:B1",
+            "CT2-2"
+          ]
+        ]
+      },
+      "anglesOnly": {
+        "offsets": [
+          -0.019,
+          -0.019,
+          -0.019,
+          0.019,
+          0.019,
+          0.019
+        ],
+        "detail": "OK",
+        "assembly": "NG",
+        "hoopToTie": 0.0016236519425842678,
+        "witness": {
+          "id": "N202",
+          "kind": "panel-beam-bar",
+          "bar": "BX22:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "unresolved"
+      },
+      "standardTrial": {
+        "offsets": [
+          -0.018,
+          -0.018,
+          -0.019,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "detail": "OK",
+        "assembly": "OK",
+        "hoopToTie": 0.0024398628541511327,
+        "witness": {
+          "id": "N202",
+          "kind": "panel-beam-bar",
+          "bar": "BX22:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": 0.0009079729490970856,
+          "upperBound": 0.0009079729490970856
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "geometric-and-quantity-only"
+      }
+    },
+    {
+      "node": "N210",
+      "original": {
+        "status": "NG",
+        "witness": {
+          "id": "N210",
+          "kind": "panel-beam-bar",
+          "bar": "BX20:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 0,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "areaCheck": "NG",
+        "areaRatio": 1.950618715827842,
+        "collisions": [
+          [
+            "BX20:B1",
+            "CT2-2"
+          ]
+        ]
+      },
+      "anglesOnly": {
+        "offsets": [
+          -0.019,
+          -0.019,
+          -0.019,
+          0.019,
+          0.019,
+          0.019
+        ],
+        "detail": "OK",
+        "assembly": "NG",
+        "hoopToTie": 0.0016236519425842678,
+        "witness": {
+          "id": "N210",
+          "kind": "panel-beam-bar",
+          "bar": "BX20:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "unresolved"
+      },
+      "standardTrial": {
+        "offsets": [
+          -0.018,
+          -0.018,
+          -0.019,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "detail": "OK",
+        "assembly": "OK",
+        "hoopToTie": 0.0024398628541511327,
+        "witness": {
+          "id": "N210",
+          "kind": "panel-beam-bar",
+          "bar": "BX20:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": 0.0009079729490970856,
+          "upperBound": 0.0009079729490970856
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "geometric-and-quantity-only"
+      }
+    },
+    {
+      "node": "N211",
+      "original": {
+        "status": "NG",
+        "witness": {
+          "id": "N211",
+          "kind": "panel-beam-bar",
+          "bar": "BX21:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 0,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "areaCheck": "NG",
+        "areaRatio": 1.950618715827842,
+        "collisions": [
+          [
+            "BX21:B1",
+            "CT2-2"
+          ]
+        ]
+      },
+      "anglesOnly": {
+        "offsets": [
+          -0.019,
+          -0.019,
+          -0.019,
+          0.019,
+          0.019,
+          0.019
+        ],
+        "detail": "OK",
+        "assembly": "NG",
+        "hoopToTie": 0.0016236519425842678,
+        "witness": {
+          "id": "N211",
+          "kind": "panel-beam-bar",
+          "bar": "BX21:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "unresolved"
+      },
+      "standardTrial": {
+        "offsets": [
+          -0.018,
+          -0.018,
+          -0.019,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "detail": "OK",
+        "assembly": "OK",
+        "hoopToTie": 0.0024398628541511327,
+        "witness": {
+          "id": "N211",
+          "kind": "panel-beam-bar",
+          "bar": "BX21:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": 0.0009079729490970856,
+          "upperBound": 0.0009079729490970856
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "geometric-and-quantity-only"
+      }
+    },
+    {
+      "node": "N212",
+      "original": {
+        "status": "NG",
+        "witness": {
+          "id": "N212",
+          "kind": "panel-beam-bar",
+          "bar": "BX22:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 0,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "areaCheck": "NG",
+        "areaRatio": 1.950618715827842,
+        "collisions": [
+          [
+            "BX22:B1",
+            "CT2-2"
+          ]
+        ]
+      },
+      "anglesOnly": {
+        "offsets": [
+          -0.019,
+          -0.019,
+          -0.019,
+          0.019,
+          0.019,
+          0.019
+        ],
+        "detail": "OK",
+        "assembly": "NG",
+        "hoopToTie": 0.0016236519425842678,
+        "witness": {
+          "id": "N212",
+          "kind": "panel-beam-bar",
+          "bar": "BX22:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": -0.0000920270509029153,
+          "upperBound": -0.0000920270509029153
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "unresolved"
+      },
+      "standardTrial": {
+        "offsets": [
+          -0.018,
+          -0.018,
+          -0.019,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "detail": "OK",
+        "assembly": "OK",
+        "hoopToTie": 0.0024398628541511327,
+        "witness": {
+          "id": "N212",
+          "kind": "panel-beam-bar",
+          "bar": "BX22:B1",
+          "mark": "CT2-2",
+          "level": 1,
+          "station": 0.101625,
+          "segment": 32,
+          "lowerBound": 0.0009079729490970856,
+          "upperBound": 0.0009079729490970856
+        },
+        "nominalRatio": 0.7802474863311368,
+        "required": 0.00027827526599999994,
+        "provided": 0.00035664999999999997,
+        "nominalStatus": "OK",
+        "combined": "geometric-and-quantity-only"
+      }
+    }
+  ],
+  "scope": "Six panel geometries. Original cover, bar positions, 18 mm closure, 75 mm tail. No shared or analysis input modified. Alternating 135/90 details are hypothetical. Full interfaces, materials, seismic method and fabrication separate."
+}

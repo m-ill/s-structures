@@ -249,6 +249,16 @@ class RegressionDownloads(unittest.TestCase):
         subprocess.check_output([*cmd, '--phase21-preview'], cwd=repo, env=env)
         index = json.loads((self.out / 'publication.json').read_bytes())
         self.assertEqual({r['path'] for r in index['excluded']}, set(omitted))
+        preview = importlib.util.spec_from_file_location('preview', ROOT / 'tools/p21/package-preview.py')
+        packing = importlib.util.module_from_spec(preview)
+        preview.loader.exec_module(packing)
+        original = deepcopy(index['excluded'])
+        packing.compact_exclusions(index)
+        decoded = [{'path': r['path'], 'reason': index['exclusionReasons'][r['reason']]}
+                   for r in index['excluded']]
+        self.assertEqual(decoded, original)
+        self.assertEqual(index['exclusionSha256'], hashlib.sha256(
+            json.dumps(original, sort_keys=True, separators=(',', ':')).encode()).hexdigest())
         for kind, expected in [('source', source), ('runtime', runtime)]:
             with zipfile.ZipFile(self.out / f's-structures-{kind}.zip') as z:
                 self.assertCountEqual(z.namelist(), [*expected, 'PACKAGE-MANIFEST.json', 'SOURCE-IDENTITY.json'])

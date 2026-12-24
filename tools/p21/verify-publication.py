@@ -61,6 +61,18 @@ def verify(folder, preview_only=False):
             if kind == b'blob' and mode in {b'100644', b'100755'}:
                 blobs[path.decode('utf-8')] = oid.decode('ascii')
     published = json.loads((folder / 'publication.json').read_bytes())
+    labels = published.get('exclusionReasons')
+    if labels is not None or 'exclusionSha256' in published:
+        require(isinstance(labels, list) and all(isinstance(v, str) and v for v in labels)
+                and labels == sorted(set(labels)), 'Invalid exclusion dictionary')
+        full = []
+        for entry in published['excluded']:
+            i = entry['reason']
+            require(type(i) is int and 0 <= i < len(labels), 'Invalid exclusion reason')
+            full.append({'path': entry['path'], 'reason': labels[i]})
+        require(sorted({v['reason'] for v in full}) == labels
+                and sha256(json.dumps(full, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+                == published.get('exclusionSha256'), 'Exclusion index mismatch')
     require(published['source'] == source and published['historyIncluded'] is False, 'Publication identity')
     require(published['publication'] == 'development-preview-candidate'
             and published['engineeringQualification'] == 'NOT_ESTABLISHED'
@@ -147,11 +159,12 @@ def verify(folder, preview_only=False):
                  'assets/fonts/danb/extra-bold.woff2', 'assets/fonts/danb/OFL.txt',
                  'docs/elastic/README.md', 'docs/elastic/RC31.md', 'tools/rc31.mjs', 'tools/elastic/rc31-schedules.mjs', *agent_files):
         require(name in digests['runtime'], 'Missing runtime file ' + name)
-    # Keep the RC33 archive and optional numerical tools out of both small ZIPs.
-    rc33_prefixes = ('verification/evidence/rc33/', 'tools/elastic/rc33-', 'tools/elastic/verify-rc33-')
+    # Keep the RC33 and RC34 archives and optional numerical tools out of both small ZIPs.
+    optional_prefixes = tuple(name for n in ('33', '34') for name in (
+        f'verification/evidence/rc{n}/', f'tools/elastic/rc{n}-', f'tools/elastic/verify-rc{n}-'))
     for key in ('runtime', 'evidence'):
-        require(not any(path.startswith(rc33_prefixes) for path in digests[key]),
-                'Optional RC33 files in the lightweight ' + key + ' package')
+        require(not any(path.startswith(optional_prefixes) for path in digests[key]),
+                'Optional RC verification files in the lightweight ' + key + ' package')
     result = {'source': source, 'verifiedFiles': counts,
               'sha256': {r['file']: r['sha256'] for profile, r in zip(profiles, archives, strict=True)
                          if profile in digests}}
@@ -168,7 +181,13 @@ def verify(folder, preview_only=False):
     required = set(json.loads(spec.with_name('tests.json').read_bytes())['tests'])
     required.update('verification/evidence/rc31/' + name for name in (
         'three-storey-danb.pdf', 'run-summary.json', 'independent-check.json', 'footing-check.json'))
-    required.update(name for name in blobs if name.startswith(rc33_prefixes))
+    required.update(name for name in blobs if name.startswith(optional_prefixes))
+    required.update('verification/evidence/rc34/' + name for name in (
+        'run.json', 'three-storey-danb.pdf', 'axes.csv', 'intervals.csv', 'summary.json', 'load-scale.json',
+        's40-danb.pdf', 'c675-danb.pdf', 'moments-detail.json', 'grid-c675.json', 'c675-joints.json', 'scipy.json'))
+    required.update('tools/elastic/' + name for name in (
+        'verify-rc34-evidence.mjs', 'rc34-opensees.py', 'rc34-compare-runs.mjs', 'rc34-reference.mjs',
+        'rc34-load-scale.py', 'rc34-plane.py', 'rc34-influence.py', 'rc34-energy.py', 'rc34-base-audit.py', 'rc34-detail-check.py'))
     required.update('verification/evidence/rc33/' + name for name in (
         'run.json', 'three-storey-danb.pdf', 'detail-trial-danb.pdf', 'axis-changes.json',
         'direct-endpoints.json', 'direct-refinement.json', 'paired-open.json'))

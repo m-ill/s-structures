@@ -1,0 +1,67 @@
+{
+  "sourceHash": "8cf4a0062cd87f1bb863174442253d563c67b48a8a32d938a59f2367b9eb4358",
+  "trial": "S40",
+  "designTransferAllowed": false,
+  "methodReviewRequired": true,
+  "criticalStations": 1000,
+  "comparisons": 6000,
+  "absoluteMax": {
+    "N": 4.43833414465189e-10,
+    "Vy": 1.837676677496347e-10,
+    "Vz": 2.9390889721980784e-10,
+    "T": 7.677769531255763e-11,
+    "My": 4.940545750287129e-10,
+    "Mz": 1.1468581119500332e-10
+  },
+  "firstZero": 1000,
+  "memberCases": 624,
+  "ends": [],
+  "sectionChecksByApplication": {
+    "section": {
+      "location": [
+        "MAX-EY-P",
+        -0.05,
+        "C102",
+        "Mz",
+        1
+      ],
+      "ratio": 0.17288660377189585
+    },
+    "torsion": {
+      "location": [
+        "MAX-EX-N",
+        -0.05,
+        "BY111",
+        "Mz",
+        1
+      ],
+      "ratio": 0.12148610550641548
+    },
+    "shearY": {
+      "location": [
+        "MAX-EX-P",
+        -0.05,
+        "BX10",
+        "Mz",
+        1
+      ],
+      "ratio": 0.43843629488925717
+    },
+    "shearZ": {
+      "location": [
+        "MIN-EY-N",
+        0.05,
+        "C111",
+        "Mz",
+        1
+      ],
+      "ratio": 0.13441350412873582
+    }
+  },
+  "metAtStations": 1000,
+  "sectionMethodIndependentlyQualified": false,
+  "forceUnit": "kN",
+  "momentUnit": "kN.m",
+  "signConvention": "solver-native",
+  "cutsSHA256": "7b75f46d28ca16d735c0b06c8a5e24eb3d2cda9bea443e00c34b7a6af8fd5cef"
+}

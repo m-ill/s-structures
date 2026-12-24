@@ -1,0 +1,533 @@
+{
+  "source": "cf16d8fd20fe19e817c507ef6bd9ee0becff01bc",
+  "platform": "Windows x64",
+  "browser": "Edge",
+  "stage": "medium",
+  "usedForGate": false,
+  "ok": false,
+  "logSHA256": "696fb7175e6311444ed44f9ba6cf3e263cceaa84bb743b56ab3fbe51f2384842",
+  "checks": {
+    "complete": true,
+    "fixedM": true,
+    "admission": true,
+    "coverage": true,
+    "cycles": false,
+    "cancellations": true,
+    "parity": true,
+    "reference": true,
+    "naturalPeak": true,
+    "preparedDisplay": true,
+    "postGcLive": true,
+    "postGcDisposed": true
+  },
+  "limitMs": 1000,
+  "warmup": 10,
+  "measured": 30,
+  "measuredFailures": 11,
+  "maximumMeasuredMs": 1198.7999992370605,
+  "context": "Other solver workloads ran concurrently. The delay has not been attributed to a unique cause.",
+  "rows": [
+    {
+      "label": "cycle-01",
+      "warmup": true,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 784.6999998092651
+      }
+    },
+    {
+      "label": "cycle-02",
+      "warmup": true,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 869.4000005722046
+      }
+    },
+    {
+      "label": "cycle-03",
+      "warmup": true,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 839
+      }
+    },
+    {
+      "label": "cycle-04",
+      "warmup": true,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 817.5999994277954
+      }
+    },
+    {
+      "label": "cycle-05",
+      "warmup": true,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 996.8999996185303
+      }
+    },
+    {
+      "label": "cycle-06",
+      "warmup": true,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 957.1999998092651
+      }
+    },
+    {
+      "label": "cycle-07",
+      "warmup": true,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 943.6000003814697
+      }
+    },
+    {
+      "label": "cycle-08",
+      "warmup": true,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 818
+      }
+    },
+    {
+      "label": "cycle-09",
+      "warmup": true,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1013.0999994277954
+      }
+    },
+    {
+      "label": "cycle-10",
+      "warmup": true,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 913.8000001907349
+      }
+    },
+    {
+      "label": "cycle-11",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 981.8999996185303
+      }
+    },
+    {
+      "label": "cycle-12",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 739.6999998092651
+      }
+    },
+    {
+      "label": "cycle-13",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 708.4000005722046
+      }
+    },
+    {
+      "label": "cycle-14",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 841.8000001907349
+      }
+    },
+    {
+      "label": "cycle-15",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 813
+      }
+    },
+    {
+      "label": "cycle-16",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 751.0999994277954
+      }
+    },
+    {
+      "label": "cycle-17",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 885.7999992370605
+      }
+    },
+    {
+      "label": "cycle-18",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 855.6999998092651
+      }
+    },
+    {
+      "label": "cycle-19",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 804.3999996185303
+      }
+    },
+    {
+      "label": "cycle-20",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 799.8000001907349
+      }
+    },
+    {
+      "label": "cycle-21",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 801.8999996185303
+      }
+    },
+    {
+      "label": "cycle-22",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 845.3999996185303
+      }
+    },
+    {
+      "label": "cycle-23",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 906.5
+      }
+    },
+    {
+      "label": "cycle-24",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 996.5
+      }
+    },
+    {
+      "label": "cycle-25",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 911.6999998092651
+      }
+    },
+    {
+      "label": "cycle-26",
+      "warmup": false,
+      "failures": [
+        "progress"
+      ],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1008.2999992370605
+      }
+    },
+    {
+      "label": "cycle-27",
+      "warmup": false,
+      "failures": [
+        "progress"
+      ],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1140.7999992370605
+      }
+    },
+    {
+      "label": "cycle-28",
+      "warmup": false,
+      "failures": [
+        "progress"
+      ],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1036.5
+      }
+    },
+    {
+      "label": "cycle-29",
+      "warmup": false,
+      "failures": [
+        "progress"
+      ],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1198.7999992370605
+      }
+    },
+    {
+      "label": "cycle-30",
+      "warmup": false,
+      "failures": [
+        "progress"
+      ],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1036.3999996185303
+      }
+    },
+    {
+      "label": "cycle-31",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 901
+      }
+    },
+    {
+      "label": "cycle-32",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 980.7000007629395
+      }
+    },
+    {
+      "label": "cycle-33",
+      "warmup": false,
+      "failures": [
+        "progress"
+      ],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1074.2999992370605
+      }
+    },
+    {
+      "label": "cycle-34",
+      "warmup": false,
+      "failures": [
+        "progress"
+      ],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1045.6000003814697
+      }
+    },
+    {
+      "label": "cycle-35",
+      "warmup": false,
+      "failures": [
+        "progress"
+      ],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1108.6999998092651
+      }
+    },
+    {
+      "label": "cycle-36",
+      "warmup": false,
+      "failures": [
+        "progress"
+      ],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1007.6999998092651
+      }
+    },
+    {
+      "label": "cycle-37",
+      "warmup": false,
+      "failures": [
+        "progress"
+      ],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1157.5
+      }
+    },
+    {
+      "label": "cycle-38",
+      "warmup": false,
+      "failures": [
+        "progress"
+      ],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 1077
+      }
+    },
+    {
+      "label": "cycle-39",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 923.6999998092651
+      }
+    },
+    {
+      "label": "cycle-40",
+      "warmup": false,
+      "failures": [],
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 919.8000001907349
+      }
+    }
+  ]
+}

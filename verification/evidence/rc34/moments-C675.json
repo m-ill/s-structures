@@ -1,0 +1,892 @@
+{
+  "version": "rc34-envelopes-v1",
+  "trial": "C675",
+  "sourceHash": "9c647cb7bb3378f46ac79f43ce90d54b778400d3ae5c43388612cd11a1eaa4c3",
+  "status": "NOT_CHECKED",
+  "designTransferAllowed": false,
+  "sameCombinationRuleRetained": true,
+  "signedInteractionVerified": false,
+  "externalSolver": "OpenSees 3.8.0",
+  "runs": [
+    {
+      "mesh": 4,
+      "solves": 68,
+      "residuals": {
+        "forceKN": 2.7822188997106423e-13,
+        "momentKNm": 1.0124664995281307e-11,
+        "columnForceKN": 2.842170943040401e-14,
+        "columnMomentKNm": 0
+      },
+      "nominal": {
+        "matchedApplicationAxes": 1404,
+        "signed": {
+          "individual": {
+            "peakCount": 84,
+            "ownOver": 84,
+            "notControlling": 0,
+            "maxGapKNm": 1.0658141036401503e-14
+          },
+          "tiedAtPeak": 0,
+          "overAxes": 47,
+          "overSignedAxes": 47,
+          "intervals": 84,
+          "maximum": {
+            "member": "C111",
+            "axis": "Mz",
+            "sign": "positive",
+            "x": 3.3827975248709374,
+            "excessKNm": 0.05567810814433649,
+            "firstKNm": 0,
+            "secondKNm": 0.055678108144334715,
+            "first": [
+              "MIN-EX-N",
+              0
+            ],
+            "second": [
+              "MIN-EX-N",
+              0
+            ]
+          },
+          "totalWidthM": 0.17497373926796983,
+          "atPeakSameCombinationOver": 84,
+          "atPeakSignChange": 0,
+          "controllingFailedMemberCases": 84,
+          "bySign": {
+            "positive": 21,
+            "negative": 63
+          },
+          "nominalControlling": 84
+        },
+        "cases": 18,
+        "axes": 78,
+        "comparedMemberCases": 702,
+        "undefinedAxes": 21,
+        "bothTinyAxes": 21,
+        "failedMemberCases": 692,
+        "failedAxes": {
+          "nominal": 928
+        },
+        "intervals": {
+          "nominal": 1184
+        },
+        "controllingFailedMemberCases": 0,
+        "controllingFailedAxes": 0,
+        "overEnvelopeAxes": 0,
+        "minimumAbsoluteEnvelopesKNm": [
+          2.7674892722923435e-15,
+          3.0585124953743725e-15
+        ],
+        "maximumEnvelopeExcessKNm": 4.407283635498347e-14,
+        "amplification": {
+          "value": 1.0850378143372499,
+          "member": "C301",
+          "axis": "My",
+          "x": 0.8184738285757205,
+          "first": [
+            "MAX-WY-P",
+            0
+          ],
+          "second": [
+            "MAX-EY-P",
+            0
+          ],
+          "firstKNm": 0.31402693411132754,
+          "secondKNm": 0.3407310982311824
+        },
+        "nominalMaximumShare": {
+          "value": 0.32600459273086585,
+          "member": "C301",
+          "axis": "My",
+          "x": 0.8094247006761948,
+          "combo": [
+            "MAX-EY-P",
+            0
+          ],
+          "controlling": [
+            "MAX-WY-P",
+            0
+          ],
+          "concurrentKNm": 0.09130061192397476,
+          "envelopeKNm": 0.28005928124867946
+        }
+      },
+      "combined": {
+        "matchedApplicationAxes": 2652,
+        "signed": {
+          "individual": {
+            "peakCount": 116,
+            "ownOver": 116,
+            "notControlling": 20,
+            "maxGapKNm": 9.537987821772731e-8
+          },
+          "tiedAtPeak": 12,
+          "overAxes": 47,
+          "overSignedAxes": 47,
+          "intervals": 84,
+          "maximum": {
+            "member": "C111",
+            "axis": "Mz",
+            "sign": "positive",
+            "x": 3.382797524870925,
+            "excessKNm": 0.055678203523816805,
+            "firstKNm": 0,
+            "secondKNm": 0.05567820352381503,
+            "first": [
+              "MIN-EX-N",
+              0.05
+            ],
+            "second": [
+              "MIN-EX-N",
+              -0.05
+            ]
+          },
+          "totalWidthM": 0.170617762160424,
+          "atPeakSameCombinationOver": 84,
+          "atPeakSignChange": 0,
+          "controllingFailedMemberCases": 96,
+          "bySign": {
+            "positive": 25,
+            "negative": 71
+          },
+          "nominalControlling": 12
+        },
+        "cases": 34,
+        "axes": 78,
+        "comparedMemberCases": 1326,
+        "undefinedAxes": 21,
+        "bothTinyAxes": 21,
+        "failedMemberCases": 1316,
+        "failedAxes": {
+          "nominal": 928,
+          "eccentric": 836
+        },
+        "intervals": {
+          "nominal": 1184,
+          "eccentric": 1000
+        },
+        "controllingFailedMemberCases": 0,
+        "controllingFailedAxes": 0,
+        "overEnvelopeAxes": 0,
+        "minimumAbsoluteEnvelopesKNm": [
+          7.545468879340451e-15,
+          7.424332188096735e-15
+        ],
+        "maximumEnvelopeExcessKNm": 1.52148131301339e-14,
+        "amplification": {
+          "value": 1.0916199629813166,
+          "member": "C311",
+          "axis": "My",
+          "x": 0.8146510831592885,
+          "first": [
+            "MAX-WY-P",
+            0
+          ],
+          "second": [
+            "MAX-EY-P",
+            0.05
+          ],
+          "firstKNm": 0.29764948680635533,
+          "secondKNm": 0.32492012176896146
+        },
+        "nominalMaximumShare": {
+          "value": 0.32600459273086585,
+          "member": "C301",
+          "axis": "My",
+          "x": 0.8094247006761948,
+          "combo": [
+            "MAX-EY-P",
+            0
+          ],
+          "controlling": [
+            "MAX-WY-P",
+            0
+          ],
+          "concurrentKNm": 0.09130061192397476,
+          "envelopeKNm": 0.28005928124867946
+        },
+        "eccentricMaximumShare": {
+          "value": 0.34956378819019457,
+          "member": "C311",
+          "axis": "My",
+          "x": 0.806472177372332,
+          "combo": [
+            "MAX-EY-P",
+            0.05
+          ],
+          "controlling": [
+            "MAX-WY-P",
+            0
+          ],
+          "concurrentKNm": 0.09346505581154041,
+          "envelopeKNm": 0.2673762528305332
+        }
+      }
+    },
+    {
+      "mesh": 8,
+      "solves": 68,
+      "residuals": {
+        "forceKN": 3.1086244689504383e-13,
+        "momentKNm": 2.7928900417734257e-11,
+        "columnForceKN": 2.842170943040401e-14,
+        "columnMomentKNm": 0
+      },
+      "nominal": {
+        "matchedApplicationAxes": 1404,
+        "signed": {
+          "individual": {
+            "peakCount": 84,
+            "ownOver": 84,
+            "notControlling": 0,
+            "maxGapKNm": 1.7763568394002505e-14
+          },
+          "tiedAtPeak": 0,
+          "overAxes": 47,
+          "overSignedAxes": 47,
+          "intervals": 84,
+          "maximum": {
+            "member": "C111",
+            "axis": "Mz",
+            "sign": "positive",
+            "x": 3.3827975248709223,
+            "excessKNm": 0.05544571818806876,
+            "firstKNm": 0,
+            "secondKNm": 0.05544571818806787,
+            "first": [
+              "MIN-EX-N",
+              0
+            ],
+            "second": [
+              "MIN-EX-N",
+              0
+            ]
+          },
+          "totalWidthM": 0.17491183403794786,
+          "atPeakSameCombinationOver": 84,
+          "atPeakSignChange": 0,
+          "controllingFailedMemberCases": 84,
+          "bySign": {
+            "positive": 21,
+            "negative": 63
+          },
+          "nominalControlling": 84
+        },
+        "cases": 18,
+        "axes": 78,
+        "comparedMemberCases": 702,
+        "undefinedAxes": 21,
+        "bothTinyAxes": 21,
+        "failedMemberCases": 692,
+        "failedAxes": {
+          "nominal": 928
+        },
+        "intervals": {
+          "nominal": 1184
+        },
+        "controllingFailedMemberCases": 0,
+        "controllingFailedAxes": 0,
+        "overEnvelopeAxes": 0,
+        "minimumAbsoluteEnvelopesKNm": [
+          7.755724576497893e-15,
+          1.0216137824644394e-14
+        ],
+        "maximumEnvelopeExcessKNm": 3.2274599853274565e-13,
+        "amplification": {
+          "value": 1.0851462630043844,
+          "member": "C311",
+          "axis": "My",
+          "x": 0.81847382857571,
+          "first": [
+            "MAX-EY-P",
+            0
+          ],
+          "second": [
+            "MAX-EY-P",
+            0
+          ],
+          "firstKNm": 0.31402693411123916,
+          "secondKNm": 0.34076515403353524
+        },
+        "nominalMaximumShare": {
+          "value": 0.32635608850391024,
+          "member": "C311",
+          "axis": "My",
+          "x": 0.8094274049575809,
+          "combo": [
+            "MAX-EY-P",
+            0
+          ],
+          "controlling": [
+            "MAX-WY-P",
+            0
+          ],
+          "concurrentKNm": 0.09140471052235233,
+          "envelopeKNm": 0.2800766210349318
+        }
+      },
+      "combined": {
+        "matchedApplicationAxes": 2652,
+        "signed": {
+          "individual": {
+            "peakCount": 116,
+            "ownOver": 116,
+            "notControlling": 20,
+            "maxGapKNm": 9.539966416838297e-8
+          },
+          "tiedAtPeak": 12,
+          "overAxes": 47,
+          "overSignedAxes": 47,
+          "intervals": 84,
+          "maximum": {
+            "member": "C101",
+            "axis": "Mz",
+            "sign": "negative",
+            "x": 3.3827975248709095,
+            "excessKNm": 0.05544581358751621,
+            "firstKNm": 0,
+            "secondKNm": 0.05544581358751621,
+            "first": null,
+            "second": [
+              "MIN-EX-P",
+              0.05
+            ]
+          },
+          "totalWidthM": 0.1705684081346607,
+          "atPeakSameCombinationOver": 84,
+          "atPeakSignChange": 0,
+          "controllingFailedMemberCases": 96,
+          "bySign": {
+            "positive": 25,
+            "negative": 71
+          },
+          "nominalControlling": 12
+        },
+        "cases": 34,
+        "axes": 78,
+        "comparedMemberCases": 1326,
+        "undefinedAxes": 21,
+        "bothTinyAxes": 21,
+        "failedMemberCases": 1316,
+        "failedAxes": {
+          "nominal": 928,
+          "eccentric": 836
+        },
+        "intervals": {
+          "nominal": 1184,
+          "eccentric": 1000
+        },
+        "controllingFailedMemberCases": 0,
+        "controllingFailedAxes": 0,
+        "overEnvelopeAxes": 0,
+        "minimumAbsoluteEnvelopesKNm": [
+          1.6168516989025415e-14,
+          1.4337212164145353e-14
+        ],
+        "maximumEnvelopeExcessKNm": 1.51212497289796e-13,
+        "amplification": {
+          "value": 1.0917318956959534,
+          "member": "C301",
+          "axis": "My",
+          "x": 0.8146510831593512,
+          "first": [
+            "MAX-WY-P",
+            0
+          ],
+          "second": [
+            "MAX-EY-P",
+            -0.05
+          ],
+          "firstKNm": 0.29764948680674264,
+          "secondKNm": 0.3249534384844528
+        },
+        "nominalMaximumShare": {
+          "value": 0.32635608850391024,
+          "member": "C311",
+          "axis": "My",
+          "x": 0.8094274049575809,
+          "combo": [
+            "MAX-EY-P",
+            0
+          ],
+          "controlling": [
+            "MAX-WY-P",
+            0
+          ],
+          "concurrentKNm": 0.09140471052235233,
+          "envelopeKNm": 0.2800766210349318
+        },
+        "eccentricMaximumShare": {
+          "value": 0.34992542180171216,
+          "member": "C301",
+          "axis": "My",
+          "x": 0.8064747707239821,
+          "combo": [
+            "MAX-EY-P",
+            -0.05
+          ],
+          "controlling": [
+            "MAX-WY-P",
+            0
+          ],
+          "concurrentKNm": 0.09356754946486157,
+          "envelopeKNm": 0.26739283182998436
+        }
+      }
+    },
+    {
+      "mesh": 12,
+      "solves": 68,
+      "residuals": {
+        "forceKN": 2.4158453015843406e-13,
+        "momentKNm": 4.9738525798037614e-11,
+        "columnForceKN": 2.842170943040401e-14,
+        "columnMomentKNm": 0
+      },
+      "nominal": {
+        "matchedApplicationAxes": 1404,
+        "signed": {
+          "individual": {
+            "peakCount": 84,
+            "ownOver": 84,
+            "notControlling": 0,
+            "maxGapKNm": 2.4868995751603507e-14
+          },
+          "tiedAtPeak": 0,
+          "overAxes": 47,
+          "overSignedAxes": 47,
+          "intervals": 84,
+          "maximum": {
+            "member": "C111",
+            "axis": "Mz",
+            "sign": "positive",
+            "x": 3.382797524870942,
+            "excessKNm": 0.05543531479988806,
+            "firstKNm": 0,
+            "secondKNm": 0.05543531479988806,
+            "first": null,
+            "second": [
+              "MIN-EX-N",
+              0
+            ]
+          },
+          "totalWidthM": 0.17492183762520824,
+          "atPeakSameCombinationOver": 84,
+          "atPeakSignChange": 0,
+          "controllingFailedMemberCases": 84,
+          "bySign": {
+            "positive": 21,
+            "negative": 63
+          },
+          "nominalControlling": 84
+        },
+        "cases": 18,
+        "axes": 78,
+        "comparedMemberCases": 702,
+        "undefinedAxes": 21,
+        "bothTinyAxes": 21,
+        "failedMemberCases": 692,
+        "failedAxes": {
+          "nominal": 928
+        },
+        "intervals": {
+          "nominal": 1184
+        },
+        "controllingFailedMemberCases": 0,
+        "controllingFailedAxes": 0,
+        "overEnvelopeAxes": 0,
+        "minimumAbsoluteEnvelopesKNm": [
+          3.1401858098772356e-14,
+          1.229066987952656e-14
+        ],
+        "maximumEnvelopeExcessKNm": 4.5431100111393095e-13,
+        "amplification": {
+          "value": 1.085163519077672,
+          "member": "C301",
+          "axis": "My",
+          "x": 0.8184738285756966,
+          "first": [
+            "MAX-EY-P",
+            0
+          ],
+          "second": [
+            "MAX-EY-P",
+            0
+          ],
+          "firstKNm": 0.3140269341111397,
+          "secondKNm": 0.3407705729052166
+        },
+        "nominalMaximumShare": {
+          "value": 0.3264118276955235,
+          "member": "C301",
+          "axis": "My",
+          "x": 0.8094278352781791,
+          "combo": [
+            "MAX-EY-P",
+            0
+          ],
+          "controlling": [
+            "MAX-WY-P",
+            0
+          ],
+          "concurrentKNm": 0.09142127528225275,
+          "envelopeKNm": 0.28007954223867887
+        }
+      },
+      "combined": {
+        "matchedApplicationAxes": 2652,
+        "signed": {
+          "individual": {
+            "peakCount": 116,
+            "ownOver": 116,
+            "notControlling": 20,
+            "maxGapKNm": 9.540394474427671e-8
+          },
+          "tiedAtPeak": 12,
+          "overAxes": 47,
+          "overSignedAxes": 47,
+          "intervals": 84,
+          "maximum": {
+            "member": "C111",
+            "axis": "Mz",
+            "sign": "positive",
+            "x": 3.3827975248709348,
+            "excessKNm": 0.05543541020349885,
+            "firstKNm": 0,
+            "secondKNm": 0.05543541020349885,
+            "first": null,
+            "second": [
+              "MIN-EX-N",
+              0.05
+            ]
+          },
+          "totalWidthM": 0.17057255779814337,
+          "atPeakSameCombinationOver": 84,
+          "atPeakSignChange": 0,
+          "controllingFailedMemberCases": 96,
+          "bySign": {
+            "positive": 25,
+            "negative": 71
+          },
+          "nominalControlling": 12
+        },
+        "cases": 34,
+        "axes": 78,
+        "comparedMemberCases": 1326,
+        "undefinedAxes": 21,
+        "bothTinyAxes": 21,
+        "failedMemberCases": 1316,
+        "failedAxes": {
+          "nominal": 928,
+          "eccentric": 836
+        },
+        "intervals": {
+          "nominal": 1184,
+          "eccentric": 1000
+        },
+        "controllingFailedMemberCases": 0,
+        "controllingFailedAxes": 0,
+        "overEnvelopeAxes": 0,
+        "minimumAbsoluteEnvelopesKNm": [
+          6.228919966715699e-14,
+          5.997708480506184e-14
+        ],
+        "maximumEnvelopeExcessKNm": 5.506734598513389e-13,
+        "amplification": {
+          "value": 1.0917498844079916,
+          "member": "C301",
+          "axis": "My",
+          "x": 0.8146510831592284,
+          "first": [
+            "MAX-WY-P",
+            0
+          ],
+          "second": [
+            "MAX-EY-P",
+            -0.05
+          ],
+          "firstKNm": 0.2976494868061017,
+          "secondKNm": 0.32495879281465956
+        },
+        "nominalMaximumShare": {
+          "value": 0.3264118276955235,
+          "member": "C301",
+          "axis": "My",
+          "x": 0.8094278352781791,
+          "combo": [
+            "MAX-EY-P",
+            0
+          ],
+          "controlling": [
+            "MAX-WY-P",
+            0
+          ],
+          "concurrentKNm": 0.09142127528225275,
+          "envelopeKNm": 0.28007954223867887
+        },
+        "eccentricMaximumShare": {
+          "value": 0.34998334863233044,
+          "member": "C301",
+          "axis": "My",
+          "x": 0.8064751875231987,
+          "combo": [
+            "MAX-EY-P",
+            -0.05
+          ],
+          "controlling": [
+            "MAX-WY-P",
+            0
+          ],
+          "concurrentKNm": 0.09358402208070027,
+          "envelopeKNm": 0.26739564166812263
+        }
+      }
+    }
+  ],
+  "sectionChecks": {
+    "nominal": {
+      "stations": 84,
+      "met": 84,
+      "maximum": {
+        "section": {
+          "ratio": 0.029158884771035738,
+          "member": "C302",
+          "axis": "My",
+          "x": 0.19341351251908742,
+          "second": [
+            "MIN-EY-P",
+            0
+          ]
+        },
+        "shearY": {
+          "ratio": 0.4274124515022777,
+          "member": "BX11",
+          "axis": "Mz",
+          "x": 1.5557084534910133,
+          "second": [
+            "MIN-EX-N",
+            0
+          ]
+        },
+        "shearZ": {
+          "ratio": 0.1073403538717037,
+          "member": "C112",
+          "axis": "My",
+          "x": 3.0483749073338466,
+          "second": [
+            "MIN-EY-P",
+            0
+          ]
+        },
+        "torsion": {
+          "ratio": 0.04958329834092078,
+          "member": "BY300",
+          "axis": "Mz",
+          "x": 1.8516180477085162,
+          "second": [
+            "MIN-EY-P",
+            0
+          ]
+        }
+      },
+      "zeroFirstEnvelope": 84,
+      "ties": {
+        "stations": 0,
+        "met": 0,
+        "maximum": null,
+        "zeroFirstEnvelope": 0
+      },
+      "individual": {
+        "stations": 84,
+        "met": 84,
+        "maximum": {
+          "section": {
+            "ratio": 0.029158884771035738,
+            "member": "C302",
+            "axis": "My",
+            "x": 0.19341351251908742,
+            "second": [
+              "MIN-EY-P",
+              0
+            ]
+          },
+          "shearY": {
+            "ratio": 0.4274124515022777,
+            "member": "BX11",
+            "axis": "Mz",
+            "x": 1.5557084534910133,
+            "second": [
+              "MIN-EX-N",
+              0
+            ]
+          },
+          "shearZ": {
+            "ratio": 0.1073403538717037,
+            "member": "C112",
+            "axis": "My",
+            "x": 3.0483749073338466,
+            "second": [
+              "MIN-EY-P",
+              0
+            ]
+          },
+          "torsion": {
+            "ratio": 0.04958329834092078,
+            "member": "BY300",
+            "axis": "Mz",
+            "x": 1.8516180477085162,
+            "second": [
+              "MIN-EY-P",
+              0
+            ]
+          }
+        },
+        "zeroFirstEnvelope": 84
+      }
+    },
+    "combined": {
+      "stations": 84,
+      "met": 84,
+      "maximum": {
+        "section": {
+          "ratio": 0.02932855676445753,
+          "member": "C302",
+          "axis": "My",
+          "x": 0.18384758738713364,
+          "second": [
+            "MIN-EY-P",
+            -0.05
+          ]
+        },
+        "shearY": {
+          "ratio": 0.4274124515022774,
+          "member": "BX11",
+          "axis": "Mz",
+          "x": 1.5557084534910142,
+          "second": [
+            "MIN-EX-N",
+            0
+          ]
+        },
+        "shearZ": {
+          "ratio": 0.10346520004185922,
+          "member": "C112",
+          "axis": "My",
+          "x": 3.055692212040336,
+          "second": [
+            "MIN-EY-P",
+            -0.05
+          ]
+        },
+        "torsion": {
+          "ratio": 0.1067329701984176,
+          "member": "C212",
+          "axis": "Mz",
+          "x": 1.0896671095559602,
+          "second": [
+            "MIN-EX-N",
+            0.05
+          ]
+        }
+      },
+      "zeroFirstEnvelope": 84,
+      "ties": {
+        "stations": 12,
+        "met": 12,
+        "maximum": {
+          "section": {
+            "ratio": 0.0034636056816356306,
+            "member": "C111",
+            "axis": "Mz",
+            "x": 3.3827975248708904,
+            "second": [
+              "MIN-EX-N",
+              0.05
+            ]
+          },
+          "shearY": {
+            "ratio": 0.427412451297888,
+            "member": "BX11",
+            "axis": "Mz",
+            "x": 3.044291546508985,
+            "second": [
+              "MIN-EX-P",
+              -0.05
+            ]
+          },
+          "shearZ": {
+            "ratio": 0.006559925059930064,
+            "member": "C101",
+            "axis": "Mz",
+            "x": 2.5953044570862907,
+            "second": [
+              "MIN-EX-N",
+              -0.05
+            ]
+          },
+          "torsion": {
+            "ratio": 0.10362955856745465,
+            "member": "C211",
+            "axis": "Mz",
+            "x": 0.7247118559082795,
+            "second": [
+              "MIN-EX-N",
+              -0.05
+            ]
+          }
+        },
+        "zeroFirstEnvelope": 12
+      },
+      "individual": {
+        "stations": 116,
+        "met": 116,
+        "maximum": {
+          "section": {
+            "ratio": 0.02932855676445753,
+            "member": "C302",
+            "axis": "My",
+            "x": 0.18384758738713364,
+            "second": [
+              "MIN-EY-P",
+              -0.05
+            ]
+          },
+          "shearY": {
+            "ratio": 0.4274124515022774,
+            "member": "BX11",
+            "axis": "Mz",
+            "x": 1.5557084534910142,
+            "second": [
+              "MIN-EX-N",
+              0
+            ]
+          },
+          "shearZ": {
+            "ratio": 0.10346520004185922,
+            "member": "C112",
+            "axis": "My",
+            "x": 3.055692212040336,
+            "second": [
+              "MIN-EY-P",
+              -0.05
+            ]
+          },
+          "torsion": {
+            "ratio": 0.1067329701984176,
+            "member": "C212",
+            "axis": "Mz",
+            "x": 1.0896671095559602,
+            "second": [
+              "MIN-EX-N",
+              0.05
+            ]
+          }
+        },
+        "zeroFirstEnvelope": 116
+      }
+    }
+  },
+  "checksMesh": 8,
+  "checkScope": "Concurrent actions at peak moment excess only, including tied cases. No bound on section utilization over the interval.",
+  "rowsSha256": "0cd9982b04b8930d44f455e9449d09201b49413bbb6c445781dc1ef30596a5a4",
+  "methodReviewRequired": true
+}

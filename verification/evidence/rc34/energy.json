@@ -1,0 +1,1333 @@
+{
+  "version": "rc34-energy-v1",
+  "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+  "designTransferAllowed": false,
+  "methodReviewRequired": true,
+  "summary": {
+    "meshes": {
+      "1": {
+        "dofs": 63,
+        "elasticRelativeDifference": 8.348835877603937e-16,
+        "solutions": 36,
+        "controls": {
+          "comboId": "ULS-G1",
+          "method": "linear"
+        },
+        "maxRho": 0.0036713574003261642,
+        "maxAmplification": 1.0036848859335679,
+        "maxAmplificationUpper": 1.0036848860343062,
+        "maxEigenResidual": 7.233910527251092e-15
+      },
+      "4": {
+        "dofs": 765,
+        "elasticRelativeDifference": 1.0352556488228881e-14,
+        "solutions": 36,
+        "controls": {
+          "comboId": "ULS-G1",
+          "method": "linear"
+        },
+        "maxRho": 0.003696018215061326,
+        "maxAmplification": 1.0037097294426545,
+        "maxAmplificationUpper": 1.0037097295433977,
+        "maxEigenResidual": 1.4328493763623022e-12
+      },
+      "6": {
+        "dofs": 1233,
+        "elasticRelativeDifference": 1.9369299236041133e-14,
+        "solutions": 36,
+        "controls": {
+          "comboId": "ULS-G1",
+          "method": "linear"
+        },
+        "maxRho": 0.003696503021875364,
+        "maxAmplification": 1.0037102178533823,
+        "maxAmplificationUpper": 1.0037102179541257,
+        "maxEigenResidual": 1.8453571354420785e-12
+      },
+      "8": {
+        "dofs": 1701,
+        "elasticRelativeDifference": 2.3376740457291024e-14,
+        "solutions": 36,
+        "controls": {
+          "comboId": "ULS-G1",
+          "method": "linear"
+        },
+        "maxRho": 0.003696656935927645,
+        "maxAmplification": 1.0037103729116865,
+        "maxAmplificationUpper": 1.00371037301243,
+        "maxEigenResidual": 2.7483967915446753e-12
+      }
+    },
+    "changes": {
+      "1to4": {
+        "maxRhoAbsolute": 2.67804285372375e-05,
+        "maxRhoRelative": 0.007787637270344261,
+        "maxAmplificationAbsolute": 2.6966988083243493e-05
+      },
+      "4to6": {
+        "maxRhoAbsolute": 5.298673169287609e-07,
+        "maxRhoRelative": 0.00015276255251639448,
+        "maxAmplificationAbsolute": 5.336502406638743e-07
+      },
+      "6to8": {
+        "maxRhoAbsolute": 1.6823630444784063e-07,
+        "maxRhoRelative": 4.84953269477284e-05,
+        "maxAmplificationAbsolute": 1.6943752600973028e-07
+      }
+    },
+    "maxBeamAxialKN": 1.673470251262188e-10,
+    "maxRhoChangeOmittingBeamAxialAtOne": 6.028164079019405e-17,
+    "reportedMeshCounts": {
+      "4": 8,
+      "6": 24,
+      "8": 4
+    },
+    "reportedMeshMaxRho": 0.003696503021875364,
+    "reportedMeshMaxAmplification": 1.0037102178533823
+  },
+  "scope": "Elastic energy norm with fixed axial forces for each mesh. No local moment or Q bound.",
+  "upperCheck": "Rayleigh quotient plus 1e-10, shifted-matrix Cholesky in floating point.",
+  "application": {
+    "solutions": 36,
+    "maxDifferences": {
+      "rho": 1.113558030507722e-13,
+      "rhoRelative": 4.2080017087653203e-11,
+      "amplification": 1.1213252548714081e-13,
+      "amplificationRelative": 1.1173746189739348e-13
+    }
+  },
+  "rows": {
+    "1": [
+      {
+        "comboId": "MAX-EX-N",
+        "linear": {
+          "rho": 0.003523184624898534,
+          "amplification": 1.0035356413421141,
+          "relativeResidual": 3.794548815426754e-15,
+          "checkedUpper": 0.003523184724898534,
+          "amplificationUpper": 1.0035356414428227
+        },
+        "direct": {
+          "rho": 0.0035238363318883643,
+          "amplification": 1.0035362976660844,
+          "relativeResidual": 5.432269769784648e-15,
+          "checkedUpper": 0.0035238364318883643,
+          "amplificationUpper": 1.003536297766793
+        }
+      },
+      {
+        "comboId": "MAX-EX-P",
+        "linear": {
+          "rho": 0.0035231846248985664,
+          "amplification": 1.0035356413421141,
+          "relativeResidual": 7.233910527251092e-15,
+          "checkedUpper": 0.0035231847248985665,
+          "amplificationUpper": 1.0035356414428227
+        },
+        "direct": {
+          "rho": 0.0035238363318883794,
+          "amplification": 1.0035362976660844,
+          "relativeResidual": 3.6538690354608e-15,
+          "checkedUpper": 0.0035238364318883795,
+          "amplificationUpper": 1.003536297766793
+        }
+      },
+      {
+        "comboId": "MAX-EY-N",
+        "linear": {
+          "rho": 0.0034509062103922597,
+          "amplification": 1.0034628562023666,
+          "relativeResidual": 3.076369276182175e-15,
+          "checkedUpper": 0.0034509063103922598,
+          "amplificationUpper": 1.0034628563030605
+        },
+        "direct": {
+          "rho": 0.003451648584737604,
+          "amplification": 1.003463603727642,
+          "relativeResidual": 2.1547556016415094e-15,
+          "checkedUpper": 0.003451648684737604,
+          "amplificationUpper": 1.003463603828336
+        }
+      },
+      {
+        "comboId": "MAX-EY-P",
+        "linear": {
+          "rho": 0.0034020969047027293,
+          "amplification": 1.003413710679238,
+          "relativeResidual": 3.801480747329694e-15,
+          "checkedUpper": 0.0034020970047027293,
+          "amplificationUpper": 1.003413710779922
+        },
+        "direct": {
+          "rho": 0.00340273941965432,
+          "amplification": 1.0034143575888146,
+          "relativeResidual": 2.956224452571352e-15,
+          "checkedUpper": 0.00340273951965432,
+          "amplificationUpper": 1.0034143576894985
+        }
+      },
+      {
+        "comboId": "MAX-WX-N",
+        "linear": {
+          "rho": 0.0034508602768174934,
+          "amplification": 1.0034628099501206,
+          "relativeResidual": 6.802770608744226e-15,
+          "checkedUpper": 0.0034508603768174935,
+          "amplificationUpper": 1.0034628100508143
+        },
+        "direct": {
+          "rho": 0.003450908070634981,
+          "amplification": 1.0034628580755152,
+          "relativeResidual": 1.40635270248882e-15,
+          "checkedUpper": 0.003450908170634981,
+          "amplificationUpper": 1.003462858176209
+        }
+      },
+      {
+        "comboId": "MAX-WX-P",
+        "linear": {
+          "rho": 0.0034508602768175026,
+          "amplification": 1.0034628099501206,
+          "relativeResidual": 3.0318676896374807e-15,
+          "checkedUpper": 0.0034508603768175026,
+          "amplificationUpper": 1.0034628100508143
+        },
+        "direct": {
+          "rho": 0.003450908070635006,
+          "amplification": 1.0034628580755152,
+          "relativeResidual": 1.8181707665512658e-15,
+          "checkedUpper": 0.003450908170635006,
+          "amplificationUpper": 1.003462858176209
+        }
+      },
+      {
+        "comboId": "MAX-WY-N",
+        "linear": {
+          "rho": 0.00344312285911553,
+          "amplification": 1.003455018913716,
+          "relativeResidual": 3.0403268523262364e-15,
+          "checkedUpper": 0.00344312295911553,
+          "amplificationUpper": 1.0034550190144083
+        },
+        "direct": {
+          "rho": 0.003443122924220221,
+          "amplification": 1.0034550189792715,
+          "relativeResidual": 2.206745018583522e-15,
+          "checkedUpper": 0.003443123024220221,
+          "amplificationUpper": 1.0034550190799636
+        }
+      },
+      {
+        "comboId": "MAX-WY-P",
+        "linear": {
+          "rho": 0.0034431060794569367,
+          "amplification": 1.0034550020179094,
+          "relativeResidual": 2.4071459485578092e-15,
+          "checkedUpper": 0.0034431061794569368,
+          "amplificationUpper": 1.0034550021186015
+        },
+        "direct": {
+          "rho": 0.0034431060879609133,
+          "amplification": 1.0034550020264723,
+          "relativeResidual": 1.6534625460520135e-15,
+          "checkedUpper": 0.0034431061879609134,
+          "amplificationUpper": 1.0034550021271644
+        }
+      },
+      {
+        "comboId": "MIN-EX-N",
+        "linear": {
+          "rho": 0.0025183842206310866,
+          "amplification": 1.0025247424922847,
+          "relativeResidual": 4.858092526240885e-15,
+          "checkedUpper": 0.0025183843206310866,
+          "amplificationUpper": 1.0025247425927903
+        },
+        "direct": {
+          "rho": 0.0025189485991403073,
+          "amplification": 1.0025253097245332,
+          "relativeResidual": 3.705272308916868e-15,
+          "checkedUpper": 0.0025189486991403073,
+          "amplificationUpper": 1.002525309825039
+        }
+      },
+      {
+        "comboId": "MIN-EX-P",
+        "linear": {
+          "rho": 0.0025183842206310736,
+          "amplification": 1.0025247424922847,
+          "relativeResidual": 4.69080530333211e-15,
+          "checkedUpper": 0.0025183843206310736,
+          "amplificationUpper": 1.0025247425927903
+        },
+        "direct": {
+          "rho": 0.0025189485991401585,
+          "amplification": 1.0025253097245332,
+          "relativeResidual": 3.477155621372251e-15,
+          "checkedUpper": 0.0025189486991401585,
+          "amplificationUpper": 1.0025253098250388
+        }
+      },
+      {
+        "comboId": "MIN-EY-N",
+        "linear": {
+          "rho": 0.0024518212176295132,
+          "amplification": 1.0024578474200838,
+          "relativeResidual": 4.444630747960592e-15,
+          "checkedUpper": 0.0024518213176295133,
+          "amplificationUpper": 1.002457847520576
+        },
+        "direct": {
+          "rho": 0.0024524168356823096,
+          "amplification": 1.0024584459699686,
+          "relativeResidual": 4.00851808621358e-15,
+          "checkedUpper": 0.0024524169356823096,
+          "amplificationUpper": 1.002458446070461
+        }
+      },
+      {
+        "comboId": "MIN-EY-P",
+        "linear": {
+          "rho": 0.0024518212176295887,
+          "amplification": 1.0024578474200838,
+          "relativeResidual": 2.165677871199222e-15,
+          "checkedUpper": 0.0024518213176295887,
+          "amplificationUpper": 1.002457847520576
+        },
+        "direct": {
+          "rho": 0.00245241683568306,
+          "amplification": 1.0024584459699695,
+          "relativeResidual": 5.1219413122949915e-15,
+          "checkedUpper": 0.00245241693568306,
+          "amplificationUpper": 1.0024584460704618
+        }
+      },
+      {
+        "comboId": "MIN-WX-N",
+        "linear": {
+          "rho": 0.0023711227348577673,
+          "amplification": 1.0023767583205467,
+          "relativeResidual": 3.1648304989796464e-15,
+          "checkedUpper": 0.0023711228348577674,
+          "amplificationUpper": 1.0023767584210228
+        },
+        "direct": {
+          "rho": 0.0023711691558792602,
+          "amplification": 1.002376804962496,
+          "relativeResidual": 2.413395137794356e-15,
+          "checkedUpper": 0.0023711692558792603,
+          "amplificationUpper": 1.0023768050629718
+        }
+      },
+      {
+        "comboId": "MIN-WX-P",
+        "linear": {
+          "rho": 0.0023711227348577964,
+          "amplification": 1.002376758320547,
+          "relativeResidual": 1.565435255809278e-15,
+          "checkedUpper": 0.0023711228348577964,
+          "amplificationUpper": 1.0023767584210228
+        },
+        "direct": {
+          "rho": 0.0023711691558792425,
+          "amplification": 1.002376804962496,
+          "relativeResidual": 1.5815642879301675e-15,
+          "checkedUpper": 0.0023711692558792425,
+          "amplificationUpper": 1.0023768050629718
+        }
+      },
+      {
+        "comboId": "MIN-WY-N",
+        "linear": {
+          "rho": 0.002360167006091486,
+          "amplification": 1.0023657505725374,
+          "relativeResidual": 8.498211171994477e-16,
+          "checkedUpper": 0.002360167106091486,
+          "amplificationUpper": 1.002365750673011
+        },
+        "direct": {
+          "rho": 0.0023601670441935536,
+          "amplification": 1.00236575061082,
+          "relativeResidual": 1.9652790915106647e-15,
+          "checkedUpper": 0.0023601671441935536,
+          "amplificationUpper": 1.0023657507112937
+        }
+      },
+      {
+        "comboId": "MIN-WY-P",
+        "linear": {
+          "rho": 0.0023601670060915143,
+          "amplification": 1.0023657505725374,
+          "relativeResidual": 1.3032180384819015e-15,
+          "checkedUpper": 0.0023601671060915143,
+          "amplificationUpper": 1.0023657506730113
+        },
+        "direct": {
+          "rho": 0.002360167044193538,
+          "amplification": 1.00236575061082,
+          "relativeResidual": 2.81854235667698e-15,
+          "checkedUpper": 0.002360167144193538,
+          "amplificationUpper": 1.0023657507112937
+        }
+      },
+      {
+        "comboId": "ULS-G1",
+        "linear": {
+          "rho": 0.0036713574003261642,
+          "amplification": 1.0036848859335679,
+          "relativeResidual": 1.41874664812e-15,
+          "checkedUpper": 0.0036713575003261643,
+          "amplificationUpper": 1.0036848860343062
+        },
+        "direct": {
+          "rho": 0.003671357395943861,
+          "amplification": 1.003684885929153,
+          "relativeResidual": 2.0055536340295285e-15,
+          "checkedUpper": 0.003671357495943861,
+          "amplificationUpper": 1.0036848860298915
+        }
+      },
+      {
+        "comboId": "ULS-G2",
+        "linear": {
+          "rho": 0.003596519920232442,
+          "amplification": 1.0036095015645112,
+          "relativeResidual": 3.229655706606212e-15,
+          "checkedUpper": 0.003596520020232442,
+          "amplificationUpper": 1.0036095016652347
+        },
+        "direct": {
+          "rho": 0.003596519917033567,
+          "amplification": 1.0036095015612894,
+          "relativeResidual": 4.323431108412616e-15,
+          "checkedUpper": 0.003596520017033567,
+          "amplificationUpper": 1.0036095016620126
+        }
+      }
+    ],
+    "4": [
+      {
+        "comboId": "MAX-EX-N",
+        "linear": {
+          "rho": 0.0035497560191540246,
+          "amplification": 1.003562401675946,
+          "relativeResidual": 3.3476613030769995e-13,
+          "checkedUpper": 0.0035497561191540246,
+          "amplificationUpper": 1.0035624017766596
+        },
+        "direct": {
+          "rho": 0.0035504236059182076,
+          "amplification": 1.003563074028057,
+          "relativeResidual": 3.65388015068978e-13,
+          "checkedUpper": 0.0035504237059182076,
+          "amplificationUpper": 1.0035630741287709
+        }
+      },
+      {
+        "comboId": "MAX-EX-P",
+        "linear": {
+          "rho": 0.0035497560191551348,
+          "amplification": 1.003562401675947,
+          "relativeResidual": 1.0268252577648489e-12,
+          "checkedUpper": 0.003549756119155135,
+          "amplificationUpper": 1.0035624017766607
+        },
+        "direct": {
+          "rho": 0.003550423605918376,
+          "amplification": 1.0035630740280572,
+          "relativeResidual": 8.490413086279466e-13,
+          "checkedUpper": 0.003550423705918376,
+          "amplificationUpper": 1.003563074128771
+        }
+      },
+      {
+        "comboId": "MAX-EY-N",
+        "linear": {
+          "rho": 0.003477675049494249,
+          "amplification": 1.003489811479805,
+          "relativeResidual": 3.4229120091644956e-13,
+          "checkedUpper": 0.003477675149494249,
+          "amplificationUpper": 1.0034898115805042
+        },
+        "direct": {
+          "rho": 0.0034784290132748416,
+          "amplification": 1.0034905707157253,
+          "relativeResidual": 1.5267723980709057e-13,
+          "checkedUpper": 0.0034784291132748417,
+          "amplificationUpper": 1.0034905708164248
+        }
+      },
+      {
+        "comboId": "MAX-EY-P",
+        "linear": {
+          "rho": 0.0034280259067681214,
+          "amplification": 1.0034398176909272,
+          "relativeResidual": 6.718799881109379e-13,
+          "checkedUpper": 0.0034280260067681215,
+          "amplificationUpper": 1.0034398177916164
+        },
+        "direct": {
+          "rho": 0.0034286784066324466,
+          "amplification": 1.0034404746879033,
+          "relativeResidual": 2.465735264738665e-13,
+          "checkedUpper": 0.0034286785066324466,
+          "amplificationUpper": 1.0034404747885928
+        }
+      },
+      {
+        "comboId": "MAX-WX-N",
+        "linear": {
+          "rho": 0.0034747312983885136,
+          "amplification": 1.0034868471553318,
+          "relativeResidual": 6.014908689398249e-13,
+          "checkedUpper": 0.0034747313983885136,
+          "amplificationUpper": 1.0034868472560303
+        },
+        "direct": {
+          "rho": 0.003474780420218788,
+          "amplification": 1.0034868966203223,
+          "relativeResidual": 4.799070805033911e-13,
+          "checkedUpper": 0.003474780520218788,
+          "amplificationUpper": 1.003486896721021
+        }
+      },
+      {
+        "comboId": "MAX-WX-P",
+        "linear": {
+          "rho": 0.003474731298387499,
+          "amplification": 1.0034868471553309,
+          "relativeResidual": 8.761587312440727e-13,
+          "checkedUpper": 0.003474731398387499,
+          "amplificationUpper": 1.0034868472560294
+        },
+        "direct": {
+          "rho": 0.0034747804202180195,
+          "amplification": 1.0034868966203216,
+          "relativeResidual": 2.0089882039862055e-13,
+          "checkedUpper": 0.0034747805202180195,
+          "amplificationUpper": 1.0034868967210202
+        }
+      },
+      {
+        "comboId": "MAX-WY-N",
+        "linear": {
+          "rho": 0.0034668540760633046,
+          "amplification": 1.0034789149665955,
+          "relativeResidual": 1.4328493763623022e-12,
+          "checkedUpper": 0.0034668541760633047,
+          "amplificationUpper": 1.0034789150672925
+        },
+        "direct": {
+          "rho": 0.003466854471740591,
+          "amplification": 1.0034789153650305,
+          "relativeResidual": 6.311908134864572e-13,
+          "checkedUpper": 0.003466854571740591,
+          "amplificationUpper": 1.0034789154657275
+        }
+      },
+      {
+        "comboId": "MAX-WY-P",
+        "linear": {
+          "rho": 0.003466756724324841,
+          "amplification": 1.0034788169363316,
+          "relativeResidual": 4.865227408419869e-13,
+          "checkedUpper": 0.003466756824324841,
+          "amplificationUpper": 1.0034788170370286
+        },
+        "direct": {
+          "rho": 0.003466756794042905,
+          "amplification": 1.0034788170065356,
+          "relativeResidual": 1.6633123231117876e-13,
+          "checkedUpper": 0.003466756894042905,
+          "amplificationUpper": 1.0034788171072324
+        }
+      },
+      {
+        "comboId": "MIN-EX-N",
+        "linear": {
+          "rho": 0.002537987852173825,
+          "amplification": 1.0025444456242587,
+          "relativeResidual": 2.401291469563667e-13,
+          "checkedUpper": 0.002537987952173825,
+          "amplificationUpper": 1.0025444457247683
+        },
+        "direct": {
+          "rho": 0.002538565257133054,
+          "amplification": 1.002545025971643,
+          "relativeResidual": 3.917139502313837e-13,
+          "checkedUpper": 0.002538565357133054,
+          "amplificationUpper": 1.002545026072153
+        }
+      },
+      {
+        "comboId": "MIN-EX-P",
+        "linear": {
+          "rho": 0.0025379878521740494,
+          "amplification": 1.002544445624259,
+          "relativeResidual": 5.319381502602171e-13,
+          "checkedUpper": 0.0025379879521740495,
+          "amplificationUpper": 1.0025444457247685
+        },
+        "direct": {
+          "rho": 0.00253856525713246,
+          "amplification": 1.0025450259716426,
+          "relativeResidual": 1.5262101047456175e-13,
+          "checkedUpper": 0.00253856535713246,
+          "amplificationUpper": 1.0025450260721522
+        }
+      },
+      {
+        "comboId": "MIN-EY-N",
+        "linear": {
+          "rho": 0.0024707127548789527,
+          "amplification": 1.0024768322960245,
+          "relativeResidual": 8.23346796027012e-14,
+          "checkedUpper": 0.0024707128548789527,
+          "amplificationUpper": 1.0024768323965205
+        },
+        "direct": {
+          "rho": 0.0024713173946708145,
+          "amplification": 1.0024774399350767,
+          "relativeResidual": 4.476692195630245e-13,
+          "checkedUpper": 0.0024713174946708145,
+          "amplificationUpper": 1.0024774400355727
+        }
+      },
+      {
+        "comboId": "MIN-EY-P",
+        "linear": {
+          "rho": 0.002470712754879297,
+          "amplification": 1.0024768322960247,
+          "relativeResidual": 2.229097040387234e-13,
+          "checkedUpper": 0.002470712854879297,
+          "amplificationUpper": 1.0024768323965207
+        },
+        "direct": {
+          "rho": 0.0024713173946704367,
+          "amplification": 1.0024774399350762,
+          "relativeResidual": 3.340396951882754e-13,
+          "checkedUpper": 0.0024713174946704368,
+          "amplificationUpper": 1.0024774400355723
+        }
+      },
+      {
+        "comboId": "MIN-WX-N",
+        "linear": {
+          "rho": 0.00238727025982752,
+          "amplification": 1.0023929829568727,
+          "relativeResidual": 6.698046941651258e-13,
+          "checkedUpper": 0.00238727035982752,
+          "amplificationUpper": 1.002392983057352
+        },
+        "direct": {
+          "rho": 0.002387317953817309,
+          "amplification": 1.0023930308793998,
+          "relativeResidual": 7.411558876777853e-13,
+          "checkedUpper": 0.002387318053817309,
+          "amplificationUpper": 1.002393030979879
+        }
+      },
+      {
+        "comboId": "MIN-WX-P",
+        "linear": {
+          "rho": 0.0023872702598286572,
+          "amplification": 1.0023929829568738,
+          "relativeResidual": 5.829362812000842e-13,
+          "checkedUpper": 0.0023872703598286573,
+          "amplificationUpper": 1.002392983057353
+        },
+        "direct": {
+          "rho": 0.002387317953818467,
+          "amplification": 1.002393030879401,
+          "relativeResidual": 8.258634283772944e-13,
+          "checkedUpper": 0.002387318053818467,
+          "amplificationUpper": 1.00239303097988
+        }
+      },
+      {
+        "comboId": "MIN-WY-N",
+        "linear": {
+          "rho": 0.0023760625471686337,
+          "amplification": 1.002381721666819,
+          "relativeResidual": 1.0188122417307652e-13,
+          "checkedUpper": 0.0023760626471686338,
+          "amplificationUpper": 1.002381721767296
+        },
+        "direct": {
+          "rho": 0.00237606277834743,
+          "amplification": 1.0023817218991002,
+          "relativeResidual": 2.5138884538559294e-13,
+          "checkedUpper": 0.00237606287834743,
+          "amplificationUpper": 1.0023817219995772
+        }
+      },
+      {
+        "comboId": "MIN-WY-P",
+        "linear": {
+          "rho": 0.0023760625471689186,
+          "amplification": 1.0023817216668192,
+          "relativeResidual": 2.7895696931468443e-13,
+          "checkedUpper": 0.0023760626471689187,
+          "amplificationUpper": 1.0023817217672961
+        },
+        "direct": {
+          "rho": 0.0023760627783460274,
+          "amplification": 1.002381721899099,
+          "relativeResidual": 2.4305694951842254e-13,
+          "checkedUpper": 0.0023760628783460274,
+          "amplificationUpper": 1.0023817219995756
+        }
+      },
+      {
+        "comboId": "ULS-G1",
+        "linear": {
+          "rho": 0.003696018215061326,
+          "amplification": 1.0037097294426545,
+          "relativeResidual": 2.3960027596603065e-13,
+          "checkedUpper": 0.003696018315061326,
+          "amplificationUpper": 1.0037097295433977
+        },
+        "direct": {
+          "rho": 0.003696018212560115,
+          "amplification": 1.0037097294401345,
+          "relativeResidual": 3.3798514158007345e-13,
+          "checkedUpper": 0.003696018312560115,
+          "amplificationUpper": 1.003709729540878
+        }
+      },
+      {
+        "comboId": "ULS-G2",
+        "linear": {
+          "rho": 0.003621665419338726,
+          "amplification": 1.0036348295558464,
+          "relativeResidual": 6.777127320489321e-13,
+          "checkedUpper": 0.003621665519338726,
+          "amplificationUpper": 1.0036348296565747
+        },
+        "direct": {
+          "rho": 0.003621665420453959,
+          "amplification": 1.0036348295569697,
+          "relativeResidual": 5.42689208546532e-13,
+          "checkedUpper": 0.003621665520453959,
+          "amplificationUpper": 1.003634829657698
+        }
+      }
+    ],
+    "6": [
+      {
+        "comboId": "MAX-EX-N",
+        "linear": {
+          "rho": 0.0035502855592013643,
+          "amplification": 1.0035629349958655,
+          "relativeResidual": 1.4405630165089333e-12,
+          "checkedUpper": 0.0035502856592013643,
+          "amplificationUpper": 1.0035629350965793
+        },
+        "direct": {
+          "rho": 0.0035509534732351363,
+          "amplification": 1.0035636076782977,
+          "relativeResidual": 1.5107850991164068e-12,
+          "checkedUpper": 0.0035509535732351364,
+          "amplificationUpper": 1.0035636077790115
+        }
+      },
+      {
+        "comboId": "MAX-EX-P",
+        "linear": {
+          "rho": 0.003550285559207661,
+          "amplification": 1.003562934995872,
+          "relativeResidual": 1.3381730456105567e-12,
+          "checkedUpper": 0.003550285659207661,
+          "amplificationUpper": 1.0035629350965858
+        },
+        "direct": {
+          "rho": 0.0035509534732329983,
+          "amplification": 1.0035636076782954,
+          "relativeResidual": 6.413214762718444e-13,
+          "checkedUpper": 0.0035509535732329983,
+          "amplificationUpper": 1.0035636077790095
+        }
+      },
+      {
+        "comboId": "MAX-EY-N",
+        "linear": {
+          "rho": 0.0034782022410901267,
+          "amplification": 1.0034903423577008,
+          "relativeResidual": 5.970670021696811e-13,
+          "checkedUpper": 0.0034782023410901267,
+          "amplificationUpper": 1.0034903424584
+        },
+        "direct": {
+          "rho": 0.0034789564789526597,
+          "amplification": 1.0034911018704236,
+          "relativeResidual": 1.238905839403823e-12,
+          "checkedUpper": 0.0034789565789526597,
+          "amplificationUpper": 1.003491101971123
+        }
+      },
+      {
+        "comboId": "MAX-EY-P",
+        "linear": {
+          "rho": 0.0034285327481253106,
+          "amplification": 1.0034403280254247,
+          "relativeResidual": 5.800588074095473e-13,
+          "checkedUpper": 0.0034285328481253106,
+          "amplificationUpper": 1.003440328126114
+        },
+        "direct": {
+          "rho": 0.003429185488409721,
+          "amplification": 1.003440985265147,
+          "relativeResidual": 1.1309477711080355e-12,
+          "checkedUpper": 0.003429185588409721,
+          "amplificationUpper": 1.0034409853658361
+        }
+      },
+      {
+        "comboId": "MAX-WX-N",
+        "linear": {
+          "rho": 0.0034752038150530273,
+          "amplification": 1.0034873229731538,
+          "relativeResidual": 2.9970744113810333e-13,
+          "checkedUpper": 0.0034752039150530273,
+          "amplificationUpper": 1.0034873230738524
+        },
+        "direct": {
+          "rho": 0.0034752529649682766,
+          "amplification": 1.0034873724664723,
+          "relativeResidual": 9.791422560526765e-13,
+          "checkedUpper": 0.0034752530649682766,
+          "amplificationUpper": 1.0034873725671711
+        }
+      },
+      {
+        "comboId": "MAX-WX-P",
+        "linear": {
+          "rho": 0.0034752038150526908,
+          "amplification": 1.0034873229731534,
+          "relativeResidual": 1.1542949104207884e-12,
+          "checkedUpper": 0.003475203915052691,
+          "amplificationUpper": 1.0034873230738521
+        },
+        "direct": {
+          "rho": 0.0034752529649686287,
+          "amplification": 1.0034873724664728,
+          "relativeResidual": 8.79645005747837e-13,
+          "checkedUpper": 0.0034752530649686288,
+          "amplificationUpper": 1.0034873725671714
+        }
+      },
+      {
+        "comboId": "MAX-WY-N",
+        "linear": {
+          "rho": 0.0034673231463957527,
+          "amplification": 1.003479387306539,
+          "relativeResidual": 1.8453571354420785e-12,
+          "checkedUpper": 0.0034673232463957528,
+          "amplificationUpper": 1.003479387407236
+        },
+        "direct": {
+          "rho": 0.0034673235466200817,
+          "amplification": 1.0034793877095531,
+          "relativeResidual": 4.187950776065974e-13,
+          "checkedUpper": 0.0034673236466200817,
+          "amplificationUpper": 1.0034793878102504
+        }
+      },
+      {
+        "comboId": "MAX-WY-P",
+        "linear": {
+          "rho": 0.003467224694101643,
+          "amplification": 1.0034792881679555,
+          "relativeResidual": 4.813289392907588e-13,
+          "checkedUpper": 0.003467224794101643,
+          "amplificationUpper": 1.0034792882686525
+        },
+        "direct": {
+          "rho": 0.003467224764695659,
+          "amplification": 1.0034792882390415,
+          "relativeResidual": 7.561659981641177e-13,
+          "checkedUpper": 0.003467224864695659,
+          "amplificationUpper": 1.0034792883397385
+        }
+      },
+      {
+        "comboId": "MIN-EX-N",
+        "linear": {
+          "rho": 0.002538375387890416,
+          "amplification": 1.0025448351347628,
+          "relativeResidual": 8.520938630642381e-13,
+          "checkedUpper": 0.002538375487890416,
+          "amplificationUpper": 1.0025448352352724
+        },
+        "direct": {
+          "rho": 0.002538953054841463,
+          "amplification": 1.0025454157459255,
+          "relativeResidual": 1.11436279451398e-12,
+          "checkedUpper": 0.002538953154841463,
+          "amplificationUpper": 1.002545415846435
+        }
+      },
+      {
+        "comboId": "MIN-EX-P",
+        "linear": {
+          "rho": 0.002538375387892394,
+          "amplification": 1.0025448351347648,
+          "relativeResidual": 1.2145153549966413e-12,
+          "checkedUpper": 0.002538375487892394,
+          "amplificationUpper": 1.0025448352352744
+        },
+        "direct": {
+          "rho": 0.0025389530548398423,
+          "amplification": 1.0025454157459237,
+          "relativeResidual": 2.9241897519025366e-13,
+          "checkedUpper": 0.0025389531548398424,
+          "amplificationUpper": 1.0025454158464335
+        }
+      },
+      {
+        "comboId": "MIN-EY-N",
+        "linear": {
+          "rho": 0.002471083140515095,
+          "amplification": 1.0024772045188373,
+          "relativeResidual": 6.316480725636488e-13,
+          "checkedUpper": 0.002471083240515095,
+          "amplificationUpper": 1.0024772046193333
+        },
+        "direct": {
+          "rho": 0.0024716879846096865,
+          "amplification": 1.002477812363657,
+          "relativeResidual": 1.5859580368614336e-12,
+          "checkedUpper": 0.0024716880846096865,
+          "amplificationUpper": 1.0024778124641534
+        }
+      },
+      {
+        "comboId": "MIN-EY-P",
+        "linear": {
+          "rho": 0.002471083140515489,
+          "amplification": 1.0024772045188375,
+          "relativeResidual": 6.145910911439872e-13,
+          "checkedUpper": 0.002471083240515489,
+          "amplificationUpper": 1.0024772046193335
+        },
+        "direct": {
+          "rho": 0.0024716879846135137,
+          "amplification": 1.0024778123636608,
+          "relativeResidual": 4.826255913908537e-13,
+          "checkedUpper": 0.0024716880846135138,
+          "amplificationUpper": 1.0024778124641571
+        }
+      },
+      {
+        "comboId": "MIN-WX-N",
+        "linear": {
+          "rho": 0.002387588036777572,
+          "amplification": 1.0023933022566138,
+          "relativeResidual": 4.441904987668128e-13,
+          "checkedUpper": 0.002387588136777572,
+          "amplificationUpper": 1.002393302357093
+        },
+        "direct": {
+          "rho": 0.0023876357573681707,
+          "amplification": 1.0023933502058997,
+          "relativeResidual": 1.1990778149258553e-12,
+          "checkedUpper": 0.0023876358573681707,
+          "amplificationUpper": 1.0023933503063789
+        }
+      },
+      {
+        "comboId": "MIN-WX-P",
+        "linear": {
+          "rho": 0.002387588036777839,
+          "amplification": 1.002393302256614,
+          "relativeResidual": 7.658277777496207e-13,
+          "checkedUpper": 0.002387588136777839,
+          "amplificationUpper": 1.0023933023570935
+        },
+        "direct": {
+          "rho": 0.002387635757367677,
+          "amplification": 1.0023933502058993,
+          "relativeResidual": 7.115489148933792e-13,
+          "checkedUpper": 0.0023876358573676772,
+          "amplificationUpper": 1.0023933503063784
+        }
+      },
+      {
+        "comboId": "MIN-WY-N",
+        "linear": {
+          "rho": 0.002376374783076912,
+          "amplification": 1.0023820353919146,
+          "relativeResidual": 8.707915941492526e-13,
+          "checkedUpper": 0.002376374883076912,
+          "amplificationUpper": 1.0023820354923916
+        },
+        "direct": {
+          "rho": 0.0023763750168979856,
+          "amplification": 1.0023820356268511,
+          "relativeResidual": 9.79940947624908e-13,
+          "checkedUpper": 0.0023763751168979857,
+          "amplificationUpper": 1.002382035727328
+        }
+      },
+      {
+        "comboId": "MIN-WY-P",
+        "linear": {
+          "rho": 0.0023763747830779737,
+          "amplification": 1.0023820353919157,
+          "relativeResidual": 6.538947434755714e-13,
+          "checkedUpper": 0.0023763748830779737,
+          "amplificationUpper": 1.0023820354923927
+        },
+        "direct": {
+          "rho": 0.002376375016896517,
+          "amplification": 1.0023820356268496,
+          "relativeResidual": 6.976802692266392e-13,
+          "checkedUpper": 0.0023763751168965172,
+          "amplificationUpper": 1.0023820357273265
+        }
+      },
+      {
+        "comboId": "ULS-G1",
+        "linear": {
+          "rho": 0.003696503021875364,
+          "amplification": 1.0037102178533823,
+          "relativeResidual": 6.679029841104951e-13,
+          "checkedUpper": 0.003696503121875364,
+          "amplificationUpper": 1.0037102179541257
+        },
+        "direct": {
+          "rho": 0.0036965030194379255,
+          "amplification": 1.0037102178509267,
+          "relativeResidual": 5.197368603151395e-13,
+          "checkedUpper": 0.0036965031194379256,
+          "amplificationUpper": 1.0037102179516701
+        }
+      },
+      {
+        "comboId": "ULS-G2",
+        "linear": {
+          "rho": 0.003622165291871281,
+          "amplification": 1.0036353330691388,
+          "relativeResidual": 8.744549407730471e-13,
+          "checkedUpper": 0.003622165391871281,
+          "amplificationUpper": 1.003635333169867
+        },
+        "direct": {
+          "rho": 0.003622165293076882,
+          "amplification": 1.0036353330703531,
+          "relativeResidual": 5.126294370305186e-13,
+          "checkedUpper": 0.003622165393076882,
+          "amplificationUpper": 1.0036353331710814
+        }
+      }
+    ],
+    "8": [
+      {
+        "comboId": "MAX-EX-N",
+        "linear": {
+          "rho": 0.0035504536915531033,
+          "amplification": 1.0035631043284696,
+          "relativeResidual": 6.397034223883378e-13,
+          "checkedUpper": 0.0035504537915531033,
+          "amplificationUpper": 1.0035631044291833
+        },
+        "direct": {
+          "rho": 0.003551121709533361,
+          "amplification": 1.0035637771158172,
+          "relativeResidual": 7.228317083210302e-13,
+          "checkedUpper": 0.003551121809533361,
+          "amplificationUpper": 1.0035637772165313
+        }
+      },
+      {
+        "comboId": "MAX-EX-P",
+        "linear": {
+          "rho": 0.003550453691550722,
+          "amplification": 1.0035631043284672,
+          "relativeResidual": 1.2751910474194717e-12,
+          "checkedUpper": 0.003550453791550722,
+          "amplificationUpper": 1.003563104429181
+        },
+        "direct": {
+          "rho": 0.003551121709537446,
+          "amplification": 1.0035637771158215,
+          "relativeResidual": 1.165185017517743e-12,
+          "checkedUpper": 0.003551121809537446,
+          "amplificationUpper": 1.0035637772165353
+        }
+      },
+      {
+        "comboId": "MAX-EY-N",
+        "linear": {
+          "rho": 0.003478369568257935,
+          "amplification": 1.0034905108549936,
+          "relativeResidual": 7.621487170863826e-13,
+          "checkedUpper": 0.003478369668257935,
+          "amplificationUpper": 1.003490510955693
+        },
+        "direct": {
+          "rho": 0.003479123893252363,
+          "amplification": 1.0034912704557126,
+          "relativeResidual": 2.642164500480653e-13,
+          "checkedUpper": 0.003479123993252363,
+          "amplificationUpper": 1.003491270556412
+        }
+      },
+      {
+        "comboId": "MAX-EY-P",
+        "linear": {
+          "rho": 0.003428693604318596,
+          "amplification": 1.0034404899903442,
+          "relativeResidual": 1.2498383647238027e-12,
+          "checkedUpper": 0.003428693704318596,
+          "amplificationUpper": 1.0034404900910336
+        },
+        "direct": {
+          "rho": 0.0034293464210436624,
+          "amplification": 1.003441147307246,
+          "relativeResidual": 5.87787640590842e-13,
+          "checkedUpper": 0.0034293465210436624,
+          "amplificationUpper": 1.0034411474079354
+        }
+      },
+      {
+        "comboId": "MAX-WX-N",
+        "linear": {
+          "rho": 0.003475353829757143,
+          "amplification": 1.0034874740360045,
+          "relativeResidual": 7.51672134748488e-13,
+          "checkedUpper": 0.003475353929757143,
+          "amplificationUpper": 1.003487474136703
+        },
+        "direct": {
+          "rho": 0.003475402988589094,
+          "amplification": 1.003487523538317,
+          "relativeResidual": 1.822299152492508e-12,
+          "checkedUpper": 0.003475403088589094,
+          "amplificationUpper": 1.0034875236390157
+        }
+      },
+      {
+        "comboId": "MAX-WX-P",
+        "linear": {
+          "rho": 0.0034753538297547077,
+          "amplification": 1.0034874740360018,
+          "relativeResidual": 9.517071822695851e-13,
+          "checkedUpper": 0.0034753539297547077,
+          "amplificationUpper": 1.0034874741367006
+        },
+        "direct": {
+          "rho": 0.0034754029885945286,
+          "amplification": 1.0034875235383225,
+          "relativeResidual": 4.678538191937529e-13,
+          "checkedUpper": 0.0034754030885945286,
+          "amplificationUpper": 1.003487523639021
+        }
+      },
+      {
+        "comboId": "MAX-WY-N",
+        "linear": {
+          "rho": 0.003467472064081032,
+          "amplification": 1.0034795372623342,
+          "relativeResidual": 1.6196819871956532e-12,
+          "checkedUpper": 0.003467472164081032,
+          "amplificationUpper": 1.0034795373630312
+        },
+        "direct": {
+          "rho": 0.0034674724657337147,
+          "amplification": 1.0034795376667869,
+          "relativeResidual": 4.974533373247984e-13,
+          "checkedUpper": 0.0034674725657337147,
+          "amplificationUpper": 1.0034795377674839
+        }
+      },
+      {
+        "comboId": "MAX-WY-P",
+        "linear": {
+          "rho": 0.0034673732642937273,
+          "amplification": 1.0034794377738054,
+          "relativeResidual": 6.592129239953844e-13,
+          "checkedUpper": 0.0034673733642937273,
+          "amplificationUpper": 1.0034794378745024
+        },
+        "direct": {
+          "rho": 0.003467373335158991,
+          "amplification": 1.0034794378451646,
+          "relativeResidual": 5.602023071798569e-13,
+          "checkedUpper": 0.003467373435158991,
+          "amplificationUpper": 1.0034794379458618
+        }
+      },
+      {
+        "comboId": "MIN-EX-N",
+        "linear": {
+          "rho": 0.0025384984320614393,
+          "amplification": 1.002544958806,
+          "relativeResidual": 7.221391017615099e-13,
+          "checkedUpper": 0.0025384985320614393,
+          "amplificationUpper": 1.0025449589065099
+        },
+        "direct": {
+          "rho": 0.0025390761821957515,
+          "amplification": 1.0025455395009133,
+          "relativeResidual": 1.0725555704807711e-12,
+          "checkedUpper": 0.0025390762821957515,
+          "amplificationUpper": 1.0025455396014231
+        }
+      },
+      {
+        "comboId": "MIN-EX-P",
+        "linear": {
+          "rho": 0.0025384984320632907,
+          "amplification": 1.002544958806002,
+          "relativeResidual": 1.345855234192054e-12,
+          "checkedUpper": 0.0025384985320632907,
+          "amplificationUpper": 1.0025449589065116
+        },
+        "direct": {
+          "rho": 0.002539076182198342,
+          "amplification": 1.002545539500916,
+          "relativeResidual": 1.2051787789173073e-12,
+          "checkedUpper": 0.002539076282198342,
+          "amplificationUpper": 1.0025455396014256
+        }
+      },
+      {
+        "comboId": "MIN-EY-N",
+        "linear": {
+          "rho": 0.0024712006973226794,
+          "amplification": 1.0024773226588046,
+          "relativeResidual": 1.0936563657383175e-12,
+          "checkedUpper": 0.0024712007973226795,
+          "amplificationUpper": 1.0024773227593007
+        },
+        "direct": {
+          "rho": 0.0024718056063505996,
+          "amplification": 1.0024779305690232,
+          "relativeResidual": 5.784259743404331e-13,
+          "checkedUpper": 0.0024718057063505996,
+          "amplificationUpper": 1.0024779306695195
+        }
+      },
+      {
+        "comboId": "MIN-EY-P",
+        "linear": {
+          "rho": 0.0024712006973225337,
+          "amplification": 1.0024773226588044,
+          "relativeResidual": 2.8607760647797995e-13,
+          "checkedUpper": 0.0024712007973225337,
+          "amplificationUpper": 1.0024773227593005
+        },
+        "direct": {
+          "rho": 0.0024718056063500293,
+          "amplification": 1.0024779305690228,
+          "relativeResidual": 3.774437844329896e-13,
+          "checkedUpper": 0.0024718057063500293,
+          "amplificationUpper": 1.0024779306695188
+        }
+      },
+      {
+        "comboId": "MIN-WX-N",
+        "linear": {
+          "rho": 0.0023876889245745313,
+          "amplification": 1.002393403627909,
+          "relativeResidual": 2.7483967915446753e-12,
+          "checkedUpper": 0.0023876890245745313,
+          "amplificationUpper": 1.0023934037283881
+        },
+        "direct": {
+          "rho": 0.002387736653613276,
+          "amplification": 1.0023934515856932,
+          "relativeResidual": 3.5779246955788095e-13,
+          "checkedUpper": 0.002387736753613276,
+          "amplificationUpper": 1.0023934516861723
+        }
+      },
+      {
+        "comboId": "MIN-WX-P",
+        "linear": {
+          "rho": 0.0023876889245744446,
+          "amplification": 1.0023934036279087,
+          "relativeResidual": 2.0388932772224763e-12,
+          "checkedUpper": 0.0023876890245744446,
+          "amplificationUpper": 1.0023934037283881
+        },
+        "direct": {
+          "rho": 0.0023877366536080914,
+          "amplification": 1.0023934515856878,
+          "relativeResidual": 7.554046346885897e-13,
+          "checkedUpper": 0.0023877367536080914,
+          "amplificationUpper": 1.002393451686167
+        }
+      },
+      {
+        "comboId": "MIN-WY-N",
+        "linear": {
+          "rho": 0.0023764739091665264,
+          "amplification": 1.0023821349908204,
+          "relativeResidual": 3.529216427337792e-13,
+          "checkedUpper": 0.0023764740091665264,
+          "amplificationUpper": 1.0023821350912974
+        },
+        "direct": {
+          "rho": 0.002376474143821997,
+          "amplification": 1.0023821352265951,
+          "relativeResidual": 2.9217448513798205e-13,
+          "checkedUpper": 0.002376474243821997,
+          "amplificationUpper": 1.002382135327072
+        }
+      },
+      {
+        "comboId": "MIN-WY-P",
+        "linear": {
+          "rho": 0.002376473909166157,
+          "amplification": 1.00238213499082,
+          "relativeResidual": 9.228964643277717e-13,
+          "checkedUpper": 0.002376474009166157,
+          "amplificationUpper": 1.002382135091297
+        },
+        "direct": {
+          "rho": 0.0023764741438229826,
+          "amplification": 1.002382135226596,
+          "relativeResidual": 2.2150924248293876e-13,
+          "checkedUpper": 0.0023764742438229826,
+          "amplificationUpper": 1.0023821353270732
+        }
+      },
+      {
+        "comboId": "ULS-G1",
+        "linear": {
+          "rho": 0.003696656935927645,
+          "amplification": 1.0037103729116865,
+          "relativeResidual": 2.6872596380225833e-12,
+          "checkedUpper": 0.003696657035927645,
+          "amplificationUpper": 1.00371037301243
+        },
+        "direct": {
+          "rho": 0.00369665693349948,
+          "amplification": 1.0037103729092403,
+          "relativeResidual": 1.6844920178987726e-12,
+          "checkedUpper": 0.00369665703349948,
+          "amplificationUpper": 1.003710373009984
+        }
+      },
+      {
+        "comboId": "ULS-G2",
+        "linear": {
+          "rho": 0.003622323991387383,
+          "amplification": 1.0036354929246287,
+          "relativeResidual": 2.038109144461444e-12,
+          "checkedUpper": 0.003622324091387383,
+          "amplificationUpper": 1.0036354930253573
+        },
+        "direct": {
+          "rho": 0.003622323992626067,
+          "amplification": 1.0036354929258764,
+          "relativeResidual": 1.7661613660270545e-12,
+          "checkedUpper": 0.003622324092626067,
+          "amplificationUpper": 1.003635493026605
+        }
+      }
+    ]
+  }
+}

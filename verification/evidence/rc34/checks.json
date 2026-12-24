@@ -1,0 +1,313 @@
+{
+  "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+  "reviewDigest": "84c30ad358b5d1feee734058da5cba7aac595fd51b41e5f29b6f1a64c329e2c4",
+  "designTransferAllowed": false,
+  "base": {
+    "direct": {
+      "negativeMutations": 27,
+      "contactBoundaries": 126,
+      "summary": {
+        "strength": 108,
+        "service": 18,
+        "planPairs": 15,
+        "externalGround": 54,
+        "aggregatePending": 126,
+        "sourceFailures": 0,
+        "strengthBoundsMet": 108,
+        "transferBoundsMet": 108,
+        "punchingBoundsMet": 108,
+        "slidingBoundsMet": 18,
+        "minEdgeMoment": 301.96848682211953,
+        "minPressure": 0.793746960812733,
+        "contactLimitMm": 14.374352871103481,
+        "endLimitMm": 26.35,
+        "positionLimitMm": 10.917918822417345,
+        "depthLimitMm": 15,
+        "maxInterfaceResidual": 6.394884621840902e-14
+      }
+    },
+    "linear": {
+      "negativeMutations": 27,
+      "contactBoundaries": 126,
+      "summary": {
+        "strength": 108,
+        "service": 18,
+        "planPairs": 15,
+        "externalGround": 54,
+        "aggregatePending": 126,
+        "sourceFailures": 0,
+        "strengthBoundsMet": 108,
+        "transferBoundsMet": 108,
+        "punchingBoundsMet": 108,
+        "slidingBoundsMet": 18,
+        "minEdgeMoment": 302.5004685858315,
+        "minPressure": 0.8599759562417866,
+        "contactLimitMm": 15.555919245992138,
+        "endLimitMm": 26.35,
+        "positionLimitMm": 10.917918822417345,
+        "depthLimitMm": 15,
+        "maxInterfaceResidual": 5.3290705182007514e-14
+      }
+    },
+    "geometryAlternatives": 5,
+    "invalidOffsets": 5,
+    "designTransferAllowed": false
+  },
+  "baseAudit": {
+    "direct": {
+      "strength": 108,
+      "service": 18,
+      "storyMoments": 48,
+      "inverseContactTests": 126,
+      "limitsMm": {
+        "contact": 14.374352871103481,
+        "position": 10.917918822417345,
+        "barEnd": 26.35,
+        "depth": 15
+      },
+      "shearPerturbations": 864,
+      "offsetCorners": 54432,
+      "minPressure": 0.7937469608127365,
+      "groundOpen": 54,
+      "designTransferAllowed": false
+    },
+    "linear": {
+      "strength": 108,
+      "service": 18,
+      "storyMoments": 48,
+      "inverseContactTests": 126,
+      "limitsMm": {
+        "contact": 15.555919245992138,
+        "position": 10.917918822417345,
+        "barEnd": 26.35,
+        "depth": 15
+      },
+      "shearPerturbations": 864,
+      "offsetCorners": 54432,
+      "minPressure": 0.8599759562417901,
+      "groundOpen": 54,
+      "designTransferAllowed": false
+    },
+    "geometry": {
+      "designTransferAllowed": false,
+      "minimumClearMm": 37.584585489084134,
+      "planGapMm": 222,
+      "totalCrossings": 10368,
+      "requiredColumnMm": 347.90113906108445,
+      "topReserveAfterOffset": 0.9179188224174659,
+      "planReserveAfterOffset": 2,
+      "scenarios": [
+        {
+          "end": 25,
+          "extension": 1.3500000000000227,
+          "column": 27.09886093891555,
+          "lowerMat": 4.933333333333351
+        },
+        {
+          "end": 50,
+          "extension": -23.649999999999977,
+          "column": 2.09886093891555,
+          "lowerMat": -20.06666666666665
+        }
+      ],
+      "bounds": [
+        {
+          "db": 9.53,
+          "end": 25,
+          "minHeight": 546.6278057277511,
+          "maxHeight": 584.8433333333334
+        },
+        {
+          "db": 9.53,
+          "end": 50,
+          "minHeight": 596.6278057277511,
+          "maxHeight": 568.1766666666667
+        },
+        {
+          "db": 12.7,
+          "end": 25,
+          "minHeight": 552.967805727751,
+          "maxHeight": 585.9
+        },
+        {
+          "db": 12.7,
+          "end": 50,
+          "minHeight": 602.967805727751,
+          "maxHeight": 569.2333333333332
+        },
+        {
+          "db": 15.9,
+          "end": 25,
+          "minHeight": 559.3678057277511,
+          "maxHeight": 586.9666666666667
+        },
+        {
+          "db": 15.9,
+          "end": 50,
+          "minHeight": 609.3678057277511,
+          "maxHeight": 570.3000000000001
+        },
+        {
+          "db": 19.1,
+          "end": 25,
+          "minHeight": 565.7678057277511,
+          "maxHeight": 556.0992406259437
+        },
+        {
+          "db": 19.1,
+          "end": 50,
+          "minHeight": 615.7678057277511,
+          "maxHeight": 539.432573959277
+        }
+      ]
+    }
+  },
+  "joints": {
+    "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+    "replayed": 2,
+    "boundaryTests": 23,
+    "designTransferAllowed": false
+  },
+  "service": {
+    "negativeInputs": 46,
+    "analyticTests": 22,
+    "summary": {
+      "computed": 54,
+      "sustained": 18,
+      "reviewRequired": 54,
+      "maxChordMm": 0.042605102956508864,
+      "maxIncrementMm": 0.007573601616527424,
+      "maxShorteningMm": 0.10568911255977678,
+      "maxEndResidual": 7.8017592386459e-12,
+      "maxDemandErrorMm": 1.981921571303502e-16,
+      "maxShearDifferenceMm": 0.00005537219826070314,
+      "maxCrackMm": 0.05959052339657803,
+      "maxCrackErrorMm": 3.3237301799715624e-15,
+      "maxTensionMPa": 0.6368225408557096
+    },
+    "designTransferAllowed": false
+  },
+  "placement": {
+    "test": "rc34-detail",
+    "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+    "scheduleHash": "feb9daef8237c296b979370f16140e62978c451915cc360a2b8ac0752d0c9a52",
+    "results": [
+      {
+        "designTransferAllowed": false,
+        "fabricationApproved": false,
+        "methodReviewRequired": true,
+        "qualifiedSeismicCredit": false,
+        "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+        "modelDetailHash": "a2aafb08fd20f9ebea3ac870071ff816c88302e2ca7aa4f19a82d5497c6cdbf8",
+        "scheduleHash": "feb9daef8237c296b979370f16140e62978c451915cc360a2b8ac0752d0c9a52",
+        "roles": {
+          "column": {
+            "rows": 324,
+            "numericPass": 324,
+            "geometryCovered": 324,
+            "methodReview": 324
+          },
+          "beam": {
+            "rows": 378,
+            "numericPass": 378,
+            "geometryCovered": 378,
+            "methodReview": 378
+          }
+        },
+        "total": {
+          "rows": 702,
+          "numericPass": 702,
+          "geometryCovered": 702,
+          "methodReview": 702
+        },
+        "geometryStatus": "OK",
+        "sourceRowsReclassified": 0,
+        "scope": "numeric strength checks and separate geometry proposal, no qualification transfer"
+      },
+      {
+        "designTransferAllowed": false,
+        "fabricationApproved": false,
+        "methodReviewRequired": true,
+        "qualifiedSeismicCredit": false,
+        "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+        "modelDetailHash": "a2aafb08fd20f9ebea3ac870071ff816c88302e2ca7aa4f19a82d5497c6cdbf8",
+        "scheduleHash": "feb9daef8237c296b979370f16140e62978c451915cc360a2b8ac0752d0c9a52",
+        "roles": {
+          "column": {
+            "rows": 324,
+            "numericPass": 324,
+            "geometryCovered": 324,
+            "methodReview": 324
+          },
+          "beam": {
+            "rows": 378,
+            "numericPass": 378,
+            "geometryCovered": 378,
+            "methodReview": 378
+          }
+        },
+        "total": {
+          "rows": 702,
+          "numericPass": 702,
+          "geometryCovered": 702,
+          "methodReview": 702
+        },
+        "geometryStatus": "OK",
+        "sourceRowsReclassified": 0,
+        "scope": "numeric strength checks and separate geometry proposal, no qualification transfer"
+      }
+    ]
+  },
+  "geometry": {
+    "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+    "strengthRows": {
+      "direct": 702,
+      "linear": 702
+    },
+    "zones": 57,
+    "shapeCount": 3,
+    "overlapRemoved": 390,
+    "hoops": 1920,
+    "crossTies": 8928,
+    "endContacts": 17856,
+    "memberPanelInterfaces": 30,
+    "beamFragments": 456,
+    "nominalMassBeforeKg": 6376.646054805033,
+    "nominalMassProposedKg": 5158.294765232427,
+    "minHoopCrossTieMm": 2.4398628541511345,
+    "refinedLowerMm": 2.4781178046158185,
+    "minPanelBeamMm": 3.08366359444057,
+    "maxHoopSupportClearMm": 149.07817414558806,
+    "columnDirections": 36,
+    "designTransferAllowed": false,
+    "methodReviewRequired": true
+  },
+  "negative": {
+    "test": "rc34-detail-independent",
+    "negative": 18,
+    "result": {
+      "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+      "strengthRows": {
+        "direct": 702,
+        "linear": 702
+      },
+      "zones": 57,
+      "shapeCount": 3,
+      "overlapRemoved": 390,
+      "hoops": 1920,
+      "crossTies": 8928,
+      "endContacts": 17856,
+      "memberPanelInterfaces": 30,
+      "beamFragments": 456,
+      "nominalMassBeforeKg": 6376.646054805033,
+      "nominalMassProposedKg": 5158.294765232427,
+      "minHoopCrossTieMm": 2.4398628541511345,
+      "refinedLowerMm": 2.4781178046158185,
+      "minPanelBeamMm": 3.08366359444057,
+      "maxHoopSupportClearMm": 149.07817414558806,
+      "columnDirections": 36,
+      "designTransferAllowed": false,
+      "methodReviewRequired": true
+    }
+  }
+}

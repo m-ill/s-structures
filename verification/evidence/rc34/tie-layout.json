@@ -1,0 +1,988 @@
+{
+  "status": "NOT_CHECKED",
+  "appliedToModel": false,
+  "designTransferAllowed": false,
+  "fabricationApproved": false,
+  "qualifiedSeismicCredit": false,
+  "scope": "C660, Fc40, SD400 main bars, SD500 hoops and all six matching cross ties per level. Sensitivity only.",
+  "exclusions": "No slab, steel qualification, footing design, load, strength, field tolerance or code approval. Changed stations and section geometry need new analysis.",
+  "geometry": "Millimetres. Paired incidence combines six joints per story. No reduced hoop rule. Hoop path sagitta and native self-contact bounds. Gaps exclude intentional contact.",
+  "method": "KDS 14 20 80 4.5.4 and 4.6.2, KDS 14 20 50 4.1.1, 4.1.2. Apply nominal Ash to both directions. No physical leg omitted. Uniform screen assumes both end offsets <= half pitch, constant CT offsets.",
+  "credit": "All six ties remain in every plane group. Only the same continuously effective legs count in both phases. The three-leg trial needs CT2 and CT5. No field tolerance is implied by nominal gaps.",
+  "shapeChecks": [
+    {
+      "db": 9.53,
+      "closure": 18,
+      "hx": [
+        {
+          "CT1": 443.127292745,
+          "CT2": 309.06,
+          "CT3": 443.127292745,
+          "CT1+CT2": 309.06,
+          "CT1+CT3": 268.134585489,
+          "CT2+CT3": 309.06,
+          "CT1+CT2+CT3": 174.992707255
+        },
+        {
+          "CT4": 443.127292745,
+          "CT5": 309.06,
+          "CT6": 443.127292745,
+          "CT4+CT5": 309.06,
+          "CT4+CT6": 268.134585489,
+          "CT5+CT6": 309.06,
+          "CT4+CT5+CT6": 174.992707255
+        }
+      ],
+      "cover": 40.0,
+      "maxContactResidual": 3.927e-06,
+      "parallelClear": 30.832465094,
+      "kgPerLevel": 3.89610863
+    },
+    {
+      "db": 9.53,
+      "closure": 13,
+      "hx": [
+        {
+          "CT1": 443.127292745,
+          "CT2": 309.06,
+          "CT3": 443.127292745,
+          "CT1+CT2": 309.06,
+          "CT1+CT3": 268.134585489,
+          "CT2+CT3": 309.06,
+          "CT1+CT2+CT3": 174.992707255
+        },
+        {
+          "CT4": 443.127292745,
+          "CT5": 309.06,
+          "CT6": 443.127292745,
+          "CT4+CT5": 309.06,
+          "CT4+CT6": 268.134585489,
+          "CT5+CT6": 309.06,
+          "CT4+CT5+CT6": 174.992707255
+        }
+      ],
+      "cover": 40.0,
+      "maxContactResidual": 3.964e-06,
+      "parallelClear": 30.125358313,
+      "kgPerLevel": 3.900548937
+    },
+    {
+      "db": 12.7,
+      "closure": 14,
+      "hx": [
+        {
+          "CT1": 446.953821241,
+          "CT2": 315.4,
+          "CT3": 446.953821241,
+          "CT1+CT2": 315.4,
+          "CT1+CT3": 263.107642482,
+          "CT2+CT3": 315.4,
+          "CT1+CT2+CT3": 183.846178759
+        },
+        {
+          "CT4": 446.953821241,
+          "CT5": 315.4,
+          "CT6": 446.953821241,
+          "CT4+CT5": 315.4,
+          "CT4+CT6": 263.107642482,
+          "CT5+CT6": 315.4,
+          "CT4+CT5+CT6": 183.846178759
+        }
+      ],
+      "cover": 40.0,
+      "maxContactResidual": 2.898e-06,
+      "parallelClear": 8.084638443,
+      "kgPerLevel": 7.146706842
+    }
+  ],
+  "books": {
+    "base": {
+      "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+      "proposals": [
+        {
+          "name": "D10-reference",
+          "scheduleHash": "8a16eb525cfb432902e3dacb2c5bbeb5acfa60e3ec06de7009f72faaf1dcbfc7",
+          "diameter": 9.53,
+          "creditedLegs": 5,
+          "eligibleCT": [
+            [
+              "CT1+CT2+CT3"
+            ],
+            [
+              "CT4+CT5+CT6"
+            ]
+          ],
+          "hx": 174.992707255,
+          "spacingLimit": 114.6,
+          "planeOffsets": [
+            -18,
+            -18,
+            -19,
+            20,
+            20,
+            20
+          ],
+          "closure": 18,
+          "tail": 75,
+          "topMatClear": 37.584585489,
+          "levels": 876,
+          "kg": 3412.991159626,
+          "maxPitch": 70.0,
+          "minPitch": 67.5,
+          "limit": 86.831423602,
+          "ratio": 0.806159764,
+          "ratioByLegs": {
+            "2": 2.015399411,
+            "3": 1.343599607,
+            "4": 1.007699706,
+            "5": 0.806159764
+          },
+          "fourLegShortfalls": [
+            "N100",
+            "C100-N100",
+            "N101",
+            "C101-N101",
+            "N102",
+            "C102-N102",
+            "N110",
+            "C110-N110",
+            "N111",
+            "C111-N111",
+            "N112",
+            "C112-N112",
+            "N200",
+            "N201",
+            "N202",
+            "N210",
+            "N211",
+            "N212",
+            "N300",
+            "N301",
+            "N302",
+            "N310",
+            "N311",
+            "N312"
+          ],
+          "coveredZones": 36,
+          "coveredInterfaces": 30,
+          "panelByFloor": [
+            3.083663594,
+            3.083663594,
+            3.083663594
+          ],
+          "beamGap": 3.083663594,
+          "witness": {
+            "id": "N200",
+            "bar": "BY200:B10",
+            "mark": "CT6-2",
+            "level": 7
+          },
+          "hoopToTie": 2.439862854,
+          "orthogonal": 28.47,
+          "selfGapJS": 8.70821711,
+          "face": 8.985,
+          "adjacent": 18.97,
+          "boundary": 20.22,
+          "minimum": 2.439862854,
+          "columnBarShift": 0,
+          "terminalShortening": 0.0,
+          "available": 591.89625,
+          "required": 525.0,
+          "anchorRatio": 0.886979771,
+          "terminalCount": 336,
+          "throughPairs": 60,
+          "farCoreMargin": 0
+        },
+        {
+          "name": "D10-four",
+          "scheduleHash": "f806bc885b1925e9eab036ada2b1808e9ffcfc408a2632212071669cdcf6bbf9",
+          "diameter": 9.53,
+          "creditedLegs": 4,
+          "eligibleCT": [
+            [
+              "CT1+CT2",
+              "CT1+CT3",
+              "CT2+CT3"
+            ],
+            [
+              "CT4+CT5",
+              "CT4+CT6",
+              "CT5+CT6"
+            ]
+          ],
+          "hx": 309.06,
+          "spacingLimit": 113.646666667,
+          "planeOffsets": [
+            9.8,
+            9.8,
+            16,
+            -9.8,
+            -9.8,
+            -9.8
+          ],
+          "closure": 13,
+          "tail": 76,
+          "topMatClear": 37.584585489,
+          "levels": 906,
+          "kg": 3533.897337019,
+          "maxPitch": 69.25,
+          "minPitch": 35.6,
+          "limit": 69.465138882,
+          "ratio": 0.996902923,
+          "ratioByLegs": {
+            "2": 1.993805846,
+            "3": 1.329203897,
+            "4": 0.996902923,
+            "5": 0.797522338
+          },
+          "fourLegShortfalls": [],
+          "coveredZones": 36,
+          "coveredInterfaces": 30,
+          "panelByFloor": [
+            0.287075719,
+            0.287075719,
+            0.287075719
+          ],
+          "beamGap": 0.287075719,
+          "witness": {
+            "id": "N200",
+            "bar": "BX20:B1",
+            "mark": "CT2-2",
+            "level": 1
+          },
+          "hoopToTie": 0.218988846,
+          "orthogonal": 10.07,
+          "selfGapJS": 3.643398639,
+          "face": 0.235,
+          "adjacent": 0.27,
+          "boundary": 12.197272727,
+          "minimum": 0.218988846,
+          "columnBarShift": 0.000772502,
+          "terminalShortening": 0.0,
+          "available": 591.89625,
+          "required": 525.0,
+          "anchorRatio": 0.886979771,
+          "terminalCount": 336,
+          "throughPairs": 60,
+          "farCoreMargin": 0
+        },
+        {
+          "name": "D13-three",
+          "scheduleHash": "1ec53f86a4091d8e446a717b109d6a6d27681c64b1260dc4655308852998ca91",
+          "diameter": 12.7,
+          "creditedLegs": 3,
+          "eligibleCT": [
+            [
+              "CT2"
+            ],
+            [
+              "CT5"
+            ]
+          ],
+          "hx": 315.4,
+          "spacingLimit": 111.533333333,
+          "planeOffsets": [
+            17,
+            17,
+            20,
+            -17,
+            -17,
+            -17
+          ],
+          "closure": 14,
+          "tail": 80,
+          "topMatClear": 32.557642482,
+          "levels": 876,
+          "kg": 6260.515193592,
+          "maxPitch": 70.0,
+          "minPitch": 67.5,
+          "limit": 93.057758975,
+          "ratio": 0.752220994,
+          "ratioByLegs": {
+            "2": 1.128331492,
+            "3": 0.752220994,
+            "4": 0.564165746,
+            "5": 0.451332597
+          },
+          "fourLegShortfalls": [],
+          "coveredZones": 36,
+          "coveredInterfaces": 30,
+          "panelByFloor": [
+            1.498663594,
+            1.498663594,
+            1.498663594
+          ],
+          "beamGap": 1.498663594,
+          "witness": {
+            "id": "N200",
+            "bar": "BY200:B9",
+            "mark": "CT3-2",
+            "level": 7
+          },
+          "hoopToTie": 0.47482852,
+          "orthogonal": 21.3,
+          "selfGapJS": 1.565296055,
+          "face": 7.4,
+          "adjacent": 17.8,
+          "boundary": 19.05,
+          "minimum": 0.47482852,
+          "columnBarShift": 7.109277975,
+          "terminalShortening": 3.17,
+          "available": 587.5375,
+          "required": 525.0,
+          "anchorRatio": 0.893559986,
+          "terminalCount": 336,
+          "throughPairs": 60,
+          "farCoreMargin": 0
+        },
+        {
+          "name": "D13-shift",
+          "scheduleHash": "f089afea0747270c71e9c291b03109ab7f463ef762540c71e063af185bc07eb9",
+          "diameter": 12.7,
+          "creditedLegs": 3,
+          "eligibleCT": [
+            [
+              "CT2"
+            ],
+            [
+              "CT5"
+            ]
+          ],
+          "hx": 315.4,
+          "spacingLimit": 111.533333333,
+          "planeOffsets": [
+            17,
+            17,
+            20.5,
+            -16.5,
+            -16.5,
+            -16.5
+          ],
+          "closure": 14,
+          "tail": 80,
+          "topMatClear": 32.557642482,
+          "levels": 876,
+          "kg": 6260.515193592,
+          "maxPitch": 70.0,
+          "minPitch": 67.5,
+          "limit": 93.057758975,
+          "ratio": 0.752220994,
+          "ratioByLegs": {
+            "2": 1.128331492,
+            "3": 0.752220994,
+            "4": 0.564165746,
+            "5": 0.451332597
+          },
+          "fourLegShortfalls": [],
+          "coveredZones": 36,
+          "coveredInterfaces": 30,
+          "panelByFloor": [
+            0.998663594,
+            0.998663594,
+            0.998663594
+          ],
+          "beamGap": 0.998663594,
+          "witness": {
+            "id": "N200",
+            "bar": "BY200:B9",
+            "mark": "CT3-2",
+            "level": 7
+          },
+          "hoopToTie": 0.9748282,
+          "orthogonal": 20.8,
+          "selfGapJS": 1.565296055,
+          "face": 6.9,
+          "adjacent": 17.8,
+          "boundary": 19.05,
+          "minimum": 0.9748282,
+          "columnBarShift": 7.109277975,
+          "terminalShortening": 3.17,
+          "available": 587.5375,
+          "required": 525.0,
+          "anchorRatio": 0.893559986,
+          "terminalCount": 336,
+          "throughPairs": 60,
+          "farCoreMargin": 0
+        }
+      ],
+      "controls": {
+        "panel": 840.0,
+        "uniformAndVariable": [
+          {
+            "db": 9.53,
+            "closure": 18,
+            "legs": 4,
+            "uniform": {
+              "minCount": 13,
+              "maxCount": 38,
+              "spacingLimit": 69.465138882,
+              "survivors": []
+            },
+            "centred65HoopGap": -11.115,
+            "regular": [
+              {
+                "count": 12,
+                "spacing": 70.0,
+                "hoopGap": 16.124036102,
+                "at": 665.0,
+                "four": 1.007699706,
+                "three": 1.343599607
+              },
+              {
+                "count": 13,
+                "spacing": 64.615384615,
+                "hoopGap": -11.115,
+                "at": 420.0,
+                "four": 0.930184344,
+                "three": 1.240245791
+              },
+              {
+                "count": 14,
+                "spacing": 60.0,
+                "hoopGap": -10.153396313,
+                "at": 210.0,
+                "four": 0.863742605,
+                "three": 1.151656806
+              }
+            ],
+            "nonuniformNecessary": {
+              "nonInterlacedMin": 48.53,
+              "counts": []
+            }
+          },
+          {
+            "db": 9.53,
+            "closure": 13,
+            "legs": 4,
+            "uniform": {
+              "minCount": 13,
+              "maxCount": 38,
+              "spacingLimit": 69.465138882,
+              "survivors": [
+                {
+                  "count": 24,
+                  "pitchMin": 35.0,
+                  "pitchMax": 35.15625804,
+                  "ct2MaxSeparation": 9.046175238,
+                  "ct2Required": 11.115,
+                  "ct2ConflictEverywhere": true
+                }
+              ]
+            },
+            "centred65HoopGap": -11.115,
+            "regular": [
+              {
+                "count": 12,
+                "spacing": 70.0,
+                "hoopGap": 17.714266315,
+                "at": 665.0,
+                "four": 1.007699706,
+                "three": 1.343599607
+              },
+              {
+                "count": 13,
+                "spacing": 64.615384615,
+                "hoopGap": -11.115,
+                "at": 420.0,
+                "four": 0.930184344,
+                "three": 1.240245791
+              },
+              {
+                "count": 14,
+                "spacing": 60.0,
+                "hoopGap": -10.153396313,
+                "at": 210.0,
+                "four": 0.863742605,
+                "three": 1.151656806
+              }
+            ],
+            "nonuniformNecessary": {
+              "nonInterlacedMin": 35.33,
+              "counts": [
+                13
+              ]
+            }
+          },
+          {
+            "db": 12.7,
+            "closure": 14,
+            "legs": 2,
+            "uniform": {
+              "minCount": 14,
+              "maxCount": 34,
+              "spacingLimit": 62.038505984,
+              "survivors": []
+            },
+            "centred65HoopGap": -12.7,
+            "regular": [
+              {
+                "count": 12,
+                "spacing": 70.0,
+                "hoopGap": 15.739727136,
+                "at": 665.0,
+                "four": 0.564165746,
+                "three": 0.752220994
+              },
+              {
+                "count": 13,
+                "spacing": 64.615384615,
+                "hoopGap": -12.7,
+                "at": 420.0,
+                "four": 0.520768381,
+                "three": 0.694357841
+              },
+              {
+                "count": 14,
+                "spacing": 60.0,
+                "hoopGap": -11.738396313,
+                "at": 210.0,
+                "four": 0.483570639,
+                "three": 0.644760852
+              }
+            ],
+            "nonuniformNecessary": {
+              "nonInterlacedMin": 49.7,
+              "counts": []
+            }
+          }
+        ],
+        "shiftedHalfMillimetreGap": -0.212924281
+      }
+    },
+    "s40": {
+      "sourceHash": "8cf4a0062cd87f1bb863174442253d563c67b48a8a32d938a59f2367b9eb4358",
+      "proposals": [
+        {
+          "name": "D10-reference",
+          "scheduleHash": "63799cb4c654b1c323e5b55719be47671a66bf68a1c0bfc768f767f8fab7c84c",
+          "diameter": 9.53,
+          "creditedLegs": 5,
+          "eligibleCT": [
+            [
+              "CT1+CT2+CT3"
+            ],
+            [
+              "CT4+CT5+CT6"
+            ]
+          ],
+          "hx": 174.992707255,
+          "spacingLimit": 114.6,
+          "planeOffsets": [
+            -18,
+            -18,
+            -19,
+            20,
+            20,
+            20
+          ],
+          "closure": 18,
+          "tail": 75,
+          "topMatClear": 37.584585489,
+          "levels": 888,
+          "kg": 3459.744463183,
+          "maxPitch": 70.0,
+          "minPitch": 66.46875,
+          "limit": 86.831423602,
+          "ratio": 0.806159764,
+          "ratioByLegs": {
+            "2": 2.015399411,
+            "3": 1.343599607,
+            "4": 1.007699706,
+            "5": 0.806159764
+          },
+          "fourLegShortfalls": [
+            "N300",
+            "N301",
+            "N302",
+            "N310",
+            "N311",
+            "N312"
+          ],
+          "coveredZones": 36,
+          "coveredInterfaces": 30,
+          "panelByFloor": [
+            1.657961633,
+            1.616643354,
+            2.187005003
+          ],
+          "beamGap": 1.616643354,
+          "witness": {
+            "id": "N200",
+            "bar": "BY200:B1",
+            "mark": "CT3-1",
+            "level": 2
+          },
+          "hoopToTie": 2.439862854,
+          "orthogonal": 28.47,
+          "selfGapJS": 8.70821711,
+          "face": 8.469375,
+          "adjacent": 17.93875,
+          "boundary": 18.829375,
+          "minimum": 1.616643354,
+          "columnBarShift": 0,
+          "terminalShortening": 0.0,
+          "available": 591.89625,
+          "required": 525.0,
+          "anchorRatio": 0.886979771,
+          "terminalCount": 336,
+          "throughPairs": 60,
+          "farCoreMargin": 0
+        },
+        {
+          "name": "D10-four",
+          "scheduleHash": "02414497eaea84dce0302703c38ad234185b84979e1b52bb2e8b07b87eb5ff9b",
+          "diameter": 9.53,
+          "creditedLegs": 4,
+          "eligibleCT": [
+            [
+              "CT1+CT2",
+              "CT1+CT3",
+              "CT2+CT3"
+            ],
+            [
+              "CT4+CT5",
+              "CT4+CT6",
+              "CT5+CT6"
+            ]
+          ],
+          "hx": 309.06,
+          "spacingLimit": 113.646666667,
+          "planeOffsets": [
+            9.8,
+            9.8,
+            16,
+            -9.8,
+            -9.8,
+            -9.8
+          ],
+          "closure": 13,
+          "tail": 76,
+          "topMatClear": 37.584585489,
+          "levels": 894,
+          "kg": 3487.090749774,
+          "maxPitch": 69.25,
+          "minPitch": 35.6,
+          "limit": 69.465138882,
+          "ratio": 0.996902923,
+          "ratioByLegs": {
+            "2": 1.993805846,
+            "3": 1.329203897,
+            "4": 0.996902923,
+            "5": 0.797522338
+          },
+          "fourLegShortfalls": [],
+          "coveredZones": 36,
+          "coveredInterfaces": 30,
+          "panelByFloor": [
+            5.958663594,
+            5.833663594,
+            0.287075719
+          ],
+          "beamGap": 0.287075719,
+          "witness": {
+            "id": "N300",
+            "bar": "BX30:B1",
+            "mark": "CT2-2",
+            "level": 1
+          },
+          "hoopToTie": 0.218988846,
+          "orthogonal": 10.07,
+          "selfGapJS": 3.643398639,
+          "face": 0.235,
+          "adjacent": 0.27,
+          "boundary": 13.37625,
+          "minimum": 0.218988846,
+          "columnBarShift": 0.000772502,
+          "terminalShortening": 0.0,
+          "available": 591.89625,
+          "required": 525.0,
+          "anchorRatio": 0.886979771,
+          "terminalCount": 336,
+          "throughPairs": 60,
+          "farCoreMargin": 0
+        },
+        {
+          "name": "D13-three",
+          "scheduleHash": "a001f78983f0e10b4676a8d127773c7a802f956f94b30b3dcad17d29abac2d94",
+          "diameter": 12.7,
+          "creditedLegs": 3,
+          "eligibleCT": [
+            [
+              "CT2"
+            ],
+            [
+              "CT5"
+            ]
+          ],
+          "hx": 315.4,
+          "spacingLimit": 111.533333333,
+          "planeOffsets": [
+            17,
+            17,
+            20,
+            -17,
+            -17,
+            -17
+          ],
+          "closure": 14,
+          "tail": 80,
+          "topMatClear": 32.557642482,
+          "levels": 888,
+          "kg": 6346.275675696,
+          "maxPitch": 70.0,
+          "minPitch": 66.46875,
+          "limit": 93.057758975,
+          "ratio": 0.752220994,
+          "ratioByLegs": {
+            "2": 1.128331492,
+            "3": 0.752220994,
+            "4": 0.564165746,
+            "5": 0.451332597
+          },
+          "fourLegShortfalls": [],
+          "coveredZones": 36,
+          "coveredInterfaces": 30,
+          "panelByFloor": [
+            0.373663594,
+            0.248663594,
+            1.979465438
+          ],
+          "beamGap": 0.248663594,
+          "witness": {
+            "id": "N200",
+            "bar": "BY200:B9",
+            "mark": "CT3-2",
+            "level": 7
+          },
+          "hoopToTie": 0.47482852,
+          "orthogonal": 21.3,
+          "selfGapJS": 1.565296055,
+          "face": 6.884375,
+          "adjacent": 16.76875,
+          "boundary": 17.659375,
+          "minimum": 0.248663594,
+          "columnBarShift": 7.109277975,
+          "terminalShortening": 3.17,
+          "available": 587.5375,
+          "required": 525.0,
+          "anchorRatio": 0.893559986,
+          "terminalCount": 336,
+          "throughPairs": 60,
+          "farCoreMargin": 0
+        },
+        {
+          "name": "D13-shift",
+          "scheduleHash": "53f1d233014b873a369d2e0da08d827bd7367523a3f088c64e22d8e54f302e23",
+          "diameter": 12.7,
+          "creditedLegs": 3,
+          "eligibleCT": [
+            [
+              "CT2"
+            ],
+            [
+              "CT5"
+            ]
+          ],
+          "hx": 315.4,
+          "spacingLimit": 111.533333333,
+          "planeOffsets": [
+            17,
+            17,
+            20.5,
+            -16.5,
+            -16.5,
+            -16.5
+          ],
+          "closure": 14,
+          "tail": 80,
+          "topMatClear": 32.557642482,
+          "levels": 888,
+          "kg": 6346.275675696,
+          "maxPitch": 70.0,
+          "minPitch": 66.46875,
+          "limit": 93.057758975,
+          "ratio": 0.752220994,
+          "ratioByLegs": {
+            "2": 1.128331492,
+            "3": 0.752220994,
+            "4": 0.564165746,
+            "5": 0.451332597
+          },
+          "fourLegShortfalls": [],
+          "coveredZones": 36,
+          "coveredInterfaces": 30,
+          "panelByFloor": [
+            1.197961633,
+            1.197959775,
+            1.479465438
+          ],
+          "beamGap": 1.197959775,
+          "witness": {
+            "id": "N200",
+            "bar": "BX20:B1",
+            "mark": "CT4-2",
+            "level": 1
+          },
+          "hoopToTie": 0.9748282,
+          "orthogonal": 20.8,
+          "selfGapJS": 1.565296055,
+          "face": 6.15,
+          "adjacent": 16.76875,
+          "boundary": 17.3703125,
+          "minimum": 0.9748282,
+          "columnBarShift": 7.109277975,
+          "terminalShortening": 3.17,
+          "available": 587.5375,
+          "required": 525.0,
+          "anchorRatio": 0.893559986,
+          "terminalCount": 336,
+          "throughPairs": 60,
+          "farCoreMargin": 0
+        }
+      ],
+      "controls": {
+        "panel": 840.0,
+        "uniformAndVariable": [
+          {
+            "db": 9.53,
+            "closure": 18,
+            "legs": 4,
+            "uniform": {
+              "minCount": 13,
+              "maxCount": 38,
+              "spacingLimit": 69.465138882,
+              "survivors": []
+            },
+            "centred65HoopGap": -11.115,
+            "regular": [
+              {
+                "count": 12,
+                "spacing": 70.0,
+                "hoopGap": 16.008803249,
+                "at": 665.0,
+                "four": 1.007699706,
+                "three": 1.343599607
+              },
+              {
+                "count": 13,
+                "spacing": 64.615384615,
+                "hoopGap": -11.115,
+                "at": 420.0,
+                "four": 0.930184344,
+                "three": 1.240245791
+              },
+              {
+                "count": 14,
+                "spacing": 60.0,
+                "hoopGap": -10.153396313,
+                "at": 210.0,
+                "four": 0.863742605,
+                "three": 1.151656806
+              }
+            ],
+            "nonuniformNecessary": {
+              "nonInterlacedMin": 48.53,
+              "counts": []
+            }
+          },
+          {
+            "db": 9.53,
+            "closure": 13,
+            "legs": 4,
+            "uniform": {
+              "minCount": 13,
+              "maxCount": 38,
+              "spacingLimit": 69.465138882,
+              "survivors": [
+                {
+                  "count": 24,
+                  "pitchMin": 35.0,
+                  "pitchMax": 35.185572875,
+                  "ct2MaxSeparation": 9.420633185,
+                  "ct2Required": 11.115,
+                  "ct2ConflictEverywhere": true
+                }
+              ]
+            },
+            "centred65HoopGap": -11.115,
+            "regular": [
+              {
+                "count": 12,
+                "spacing": 70.0,
+                "hoopGap": 17.631037192,
+                "at": 665.0,
+                "four": 1.007699706,
+                "three": 1.343599607
+              },
+              {
+                "count": 13,
+                "spacing": 64.615384615,
+                "hoopGap": -11.115,
+                "at": 420.0,
+                "four": 0.930184344,
+                "three": 1.240245791
+              },
+              {
+                "count": 14,
+                "spacing": 60.0,
+                "hoopGap": -10.153396313,
+                "at": 210.0,
+                "four": 0.863742605,
+                "three": 1.151656806
+              }
+            ],
+            "nonuniformNecessary": {
+              "nonInterlacedMin": 35.33,
+              "counts": [
+                13
+              ]
+            }
+          },
+          {
+            "db": 12.7,
+            "closure": 14,
+            "legs": 2,
+            "uniform": {
+              "minCount": 14,
+              "maxCount": 34,
+              "spacingLimit": 62.038505984,
+              "survivors": []
+            },
+            "centred65HoopGap": -12.7,
+            "regular": [
+              {
+                "count": 12,
+                "spacing": 70.0,
+                "hoopGap": 15.648240225,
+                "at": 665.0,
+                "four": 0.564165746,
+                "three": 0.752220994
+              },
+              {
+                "count": 13,
+                "spacing": 64.615384615,
+                "hoopGap": -12.7,
+                "at": 420.0,
+                "four": 0.520768381,
+                "three": 0.694357841
+              },
+              {
+                "count": 14,
+                "spacing": 60.0,
+                "hoopGap": -11.738396313,
+                "at": 210.0,
+                "four": 0.483570639,
+                "three": 0.644760852
+              }
+            ],
+            "nonuniformNecessary": {
+              "nonInterlacedMin": 49.7,
+              "counts": []
+            }
+          }
+        ],
+        "shiftedHalfMillimetreGap": -0.212924281
+      }
+    }
+  }
+}

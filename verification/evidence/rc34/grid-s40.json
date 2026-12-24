@@ -1,0 +1,510 @@
+{
+  "schema": "rc34-s40-isolated-footing-grid-v1",
+  "sourceHash": "8cf4a0062cd87f1bb863174442253d563c67b48a8a32d938a59f2367b9eb4358",
+  "units": "mm, kN, kN.m, kPa",
+  "selected": false,
+  "designTransferAllowed": false,
+  "soilApproved": false,
+  "methodReviewRequired": true,
+  "fabricationApproved": false,
+  "originalGroundPending": 54,
+  "originalAggregatePending": 126,
+  "square": {
+    "partial": 60,
+    "trialMin": -2.52058,
+    "peak": 78.075352,
+    "originalServiceKPa": [
+      36.417403,
+      57.489928
+    ]
+  },
+  "options": {
+    "base": {
+      "size": [
+        4240,
+        3178,
+        585
+      ],
+      "optionHash": "eb0e05a4ed9e8167789289c35126eb77fcb6f0c71b7393acca255e00d977ccca",
+      "originalServiceKPa": [
+        31.08216,
+        45.822563
+      ],
+      "strength": {
+        "count": 2040,
+        "checks": 10,
+        "peakRatios": {
+          "anchorage": 0.390226,
+          "distribution": 0.999641,
+          "depth": 0.315159,
+          "spacing": 0.498365,
+          "column-transfer": 0.869753,
+          "punching": 0.96421,
+          "flexure": 0.344982,
+          "one-way-shear": 0.174937,
+          "reinforcement": 0.917093,
+          "overturning": 0.277662
+        },
+        "minKPa": 2.110829,
+        "maxKPa": 76.265079,
+        "governedByExtension": 2040,
+        "pureShear": 0.3518,
+        "shearMinus13": 0.365712,
+        "shearPlus13": 0.338666,
+        "extension13and25": 0.998477
+      },
+      "supplemental": {
+        "count": 1560,
+        "partial": 0,
+        "minKPa": [
+          0.590851,
+          "ASD-15-EY-NEG-N5",
+          "N002",
+          -10,
+          -10
+        ],
+        "maxKPa": [
+          58.06497,
+          "ASD-12-EY-NEG-N5",
+          "N001",
+          -10,
+          -10
+        ],
+        "muBounds": [
+          0.130717,
+          0.130718
+        ],
+        "affineOverOne": 36,
+        "zeroPressureWidthMm": 3978.268736,
+        "zeroPressureShiftMm": 34.772466
+      },
+      "detail": {
+        "endCover": 90.0,
+        "pitchClosingMargin": 21.841667,
+        "sideCover": 90.0,
+        "topB": 0.917919,
+        "openedtopL": 225.725,
+        "topL": 4.355,
+        "extensionB": 532.35,
+        "openedbottomL": 116.1625,
+        "extensionL": 1.35,
+        "extraApproach": -4.082081,
+        "bottom": 4.933333,
+        "plan": 2.0
+      }
+    },
+    "d00": {
+      "size": [
+        4244,
+        3176,
+        583
+      ],
+      "optionHash": "1afe041bfac0626ceeb3f44b913ac22eb34e33c4ec18f415dff941bac70cd1f1",
+      "originalServiceKPa": [
+        31.031851,
+        45.760977
+      ],
+      "strength": {
+        "count": 2040,
+        "checks": 10,
+        "peakRatios": {
+          "anchorage": 0.325128,
+          "distribution": 0.998742,
+          "depth": 0.316489,
+          "spacing": 0.498753,
+          "column-transfer": 0.869753,
+          "punching": 0.962031,
+          "flexure": 0.346537,
+          "one-way-shear": 0.176041,
+          "reinforcement": 0.913382,
+          "overturning": 0.278141
+        },
+        "minKPa": 2.073262,
+        "maxKPa": 76.185046,
+        "governedByExtension": 2040,
+        "pureShear": 0.353786,
+        "shearMinus13": 0.367818,
+        "shearPlus13": 0.340541,
+        "extension13and25": 0.99622
+      },
+      "supplemental": {
+        "count": 1560,
+        "partial": 0,
+        "minKPa": [
+          0.566063,
+          "ASD-15-EY-NEG-N5",
+          "N002",
+          -10,
+          -10
+        ],
+        "maxKPa": [
+          58.000539,
+          "ASD-12-EY-NEG-N5",
+          "N001",
+          -10,
+          -10
+        ],
+        "muBounds": [
+          0.130936,
+          0.130938
+        ],
+        "affineOverOne": 36,
+        "zeroPressureWidthMm": 3992.111056,
+        "zeroPressureShiftMm": 33.741638
+      },
+      "detail": {
+        "endCover": 90.0,
+        "pitchClosingMargin": 21.8,
+        "sideCover": 90.0,
+        "topB": 9.966777,
+        "openedtopL": 228.025,
+        "topL": 5.746667,
+        "extensionB": 537.35,
+        "openedbottomL": 116.9125,
+        "extensionL": 3.35,
+        "extraApproach": 0.746667,
+        "bottom": 2.933333,
+        "plan": 4.0,
+        "fixedCenter": 0.746667,
+        "fixedEdge": 0.746667,
+        "fixedEndCover": 90.0,
+        "fixedExtension": 3.35
+      }
+    },
+    "dnn": {
+      "size": [
+        4242,
+        3174,
+        583
+      ],
+      "optionHash": "66c57197e50156ef3f2cfa96adbf246c8db8054c33c25cf5c2a72f007c3c01c5",
+      "originalServiceKPa": [
+        31.050353,
+        45.797295
+      ],
+      "strength": {
+        "count": 2040,
+        "checks": 10,
+        "peakRatios": {
+          "anchorage": 0.325409,
+          "distribution": 0.998652,
+          "depth": 0.316489,
+          "spacing": 0.499142,
+          "column-transfer": 0.869753,
+          "punching": 0.96308,
+          "flexure": 0.346367,
+          "one-way-shear": 0.176124,
+          "reinforcement": 0.912807,
+          "overturning": 0.278477
+        },
+        "minKPa": 2.048747,
+        "maxKPa": 76.266249,
+        "governedByExtension": 2040,
+        "pureShear": 0.353762,
+        "shearMinus13": 0.367794,
+        "shearPlus13": 0.340517,
+        "extension13and25": 0.997346
+      },
+      "supplemental": {
+        "count": 1560,
+        "partial": 0,
+        "minKPa": [
+          0.54842,
+          "ASD-15-EY-NEG-N5",
+          "N002",
+          -10,
+          -10
+        ],
+        "maxKPa": [
+          58.060144,
+          "ASD-12-EY-NEG-N5",
+          "N001",
+          -10,
+          -10
+        ],
+        "muBounds": [
+          0.131015,
+          0.131016
+        ],
+        "affineOverOne": 36,
+        "zeroPressureWidthMm": 3998.063975,
+        "zeroPressureShiftMm": 32.963429
+      },
+      "detail": {
+        "endCover": 90.0,
+        "pitchClosingMargin": 21.758333,
+        "sideCover": 90.0,
+        "topB": 9.966777,
+        "openedtopL": 228.025,
+        "topL": 5.538333,
+        "extensionB": 536.35,
+        "openedbottomL": 116.9125,
+        "extensionL": 2.35,
+        "extraApproach": 0.538333,
+        "bottom": 2.933333,
+        "plan": 6.0,
+        "fixedCenter": 0.746667,
+        "fixedEdge": -0.253333,
+        "fixedEndCover": 88.0,
+        "fixedExtension": 2.35
+      }
+    },
+    "dnp": {
+      "size": [
+        4242,
+        3178,
+        583
+      ],
+      "optionHash": "a406650f86a14429d3b3e2e26d62e68b349797e04e9f94d41ffa81ce4a18090d",
+      "originalServiceKPa": [
+        31.028735,
+        45.756914
+      ],
+      "strength": {
+        "count": 2040,
+        "checks": 10,
+        "peakRatios": {
+          "anchorage": 0.324847,
+          "distribution": 0.999371,
+          "depth": 0.316489,
+          "spacing": 0.498365,
+          "column-transfer": 0.869753,
+          "punching": 0.960984,
+          "flexure": 0.346343,
+          "one-way-shear": 0.175902,
+          "reinforcement": 0.913957,
+          "overturning": 0.277942
+        },
+        "minKPa": 2.086342,
+        "maxKPa": 76.163028,
+        "governedByExtension": 2040,
+        "pureShear": 0.353788,
+        "shearMinus13": 0.36782,
+        "shearPlus13": 0.340543,
+        "extension13and25": 0.995098
+      },
+      "supplemental": {
+        "count": 1560,
+        "partial": 0,
+        "minKPa": [
+          0.575291,
+          "ASD-15-EY-NEG-N5",
+          "N002",
+          -10,
+          -10
+        ],
+        "maxKPa": [
+          57.984763,
+          "ASD-12-EY-NEG-N5",
+          "N001",
+          -10,
+          -10
+        ],
+        "muBounds": [
+          0.130924,
+          0.130926
+        ],
+        "affineOverOne": 36,
+        "zeroPressureWidthMm": 3986.171878,
+        "zeroPressureShiftMm": 34.136318
+      },
+      "detail": {
+        "endCover": 90.0,
+        "pitchClosingMargin": 21.841667,
+        "sideCover": 90.0,
+        "topB": 9.966777,
+        "openedtopL": 227.025,
+        "topL": 5.955,
+        "extensionB": 536.35,
+        "openedbottomL": 116.4125,
+        "extensionL": 4.35,
+        "extraApproach": 0.955,
+        "bottom": 2.933333,
+        "plan": 2.0,
+        "fixedCenter": 0.746667,
+        "fixedEdge": -0.253333,
+        "fixedEndCover": 88.0,
+        "fixedExtension": 2.35
+      }
+    },
+    "dpn": {
+      "size": [
+        4246,
+        3174,
+        583
+      ],
+      "optionHash": "6481beda6bdcaa14350198bc396269b5477914e1ba55175f2075cc0d2e5bec5d",
+      "originalServiceKPa": [
+        31.034978,
+        45.765062
+      ],
+      "strength": {
+        "count": 2040,
+        "checks": 10,
+        "peakRatios": {
+          "anchorage": 0.325409,
+          "distribution": 0.998113,
+          "depth": 0.316489,
+          "spacing": 0.499142,
+          "column-transfer": 0.869753,
+          "punching": 0.96308,
+          "flexure": 0.346731,
+          "one-way-shear": 0.176181,
+          "reinforcement": 0.912807,
+          "overturning": 0.278339
+        },
+        "minKPa": 2.060155,
+        "maxKPa": 76.207125,
+        "governedByExtension": 2040,
+        "pureShear": 0.353783,
+        "shearMinus13": 0.367815,
+        "shearPlus13": 0.340538,
+        "extension13and25": 0.997346
+      },
+      "supplemental": {
+        "count": 1560,
+        "partial": 0,
+        "minKPa": [
+          0.556816,
+          "ASD-15-EY-NEG-N5",
+          "N002",
+          -10,
+          -10
+        ],
+        "maxKPa": [
+          58.016361,
+          "ASD-12-EY-NEG-N5",
+          "N001",
+          -10,
+          -10
+        ],
+        "muBounds": [
+          0.130949,
+          0.13095
+        ],
+        "affineOverOne": 36,
+        "zeroPressureWidthMm": 3998.063975,
+        "zeroPressureShiftMm": 33.346385
+      },
+      "detail": {
+        "endCover": 90.0,
+        "pitchClosingMargin": 21.758333,
+        "sideCover": 90.0,
+        "topB": 9.966777,
+        "openedtopL": 229.025,
+        "topL": 5.538333,
+        "extensionB": 538.35,
+        "openedbottomL": 117.4125,
+        "extensionL": 2.35,
+        "extraApproach": 0.538333,
+        "bottom": 2.933333,
+        "plan": 6.0,
+        "fixedCenter": 0.746667,
+        "fixedEdge": -0.253333,
+        "fixedEndCover": 88.0,
+        "fixedExtension": 2.35
+      }
+    },
+    "dpp": {
+      "size": [
+        4246,
+        3178,
+        583
+      ],
+      "optionHash": "7773c69b5932f559ab5cf895e12c20879a733e580e2d5f280534fe242668c861",
+      "originalServiceKPa": [
+        31.013379,
+        45.724721
+      ],
+      "strength": {
+        "count": 2040,
+        "checks": 10,
+        "peakRatios": {
+          "anchorage": 0.324847,
+          "distribution": 0.998833,
+          "depth": 0.316489,
+          "spacing": 0.498365,
+          "column-transfer": 0.869753,
+          "punching": 0.960984,
+          "flexure": 0.346706,
+          "one-way-shear": 0.175959,
+          "reinforcement": 0.913957,
+          "overturning": 0.277804
+        },
+        "minKPa": 2.097713,
+        "maxKPa": 76.104005,
+        "governedByExtension": 2040,
+        "pureShear": 0.35381,
+        "shearMinus13": 0.367842,
+        "shearPlus13": 0.340565,
+        "extension13and25": 0.995098
+      },
+      "supplemental": {
+        "count": 1560,
+        "partial": 0,
+        "minKPa": [
+          0.58366,
+          "ASD-15-EY-NEG-N5",
+          "N002",
+          -10,
+          -10
+        ],
+        "maxKPa": [
+          57.941053,
+          "ASD-12-EY-NEG-N5",
+          "N001",
+          -10,
+          -10
+        ],
+        "muBounds": [
+          0.130858,
+          0.130859
+        ],
+        "affineOverOne": 36,
+        "zeroPressureWidthMm": 3986.171878,
+        "zeroPressureShiftMm": 34.520433
+      },
+      "detail": {
+        "endCover": 90.0,
+        "pitchClosingMargin": 21.841667,
+        "sideCover": 90.0,
+        "topB": 9.966777,
+        "openedtopL": 228.025,
+        "topL": 5.955,
+        "extensionB": 538.35,
+        "openedbottomL": 116.9125,
+        "extensionL": 4.35,
+        "extraApproach": 0.955,
+        "bottom": 2.933333,
+        "plan": 2.0,
+        "fixedCenter": 0.746667,
+        "fixedEdge": -0.253333,
+        "fixedEndCover": 90.0,
+        "fixedExtension": 2.35
+      }
+    }
+  },
+  "continuousPressureOnly": {
+    "strength": {
+      "minKPa": 2.048747,
+      "maxKPa": 76.266249
+    },
+    "supplemental": {
+      "minKPa": 0.54842,
+      "maxKPa": 58.060144
+    }
+  },
+  "edgeControlScreen": {
+    "minY": 3171.3,
+    "maxY": 3178,
+    "firstCount": 16,
+    "lastCount": 100,
+    "bestCount": 24,
+    "bestPossibleUpperGap": -0.045,
+    "requiredY": 3178.432,
+    "independentPitch": 133,
+    "independentFixedGap": 1.413333,
+    "independentPitchSupported": false,
+    "independentPitchStrengthChecked": false
+  }
+}

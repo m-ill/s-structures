@@ -17,6 +17,19 @@ def metadata(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+def compact_exclusions(report):
+    """Keep every path, index the repeated reason text and bind the full records."""
+    original = report['excluded']
+    labels = sorted({entry['reason'] for entry in original})
+    indexes = {name: i for i, name in enumerate(labels)}
+    packed = [{'path': r['path'], 'reason': indexes[r['reason']]} for r in original]
+    if [{'path': r['path'], 'reason': labels[r['reason']]} for r in packed] != original:
+        raise ValueError('Lossy exclusion index')
+    report['exclusionReasons'] = labels
+    report['exclusionSha256'] = digest(json.dumps(original, sort_keys=True, separators=(',', ':')).encode())
+    report['excluded'] = packed
+
+
 def main(download, output):
     # Revalidate before copying. Never copy unlisted files from a workflow artifact.
     subprocess.run(['node', 'tools/check-p21-release-gate.mjs', '--ci', download], check=True)
@@ -61,6 +74,7 @@ def main(download, output):
     report['phase21Evidence'] = {'ubuntu': 'validation.json', 'windows': 'windows/validation.json'}
     # Keep every exclusion and checksum. The path inventory alone can exceed
     # 6,000 entries, so omit pretty-print whitespace in the download.
+    compact_exclusions(report)
     compact = json.dumps(report, ensure_ascii=False, separators=(',', ':'))
     (output / 'publication.json').write_text(compact + '\n', encoding='utf-8', newline='\n')
     # The user-facing ZIP contains runtime, evidence and checksums. The source

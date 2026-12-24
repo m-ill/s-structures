@@ -1,0 +1,57 @@
+{
+  "captured": "2026-12-24T11:59:46.767268+00:00",
+  "public": "https://www.kcsc.re.kr/api/standardCode/getCodeDetailInfo.do",
+  "source": "KCSC public viewer docCode only",
+  "rows": [
+    {
+      "code": "KDS 14 20 10",
+      "publicSha256": "83f89871b690bfb015769a085a24c27e064dda1bb6fc13f4be12857d811df939",
+      "publicBytes": 278378,
+      "rows": 234,
+      "localSha256": "37b8a499e44e4607bd06ff4a134d97db2aa0b35925ea364dd6f60421eee6b994",
+      "localEdition": "2021",
+      "localRows": 234,
+      "diff": []
+    },
+    {
+      "code": "KDS 14 20 20",
+      "publicSha256": "a278a7529bf5e54a07a13af254ef1d0e956a51ac64ec5d3c9c0a907d2ad20d2d",
+      "publicBytes": 624444,
+      "rows": 360,
+      "localSha256": "bad8aea615382f08f745aeb79e50671f831873428e5c231584b33594928b8cc3",
+      "localEdition": "2022",
+      "localRows": 360,
+      "diff": []
+    },
+    {
+      "code": "KDS 14 20 22",
+      "publicSha256": "ee6b9453e5e7d82467dbd74fa0bea8395ed6ebf4c1760187f647f4c160d59aae",
+      "publicBytes": 1047715,
+      "rows": 487,
+      "localSha256": "0a185decea2f04610b0af803443c5e72fec857f5055f8eb2b7a9c3d0e28d888e",
+      "localEdition": "2022",
+      "localRows": 487,
+      "diff": []
+    },
+    {
+      "code": "KDS 14 20 52",
+      "publicSha256": "eab1e24bb43efe7ffbdcedf09bf4ac22d3a5aa2f80f60cc2f0306cdb8de93696",
+      "publicBytes": 402605,
+      "rows": 279,
+      "localSha256": "2d24b7179850d4e1b1cac817ad7e6d890995f6f85d3ba9c0600d4343719f2d51",
+      "localEdition": "2024",
+      "localRows": 279,
+      "diff": []
+    },
+    {
+      "code": "KDS 14 20 80",
+      "publicSha256": "18e6ee01f6453f9e48738f64eba74bf9b0d813fe71411a645e1e40441735c188",
+      "publicBytes": 475147,
+      "rows": 378,
+      "localSha256": "c0caabdfc8f7589a946993146d39bc8a3831ba6b8390f235d62e7a99213e7874",
+      "localEdition": "2021",
+      "localRows": 378,
+      "diff": []
+    }
+  ]
+}

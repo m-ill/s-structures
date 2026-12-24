@@ -30,6 +30,11 @@ jobs:
             /tools/elastic/rc33-*.mjs
             /tools/elastic/rc34-*.py
             /tools/elastic/rc34-*.mjs
+            /tools/elastic/rc34-joints/
+            /tools/elastic/rc34-grid/
+            /tools/elastic/verify-rc34-evidence.mjs
+            /verification/evidence/rc34/
+            /reports/rc34/index.html
             /tests/p25-m5-plan-clearance.mjs
             /tools/elastic/verify-rc31-evidence.mjs
             /tools/elastic/verify-rc33-evidence.mjs
@@ -77,6 +82,29 @@ jobs:
           node tools/elastic/verify-rc33-evidence.mjs
       - name: Check KDS and optional OpenSees verification commands
         run: |
+          node --check tools/elastic/rc34-s40-review.mjs
+          node --check tools/elastic/rc34-option-coverage.mjs
+          node --check tools/elastic/rc34-appendix.mjs
+          node --check tools/elastic/rc34-c675-appendix.mjs
+          node --check tools/elastic/rc34-envelope-cuts.mjs
+          node --check tools/elastic/rc34-concurrent.mjs
+          node --check tools/elastic/rc34-joints/c675-native.mjs
+          python -I -B -m py_compile tools/elastic/rc34-envelopes.py tools/elastic/rc34-scipy-envelope.py tools/elastic/rc34-scipy-signed.py tools/elastic/rc34-scipy-tests.py tools/elastic/rc34-scipy-audit.py
+          python -B -S tools/elastic/rc34-joints/c675.py --check verification/evidence/rc34/c675-joints.json
+          python -I -B -m py_compile tools/elastic/rc34-c675-mechanism.py tools/elastic/rc34-c675-tests.py
+          node --check tools/elastic/rc34-joints/robust/shape.mjs
+          node --check tools/elastic/rc34-joints/robust/assess.mjs
+          python -I -B -m py_compile tools/elastic/rc34-joints/robust/grid.py tools/elastic/rc34-joints/robust/summary.py
+          node --check tools/elastic/rc34-grid/run.mjs
+          node --check tools/elastic/rc34-grid/center.mjs
+          node --check tools/elastic/rc34-grid/study.mjs
+          node --check tools/elastic/rc34-grid/bearing.mjs
+          node --check tools/elastic/rc34-grid/check-layout.mjs
+          python -I -B -m py_compile tools/elastic/rc34-grid/check-layout.py tools/elastic/rc34-grid/layout.py tools/elastic/rc34-grid/audit.py
+          node --check tools/elastic/rc34-joints/kernels.mjs
+          node --check tools/elastic/rc34-joints/rc34-detail-trial.mjs
+          node --check tools/elastic/rc34-joints/rc34-joint-layout.mjs
+          python -I -B -m py_compile tools/elastic/rc34-joints/run.py tools/elastic/rc34-joints/materials.py tools/elastic/rc34-joints/offset-panel.py
           node --check tools/elastic/rc34-contact-check.mjs
           node --check tools/elastic/rc34-reference.mjs
           node --check tools/elastic/rc34-compare-runs.mjs
@@ -84,7 +112,20 @@ jobs:
           node --check tools/elastic/rc34-joint-tests.mjs
           node --check tools/elastic/rc34-base-test.mjs
           node --check tools/elastic/rc34-detail-tests.mjs
-          python -I -B -m py_compile tools/elastic/rc34-opensees.py tools/elastic/rc34-plane.py tools/elastic/rc34-influence.py tools/elastic/rc34-energy.py tools/elastic/rc34-refinement.py tools/elastic/rc34-sway.py tools/elastic/rc34-base-seismic.py tools/elastic/rc34-ground-envelope.py tools/elastic/rc34-tie-sensitivity.py
+          python -I -B -m py_compile tools/elastic/rc34-opensees.py tools/elastic/rc34-plane.py tools/elastic/rc34-influence.py tools/elastic/rc34-energy.py tools/elastic/rc34-refinement.py tools/elastic/rc34-load-scale.py tools/elastic/rc34-sway.py tools/elastic/rc34-base-seismic.py tools/elastic/rc34-ground-envelope.py tools/elastic/rc34-tie-sensitivity.py
+          node tools/elastic/rc34-offset-tests.mjs --self-test
+          node --check tools/elastic/rc34-review-index.mjs
+          node --check tools/elastic/rc34-offset-cuts.mjs
+          python -I -B -m py_compile tools/elastic/rc34-offset-forces.py tools/elastic/rc34-length.py tools/elastic/rc34-length-tests.py
+          node --check tools/elastic/rc34-offset-trial.mjs
+          node --check tools/elastic/rc34-restraint-trial.mjs
+          python -I -B -m py_compile tools/elastic/rc34-restraint.py
+          node --check tools/elastic/rc34-traction.mjs
+          python -I -B -S tools/elastic/rc34-slide-tests.py
           python -B tools/elastic/rc34-base-audit.py --help
           python -B tools/elastic/rc34-detail-check.py --help
           python -B tools/elastic/rc34-detail-negative.py --help
+      - name: Validate RC34 evidence and rejection cases
+        run: |
+          node tools/elastic/verify-rc34-evidence.mjs
+          node tools/elastic/rc34-check-page.mjs

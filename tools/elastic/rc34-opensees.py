@@ -29,7 +29,7 @@ def load(path):
     return json.loads(path.read_bytes(), object_pairs_hook=unique)
 
 
-def solve(model, case, div, second, *, rigid=True):
+def solve(model, case, div, second, *, rigid=True, mixed_beams=False):
     ops.wipe()
     ops.model("basic", "-ndm", 3, "-ndf", 6)
     nodes = {r["id"]: i for i, r in enumerate(model["nodes"], 1)}
@@ -67,7 +67,9 @@ def solve(model, case, div, second, *, rigid=True):
         need(name not in spans and m["type"] == "frame" and s["shape"] == "RECT"
              and m["releases"] == {"i": "rigid", "j": "rigid"} and not m.get("taper")
              and m["localAxis"] == {"roll": 0, "strongAxis": "z"}
-             and s["dimensionUnit"] == "mm" and fc in (36, 40) and mat["E"] == round(8500*math.cbrt(fc+4))
+             and s["dimensionUnit"] == "mm" and (fc in (36, 40) or
+                 (mixed_beams and fc == 30 and name.startswith(("BX", "BY"))))
+             and mat["E"] == round(8500*math.cbrt(fc+4))
              and mat["nu"] == .2, "member scope")
         e = mat["E"] * 1000
         g = e/(2*(1+mat["nu"]))
@@ -240,7 +242,7 @@ def forces_at(result, member, x):
     return [r[j+6]*t-r[j]*(1-t) for j in range(4)]+[moment(result, member, axis, x) for axis in ("My", "Mz")]
 
 
-def compare(model, direct, linear, folder, meta, stage, write_axis, write_zone, cuts=None):
+def compare(model, direct, linear, folder, meta, stage, write_axis, write_zone, cuts=None, *, mixed_beams=False):
     """Reconstruct both solution fields and compare physical and interior results."""
     need(direct["sourceHash"] == linear["sourceHash"] == meta["sourceHash"]
          and linear["designTransferAllowed"] is direct["designTransferAllowed"] is False, "source identity")
@@ -293,9 +295,9 @@ def compare(model, direct, linear, folder, meta, stage, write_axis, write_zone, 
         n, n1 = (r["mesh"]["divisions"] for r in (dr, fr))
         need(n in (4, 6, 8) and n1 in (4, 6, 8) and dr["mesh"]["converged"] is fr["mesh"]["converged"] is True,
              "mesh convergence")
-        first = solve(model, case, n, False)
-        second = solve(model, case, n, True)
-        separate = solve(model, case, n1, False) if n1 != n else first
+        first = solve(model, case, n, False, mixed_beams=mixed_beams)
+        second = solve(model, case, n, True, mixed_beams=mixed_beams)
+        separate = solve(model, case, n1, False, mixed_beams=mixed_beams) if n1 != n else first
         distinct += n1 != n
         iterations.append(second["iterations"])
         for response, result in ((fr, separate), (raw, second)):

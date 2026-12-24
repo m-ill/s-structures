@@ -1,0 +1,1084 @@
+{
+  "sourceHash": "8cf4a0062cd87f1bb863174442253d563c67b48a8a32d938a59f2367b9eb4358",
+  "manifestHash": "124584b4af5c0d232f9c995840457216fb432bc98cc3e6a31f2a415ed9c364f7",
+  "methods": {
+    "direct": {
+      "memberAxisCases": 912,
+      "columnAxisCases": 576,
+      "panelPlaneCases": 576,
+      "over": {
+        "trial": 0,
+        "originalPerimeter": 576,
+        "panel": 0,
+        "relation": 0,
+        "axialThreshold": 0,
+        "torsion": 0
+      },
+      "criticalMembers": {
+        "C": {
+          "member": "C201",
+          "axis": "X",
+          "combo": "MAX-EX-N",
+          "Pu": 318.86025594435205,
+          "Ve": 681.8700898579058,
+          "VeMax": 681.8700898579058,
+          "ratioUpper": 0.7945282482528507,
+          "T": 3.2123694680600483,
+          "Tlimit": 32.97622715433746,
+          "torsion": 0.09741470584325218,
+          "ratio": 0.7945282482528507,
+          "perimeter": 1.964576863466415,
+          "axialRatio": 0.18300060602866852,
+          "minDesign": 540.9425837252782,
+          "maxDesign": 540.9426588214029,
+          "elastic": 62.12602743964668,
+          "steel2": 2.001539176294746,
+          "trial2": 2.001539176294746,
+          "steel3": 1.327531679603218,
+          "trial3": 1.327531679603218,
+          "steel4": 0.9931079473685704,
+          "trial4": 0.9931603103160634,
+          "steel5": 0.7932717400279563,
+          "trial5": 0.7945282482528507,
+          "case": "MAX-EX-N@-5%"
+        },
+        "BX": {
+          "member": "BX21",
+          "axis": "X",
+          "combo": "MAX-EX-N",
+          "Pu": 0.0,
+          "Ve": 242.43492321995183,
+          "VeMax": 242.43492321995183,
+          "ratioUpper": 0.628495324353442,
+          "T": 0.36730024525996263,
+          "Tlimit": 9.003738888256354,
+          "torsion": 0.04079419114863884,
+          "ratio": 0.628495324353442,
+          "perimeter": 0.62420989104476,
+          "axialRatio": 0.0,
+          "minDesign": 193.7048457685079,
+          "maxDesign": 194.60853560622078,
+          "elastic": 143.6220530696911,
+          "case": "MAX-EX-N@-5%"
+        },
+        "BY": {
+          "member": "BY100",
+          "axis": "Y",
+          "combo": "MAX-EX-N",
+          "Pu": 0.0,
+          "Ve": 142.83011118771117,
+          "VeMax": 142.83011118771117,
+          "ratioUpper": 0.6520148826917227,
+          "T": 0.7030272033567755,
+          "Tlimit": 6.38746114235907,
+          "torsion": 0.11006363681722964,
+          "ratio": 0.6520148826917227,
+          "perimeter": 0.6534792619903005,
+          "axialRatio": 0.0,
+          "minDesign": 130.0447955455226,
+          "maxDesign": 130.42155522621587,
+          "elastic": 7.359351004236517,
+          "case": "MAX-EX-N@-5%"
+        }
+      },
+      "torque": {
+        "member": "BY111",
+        "axis": "Y",
+        "combo": "MAX-EX-N",
+        "Pu": 0.0,
+        "Ve": 142.83011118771117,
+        "VeMax": 142.83011118771117,
+        "ratioUpper": 0.6520148826917227,
+        "T": 0.7759877782588092,
+        "Tlimit": 6.38746114235907,
+        "torsion": 0.12148610550642268,
+        "ratio": 0.6520148826917227,
+        "perimeter": 0.6534792619903005,
+        "axialRatio": 0.0,
+        "minDesign": 130.0447955455226,
+        "maxDesign": 130.42155522621587,
+        "elastic": 7.3387319369946855,
+        "case": "MAX-EX-N@-5%"
+      },
+      "columnShearAt70": {
+        "2": {
+          "over": 576,
+          "peak": 2.001539176294746,
+          "maxResidualRatio": 2.001539176294746,
+          "Ve": 681.8700898579058,
+          "residualCapacity": 340.6728671282794,
+          "member": "C201",
+          "axis": "X",
+          "case": "MAX-EX-N@-5%"
+        },
+        "3": {
+          "over": 384,
+          "peak": 1.327531679603218,
+          "maxResidualRatio": 1.327531679603218,
+          "Ve": 681.8700898579058,
+          "residualCapacity": 513.6375277023204,
+          "member": "C201",
+          "axis": "X",
+          "case": "MAX-EX-N@-5%"
+        },
+        "4": {
+          "over": 0,
+          "peak": 0.9931603103160634,
+          "maxResidualRatio": 0.9931079473685704,
+          "Ve": 681.8700898579058,
+          "residualCapacity": 686.6021882763612,
+          "member": "C201",
+          "axis": "X",
+          "case": "MAX-EX-N@-5%"
+        },
+        "5": {
+          "over": 0,
+          "peak": 0.7945282482528507,
+          "maxResidualRatio": 0.7932717400279563,
+          "Ve": 681.8700898579058,
+          "residualCapacity": 859.566848850402,
+          "member": "C201",
+          "axis": "X",
+          "case": "MAX-EX-N@-5%"
+        }
+      },
+      "largestElasticToVe": 0.6073493810910727,
+      "maxima": {
+        "upper": 0.9431999307817583,
+        "activeUpper": 0.8205612471137651,
+        "uniqueCut": 0.6979225634457807,
+        "flexuralCut": 0.6366032216117842,
+        "actualVAdverse": 0.5133083300331708,
+        "faceSignDiagnostic": 0.4905547346719726,
+        "grossDiagnostic": 0.07051896668200393,
+        "relation": 0.6828514575632101,
+        "paired": 0.6818625839761978,
+        "axial": 0.2977296361701216
+      },
+      "criticalPanel": {
+        "node": "N111",
+        "axis": "Y",
+        "capacity": 2066.2322231540193,
+        "allSteel": 1267.0,
+        "tension": 1013.5999999999999,
+        "column": "C211",
+        "Pu": 318.86025594439025,
+        "adjacent": 681.8700898579094,
+        "faceM": {
+          "BY110": -2.7081839968101904,
+          "BY111": -0.9846343376580717
+        },
+        "signedColumnShears": [
+          -2.339343611252065,
+          -1.9409522517324147
+        ],
+        "upperDemand": 1948.8700898579095,
+        "margin": 117.36213329610973,
+        "maxExtraAreaMM2": 234.72426659221946,
+        "requiredFc": 35.58504437706855,
+        "upper": 0.9431999307817583,
+        "activeUpper": 0.8205612471137651,
+        "throughBars": 10,
+        "sharedTensionBars": [
+          6,
+          6
+        ],
+        "uniqueSteel": 633.5,
+        "activeUnion": 633.5,
+        "uniqueCut": 0.6366032216117761,
+        "flexuralCut": 0.6366032216117761,
+        "actualVAdverse": 0.4916869131294748,
+        "faceSignDiagnostic": 0.4896153667587331,
+        "grossDiagnostic": 0.0030919627971967736,
+        "relation": 0.27584804887765096,
+        "paired": 0.27544960443225036,
+        "minColumnDesign": 1134.7252004010027,
+        "maxBeamDesign": 260.84311045243174,
+        "additionalBeamMoment": 684.7612232150705,
+        "axial": 0.2977296361701216,
+        "case": "MAX-EX-P@-5%"
+      },
+      "criticalRelation": {
+        "node": "N311",
+        "axis": "Y",
+        "capacity": 2066.2322231540193,
+        "allSteel": 1267.0,
+        "tension": 1013.5999999999999,
+        "column": "C311",
+        "Pu": 63.962481954575196,
+        "adjacent": 623.1482194221311,
+        "faceM": {
+          "BY310": 0.6641741484984607,
+          "BY311": 1.119128011858141
+        },
+        "signedColumnShears": [
+          1.0730024074713118,
+          0.0
+        ],
+        "upperDemand": 1890.1482194221312,
+        "margin": 176.08400373188806,
+        "maxExtraAreaMM2": 352.1680074637761,
+        "requiredFc": 33.472908785517305,
+        "upper": 0.9147801482530831,
+        "activeUpper": 0.7921414645850899,
+        "throughBars": 10,
+        "sharedTensionBars": [
+          6,
+          6
+        ],
+        "uniqueSteel": 633.5,
+        "activeUnion": 633.5,
+        "uniqueCut": 0.6081834390831018,
+        "flexuralCut": 0.6081834390831018,
+        "actualVAdverse": 0.49107403855052373,
+        "faceSignDiagnostic": 0.4905547346719726,
+        "grossDiagnostic": 0.0018982468590953824,
+        "relation": 0.6828514575632101,
+        "paired": 0.6818625839761978,
+        "minColumnDesign": 472.04246753107094,
+        "maxBeamDesign": 268.6124058211051,
+        "additionalBeamMoment": 124.75631712145406,
+        "axial": 0.03670941342663866,
+        "case": "MIN-EX-N@-5%"
+      },
+      "criticalUniqueCut": {
+        "node": "N201",
+        "axis": "X",
+        "capacity": 2066.2322231540193,
+        "allSteel": 760.1999999999999,
+        "tension": 633.5,
+        "column": "C201",
+        "Pu": 318.86025594435205,
+        "adjacent": 681.8700898579058,
+        "faceM": {
+          "BX21": 103.76223735896846
+        },
+        "signedColumnShears": [
+          62.12602743964531,
+          47.96350704093718
+        ],
+        "upperDemand": 1442.0700898579057,
+        "margin": 624.1621332961136,
+        "maxExtraAreaMM2": 1248.324266592227,
+        "requiredFc": 19.483836182668604,
+        "upper": 0.6979225634457702,
+        "activeUpper": 0.6366032216117736,
+        "throughBars": 0,
+        "sharedTensionBars": [],
+        "uniqueSteel": 760.1999999999999,
+        "activeUnion": 633.5,
+        "uniqueCut": 0.6979225634457807,
+        "flexuralCut": 0.6366032216117842,
+        "actualVAdverse": 0.3366640107750331,
+        "faceSignDiagnostic": 0.2833836808842644,
+        "grossDiagnostic": 0.06864933290080161,
+        "relation": 0.22672732246075905,
+        "paired": 0.2267273059304078,
+        "minColumnDesign": 1030.0048542578422,
+        "maxBeamDesign": 194.60853560622078,
+        "additionalBeamMoment": 663.728842941981,
+        "axial": 0.18300060602866852,
+        "case": "MAX-EX-N@-5%"
+      },
+      "criticalFlexuralCut": {
+        "node": "N201",
+        "axis": "X",
+        "capacity": 2066.2322231540193,
+        "allSteel": 760.1999999999999,
+        "tension": 633.5,
+        "column": "C201",
+        "Pu": 318.86025594435205,
+        "adjacent": 681.8700898579058,
+        "faceM": {
+          "BX21": 103.76223735896846
+        },
+        "signedColumnShears": [
+          62.12602743964531,
+          47.96350704093718
+        ],
+        "upperDemand": 1442.0700898579057,
+        "margin": 624.1621332961136,
+        "maxExtraAreaMM2": 1248.324266592227,
+        "requiredFc": 19.483836182668604,
+        "upper": 0.6979225634457702,
+        "activeUpper": 0.6366032216117736,
+        "throughBars": 0,
+        "sharedTensionBars": [],
+        "uniqueSteel": 760.1999999999999,
+        "activeUnion": 633.5,
+        "uniqueCut": 0.6979225634457807,
+        "flexuralCut": 0.6366032216117842,
+        "actualVAdverse": 0.3366640107750331,
+        "faceSignDiagnostic": 0.2833836808842644,
+        "grossDiagnostic": 0.06864933290080161,
+        "relation": 0.22672732246075905,
+        "paired": 0.2267273059304078,
+        "minColumnDesign": 1030.0048542578422,
+        "maxBeamDesign": 194.60853560622078,
+        "additionalBeamMoment": 663.728842941981,
+        "axial": 0.18300060602866852,
+        "case": "MAX-EX-N@-5%"
+      },
+      "throughCases": 96,
+      "minMomentHeadroom": 124.75631712145406
+    },
+    "linear": {
+      "memberAxisCases": 912,
+      "columnAxisCases": 576,
+      "panelPlaneCases": 576,
+      "over": {
+        "trial": 0,
+        "originalPerimeter": 576,
+        "panel": 0,
+        "relation": 0,
+        "axialThreshold": 0,
+        "torsion": 0
+      },
+      "criticalMembers": {
+        "C": {
+          "member": "C201",
+          "axis": "X",
+          "combo": "MAX-EX-N",
+          "Pu": 318.73222698304124,
+          "Ve": 681.8394466436489,
+          "VeMax": 681.8394466436489,
+          "ratioUpper": 0.794476731743043,
+          "T": 3.2038689966387293,
+          "Tlimit": 32.97452085374706,
+          "torsion": 0.09716195758685778,
+          "ratio": 0.794476731743043,
+          "perimeter": 1.9644885754616368,
+          "axialRatio": 0.18292712751551954,
+          "minDesign": 540.9084056185729,
+          "maxDesign": 540.9084807321875,
+          "elastic": 62.17902298927293,
+          "steel2": 2.0013675125989208,
+          "trial2": 2.0013675125989208,
+          "steel3": 1.3274360730017625,
+          "trial3": 1.3274360730017625,
+          "steel4": 0.9930431996681405,
+          "trial4": 0.9930959146788038,
+          "steel5": 0.7932232545325675,
+          "trial5": 0.794476731743043,
+          "case": "MAX-EX-N@+5%"
+        },
+        "BX": {
+          "member": "BX21",
+          "axis": "X",
+          "combo": "MAX-EX-P",
+          "Pu": 0.0,
+          "Ve": 242.43492321995183,
+          "VeMax": 242.43492321995183,
+          "ratioUpper": 0.628484632819948,
+          "T": 0.3664713718174668,
+          "Tlimit": 9.003738888256354,
+          "torsion": 0.04070213234364873,
+          "ratio": 0.628484632819948,
+          "perimeter": 0.62420989104476,
+          "axialRatio": 0.0,
+          "minDesign": 193.7048457685079,
+          "maxDesign": 194.60853560622078,
+          "elastic": 143.53931713351946,
+          "case": "MAX-EX-P@-5%"
+        },
+        "BY": {
+          "member": "BY100",
+          "axis": "Y",
+          "combo": "MAX-EX-N",
+          "Pu": 0.0,
+          "Ve": 142.83011118771117,
+          "VeMax": 142.83011118771117,
+          "ratioUpper": 0.6520148826917227,
+          "T": 0.7019794558839294,
+          "Tlimit": 6.38746114235907,
+          "torsion": 0.1098996049038458,
+          "ratio": 0.6520148826917227,
+          "perimeter": 0.6534792619903005,
+          "axialRatio": 0.0,
+          "minDesign": 130.0447955455226,
+          "maxDesign": 130.42155522621587,
+          "elastic": 7.354360488319858,
+          "case": "MAX-EX-N@-5%"
+        }
+      },
+      "torque": {
+        "member": "BY101",
+        "axis": "Y",
+        "combo": "MAX-EX-P",
+        "Pu": 0.0,
+        "Ve": 142.83011118771117,
+        "VeMax": 142.83011118771117,
+        "ratioUpper": 0.6520148826917227,
+        "T": 0.7746706769081939,
+        "Tlimit": 6.38746114235907,
+        "torsion": 0.12127990443196435,
+        "ratio": 0.6520148826917227,
+        "perimeter": 0.6534792619903005,
+        "axialRatio": 0.0,
+        "minDesign": 130.0447955455226,
+        "maxDesign": 130.42155522621587,
+        "elastic": 7.335636116037795,
+        "case": "MAX-EX-P@-5%"
+      },
+      "columnShearAt70": {
+        "2": {
+          "over": 576,
+          "peak": 2.0013675125989208,
+          "maxResidualRatio": 2.0013675125989208,
+          "Ve": 681.8394466436489,
+          "residualCapacity": 340.6867765921867,
+          "member": "C201",
+          "axis": "X",
+          "case": "MAX-EX-N@+5%"
+        },
+        "3": {
+          "over": 384,
+          "peak": 1.3274360730017625,
+          "maxResidualRatio": 1.3274360730017625,
+          "Ve": 681.8394466436489,
+          "residualCapacity": 513.6514371662278,
+          "member": "C201",
+          "axis": "X",
+          "case": "MAX-EX-N@+5%"
+        },
+        "4": {
+          "over": 0,
+          "peak": 0.9930959146788038,
+          "maxResidualRatio": 0.9930431996681405,
+          "Ve": 681.8394466436489,
+          "residualCapacity": 686.6160977402685,
+          "member": "C201",
+          "axis": "X",
+          "case": "MAX-EX-N@+5%"
+        },
+        "5": {
+          "over": 0,
+          "peak": 0.794476731743043,
+          "maxResidualRatio": 0.7932232545325675,
+          "Ve": 681.8394466436489,
+          "residualCapacity": 859.5807583143095,
+          "member": "C201",
+          "axis": "X",
+          "case": "MAX-EX-N@+5%"
+        }
+      },
+      "largestElasticToVe": 0.606898186948752,
+      "maxima": {
+        "upper": 0.9431851003024335,
+        "activeUpper": 0.8205464166344404,
+        "uniqueCut": 0.6979077329664499,
+        "flexuralCut": 0.6365883911324534,
+        "actualVAdverse": 0.5133161631091797,
+        "faceSignDiagnostic": 0.4905547346719726,
+        "grossDiagnostic": 0.07019102488387378,
+        "relation": 0.6828386918611312,
+        "paired": 0.6818498367608125,
+        "axial": 0.2975936106122018
+      },
+      "criticalPanel": {
+        "node": "N101",
+        "axis": "Y",
+        "capacity": 2066.2322231540193,
+        "allSteel": 1267.0,
+        "tension": 1013.5999999999999,
+        "column": "C201",
+        "Pu": 318.732226983043,
+        "adjacent": 681.8394466436438,
+        "faceM": {
+          "BY100": -2.7015686797283354,
+          "BY101": -0.9781001501876845
+        },
+        "signedColumnShears": [
+          -2.340638286986696,
+          -1.941477892379561
+        ],
+        "upperDemand": 1948.839446643644,
+        "margin": 117.39277651037537,
+        "maxExtraAreaMM2": 234.78555302075074,
+        "requiredFc": 35.583925337300464,
+        "upper": 0.9431851003024335,
+        "activeUpper": 0.8205464166344404,
+        "throughBars": 10,
+        "sharedTensionBars": [
+          6,
+          6
+        ],
+        "uniqueSteel": 633.5,
+        "activeUnion": 633.5,
+        "uniqueCut": 0.6365883911324507,
+        "flexuralCut": 0.6365883911324507,
+        "actualVAdverse": 0.4916875397171934,
+        "faceSignDiagnostic": 0.48961511236300675,
+        "grossDiagnostic": 0.003077353511322277,
+        "relation": 0.27587142881404975,
+        "paired": 0.275472950589398,
+        "minColumnDesign": 1134.6290331279745,
+        "maxBeamDesign": 260.84311045243174,
+        "additionalBeamMoment": 684.6810838208803,
+        "axial": 0.2975936106122018,
+        "case": "MAX-EX-N@-5%"
+      },
+      "criticalRelation": {
+        "node": "N311",
+        "axis": "Y",
+        "capacity": 2066.2322231540193,
+        "allSteel": 1267.0,
+        "tension": 1013.5999999999999,
+        "column": "C311",
+        "Pu": 63.99479136027314,
+        "adjacent": 623.1561663576048,
+        "faceM": {
+          "BY310": 0.6637945147456423,
+          "BY311": 1.1187350180187594
+        },
+        "signedColumnShears": [
+          1.0735540204301932,
+          0.0
+        ],
+        "upperDemand": 1890.156166357605,
+        "margin": 176.07605679641438,
+        "maxExtraAreaMM2": 352.15211359282875,
+        "requiredFc": 33.47319025297335,
+        "upper": 0.9147839943529477,
+        "activeUpper": 0.7921453106849545,
+        "throughBars": 10,
+        "sharedTensionBars": [
+          6,
+          6
+        ],
+        "uniqueSteel": 633.5,
+        "activeUnion": 633.5,
+        "uniqueCut": 0.6081872851829648,
+        "flexuralCut": 0.6081872851829648,
+        "actualVAdverse": 0.49107430551614,
+        "faceSignDiagnostic": 0.4905547346719726,
+        "grossDiagnostic": 0.0018974244309434135,
+        "relation": 0.6828386918611312,
+        "paired": 0.6818498367608125,
+        "minColumnDesign": 472.0512923876306,
+        "maxBeamDesign": 268.6124058211051,
+        "additionalBeamMoment": 124.76367116858711,
+        "axial": 0.03672795647398596,
+        "case": "MIN-EX-N@-5%"
+      },
+      "criticalUniqueCut": {
+        "node": "N101",
+        "axis": "X",
+        "capacity": 2066.2322231540193,
+        "allSteel": 760.1999999999999,
+        "tension": 633.5,
+        "column": "C201",
+        "Pu": 318.732226983043,
+        "adjacent": 681.8394466436495,
+        "faceM": {
+          "BX11": 108.39621938860057
+        },
+        "signedColumnShears": [
+          53.50774369344853,
+          62.17902298927399
+        ],
+        "upperDemand": 1442.0394466436494,
+        "margin": 624.1927765103699,
+        "maxExtraAreaMM2": 1248.3855530207397,
+        "requiredFc": 19.483008149374783,
+        "upper": 0.6979077329664499,
+        "activeUpper": 0.6365883911324534,
+        "throughBars": 0,
+        "sharedTensionBars": [],
+        "uniqueSteel": 760.1999999999999,
+        "activeUnion": 633.5,
+        "uniqueCut": 0.6979077329664499,
+        "flexuralCut": 0.6365883911324534,
+        "actualVAdverse": 0.3366896591745861,
+        "faceSignDiagnostic": 0.28070042166955317,
+        "grossDiagnostic": 0.07018578503401735,
+        "relation": 0.2048897711893366,
+        "paired": 0.2048897624407813,
+        "minColumnDesign": 1134.6290331279574,
+        "maxBeamDesign": 193.72823581863784,
+        "additionalBeamMoment": 751.7959584546601,
+        "axial": 0.2975936106122018,
+        "case": "MAX-EX-N@-5%"
+      },
+      "criticalFlexuralCut": {
+        "node": "N101",
+        "axis": "X",
+        "capacity": 2066.2322231540193,
+        "allSteel": 760.1999999999999,
+        "tension": 633.5,
+        "column": "C201",
+        "Pu": 318.732226983043,
+        "adjacent": 681.8394466436495,
+        "faceM": {
+          "BX11": 108.39621938860057
+        },
+        "signedColumnShears": [
+          53.50774369344853,
+          62.17902298927399
+        ],
+        "upperDemand": 1442.0394466436494,
+        "margin": 624.1927765103699,
+        "maxExtraAreaMM2": 1248.3855530207397,
+        "requiredFc": 19.483008149374783,
+        "upper": 0.6979077329664499,
+        "activeUpper": 0.6365883911324534,
+        "throughBars": 0,
+        "sharedTensionBars": [],
+        "uniqueSteel": 760.1999999999999,
+        "activeUnion": 633.5,
+        "uniqueCut": 0.6979077329664499,
+        "flexuralCut": 0.6365883911324534,
+        "actualVAdverse": 0.3366896591745861,
+        "faceSignDiagnostic": 0.28070042166955317,
+        "grossDiagnostic": 0.07018578503401735,
+        "relation": 0.2048897711893366,
+        "paired": 0.2048897624407813,
+        "minColumnDesign": 1134.6290331279574,
+        "maxBeamDesign": 193.72823581863784,
+        "additionalBeamMoment": 751.7959584546601,
+        "axial": 0.2975936106122018,
+        "case": "MAX-EX-N@-5%"
+      },
+      "throughCases": 96,
+      "minMomentHeadroom": 124.76367116858711
+    }
+  },
+  "offsets": [
+    {
+      "case": "MAX-EX-N@-5%",
+      "shifted": "a15b2d1b782242da35d15c4405273aea5f9580b426de0ee04d353340cac7b6ad",
+      "digest": "85a4adb6e1981ffdf43c99b9860146d7ec34c3a2fcbba15b300903096d70b88a",
+      "direct": {
+        "divisions": 4,
+        "shear": 0.7945282482528507,
+        "torsion": 0.12148610550642268,
+        "panel": 0.9431999307817539,
+        "relation": 0.6723282792788328
+      },
+      "linear": {
+        "divisions": 4,
+        "shear": 0.7944767317429895,
+        "torsion": 0.12127990443194989,
+        "panel": 0.9431851003024335,
+        "relation": 0.6723109862671466
+      }
+    },
+    {
+      "case": "MAX-EX-N@+5%",
+      "shifted": "e9ed44fca51878d9300013bf570576ff493f47331337aaef4cde1d2252a56e1f",
+      "digest": "45debf2c673722b5a17e4628b581c3b595c8fe1fae4d8ccfd53843b9344fa63e",
+      "direct": {
+        "divisions": 4,
+        "shear": 0.7945228676883584,
+        "torsion": 0.12139280386918207,
+        "panel": 0.9431999087237892,
+        "relation": 0.6723282578942315
+      },
+      "linear": {
+        "divisions": 4,
+        "shear": 0.794476731743043,
+        "torsion": 0.12127990443160727,
+        "panel": 0.9431851003024333,
+        "relation": 0.6723109862671461
+      }
+    },
+    {
+      "case": "MAX-EX-P@-5%",
+      "shifted": "5fbd9b3f4bf61efd8f5666fd33b0aa409b5441163f35f1c0938827b296abc800",
+      "digest": "44bee16f5bcb6c7d2296ad2017c96c56418437557f471f44d08edf8db0f46f46",
+      "direct": {
+        "divisions": 4,
+        "shear": 0.7945282482528407,
+        "torsion": 0.12148610550624747,
+        "panel": 0.9431999307817583,
+        "relation": 0.672328279278835
+      },
+      "linear": {
+        "divisions": 4,
+        "shear": 0.7944767317429895,
+        "torsion": 0.12127990443196435,
+        "panel": 0.9431851003024335,
+        "relation": 0.6723109862671469
+      }
+    },
+    {
+      "case": "MAX-EX-P@+5%",
+      "shifted": "c5e1126b7e8f68828c08781bb05f19abd77c0f889f1525078c272e8ce2a6da8b",
+      "digest": "5a0b650892500adc7af356c6ed9922cd9b53bf787dc44757d78ff902e2f514f5",
+      "direct": {
+        "divisions": 4,
+        "shear": 0.7945228676883351,
+        "torsion": 0.12139280386894707,
+        "panel": 0.9431999087237918,
+        "relation": 0.6723282578942328
+      },
+      "linear": {
+        "divisions": 4,
+        "shear": 0.7944767317430423,
+        "torsion": 0.12127990443193432,
+        "panel": 0.9431851003024333,
+        "relation": 0.6723109862671464
+      }
+    },
+    {
+      "case": "MAX-EY-N@-5%",
+      "shifted": "ec6f4fb4574bcef69ee6ce79e6e978e6ac43fb97e900dcdbf36dedf2c0f55dec",
+      "digest": "7a4c436d071b023d228c3dd258f2ed6187a1ed7f8a033e1e868fdc6cae5aab5c",
+      "direct": {
+        "divisions": 8,
+        "shear": 0.7802350443510264,
+        "torsion": 0.1055160200322756,
+        "panel": 0.9379955993929295,
+        "relation": 0.6656383171462811
+      },
+      "linear": {
+        "divisions": 8,
+        "shear": 0.780225396661214,
+        "torsion": 0.10539001826127183,
+        "panel": 0.937995461915565,
+        "relation": 0.6656382259398308
+      }
+    },
+    {
+      "case": "MAX-EY-N@+5%",
+      "shifted": "8a0b5a41e66febb7a0a00ab9008bda0270417793ecc9102ffa91902bd3fab23b",
+      "digest": "8f7d1626895fa1ca2da8bb93fd3a249d97e65f65bf32a1683ee7b6d8559b546c",
+      "direct": {
+        "divisions": 8,
+        "shear": 0.7802350443510263,
+        "torsion": 0.10551602003225209,
+        "panel": 0.9379955993929315,
+        "relation": 0.665638317146287
+      },
+      "linear": {
+        "divisions": 8,
+        "shear": 0.780225396661189,
+        "torsion": 0.10539001826173013,
+        "panel": 0.9379954619155655,
+        "relation": 0.6656382259398308
+      }
+    },
+    {
+      "case": "MAX-EY-P@-5%",
+      "shifted": "6d0beca837b66f2c599d43dc998ed21a360461e6a7d7c55248984edb9b8d2ebf",
+      "digest": "b1a89daa3afc821cc82a44ceb6bab090b9a95b51bfa065a60496f385f6a16e34",
+      "direct": {
+        "divisions": 8,
+        "shear": 0.7802349962109856,
+        "torsion": 0.10550640504984432,
+        "panel": 0.9379955793107027,
+        "relation": 0.6656382932523508
+      },
+      "linear": {
+        "divisions": 8,
+        "shear": 0.7802253966612105,
+        "torsion": 0.1053900182613864,
+        "panel": 0.9379954619155646,
+        "relation": 0.6656382259398325
+      }
+    },
+    {
+      "case": "MAX-EY-P@+5%",
+      "shifted": "93c89585989749553bd3a813c344cf42fd0db8f38539ac90d3359d6347970097",
+      "digest": "c4cd8400e06d89e85e1d5b19287848369654284eaf0e1c878bba3b97dae2a385",
+      "direct": {
+        "divisions": 8,
+        "shear": 0.7802349962110079,
+        "torsion": 0.10550640504995056,
+        "panel": 0.9379955793107022,
+        "relation": 0.6656382932523416
+      },
+      "linear": {
+        "divisions": 8,
+        "shear": 0.7802253966611888,
+        "torsion": 0.10539001826173791,
+        "panel": 0.9379954619155653,
+        "relation": 0.6656382259398332
+      }
+    },
+    {
+      "case": "MIN-EX-N@-5%",
+      "shifted": "a15b2d1b782242da35d15c4405273aea5f9580b426de0ee04d353340cac7b6ad",
+      "digest": "f05998b1ef0f1d1a6955aa496ee1eba93c06ce7950f2f69bfaa4d5d42508c280",
+      "direct": {
+        "divisions": 4,
+        "shear": 0.7717790292568704,
+        "torsion": 0.10810932751293695,
+        "panel": 0.9336810524386127,
+        "relation": 0.6828514575632101
+      },
+      "linear": {
+        "divisions": 4,
+        "shear": 0.7717444498118552,
+        "torsion": 0.10793818911056546,
+        "panel": 0.9336704838323399,
+        "relation": 0.6828386918611312
+      }
+    },
+    {
+      "case": "MIN-EX-N@+5%",
+      "shifted": "e9ed44fca51878d9300013bf570576ff493f47331337aaef4cde1d2252a56e1f",
+      "digest": "8aa46a5fd8aed6b1ea6b44911421be8f6647f5c73b5dfb3b179eff0a5c9248bf",
+      "direct": {
+        "divisions": 4,
+        "shear": 0.7717790292568544,
+        "torsion": 0.10810932751261233,
+        "panel": 0.9336810524386138,
+        "relation": 0.6828514575632101
+      },
+      "linear": {
+        "divisions": 4,
+        "shear": 0.7717444498119099,
+        "torsion": 0.1079381891115441,
+        "panel": 0.9336704838323395,
+        "relation": 0.6828386918611307
+      }
+    },
+    {
+      "case": "MIN-EX-P@-5%",
+      "shifted": "5fbd9b3f4bf61efd8f5666fd33b0aa409b5441163f35f1c0938827b296abc800",
+      "digest": "08bda1c25646225a05ffa4cbba13099632fcaaf8f434611ce5f92d25a32484b0",
+      "direct": {
+        "divisions": 4,
+        "shear": 0.7717790292568761,
+        "torsion": 0.10810932751317898,
+        "panel": 0.9336810524386094,
+        "relation": 0.6828514575632062
+      },
+      "linear": {
+        "divisions": 4,
+        "shear": 0.7717444498118564,
+        "torsion": 0.10793818911058008,
+        "panel": 0.93367048383234,
+        "relation": 0.6828386918611312
+      }
+    },
+    {
+      "case": "MIN-EX-P@+5%",
+      "shifted": "c5e1126b7e8f68828c08781bb05f19abd77c0f889f1525078c272e8ce2a6da8b",
+      "digest": "53f2c0ffebbeaf8fb0067d2011041312be038b9ac217f2576111b37d35bbbf3b",
+      "direct": {
+        "divisions": 4,
+        "shear": 0.7717790292568284,
+        "torsion": 0.10810932751238057,
+        "panel": 0.9336810524386082,
+        "relation": 0.6828514575632056
+      },
+      "linear": {
+        "divisions": 4,
+        "shear": 0.7717444498119098,
+        "torsion": 0.10793818911154036,
+        "panel": 0.9336704838323395,
+        "relation": 0.6828386918611309
+      }
+    },
+    {
+      "case": "MIN-EY-N@-5%",
+      "shifted": "ec6f4fb4574bcef69ee6ce79e6e978e6ac43fb97e900dcdbf36dedf2c0f55dec",
+      "digest": "90f2780471c5cf1eec9a6ba4789ec5521c1ccf683aa271d6c7967796883e0d1b",
+      "direct": {
+        "divisions": 6,
+        "shear": 0.7574054797908065,
+        "torsion": 0.07969606213528804,
+        "panel": 0.9284414542268979,
+        "relation": 0.6759445731784262
+      },
+      "linear": {
+        "divisions": 6,
+        "shear": 0.7573986981228658,
+        "torsion": 0.0796177330922049,
+        "panel": 0.9284413272920202,
+        "relation": 0.6759444824453911
+      }
+    },
+    {
+      "case": "MIN-EY-N@+5%",
+      "shifted": "8a0b5a41e66febb7a0a00ab9008bda0270417793ecc9102ffa91902bd3fab23b",
+      "digest": "5464673cc7aff03d9ae1234af4ad8164dcfbb469744c2f6d580b30cec5c15d4c",
+      "direct": {
+        "divisions": 6,
+        "shear": 0.7574054797908488,
+        "torsion": 0.07969606213574233,
+        "panel": 0.9284414542268955,
+        "relation": 0.6759445731784207
+      },
+      "linear": {
+        "divisions": 6,
+        "shear": 0.7573986981229238,
+        "torsion": 0.07961773309205862,
+        "panel": 0.9284413272920201,
+        "relation": 0.6759444824453911
+      }
+    },
+    {
+      "case": "MIN-EY-P@-5%",
+      "shifted": "6d0beca837b66f2c599d43dc998ed21a360461e6a7d7c55248984edb9b8d2ebf",
+      "digest": "f1766df15b05d81efacbe5e8dec8dde7122a54f85019cfef75276a253dde98f4",
+      "direct": {
+        "divisions": 6,
+        "shear": 0.7574054797909918,
+        "torsion": 0.07969606213675658,
+        "panel": 0.9284414542268986,
+        "relation": 0.6759445731784235
+      },
+      "linear": {
+        "divisions": 6,
+        "shear": 0.7573986981228619,
+        "torsion": 0.07961773309222715,
+        "panel": 0.9284413272920194,
+        "relation": 0.6759444824453944
+      }
+    },
+    {
+      "case": "MIN-EY-P@+5%",
+      "shifted": "93c89585989749553bd3a813c344cf42fd0db8f38539ac90d3359d6347970097",
+      "digest": "5e24685c7626cc727d30e704f238d904ef492df970db0fd7087a6da0da76c961",
+      "direct": {
+        "divisions": 6,
+        "shear": 0.7574054797908097,
+        "torsion": 0.07969606213547786,
+        "panel": 0.9284414542268962,
+        "relation": 0.6759445731784207
+      },
+      "linear": {
+        "divisions": 6,
+        "shear": 0.757398698122921,
+        "torsion": 0.0796177330920664,
+        "panel": 0.9284413272920192,
+        "relation": 0.6759444824453944
+      }
+    }
+  ],
+  "units": {
+    "force": "kN",
+    "moment": "kN.m",
+    "strength": "MPa",
+    "length": "m unless stated",
+    "ratio": "dimensionless"
+  },
+  "equilibriumMax": {
+    "direct": {
+      "beamInPlane": 5.141220782434175e-12,
+      "jointXYMoments": 2.2018298295733985e-10,
+      "floorShear": 5.692548654678831e-10,
+      "support-rx": 1.3926637620897964e-12,
+      "support-ry": 4.462208380573429e-12,
+      "support-rz": 7.639755494892597e-11,
+      "support-rmx": 0.0,
+      "support-rmy": 0.0,
+      "support-rmz": 2.642228658089607e-10,
+      "supportPhysical": 0.0,
+      "allDirectEnds": 2.7622348852673895e-10,
+      "shift": 1.4210854715202004e-14
+    },
+    "linear": {
+      "beamInPlane": 3.26139115713886e-12,
+      "jointXYMoments": 8.098055559457862e-11,
+      "floorShear": 5.6985616225802e-10,
+      "support-rx": 1.1866063687193673e-12,
+      "support-ry": 3.240074875066057e-12,
+      "support-rz": 6.156142262625508e-11,
+      "support-rmx": 0.0,
+      "support-rmy": 0.0,
+      "support-rmz": 4.324118840770552e-11,
+      "compatibility": 1.525526666795729e-14,
+      "shift": 1.4210854715202004e-14
+    }
+  },
+  "mutationGuards": [
+    "eccentric input hash",
+    "complete paired results",
+    "allDirectEnds",
+    "compatibility"
+  ],
+  "confinement": {
+    "levels": 1932,
+    "ties": 9000,
+    "regions": 66,
+    "facesPerRegion": 2,
+    "pitchMM": {
+      "column": 68.14062499999999,
+      "interface": 68.90624999999999,
+      "panel": 69.99999999999999
+    },
+    "requiredMM2At70": [
+      282.6166715814503,
+      287.51687999999996
+    ],
+    "byNominalLegCount": {
+      "2": {
+        "providedMM2": 142.66,
+        "limitMM": 34.73256944079249,
+        "ratioAt70": 2.0153994111874387,
+        "exceed": 66,
+        "locations": null
+      },
+      "3": {
+        "providedMM2": 213.99,
+        "limitMM": 52.09885416118873,
+        "ratioAt70": 1.3435996074582923,
+        "exceed": 66,
+        "locations": null
+      },
+      "4": {
+        "providedMM2": 285.32,
+        "limitMM": 69.46513888158498,
+        "ratioAt70": 1.0076997055937194,
+        "exceed": 6,
+        "locations": [
+          "N300",
+          "N301",
+          "N302",
+          "N310",
+          "N311",
+          "N312"
+        ]
+      },
+      "5": {
+        "providedMM2": 356.65,
+        "limitMM": 86.83142360198121,
+        "ratioAt70": 0.8061597644749755,
+        "exceed": 0,
+        "locations": []
+      }
+    },
+    "trialHash": "f8571b754e7957e65af187359fb82fa28fe47d72ed2eb101f86b9611cfd2bfb3",
+    "trialFile": "99e7891ef153c41fd4894b90784bda0a3abf7db64419afa133fb88c3f15fbb2e"
+  },
+  "status": "NOT_CHECKED",
+  "designTransferAllowed": false,
+  "appliedToModel": false,
+  "methodReviewRequired": true,
+  "independentFrameSolve": false,
+  "matchedThroughBars": 60,
+  "hasSeparateTrial": true,
+  "designSettingsApproved": false,
+  "scope": "Synthetic 3-storey frame. Six equal columns per rigid floor. No nominal action reuse.",
+  "references": [
+    "KDS 14 20 80 4.4.4, 4.5.1-5, 4.6.1-4",
+    "KDS 14 20 22 4.3-5",
+    "KDS 14 20 20 4.1.1-2",
+    "KDS 14 20 10 4.2.3"
+  ],
+  "assumptions": [
+    "Direct uses saved end actions checked against second-order equilibrium with P times chord drift.",
+    "Linear N, V, T recovered from first-order end moments and eccentric loads. No original linear interior vectors.",
+    "Linear checks integrate Timoshenko bending, shear, axial and torsion from all fixed bases and verify beam and floor closure.",
+    "Each member uses that same case and Pu. Mpr plastic mechanisms and elastic torsion are separate assumptions.",
+    "Unreduced 4.5-3 and 4.5-4 areas at each pitch, no presumed 4-side reduction or core exception.",
+    "Unreduced confinement quantity and Vc=0. Column five-leg credit at 70 mm is conditional only.",
+    "Panel upper uses all beam bars at 1.25fy and adverse absolute adjacent Ve. Centered unconfined panel.",
+    "activeUpper substitutes flexural tension layers. actualVAdverse substitutes simultaneous elastic column V too.",
+    "uniqueCut uses matched straight through bars once under zero beam axial force and <=1.25fy tension. flexuralCut uses both reversal unions of tensile layers.",
+    "At each elevation opposite tensile actions cancel their minimum. Equal axial tension/compression totals bound the remaining positive and negative force by sum of pairwise maxima.",
+    "Cut bounds retain adverse Ve. They screen net face resultants only. No code demand reduction or local bond, diaphragm, steel overstrength, strut or slab check.",
+    "faceSignDiagnostic tests the elastic face sign with hypothetical 1.25fy tension and actual column V.",
+    "grossDiagnostic uses signed 1.5 M/h of a homogeneous uncracked rectangle, center cut at diaphragm.",
+    "Signed column shear array order is lower and upper. Diaphragm force injection into a yielding panel is unverified.",
+    "Sign and gross tests are sensitivities, invalid as yielding joint equilibrium or acceptance checks.",
+    "maxExtraAreaMM2 and additionalBeamMoment are separate fixed-action arithmetic headroom only.",
+    "A trial file, if supplied, matches source identity and counts only. No changes to bars or constitutive inputs.",
+    "Where no trial file is supplied, five legs and regular pitches are hypothetical and may be geometrically impossible.",
+    "Slab action, joint force paths, panel pours, actual anchorage and seismic detailing require review."
+  ]
+}

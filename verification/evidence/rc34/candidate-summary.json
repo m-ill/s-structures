@@ -1,0 +1,628 @@
+{
+  "studies": {
+    "P": {
+      "sourceHash": "11108a4337a04f6b585beb53ad72f0762f226cd2c0ecd7186ca42ec53288f97d",
+      "materials": {
+        "40": 35,
+        "30": 4
+      },
+      "productionScopeError": "RC34_SEISMIC_MATERIAL_SCOPE",
+      "anchorOutOfRange": {
+        "nominal": 0,
+        "weakestBeam": 136,
+        "all36": 0,
+        "all30": 336
+      },
+      "cases": {
+        "direct": {
+          "digest": "a590bf769f0cc708e8f2aa8700e1b37c7964c560a86a81978ae1c002480f0672",
+          "equilibrium": {
+            "balance": 2.0263129306702022e-09
+          },
+          "kernelCompared": 57,
+          "maxMprError": 1.2733050084534625e-05,
+          "memberAxes": 1026,
+          "planes": 648,
+          "originalNG": {
+            "joint-confinement": 252,
+            "joint-hoop-detail": 252,
+            "rc-stability": 692
+          },
+          "originalConfinementReview": 702,
+          "confinementNumerical": 702,
+          "originalPerimeterOver": 648,
+          "candidateOver": 0,
+          "trial": 0.7896199613398512,
+          "torque": 0.08174357919785759,
+          "panel": 0.9436884487212722,
+          "columnBeam": 0.6797912339100365,
+          "axialThresholdPlanes": 0,
+          "fcRequired": 35.62191552999845,
+          "panelSensitivity": {
+            "nominal": 0.9436884487212722,
+            "weakestBeam": 1.0896775598007338,
+            "all36": 0.9947349665167441,
+            "all30": 1.0896775598007338
+          }
+        },
+        "linear": {
+          "digest": "6911d6ad39e1032d3b9da5e9ed2c303f21ec1622eb13e4dd564df84f52af00f4",
+          "equilibrium": {
+            "balance": 3.576417384465458e-09,
+            "compatibility": 5.33197075901215e-15,
+            "displacement": 3.040970253387343e-15,
+            "ends": 7.503331289626658e-11
+          },
+          "kernelCompared": 57,
+          "maxMprError": 1.2733050084534625e-05,
+          "memberAxes": 1026,
+          "planes": 648,
+          "originalNG": {
+            "joint-confinement": 252,
+            "joint-hoop-detail": 252
+          },
+          "originalConfinementReview": 702,
+          "confinementNumerical": 702,
+          "originalPerimeterOver": 648,
+          "candidateOver": 0,
+          "trial": 0.7895829614950863,
+          "torque": 0.08173127326032381,
+          "panel": 0.9436740569624025,
+          "columnBeam": 0.67977844547018,
+          "axialThresholdPlanes": 0,
+          "fcRequired": 35.62082903135518,
+          "panelSensitivity": {
+            "nominal": 0.9436740569624025,
+            "weakestBeam": 1.0896609416290186,
+            "all36": 0.9947197962708892,
+            "all30": 1.0896609416290186
+          }
+        }
+      },
+      "stiffnessProfile": "ef41d8c0d9bc72daae9dd71667cb8d8358c56b31a97fb8625e6bca407d8d74c5"
+    },
+    "T": {
+      "sourceHash": "c32254a2d2e8b5941e947f7a53d9b0887ead7a9eb1ed0c5ba2344ad607897372",
+      "materials": {
+        "40": 30,
+        "30": 7,
+        "36": 2
+      },
+      "productionScopeError": "RC34_SEISMIC_MATERIAL_SCOPE",
+      "anchorOutOfRange": {
+        "nominal": 0,
+        "weakestBeam": 180,
+        "all36": 0,
+        "all30": 336
+      },
+      "cases": {
+        "direct": {
+          "digest": "e2cd3de40593a767015d1efebae16ebc3d7552468d686c8754c21d77ac5d922c",
+          "equilibrium": {
+            "balance": 1.8020004623981746e-09
+          },
+          "kernelCompared": 57,
+          "maxMprError": 5.850355250913708e-06,
+          "memberAxes": 1026,
+          "planes": 648,
+          "originalNG": {
+            "rc-stability": 692
+          },
+          "originalConfinementReview": 702,
+          "confinementNumerical": 702,
+          "originalPerimeterOver": 648,
+          "candidateOver": 0,
+          "trial": 0.795420407959018,
+          "torque": 0.08135532593036646,
+          "panel": 0.9461162567732326,
+          "columnBeam": 0.6796919726840283,
+          "axialThresholdPlanes": 0,
+          "fcRequired": 35.80543885322374,
+          "panelSensitivity": {
+            "nominal": 0.9461162567732326,
+            "weakestBeam": 1.0924809510654139,
+            "all36": 0.9972941009053745,
+            "all30": 1.0924809510654139
+          }
+        },
+        "linear": {
+          "digest": "e5db1731565d06222bf71bbd197f020fac015e1d4af0ee6f41755d874fe7cc04",
+          "equilibrium": {
+            "balance": 3.61032448381593e-09,
+            "compatibility": 3.955738731367675e-15,
+            "displacement": 1.308848862624501e-15,
+            "ends": 5.707079253625125e-11
+          },
+          "kernelCompared": 57,
+          "maxMprError": 9.580686423760199e-06,
+          "memberAxes": 1026,
+          "planes": 648,
+          "originalNG": {},
+          "originalConfinementReview": 702,
+          "confinementNumerical": 702,
+          "originalPerimeterOver": 648,
+          "candidateOver": 0,
+          "trial": 0.7953836669309546,
+          "torque": 0.08134311008110794,
+          "panel": 0.9461019472923528,
+          "columnBeam": 0.6796793593932655,
+          "axialThresholdPlanes": 0,
+          "fcRequired": 35.80435578681527,
+          "panelSensitivity": {
+            "nominal": 0.9461019472923528,
+            "weakestBeam": 1.0924644279001379,
+            "all36": 0.9972790173881362,
+            "all30": 1.0924644279001379
+          }
+        }
+      },
+      "stiffnessProfile": "4d6ebd97790d036111e4b6c5b58407d01a233a2a58f99c8092255d6727d0adc3"
+    },
+    "W": {
+      "sourceHash": "bbc152135fae54cb14c02106d0c8261d75d01be22a1f3ebd2f8312449734ca8e",
+      "materials": {
+        "40": 25,
+        "30": 14
+      },
+      "productionScopeError": "RC34_SEISMIC_MATERIAL_SCOPE",
+      "anchorOutOfRange": {
+        "nominal": 0,
+        "weakestBeam": 336,
+        "all36": 0,
+        "all30": 336
+      },
+      "cases": {
+        "direct": {
+          "digest": "22d09618a54005dd93521e84f4c8298e6b2d54d33ca0c00f66f546995e4cdb82",
+          "equilibrium": {
+            "balance": 4.530692401551866e-09
+          },
+          "kernelCompared": 57,
+          "maxMprError": 1.1570828064577654e-05,
+          "memberAxes": 1026,
+          "planes": 648,
+          "originalNG": {
+            "rc-stability": 692
+          },
+          "originalConfinementReview": 702,
+          "confinementNumerical": 702,
+          "originalPerimeterOver": 648,
+          "candidateOver": 0,
+          "trial": 0.795512915182965,
+          "torque": 0.0871917258274314,
+          "panel": 0.9461549118236514,
+          "columnBeam": 0.6655783209999926,
+          "axialThresholdPlanes": 0,
+          "fcRequired": 35.80836468672087,
+          "panelSensitivity": {
+            "nominal": 0.9461549118236514,
+            "weakestBeam": 1.0925255860729435,
+            "all36": 0.9973348469061719,
+            "all30": 1.0925255860729435
+          }
+        },
+        "linear": {
+          "digest": "a5a5979d1fac75d99ebedff10fb16a4957913a5df62db617cfd16220f3890113",
+          "equilibrium": {
+            "balance": 3.5110474527755287e-09,
+            "compatibility": 3.40992425268416e-15,
+            "displacement": 1.4346163146328195e-15,
+            "ends": 4.3655745685100555e-11
+          },
+          "kernelCompared": 57,
+          "maxMprError": 1.1570828064577654e-05,
+          "memberAxes": 1026,
+          "planes": 648,
+          "originalNG": {},
+          "originalConfinementReview": 702,
+          "confinementNumerical": 702,
+          "originalPerimeterOver": 648,
+          "candidateOver": 0,
+          "trial": 0.7954742068548735,
+          "torque": 0.08717849167504513,
+          "panel": 0.9461398428566403,
+          "columnBeam": 0.6655655198353871,
+          "axialThresholdPlanes": 0,
+          "fcRequired": 35.80722408963151,
+          "panelSensitivity": {
+            "nominal": 0.9461398428566403,
+            "weakestBeam": 1.092508185928623,
+            "all36": 0.9973189628202582,
+            "all30": 1.092508185928623
+          }
+        }
+      },
+      "stiffnessProfile": "3c52ab5d16086386de7b3f45aa00dc07fdf618c37edb826241c89502e13894ce"
+    },
+    "J0": {
+      "sourceHash": "82f3e48e7b7191d62195992bb160cd5d05d78dc68d135e3ede722cbf81b4acda",
+      "materials": {
+        "40": 25,
+        "30": 14
+      },
+      "productionScopeError": "RC34_SEISMIC_MATERIAL_SCOPE",
+      "anchorOutOfRange": {
+        "nominal": 0,
+        "weakestBeam": 336,
+        "all36": 0,
+        "all30": 336
+      },
+      "cases": {
+        "direct": {
+          "digest": "d9c365b5923a135a6806cc74529fa987c15ea5bd83f92c96176b26a46435955c",
+          "equilibrium": {
+            "balance": 2.6273032876064592e-09
+          },
+          "kernelCompared": 57,
+          "maxMprError": 1.2169998058197962e-05,
+          "memberAxes": 1026,
+          "planes": 648,
+          "originalNG": {
+            "joint-confinement": 126,
+            "joint-hoop-detail": 126,
+            "rc-stability": 692
+          },
+          "originalConfinementReview": 702,
+          "confinementNumerical": 702,
+          "originalPerimeterOver": 648,
+          "candidateOver": 0,
+          "trial": 0.7883214433292196,
+          "torque": 0.08857618513088523,
+          "panel": 0.9431448868237924,
+          "columnBeam": 0.6678819943517681,
+          "axialThresholdPlanes": 0,
+          "fcRequired": 35.58089110167457,
+          "panelSensitivity": {
+            "nominal": 0.9431448868237924,
+            "weakestBeam": 1.0890499085850713,
+            "all36": 0.9941620019683043,
+            "all30": 1.0890499085850713
+          }
+        },
+        "linear": {
+          "digest": "a7888ba3002a8c41f2f2b27b763c9518faf55d03f90587e843a6d1e81013d112",
+          "equilibrium": {
+            "balance": 6.6066974113709875e-09,
+            "compatibility": 5.3054349108405674e-15,
+            "displacement": 2.1658022597570437e-15,
+            "ends": 6.24140739091672e-11
+          },
+          "kernelCompared": 57,
+          "maxMprError": 1.2169998058197962e-05,
+          "memberAxes": 1026,
+          "planes": 648,
+          "originalNG": {
+            "joint-confinement": 126,
+            "joint-hoop-detail": 126
+          },
+          "originalConfinementReview": 702,
+          "confinementNumerical": 702,
+          "originalPerimeterOver": 648,
+          "candidateOver": 0,
+          "trial": 0.7882828699592451,
+          "torque": 0.08856270400230243,
+          "panel": 0.9431299025138064,
+          "columnBeam": 0.6678684230090353,
+          "axialThresholdPlanes": 0,
+          "fcRequired": 35.57976052062807,
+          "panelSensitivity": {
+            "nominal": 0.9431299025138064,
+            "weakestBeam": 1.0890326061942632,
+            "all36": 0.9941462071187305,
+            "all30": 1.0890326061942632
+          }
+        }
+      },
+      "stiffnessProfile": "77b320725d51997e9ee3a761ef96c177636906e71b2448cd1abc3e89e7c46572"
+    },
+    "S40": {
+      "sourceHash": "8cf4a0062cd87f1bb863174442253d563c67b48a8a32d938a59f2367b9eb4358",
+      "materials": {
+        "40": 39
+      },
+      "productionScopeError": null,
+      "anchorOutOfRange": {
+        "nominal": 0,
+        "weakestBeam": 0,
+        "all36": 0,
+        "all30": 336
+      },
+      "cases": {
+        "direct": {
+          "digest": "68b68ddce7ba66c337cd76814dc3f0888f0f137c6ee5295a69285c3c0c536b67",
+          "equilibrium": {
+            "balance": 3.195079590011389e-09
+          },
+          "kernelCompared": 57,
+          "maxMprError": 1.2033804409838922e-05,
+          "memberAxes": 1026,
+          "planes": 648,
+          "originalNG": {
+            "rc-stability": 692
+          },
+          "originalConfinementReview": 702,
+          "confinementNumerical": 702,
+          "originalPerimeterOver": 648,
+          "candidateOver": 0,
+          "trial": 0.7884528188676317,
+          "torque": 0.08274351383068224,
+          "panel": 0.9431999197869404,
+          "columnBeam": 0.6828514575651322,
+          "axialThresholdPlanes": 0,
+          "fcRequired": 35.58504354744363,
+          "panelSensitivity": {
+            "nominal": 0.9431999197869404,
+            "weakestBeam": 0.9431999197869404,
+            "all36": 0.9942200118049496,
+            "all30": 1.0891134551772468
+          }
+        },
+        "linear": {
+          "digest": "1989da7090b565845f4dd5a7af1268a64863fb09746e3eab0d9fa2ccf6b691c9",
+          "equilibrium": {
+            "balance": 8.26987900381937e-09,
+            "compatibility": 5.377100674441859e-15,
+            "displacement": 2.476317761956892e-15,
+            "ends": 7.287326297955588e-11
+          },
+          "kernelCompared": 57,
+          "maxMprError": 1.2033804409838922e-05,
+          "memberAxes": 1026,
+          "planes": 648,
+          "originalNG": {},
+          "originalConfinementReview": 702,
+          "confinementNumerical": 702,
+          "originalPerimeterOver": 648,
+          "candidateOver": 0,
+          "trial": 0.7884147482852873,
+          "torque": 0.08273106369865119,
+          "panel": 0.943185100302435,
+          "columnBeam": 0.6828386918611304,
+          "axialThresholdPlanes": 0,
+          "fcRequired": 35.58392533730056,
+          "panelSensitivity": {
+            "nominal": 0.943185100302435,
+            "weakestBeam": 0.943185100302435,
+            "all36": 0.9942043906966874,
+            "all30": 1.08909634311051
+          }
+        }
+      },
+      "stiffnessProfile": "873f75995db7ff6e5aa3acb329284ad3e909b8ce1818c13cdfb5af9989e45a90"
+    }
+  },
+  "withOffsets": {
+    "P": {
+      "direct": {
+        "strengthCombos": 34,
+        "memberAxes": 1938,
+        "planes": 1224,
+        "perimeterOver": 1224,
+        "trialOver": 0,
+        "maxima": {
+          "trial": 0.7957019266146895,
+          "torque": 0.11993987510855117,
+          "panel": 0.9436980345593566,
+          "columnBeam": 0.6797928380229856
+        },
+        "offsetMinusNominal": {
+          "trial": 0.006081965274838286,
+          "torque": 0.03819629591069358,
+          "panel": 9.585838084413822e-06,
+          "columnBeam": 1.6041129491384254e-06
+        },
+        "offsetResidualMax": 4.850999602012962e-10
+      },
+      "linear": {
+        "strengthCombos": 34,
+        "memberAxes": 1938,
+        "planes": 1224,
+        "perimeterOver": 1224,
+        "trialOver": 0,
+        "maxima": {
+          "trial": 0.7956568220929744,
+          "torque": 0.11974130015765855,
+          "panel": 0.9436836286429396,
+          "columnBeam": 0.6797800476354487
+        },
+        "offsetMinusNominal": {
+          "trial": 0.006073860597888059,
+          "torque": 0.03801002689733474,
+          "panel": 9.57168053716817e-06,
+          "columnBeam": 1.6021652687880916e-06
+        },
+        "offsetResidualMax": 3.256612757240873e-10
+      }
+    },
+    "T": {
+      "direct": {
+        "strengthCombos": 34,
+        "memberAxes": 1938,
+        "planes": 1224,
+        "perimeterOver": 1224,
+        "trialOver": 0,
+        "maxima": {
+          "trial": 0.8014646972510949,
+          "torque": 0.12177072573637136,
+          "panel": 0.9461260239206538,
+          "columnBeam": 0.679693205282398
+        },
+        "offsetMinusNominal": {
+          "trial": 0.006044289292076899,
+          "torque": 0.040415399806004906,
+          "panel": 9.767147421180233e-06,
+          "columnBeam": 1.232598369704796e-06
+        },
+        "offsetResidualMax": 4.623652571922321e-10
+      },
+      "linear": {
+        "strengthCombos": 34,
+        "memberAxes": 1938,
+        "planes": 1224,
+        "perimeterOver": 1224,
+        "trialOver": 0,
+        "maxima": {
+          "trial": 0.8014198931942393,
+          "torque": 0.12157161680441202,
+          "panel": 0.9461116998794583,
+          "columnBeam": 0.6796805904518889
+        },
+        "offsetMinusNominal": {
+          "trial": 0.006036226263284705,
+          "torque": 0.04022850672330408,
+          "panel": 9.752587105560373e-06,
+          "columnBeam": 1.2310586233743592e-06
+        },
+        "offsetResidualMax": 6.453211298662609e-10
+      }
+    },
+    "W": {
+      "direct": {
+        "strengthCombos": 34,
+        "memberAxes": 1938,
+        "planes": 1224,
+        "perimeterOver": 1224,
+        "trialOver": 0,
+        "maxima": {
+          "trial": 0.8016555018998772,
+          "torque": 0.121759698955189,
+          "panel": 0.9461646459495946,
+          "columnBeam": 0.6655798836824157
+        },
+        "offsetMinusNominal": {
+          "trial": 0.006142586716912257,
+          "torque": 0.0345679731277576,
+          "panel": 9.734125943183791e-06,
+          "columnBeam": 1.5626824231285141e-06
+        },
+        "offsetResidualMax": 5.841025441100101e-10
+      },
+      "linear": {
+        "strengthCombos": 34,
+        "memberAxes": 1938,
+        "planes": 1224,
+        "perimeterOver": 1224,
+        "trialOver": 0,
+        "maxima": {
+          "trial": 0.8016085880944084,
+          "torque": 0.12155200342133522,
+          "panel": 0.9461495626284415,
+          "columnBeam": 0.6655670805695839
+        },
+        "offsetMinusNominal": {
+          "trial": 0.006134381239534914,
+          "torque": 0.034373511746290095,
+          "panel": 9.719771801197652e-06,
+          "columnBeam": 1.5607341967704969e-06
+        },
+        "offsetResidualMax": 2.1267432259719499e-10
+      }
+    },
+    "J0": {
+      "direct": {
+        "strengthCombos": 34,
+        "memberAxes": 1938,
+        "planes": 1224,
+        "perimeterOver": 1224,
+        "trialOver": 0,
+        "maxima": {
+          "trial": 0.7945524550346554,
+          "torque": 0.12179674675705708,
+          "panel": 0.9431542336279954,
+          "columnBeam": 0.6678835404890635
+        },
+        "offsetMinusNominal": {
+          "trial": 0.006231011705435829,
+          "torque": 0.033220561626171846,
+          "panel": 9.346804203058667e-06,
+          "columnBeam": 1.5461372954161945e-06
+        },
+        "offsetResidualMax": 7.47551354152165e-10
+      },
+      "linear": {
+        "strengthCombos": 34,
+        "memberAxes": 1938,
+        "planes": 1224,
+        "perimeterOver": 1224,
+        "trialOver": 0,
+        "maxima": {
+          "trial": 0.7945054860447416,
+          "torque": 0.12158811364290284,
+          "panel": 0.9431392353806796,
+          "columnBeam": 0.6678699672035422
+        },
+        "offsetMinusNominal": {
+          "trial": 0.006222616085496457,
+          "torque": 0.03302540964060041,
+          "panel": 9.332866873212886e-06,
+          "columnBeam": 1.5441945069305518e-06
+        },
+        "offsetResidualMax": 4.623776916901079e-10
+      }
+    },
+    "S40": {
+      "direct": {
+        "strengthCombos": 34,
+        "memberAxes": 1938,
+        "planes": 1224,
+        "perimeterOver": 1224,
+        "trialOver": 0,
+        "maxima": {
+          "trial": 0.7945282482528507,
+          "torque": 0.12148610550642268,
+          "panel": 0.9431999307817583,
+          "columnBeam": 0.6828514575651322
+        },
+        "offsetMinusNominal": {
+          "trial": 0.006075429385218989,
+          "torque": 0.03874259167574044,
+          "panel": 1.0994817944975921e-08,
+          "columnBeam": -1.9221291225335335e-12
+        },
+        "offsetResidualMax": 5.692548654678831e-10
+      },
+      "linear": {
+        "strengthCombos": 34,
+        "memberAxes": 1938,
+        "planes": 1224,
+        "perimeterOver": 1224,
+        "trialOver": 0,
+        "maxima": {
+          "trial": 0.794476731743043,
+          "torque": 0.12127990443196435,
+          "panel": 0.943185100302435,
+          "columnBeam": 0.6828386918611312
+        },
+        "offsetMinusNominal": {
+          "trial": 0.00606198345775566,
+          "torque": 0.03854884073331316,
+          "panel": -1.4432899320127035e-15,
+          "columnBeam": 7.771561172376096e-16
+        },
+        "offsetResidualMax": 5.6985616225802e-10
+      }
+    }
+  },
+  "status": "NOT_CHECKED",
+  "designTransferAllowed": false,
+  "fabricationApproved": false,
+  "methodReviewRequired": true,
+  "independentFrameSolve": false,
+  "units": {
+    "force": "kN",
+    "moment": "kN.m",
+    "strength": "MPa",
+    "length": "m",
+    "rotation": "rad",
+    "ratio": "dimensionless"
+  },
+  "limits": [
+    "Numbers are conditional mechanics only. Original NG and review flags remain.",
+    "Confinement numbers are source strength rows only. No change to method flags or geometry credit.",
+    "All grades use F40 panels in the input. Panel sensitivity changes the panel alone at fixed force.",
+    "Nominal equilibrium closes all forces and Mz. First order also closes Mx, My and deformation.",
+    "Nominal kernels sample 57 critical member axes. Python checks every listed strength case.",
+    "Five-leg transverse and no-slab joint assumptions require qualification and real cage geometry.",
+    "See separate J0 and S40 layout trials. Never infer constructibility from these numbers."
+  ]
+}
