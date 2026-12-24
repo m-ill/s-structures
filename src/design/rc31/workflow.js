@@ -2,12 +2,14 @@ import {createRc31Model,RC31_PRELIMINARY} from './model.js';
 import {solveRc31Combo,frameHash} from './analysis.js';
 import {stableHash} from '../../core/stableHash.js';
 import {reviewFrame,rowKey,verifyRows,summarizeRows} from './review.js';
+import {stabilityReview} from './stabilityReview.js';
 
-export const RC31_VERSION='rc31-elastic-pilot-v1';
+export const RC31_VERSION='rc31-elastic-pilot-v2';
 export const RC31_REQUEST=Object.freeze({command:'run_rc31_elastic_pilot',version:1,scenario:'three-storey',maxCorrections:1});
 const has=(keys,c)=>keys.includes(c.checkId);
 const beamChecks=['rc-section-strength','rc-reinforcement-ratio','rc-serviceability','rc-deflection'];
 const footingChecks=['foundation-flexure','foundation-reinforcement','foundation-spacing','foundation-distribution'];
+const hasEndExcess=row=>row.moments?.some(m=>m.diagnostic?.ends.some(p=>p.exceeds))===true;
 
 export function proposeCorrections(rows){
  const changes=[];
@@ -24,6 +26,9 @@ export function proposeCorrections(rows){
  propose('BX',c=>/^BX[1-3][012]$/.test(c.entityId)&&(has(beamChecks,c)||deficient(c)),{mainX:13,sideX:13});
  propose('BY',c=>/^BY[1-3][01][01]$/.test(c.entityId)&&deficient(c),{sideY:13});
  propose('FOOTINGS',c=>c.entityId.startsWith('foundation:')&&has(footingChecks,c),{footingBottomSpacing:100});
+ // One pre-screened square column family for this synthetic frame. Rebuilding
+ // the model regenerates all gravity masses, lateral forces and joint details.
+ propose('COLUMNS',c=>c.checkId==='rc-stability'&&/^C[1-3][01][012]$/.test(c.entityId)&&hasEndExcess(c),{columnWidth:.66});
  return changes;
 }
 
@@ -51,14 +56,62 @@ export function compareReanalysis(before,trial,changes){
    a.status==='OK'&&b.status!=='OK'||!a.incomplete&&b.incomplete||
    b.status==='NG'&&(a.status!=='NG'||b.reason!==a.reason)||['FAILED','WARN'].includes(b.status)||
    Number.isFinite(a.ratio)&&!Number.isFinite(b.ratio)&&a.status===b.status||
-   a.status==='NG'&&!['NG','OK'].includes(b.status))regressions.push(key);
+   a.status==='NG'&&!['NG','OK'].includes(b.status)||
+   a.moments&&stabilityRegressed(a,b))regressions.push(key);
   if(a.status==='NG'&&b.status==='OK'&&!b.incomplete)resolved.push(key);
   if(b.status==='NG')remaining.push(key);
  }
  const closed=new Set(resolved);
- const uncorrected=changes.flatMap(c=>c.triggers).filter(k=>!closed.has(k));
- return {accepted:resolved.length>0&&!regressions.length&&!uncorrected.length,
-  regressions,resolved,remaining,uncorrected};
+ // Closing an end exceedance is a narrower objective than closing an NG
+ // row. A shifted internal zero may still keep that same row NG.
+ const ends=changes.find(c=>c.area==='COLUMNS')?.triggers??[];
+ const repairedEnds=ends.filter(k=>!hasEndExcess(next.get(k))&&!next.get(k).incomplete);
+ const uncorrected=changes.flatMap(c=>c.triggers.filter(k=>
+  c.area==='COLUMNS'?!repairedEnds.includes(k):!closed.has(k)));
+ // Moving a zero can redistribute excess within an already flagged axis.
+ // Expose every local increase and reject worsening of the envelope or
+ // summed length. These are pilot selection guards, not KDS acceptance rules.
+ const localChanges=[];
+ const stats=map=>{
+  const byAxis=new Map();
+  let width=0,total=0,excess=0;
+  for(const [key,r] of map)for(const m of r.moments??[]){
+   const zones=m.diagnostic?.intervals??[];
+   let sum=0,peak=0;
+   for(const z of zones){
+    width=Math.max(width,z.end-z.start);
+    sum+=z.end-z.start;
+    peak=Math.max(peak,z.maxExcess);
+   }
+   total+=sum;excess=Math.max(excess,peak);
+   byAxis.set(key+'|'+m.axis,{sum,peak});
+  }
+  return {byAxis,width,total,excess};
+ };
+ const a=stats(original),b=stats(next);
+ for(const metric of ['width','total','excess'])
+  if(b[metric]>a[metric]+1e-9)regressions.push('rc-stability|'+metric);
+ for(const [key,was] of a.byAxis){
+  const now=b.byAxis.get(key);
+  if(!now)continue;
+  const wider=now.sum>was.sum+1e-9,higher=now.peak>was.peak+1e-9;
+  if(wider||higher)localChanges.push({key,wider,higher});
+ }
+ return {accepted:!!(resolved.length||repairedEnds.length)&&!regressions.length&&!uncorrected.length,
+  regressions,resolved,repairedEnds,remaining,uncorrected,localChanges};
+}
+
+function stabilityRegressed(a,b){
+ if(!b.moments||b.moments.length!==2||a.moments.length!==2)return true;
+ return a.moments.some((m,i)=>{
+  const prev=m.diagnostic,next=b.moments[i].diagnostic;
+  if(m.axis!==b.moments[i].axis||!prev||!next)return true;
+  const count=(d,test)=>d.intervals.filter(test).length;
+  return next.ends.some((p,i)=>p.exceeds&&(!prev.ends[i].exceeds||p.excess>prev.ends[i].excess+1e-9))||
+   next.peakExcesses.some(p=>!prev.peakExcesses.some(q=>q.field===p.field&&q.sign===p.sign))||
+   next.intervals.length>prev.intervals.length||
+   count(next,z=>!z.firstZero&&!z.physicalEnd)>count(prev,z=>!z.firstZero&&!z.physicalEnd);
+ });
 }
 
 // Independent resultant check for this fixture's explicit, global UDLs
@@ -105,6 +158,7 @@ export function finishRc31(before,trial=null){
   const model=createRc31Model(options);
   if(frameHash(model)!==run.sourceHash)throw Error('RC31_WRONG_MODEL');
   if(stableHash(verifyRows(model,run.rows))!==stableHash(run.coverage)||
+    stableHash(stabilityReview(model,run.rows))!==stableHash(run.stability)||
     stableHash(summarizeRows(run.rows))!==stableHash(run.summary)||
     stableHash(run.comboIds)!==stableHash(model.loadCombinations.map(c=>c.id))||
     stableHash(run.responses.map(r=>r.id))!==stableHash(run.comboIds)||
@@ -130,16 +184,20 @@ export async function runRc31({signal,onProgress=()=>{},solve=solveRc31Combo,con
   const model=createRc31Model(options),source=frameHash(model),byCombo={};
   const total=model.loadCombinations.length;
   const queue=model.loadCombinations.map(c=>c.id);
+  let stopped=false;
   const consume=async()=>{
-   while(queue.length){
+   while(queue.length&&!stopped){
     check();
     const id=queue.shift();
     onProgress({pass:stage,stage:'analysis',done:Object.keys(byCombo).length,total,comboId:id});
-    byCombo[id]=await solve(model,id,{signal,pass:stage});
+    try{byCombo[id]=await solve(model,id,{signal,pass:stage});}
+    catch(error){stopped=true;throw error;}
+    if(stopped)return;
     if(source!==frameHash(model))throw Error('RC31_MODEL_CHANGED');
    }
   };
-  await Promise.all(Array.from({length:concurrency},consume));
+  try{await Promise.all(Array.from({length:concurrency},consume));}
+  catch(error){stopped=true;throw error;}
   check();
   const ordered=Object.fromEntries(model.loadCombinations.map(c=>[c.id,byCombo[c.id]]));
   return reviewFrame(model,ordered,{signal,onProgress:s=>onProgress({pass:stage,...s})});

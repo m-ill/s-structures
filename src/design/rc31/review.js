@@ -8,6 +8,7 @@ import {checkApplicability} from '../evaluation/checkApplicability.js';
 import {prepareDetailGeometry} from '../rc/preparedDetailGeometry.js';
 import {buildFootingReviewRequest} from './footings.js';
 import {frameHash} from './analysis.js';
+import {stabilityReview} from './stabilityReview.js';
 
 export const rowKey=r=>[r.comboId,r.entityId,r.checkId].join('|');
 const aggregate=new Set(['foundation-code-compliance','rc-code-compliance']);
@@ -28,7 +29,8 @@ function compact(c){
  if(c.failedCheckIds?.length)row.failed=c.failedCheckIds;
  if(c.checkId==='rc-stability'&&c.momentComparison?.axes){
   row.moments=Object.entries(c.momentComparison.axes).map(([axis,a])=>({
-   axis,control:a.governing,peaks:a.peaks,exceedances:a.exceedanceCount,zeroReference:a.zeroReferenceExceedance
+   axis,control:a.governing,peaks:a.peaks,exceedances:a.exceedanceCount,zeroReference:a.zeroReferenceExceedance,
+   diagnostic:a.diagnostic
   }));
  }
  return row;
@@ -162,6 +164,6 @@ export async function reviewFrame(model,byCombo,{onProgress=()=>{},signal}={}){
  if(sourceHash!==frameHash(model))throw Error('RC31_MODEL_CHANGED');
  const footingReview=buildFootingReviewRequest(model,analysis,{checks:footingRows});
  if(footingReview.rows.length!==comboIds.length*6||footingReview.summary.scopeCount!==model.loadCombinations.filter(c=>c.type==='service').length*6)throw Error('RC31_FOOTING_SCOPE');
- return {sourceHash,comboIds,responses,rows,coverage:verifyRows(model,rows),summary:summarizeRows(rows),
+ return {sourceHash,comboIds,responses,rows,coverage:verifyRows(model,rows),summary:summarizeRows(rows),stability:stabilityReview(model,rows),
   footingReview,globalMethodQualified:false,designTransferAllowed:false};
 }

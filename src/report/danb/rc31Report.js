@@ -47,6 +47,38 @@ function sections(model,o){
 const topRatio=rows=>rows.filter(r=>Number.isFinite(r.ratio)).reduce((m,r)=>!m||r.ratio>m.ratio?r:m,null);
 const message='3층 복원 예제의 수치 검토입니다. 실제 사업의 설계 적합성, 지반 확인 및 제작 승인은 별도입니다.';
 
+function intervalPage(packet,result){
+ const a=packet.before.stability,b=result.stability;
+ const changes=packet.selected==='trial'?packet.comparison.localChanges:[];
+ const columns=['단부 확대 초과','초과 축','초과 구간','영점 포함','최대 폭 mm','최대 단부 배율'];
+ const values=r=>[r.ends.length,r.exceedingAxes,r.intervals,r.firstZeroIntervals,mm(r.maximumWidth),fmt(r.maximumEndAmplification,5)];
+ const checks=result.rows.filter(c=>c.checkId==='rc-stability'&&c.moments);
+ const ends=a.ends.map(p=>{
+  const row=checks.find(c=>c.entityId===p.id&&c.comboId===p.combo);
+  const now=row.moments.find(m=>m.axis===p.axis).diagnostic.ends[p.x===0?0:1];
+  return [p.id,p.combo,p.axis,p.x===0?'시작':'끝',fmt(p.firstOrder,5),fmt(p.secondOrder,5),
+   fmt(now.firstOrder,5),fmt(now.secondOrder,5),now.exceeds?'초과':'해소',row.status];
+ });
+ const intervals=checks.flatMap(r=>r.moments.flatMap(m=>m.diagnostic.intervals.map(z=>({
+  ...z,id:r.entityId,combo:r.comboId,axis:m.axis,width:z.end-z.start
+ })))).sort((a,b)=>b.width-a.width);
+ return header(null,'단부와 내부 초과 구간','KDS 14 20 20 · 4.4.2 검토 자료')+
+  table(['대상',...columns],[['초기',...values(a)],['선택',...values(b)]])+
+  note('부재별 두 축과 강도조합 18개를 묶은 '+b.comparedAxes+'개 축 검토입니다. 한 축에 여러 초과 구간이 있을 수 있습니다. 최대 단부 배율은 1차 모멘트 절댓값이 10⁻⁹ kN·m보다 큰 양 끝에서 |2차 / 1차|로 계산합니다.')+
+  header(null,'초기 단부 초과의 재검토','kN·m')+
+  table(['부재','조합','축','단부','초기 1차','초기 2차','선택 1차','선택 2차','단부','부재·조합'],ends)+
+  note('같은 부재의 다른 축이나 내부에서 초과하면 단부가 개선돼도 그 부재·조합의 NG는 유지됩니다. 전체 행에서 해소된 안정성 NG는 '+(a.memberCases-b.memberCases)+'건입니다.')+
+  header(null,'폭이 큰 초과 구간 8개','부재 시작점 기준 · mm')+
+  table(['부재','조합','축','시작','끝','폭','1차 영점','최대 초과 kN·m'],
+   intervals.slice(0,8).map(z=>[z.id,z.combo,z.axis,mm(z.start),mm(z.end),fmt(z.width*1000,4),
+    z.firstZero?mm(z.firstZeroX):'—',fmt(z.maxExcess,6)]))+
+  note('상세 검토표의 x는 부재 시작점으로부터의 거리입니다. 각 구간의 최대 초과량은 |2차| − 1.4 × |1차|입니다. 경계는 계산 허용오차를 적용해 구합니다. 초과 구간 CSV에 두 안의 위치와 모멘트를 모두 기록했습니다.')+
+  header(null,'영점 부근의 해석')+
+  note('초기안과 비교해 초과 구간의 폭 합계가 늘어난 축은 '+changes.filter(x=>x.wider).length+'개, 최대 초과량이 커진 축은 '+changes.filter(x=>x.higher).length+'개입니다. 같은 축이 중복될 수 있습니다. 세부 대상은 검토 JSON의 comparison.localChanges에 기록했습니다.')+
+  note('1차·2차 모멘트가 0이 되는 위치가 다르면 영점 주위에서 배율이 매우 커집니다. 1차가 0인 곳에서는 비율로 나누지 않고 같은 단면의 모멘트 차이를 확인합니다. 양 끝, 두 모멘트의 부호별 극값과 각 구간 내부를 함께 검토했습니다.')+
+  note('선택안에서 각 부호별 극값 위치의 동일 단면 초과는 '+b.peakCases+'건입니다. 유한한 분모를 가진 조사점에서도 초과한 부재·조합은 '+b.finiteSampleCases+'건이며, 분할점은 물리적 단부와 구분했습니다. 영점 주변 초과도 NG로 남아 있습니다.',true);
+}
+
 export function rc31Report(packet){
  const verified=finishRc31(packet.before,packet.trial),result=verified[verified.selected];
  const options=verified.selected==='trial'?verified.proposed:verified.initial;
@@ -87,16 +119,17 @@ export function rc31Report(packet){
   ['해석','Direct P–Δ · 전단변형 고려 · 단면력과 상대처짐 분할 수렴 확인'],
   ['한계','장기처짐·기초 상호작용·특수 내진 상세 전체 및 현장 시공성 별도']])+
   header(null,'자동보완 이력')+table(['대상','초기','검토 후보','근거 건수'],[
+   ['기둥 폭·깊이',mm(verified.initial.columnWidth)+' mm',mm(verified.proposed.columnWidth)+' mm',verified.changes.find(c=>c.area==='COLUMNS')?.triggers.length??0],
    ['X 보 주근·측면근','D10','D'+verified.proposed.mainX,verified.changes.find(c=>c.area==='BX')?.triggers.length??0],
    ['Y 보 측면근','D10','D'+verified.proposed.sideY,verified.changes.find(c=>c.area==='BY')?.triggers.length??0],
    ['기초 하부 간격','150 mm',verified.proposed.footingBottomSpacing+' mm',verified.changes.find(c=>c.area==='FOOTINGS')?.triggers.length??0]])+
   note('초기 '+verified.before.sourceHash.slice(0,16)+' / 후보 '+(trial?.sourceHash.slice(0,16)??'없음')+' · '+outcome)+
-  note('기둥·보 골조의 유효 휨강성은 배근량에 따라 자동 증가하지 않습니다. 모멘트 확대 초과는 철근만 추가해 해소할 수 없습니다.',true));
+  note('단부 모멘트 확대를 줄이기 위해 기둥 단면을 검토합니다. 단면 변경에 따른 자중·층별 지진력과 배근·접합부·기초 상세를 함께 다시 계산합니다.',true));
  const joint=model.designDetails.connections[0],foot=model.designDetails.foundations[0],reinf=foot.reinforcement;
  pages.push(header(3,'대표 단면과 배근 상세','mm')+sections(model,options)+
   note('입력된 철근 중심 좌표와 직경을 표시했습니다. 단면별 축척은 다릅니다. 후크·크로스타이의 실제 절곡은 모델 상세를 참조하세요.')+
   header(null,'접합부와 독립기초')+keyValues([
-   ['접합부','625 × 625 · 후프 '+joint.reinforcement.designation+' @ '+mm(joint.reinforcement.spacing)+' · 135° 후크 · 직선 정착'],
+   ['접합부',mm(joint.jointWidth)+' × '+mm(joint.jointDepth)+' · 후프 '+joint.reinforcement.designation+' @ '+mm(joint.reinforcement.spacing)+' · 135° 후크 · 직선 정착'],
    ['지붕','최상층 보 위 돌출 '+mm(options.roofHead)+' mm · 단부 피복 별도 반영'],
    ['독립기초',mm(foot.B)+' × '+mm(foot.L)+' × '+mm(foot.thickness)+' · 피복 '+mm(foot.cover)],
    ['하부 배근','양방향 D13 @ '+mm(reinf.bottomB.spacing)+' · 기둥 매입 '+mm(foot.columnEmbedmentLength)],
@@ -147,6 +180,7 @@ export function rc31Report(packet){
     ...['first','second'].map(k=>fmt(Math.max(...(g.peaks??[]).map(p=>p[k].value)),4))]),
    '동일 위치에서 2차 절댓값이 1차 절댓값의 1.4배를 넘은 경우입니다. 변곡점 이동 시 1차가 0에 가까울 수 있습니다. 우측 두 열은 같은 축의 별도 최대 절댓값으로, NG를 해제하지 않습니다.');
  }
+ pages.push(intervalPage(verified,result));
  const blockers=rows.filter(r=>r.status==='NG'&&r.checkId!=='rc-stability');
  if(blockers.length)appendTable(pages,12,'기타 NG 검토','잔여 항목',['부재','검토','조합','비율','사유'],
   blockers.map(r=>[caption(r.entityId),label(r.checkId),r.comboId,fmt(r.ratio,4),r.reason]),'보완 후에도 기준을 만족하지 못한 모든 해당 행입니다.');

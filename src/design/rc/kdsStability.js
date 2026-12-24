@@ -31,14 +31,18 @@ export function prepareProvidedStability(model,member,details,tuples,method,set)
  const observedMomentExcess=!!comparison&&['EXCEEDS_AT_RECORDED_STATIONS','EXCEEDS_IN_RECOVERY_INTERVALS'].includes(comparison.status);
  const nc=reason=>({check:{status:'NOT_CHECKED',ratio:null,reason,...(comparison?{momentComparison:comparison,observedMomentExcess,codeReferences:getKcscRuleSources(['142020']).map(r=>({...r,clause:'4.4.2(2)',governsCalculation:false,relationship:'retained numerical moment comparison; stability applicability and method remain incomplete'}))}:{})},strengthTuples:tuples});
  if(!Array.isArray(tuples)||!tuples.length||tuples.some(t=>!t||![t.N,t.My,t.Mz].every(Number.isFinite)))return nc('STABILITY_CONCURRENT_DEMAND_REQUIRED');
- if(!tuples.some(t=>t.N<0))return {check:{status:'N_A',ratio:null,reason:'NO_COMPRESSION_DEMAND',spliceLayoutIndependent:true},strengthTuples:tuples};
+ // The refined KDS frame includes restraining beams and supporting members.
+ // A diaphragm can hold their axial force at zero (or roundoff of either sign).
+ // Only the separate local compression-magnifier path is gated by compression.
+ const fullFrame=method==='direct'&&set?.stiffnessProvenance?.stiffnessMode==='kds-elastic-second-order';
+ if(!fullFrame&&!tuples.some(t=>t.N<0))return {check:{status:'N_A',ratio:null,reason:'NO_COMPRESSION_DEMAND',spliceLayoutIndependent:true},strengthTuples:tuples};
  if(member.taper!=null)return nc('PRISMATIC_COLUMN_STABILITY_REQUIRED');
  if(requiresOffsetAwareDesign(member))return nc('OFFSET_COLUMN_STABILITY_REQUIRED');
  // The existing 0.2 Ec Ig option is independent of bar layout. Require a
  // complete non-overlapping partition, not a single reinforcement record.
  const regions=[...details].sort((a,b)=>a.start-b.start);
  if(!regions.length||regions.length>100||regions[0].start!==0||regions.at(-1).end!==1||regions.some((d,i)=>![d.start,d.end].every(Number.isFinite)||d.end<=d.start||i>0&&d.start!==regions[i-1].end))return nc('STABILITY_PRISMATIC_FULL_LENGTH_DETAIL_REQUIRED');
- if(method==='direct'&&set?.stiffnessProvenance?.stiffnessMode==='kds-elastic-second-order')return {check:evaluateRefinedDirectStability(model,member,regions,set),strengthTuples:tuples};
+ if(fullFrame)return {check:evaluateRefinedDirectStability(model,member,regions,set),strengthTuples:tuples};
  if(tuples.some(t=>Math.abs(t.N-tuples[0].N)>1e-8*Math.max(1,Math.abs(tuples[0].N))))return nc('VARIABLE_AXIAL_COLUMN_STABILITY_REQUIRED');
  const d=regions[0];
  if(regions.some(d=>d.stabilityStandard!=='KDS-142020-2022'||d.stabilitySystem!=='braced-column'||!d.stabilityClassificationReference?.trim()))return nc('BRACED_COLUMN_CLASSIFICATION_AND_REFERENCE_REQUIRED');

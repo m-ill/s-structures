@@ -142,7 +142,7 @@ def main():
     def read(name):
         return json.loads((args.folder/name).read_text(encoding="utf-8"))
     packet = read("review.json")
-    need(packet["version"] == "rc31-elastic-pilot-v1" and packet["selected"] == "trial"
+    need(packet["version"] in ("rc31-elastic-pilot-v1","rc31-elastic-pilot-v2") and packet["selected"] == "trial"
          and packet["designTransferAllowed"] is False, "accepted pilot required")
     result = {"scope": "rc31-footing-numeric-v1", "designTransferAllowed": False,
               "groundBasis": "assumed", "externalGroundReviewRequired": True,

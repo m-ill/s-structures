@@ -9,6 +9,7 @@ import {extractProductModel} from '../../src/ui/indexNativePersistence.js';
 import {frameHash} from '../../src/design/rc31/analysis.js';
 import {compareReanalysis,proposeCorrections,RC31_REQUEST,rc31Csv} from '../../src/design/rc31/workflow.js';
 import {verifyRows,summarizeRows} from '../../src/design/rc31/review.js';
+import {stabilityReview,intervalCsv} from '../../src/design/rc31/stabilityReview.js';
 const session=await browserSession(), start=Date.now();
 const elapsed=()=>Math.round((Date.now()-start)/1000);
 const output=(x)=>console.log(new Date().toISOString(),JSON.stringify(x));
@@ -43,7 +44,20 @@ try{
  await page.screenshot({path:session.file('complete.png')});
  const final=await progress.innerText();
  assert.match(final,/보완안 채택.*NG [0-9]+건\s+미완료 [0-9]+건 · 설계 전달 차단/);
- assert.equal(await q('file').locator('option').count(),6);
+ assert.equal(await q('file').locator('option').count(),7);
+ await q('zones').locator('summary').click();
+ assert.match(await q('measure').textContent(),/NG.*구간 폭/s);
+ await q('kind').selectOption('end');
+ assert.equal(await q('member').isDisabled(),true);
+ await q('phase').selectOption('before');
+ assert.equal(await q('member').locator('option').count(),4);
+ await q('member').selectOption('C302');
+ assert.match(await q('measure').textContent(),/C302 · MAX-EY-N · My/);
+ await page.screenshot({path:session.file('ends.png')});
+ await q('phase').selectOption('selected');
+ await q('kind').selectOption('root');
+ assert.equal(await q('member').isEnabled(),true);
+ await q('zones').locator('summary').click();
  async function collect(button,name){
   const [download]=await Promise.all([page.waitForEvent('download'),q(button).click()]);
   assert.equal(download.suggestedFilename(),'RC31-'+name);
@@ -51,7 +65,7 @@ try{
   await write(name,bytes);await download.delete();
   log.saved[name]={bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
  }
- for(const [i,name] of ['before-book.json','selected-book.json','before-checks.csv','selected-checks.csv','ground-review.json','review.json'].entries()){
+ for(const [i,name] of ['before-book.json','selected-book.json','before-checks.csv','selected-checks.csv','ground-review.json','review.json','stability-intervals.csv'].entries()){
   await q('file').selectOption(String(i));
   await collect('download',name);
  }
@@ -71,6 +85,7 @@ try{
   assert.equal(frameHash(model),run.sourceHash);
   assert.deepEqual(verifyRows(model,run.rows),run.coverage);
   assert.deepEqual(summarizeRows(run.rows),run.summary);
+  assert.deepEqual(stabilityReview(model,run.rows),run.stability);
   assert.equal(run.rows.length,17010);
   assert.equal(run.responses.length,21);
   assert.deepEqual(run.responses.map(r=>r.id),run.comboIds);
@@ -79,6 +94,9 @@ try{
   log[prefix]={hash:run.sourceHash,checks:run.summary.counts,combos:run.comboIds.length};
  }
  assert.deepEqual(JSON.parse(await read('ground-review.json')),data.trial.footingReview);
+ assert.equal(await read('stability-intervals.csv'),intervalCsv(data.before,data.trial));
+ assert.equal(data.trial.stability.ends.length,0);
+ assert.equal(data.comparison.repairedEnds.length,4);
  log.resolved=data.comparison.resolved.length;log.disposition=data.disposition;
  assert.ok(final.includes('NG '+data.trial.summary.counts.NG+'건'));
  assert.ok(final.includes('미완료 '+data.trial.summary.incomplete+'건'));

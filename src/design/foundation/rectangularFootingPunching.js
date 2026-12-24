@@ -54,6 +54,12 @@ export function evaluateRectangularFootingPunching(model,f,{ledger,contact,d,dB,
   return {...calc,status:transfer.status==='NOT_CHECKED'?'NOT_CHECKED':transfer.status==='NG'||extensionFailure?'NG':'OK',...punchingUtilization(extensions,transfer.ratio),demand:transfer.demandStress,capacity:transfer.capacity,nominalCapacity:nominalStress*1000,unit:'kPa',demandBasis:'combined-perimeter-stress',verticalDemand:actions.V,verticalShearCapacity:calc.capacity,nominalVerticalShearCapacity:calc.nominalCapacity,reason:extensionFailure?'PUNCHING_REINFORCEMENT_EXTENSION_INSUFFICIENT':transfer.reason??null,perimeter:g,alphaSSelection:'perimeter-topology-assumption-requires-independent-review',reinforcementBands:ratios,transfer,extensions};
  });
  const rank={OK:0,NOT_CHECKED:1,NG:2};
- const worst=perimeterChecks.reduce((a,b)=>rank[b.status]>rank[a.status]||rank[b.status]===rank[a.status]&&(b.ratio??0)>(a.ratio??0)?b:a);
+ const worst=perimeterChecks.reduce((a,b)=>{
+  if(rank[b.status]!==rank[a.status])return rank[b.status]>rank[a.status]?b:a;
+  if(b.ratio!==a.ratio)return (b.ratio??0)>(a.ratio??0)?b:a;
+  // A common extension ratio can mask different shear demands. Break only
+  // numeric ties, keeping all reported actions with the selected perimeter.
+  return Number.isFinite(a.ratio)&&Number.isFinite(a.shearRatio)&&Number.isFinite(b.shearRatio)&&b.shearRatio>a.shearRatio?b:a;
+ });
  return {...worst,...base,perimeterChecks,minimumPerimeter:geometry.length,soilReactionReductionApplied:true,codeReferences:[...codeReferences,...worst.codeReferences,...Object.values(development).map(r=>r.source)],scope:'rectangular isolated footing, contained rectangular column, interior/edge/corner minimum paths, no openings or flexural transfer credit'};
 }

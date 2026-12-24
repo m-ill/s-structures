@@ -5,6 +5,7 @@ import {createRc31Model} from '../src/design/rc31/model.js';
 import {solveRc31Combo,frameHash} from '../src/design/rc31/analysis.js';
 import {verifySet} from '../src/design/rc31/review.js';
 import {evaluatePracticalDesign} from '../src/design/evaluation/practicalEvaluation.js';
+import {prepareProvidedStability} from '../src/design/rc/kdsStability.js';
 
 const model=createRc31Model({mainX:13,sideX:13,sideY:13,footingBottomSpacing:100});
 const hash=frameHash(model),combo=model.loadCombinations.find(c=>c.id==='MAX-EX-P');
@@ -30,7 +31,19 @@ for(const member of model.members){
  const axes=set.firstOrderMomentComparison.members[member.id];
  assert.equal(axes.intervalCoverageVerified,true,member.id);
  for(const k of ['My','Mz'])assert.equal(axes.axes[k].peaks.length,2);
+ for(const a of Object.values(axes.axes))assert.equal(!!a.diagnostic.intervals.length,!!a.exceedanceCount);
 }
+const beam=model.members.find(m=>m.id.startsWith('B')&&set.firstOrderMomentComparison.members[m.id].status==='EXCEEDS_IN_RECOVERY_INTERVALS');
+const details=model.designDetails.reinforcement.filter(d=>d.memberId===beam.id);
+const check=(test,N,method='direct')=>prepareProvidedStability(model,beam,details,[{N,My:1,Mz:0}],method,test).check;
+for(const N of [0,-1e-15,1e-15,1])assert.equal(check(set,N).status,'NG');
+assert.equal(check(set,0,'off').status,'N_A');
+const forged=structuredClone(set);
+forged.firstOrderMomentComparison.members[beam.id].status='WITHIN_RECOVERY_INTERVALS';
+assert.equal(check(forged,0).status,'NOT_CHECKED');
+assert.ok(check(forged,0).incompleteReasons.includes('FULL_MEMBER_MOMENT_COMPARISON_REQUIRED'));
+forged.firstOrderMomentComparison.members[beam.id].axes.My=null;
+assert.equal(check(forged,1).status,'NOT_CHECKED');
 const bad=structuredClone(set);
 bad.memberServiceResponses.wrong=bad.memberServiceResponses.C100;delete bad.memberServiceResponses.C100;
 assert.throws(()=>verifySet(model,bad,combo),/STALE_OR_PARTIAL/);

@@ -54,7 +54,7 @@ function recoveryParts(input){
  if(parts.reduce((n,p)=>n+p.input.spanLoads.length,0)>100)return null;
  return parts;
 }
-export function continuousMomentComparisonPoints(first,second,limit,relativeTolerance=1e-9){
+export function continuousMomentComparisonPoints(first,second,limit,relativeTolerance=1e-9,traceRoots=false){
  const nc=reason=>({status:'NOT_CHECKED',reason}),inputs=[first?.forceRecoveryInput,second?.forceRecoveryInput];
  const parts=inputs.map(recoveryParts);
  if(!Number.isFinite(limit)||limit<=0||!Number.isFinite(relativeTolerance)||relativeTolerance<0||relativeTolerance>=1||parts.some(p=>!p)||inputs[0].L!==inputs[1].L||first.loadRecoveryIssues?.length||second.loadRecoveryIssues?.length)return nc('CONTINUOUS_MOMENT_RECOVERY_SCOPE_REQUIRED');
@@ -75,7 +75,7 @@ export function continuousMomentComparisonPoints(first,second,limit,relativeTole
    }
   }
   if(boundaries.length>202||(16*(boundaries.length-1)+first.xs.length+second.xs.length)*Math.max(1,loads)>200000)throw Error('CONTINUOUS_MOMENT_WORK_LIMIT');
-  const points=[],seen=new Set();
+  const points=[],seen=new Set(),firstRoots={My:new Set(),Mz:new Set()};
   const add=(x,side)=>{const key=`${x}:${side}`;if(seen.has(key))return;if(points.length>=1200)throw Error('CONTINUOUS_MOMENT_POINT_LIMIT');seen.add(key);points.push({x,side,first:evaluate(0,x,side),second:evaluate(1,x,side)});};
   for(let i=1;i<boundaries.length;i++){
    const from=boundaries[i-1],to=boundaries[i],h=to-from;if(!(h>1e-12))throw Error('CONTINUOUS_MOMENT_INTERVAL_TOO_SHORT');
@@ -89,7 +89,12 @@ export function continuousMomentComparisonPoints(first,second,limit,relativeTole
    // On each fixed-sign interval |M2|-limit*|M1| is one of four polynomials (degree at most five).
    // Its maximum lies at an endpoint, a moment zero, or a derivative root.
    for(const k of ['My','Mz']){
-    const roots=[...zeroes(polys[0][k]),...zeroes(polys[1][k]),
+    const firstZeroes=zeroes(polys[0][k]);
+    if(traceRoots){
+     // A point moment can put a zero on only one face of the cut.
+     for(const s of firstZeroes)firstRoots[k].add(s===1?to+':left':s===0?from+':right':(from+h*s)+':point');
+    }
+    const roots=[...firstZeroes,...zeroes(polys[1][k]),
      ...derivativeRoots(polys[0][k]),...derivativeRoots(polys[1][k])];
     // Positive excess implies |M2|>|M1|, so the relative tolerance uses |M2|.
     // Include critical points for both the raw excess and the tolerance-adjusted excess.
@@ -103,6 +108,9 @@ export function continuousMomentComparisonPoints(first,second,limit,relativeTole
    }
   }
   points.sort((a,b)=>a.x-b.x||({left:0,point:1,right:2}[a.side]-{left:0,point:1,right:2}[b.side]));
+  if(traceRoots)for(const p of points){
+   p.firstRoots=['My','Mz'].filter(k=>p.first[k]===0||firstRoots[k].has(p.x+':'+p.side)&&Math.abs(p.first[k])<=1e-9);
+  }
   return {status:'OK',points,intervalCount:boundaries.length-1,workUnits:work,basis:'verified piecewise-polynomial recovery (degree at most five); absolute-moment difference critical points and both boundary sides',intervalCoverageVerified:true};
  }catch(error){return nc(error.message);}
 }

@@ -19,13 +19,28 @@ export function kdsMemberShear({fck,fy,bw,h,d,Ag,Av,s,N,V}) {
  const root=Math.min(Math.sqrt(fck),8.4),Vc=N>0?0:(1+Math.max(0,-N)*1000/(14*Ag))*root*bw*d/6000;
  const VsProvided=Av*fy*d/s/1000,VsUpperBound=0.2*(1-fck/250)*fck*bw*d/1000,Vs=Math.min(VsProvided,VsUpperBound);
  const minAv=Math.max(0.0625*Math.sqrt(fck),0.35)*bw*s/fy;
- const maxSpacing=Math.min(d/2,600)*(Vs>root*bw*d/3000?0.5:1);
+ const thresholdVs=root*bw*d/3000,ordinarySpacing=Math.min(d/2,600);
+ const maxSpacing=ordinarySpacing*(Vs>thresholdVs?0.5:1);
  const concreteOnly=V<=0.75*Vc&&(h<=250||V<=0.75*Vc/2),capacity=0.75*(Vc+(concreteOnly?0:Vs));
  const inadequateMinimum=!concreteOnly&&Av<minAv,excessSpacing=!concreteOnly&&s>maxSpacing;
  const ratio=capacity>0?V/capacity:V===0?0:null;
  // Use the dense spacing limit: reducing spacing can cross the Vs threshold
  // that halves the ordinary limit. These bounds belong to this evaluated section.
  const requiredVs=Math.max(0,V/0.75-Vc);
+ // Compare a possible demand-based reading of an external calculation sheet.
+ // The credited stirrup strength still governs the check and repair grid.
+ const requiredLimit=ordinarySpacing*(requiredVs>thresholdVs?0.5:1);
+ if(requiredLimit!==maxSpacing&&Number.isFinite(requiredVs)&&Number.isFinite(VsProvided)){
+  const withinProvidedLimit=s<=maxSpacing,withinRequiredLimit=s<=requiredLimit;
+  base.spacingBasisDiagnostic={
+   version:'rc-shear-spacing-basis-v1',governingBasis:'capped-provided-vs',requiredLimitIsReferenceOnly:true,
+   thresholdVs,providedVs:VsProvided,cappedProvidedVs:Vs,requiredVs,
+   spacing:s,providedLimit:maxSpacing,requiredLimit,spacingCheckApplied:!concreteOnly,
+   withinProvidedLimit,withinRequiredLimit,
+   spacingOutcomeDiffers:!concreteOnly&&withinProvidedLimit!==withinRequiredLimit,
+   units:{force:'kN',length:'mm'}
+  };
+ }
  const spacingRepair=concreteOnly?{maxSpacing:null,reason:'CONCRETE_ONLY'}:requiredVs>VsUpperBound?{maxSpacing:null,reason:'SECTION_SHEAR_CAPACITY_EXCEEDED'}:Av<=0?{maxSpacing:null,reason:'TRANSVERSE_AREA_REQUIRED'}:{maxSpacing:Math.min(d/4,300,Av*fy/(Math.max(0.0625*Math.sqrt(fck),0.35)*bw),requiredVs>0?Av*fy*d/(requiredVs*1000):300),requiredVs,reason:null};
  // Twenty candidate values are represented by one bounded integer. Test each
  // value: feasibility need not be monotone across the Vs spacing threshold.
@@ -33,7 +48,7 @@ export function kdsMemberShear({fck,fy,bw,h,d,Ag,Av,s,N,V}) {
  for(let i=0;i<20;i++){
   const spacing=(i+1)*25,provided=Math.min(Av*fy*d/spacing/1000,VsUpperBound),cap=0.75*(Vc+(concreteOnly?0:provided));
   const utilization=cap>0?V/cap:V===0?0:null;
-  if(utilization!==null&&utilization<=1&&(concreteOnly||(Av>=Math.max(0.0625*Math.sqrt(fck),0.35)*bw*spacing/fy&&spacing<=Math.min(d/2,600)*(provided>root*bw*d/3000?0.5:1))))feasibleSpacingMask|=1<<i;
+  if(utilization!==null&&utilization<=1&&(concreteOnly||(Av>=Math.max(0.0625*Math.sqrt(fck),0.35)*bw*spacing/fy&&spacing<=ordinarySpacing*(provided>thresholdVs?0.5:1))))feasibleSpacingMask|=1<<i;
  }
  spacingRepair.feasibleSpacingMask=feasibleSpacingMask;
  base.spacingRepair=spacingRepair;

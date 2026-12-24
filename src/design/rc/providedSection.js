@@ -4,7 +4,19 @@ import {parabolicConcreteResponse,parabolicStress} from './parabolicConcrete.js'
 export function sectionStressBlockResponse(section,bars,material,law,theta,c) {
  const {B,H}=section,{fc,fy,Es}=material,{alpha,beta,epscu}=law;
  if(![B,H,fc,fy,Es,alpha,beta,epscu,c].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>0)||!Number.isFinite(theta)||alpha>1||beta>1)throw new Error('SECTION_LAW_INPUT_INVALID');
- if(!Array.isArray(bars)||!bars.length||bars.length>100)throw new Error('SECTION_REINFORCEMENT_REQUIRED');
+ if(!Array.isArray(bars)||!bars.length||bars.length>200)throw new Error('SECTION_REINFORCEMENT_REQUIRED');
+ // Footing layouts are bounded at 100 bars on each face. Keep all their
+ // coordinates for biaxial equilibrium and retain the 100-bar member limit.
+ if(bars.length>100){
+  if(section.kind!=='footing')throw new Error('SECTION_REINFORCEMENT_REQUIRED');
+  let top=0,bottom=0;
+  for(const bar of bars){
+   if(bar?.face==='top')top++;
+   else if(bar?.face==='bottom')bottom++;
+   else throw new Error('SECTION_REINFORCEMENT_REQUIRED');
+  }
+  if(top>100||bottom>100)throw new Error('SECTION_REINFORCEMENT_REQUIRED');
+ }
  if(law.kind==='parabolic-linear'&&(![law.epsco,law.exponent].every(x=>Number.isFinite(x)&&x>0)||law.epsco>epscu))throw new Error('SECTION_LAW_INPUT_INVALID');
  const ny=Math.cos(theta),nz=Math.sin(theta),edge=Math.abs(ny)*H/2+Math.abs(nz)*B/2,cut=edge-beta*c;
  const rect=[[-H/2,-B/2],[H/2,-B/2],[H/2,B/2],[-H/2,B/2]];

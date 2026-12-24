@@ -153,7 +153,50 @@ export function reduceConstraintMatrix(constraint, full = []) {
     }
     return reduced;
   }
+  // A refined frame has thousands of DOFs, with only one or two nonzero
+  // coefficients in most transform rows. Keep the original association
+  // Tᵀ (K T) and summation order. Never use tolerance-pruned constraint.rows.
+  if (finite.length >= 128) {
+    const product = reduceThroughSparseTransform(finite, constraint.transform);
+    if (product) return product;
+  }
   return multiply(transpose(constraint.transform), multiply(finite, constraint.transform));
+}
+
+function reduceThroughSparseTransform(full, transform) {
+  const n = full.length, m = transform[0].length;
+  if (transform.length !== n) return null;
+  const indices = [];
+  for (const row of transform) {
+    if (row.length !== m) return null;
+    const cols = [];
+    for (let j = 0; j < m; j++) {
+      if (!Number.isFinite(row[j])) return null;
+      if (row[j] !== 0) cols.push(j);
+    }
+    if (cols.length > 16) return null;
+    indices.push(cols);
+  }
+  const out = Array.from({length:m}, () => new Array(m).fill(0));
+  const temp = new Float64Array(m);
+  for (let i = 0; i < n; i++) {
+    temp.fill(0);
+    const row = full[i];
+    if (row.length !== n) return null;
+    for (let k = 0; k < n; k++) {
+      const value = row[k];
+      if (value === 0) continue;
+      for (const j of indices[k]) temp[j] += value * transform[k][j];
+    }
+    // Overflow in the intermediate product must retain the dense path's
+    // handling of zero × infinity, including on fully constrained DOFs.
+    for (let j = 0; j < m; j++) if (!Number.isFinite(temp[j])) return null;
+    for (const k of indices[i]) {
+      const target = out[k], coefficient = transform[i][k];
+      for (let j = 0; j < m; j++) target[j] += coefficient * temp[j];
+    }
+  }
+  return out;
 }
 
 export function constraintRowEntries(constraint, fullDof) {

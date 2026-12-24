@@ -37,6 +37,10 @@ jobs:
       - run: node tests/rc31-joints.mjs
       - run: node tests/rc31-footing-equilibrium.mjs
       - run: node tests/rc31-footing-model.mjs
+      - run: node tests/rc31-punching.mjs
+      - run: node tests/rc31-shear-basis.mjs
+      - run: node tests/rc31-frame-numerics.mjs
+      - run: node tests/rc31-stability-intervals.mjs
       - run: node tests/rc31-direct.mjs
       - name: Check optional RC31 commands and archived example
         run: |

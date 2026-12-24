@@ -20,6 +20,7 @@ export async function writeResults(packet,out){
   before:packet.before.summary,trial:packet.trial?.summary??null,changes:packet.changes.map(c=>({
    area:c.area,patch:c.patch,checks:c.checks,entities:c.entities,triggerCount:c.triggers.length
   })),resolvedCount:packet.comparison?.resolved.length??0,regressionCount:packet.comparison?.regressions.length??0,
+  stability:{before:packet.before.stability,selected:chosen.stability},
   report:{template:report.template,pages:report.pages.length},coverage:chosen.coverage};
  const save=(name,content)=>fs.writeFileSync(path.join(out,name),content,{flag:'wx'});
  for(const [name,make] of rc31Files(packet))save(name,make());

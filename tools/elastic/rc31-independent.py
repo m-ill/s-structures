@@ -466,7 +466,7 @@ def main():
     p.add_argument("--refine", action="store_true", help="also check twice the divisions in the selected frame")
     args = p.parse_args()
     packet = read(args.folder / "review.json")
-    need(packet["version"] == "rc31-elastic-pilot-v1", "version mismatch")
+    need(packet["version"] in ("rc31-elastic-pilot-v1","rc31-elastic-pilot-v2"), "version mismatch")
     need(packet["selected"] == "trial" and packet["designTransferAllowed"] is False,
          "RC31 pilot with an accepted trial required")
     need(bool(args.before_sets) == bool(args.trial_sets), "supply both sets or none")

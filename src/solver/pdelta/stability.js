@@ -37,6 +37,11 @@ export function evaluateConstrainedTangentStability(K = [], freeDofs = [], optio
   let minimumScaledPivot = Infinity;
   let maximumScaledPivot = 0;
   let criticalIndex = null;
+  // Preserve the dense pivot sequence and product order. For refined frames
+  // only exact zeros may be skipped. If a previous factor is nonfinite the
+  // full recurrence must still propagate it to the unstable-pivot guard.
+  const active = [];
+  let finiteFactors = true;
 
   for (let i = 0; i < A.length; i += 1) {
     let pivot = A[i][i];
@@ -60,10 +65,16 @@ export function evaluateConstrainedTangentStability(K = [], freeDofs = [], optio
       });
     }
     L[i][i] = 1;
+    active.length = 0;
+    for (let k = 0; k < i; k++) if (L[i][k] !== 0 || !finiteFactors) active.push(k);
     for (let j = i + 1; j < A.length; j += 1) {
       let value = A[j][i];
-      for (let k = 0; k < i; k += 1) value -= L[j][k] * L[i][k] * pivots[k];
+      for (let h = 0; h < active.length; h++) {
+        const k = active[h];
+        value -= L[j][k] * L[i][k] * pivots[k];
+      }
       L[j][i] = value / pivot;
+      if (!Number.isFinite(L[j][i])) finiteFactors = false;
     }
   }
 

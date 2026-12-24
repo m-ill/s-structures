@@ -2,6 +2,7 @@ import {createProductBook,extractProductModel} from '../../ui/indexNativePersist
 import {createRc31Model} from './model.js';
 import {frameHash} from './analysis.js';
 import {rc31Csv,RC31_VERSION} from './workflow.js';
+import {intervalCsv} from './stabilityReview.js';
 
 export function rc31Book(options={},hash){
  const model=createRc31Model(options);
@@ -19,6 +20,7 @@ export function rc31Files(packet){
   ['selected-book.json',()=>JSON.stringify(rc31Book(packet.selected==='trial'?packet.proposed:packet.initial,selected.sourceHash))],
   ['before-checks.csv',()=>rc31Csv(packet.before)],['selected-checks.csv',()=>rc31Csv(selected)],
   ['ground-review.json',()=>JSON.stringify(selected.footingReview,null,2)],
-  ['review.json',()=>JSON.stringify(packet)]
+  ['review.json',()=>JSON.stringify(packet)],
+  ['stability-intervals.csv',()=>intervalCsv(packet.before,selected)]
  ];
 }

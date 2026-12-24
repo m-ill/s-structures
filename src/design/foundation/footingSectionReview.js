@@ -27,7 +27,7 @@ export function evaluateFootingSections(model,f,contact,ledger){
   for(const sign of [-1,1]){
    const faceCut=geometry.axes[axis].cut(sign),cut=netFootingCut(contact,f,ledger,axis,sign,faceCut),face=cut.moment< -1e-9?'top':'bottom',d=depths[face];
    if(!d)return fail('TOP_REINFORCEMENT_REQUIRED_FOR_REVERSE_MOMENT');
-   const section=evaluateKdsSection({B:width,H:f.thickness},layers,{fc,fy,Es:steel.elastic.E},{N:0,My:0,Mz:-cut.moment});
+   const section=evaluateKdsSection({kind:'footing',B:width,H:f.thickness},layers,{fc,fy,Es:steel.elastic.E},{N:0,My:0,Mz:-cut.moment});
    flex.push({...section,demand:Math.abs(cut.moment),signedMoment:cut.moment,axis,side:sign,cutCoordinate:sign*faceCut,face,effectiveDepth:d,barCount:layers.filter(b=>b.face===face).length,steelArea:layers.filter(b=>b.face===face).reduce((s,b)=>s+b.area,0)});
    const shearCut=Math.min(span/2,faceCut+d),shear=Math.abs(netFootingCut(contact,f,ledger,axis,sign,shearCut).force),Vc=Math.min(Math.sqrt(fc),8.4)*width*d*1000/6,capacity=.75*Vc;
    const refs=getKcscRuleSources(['142022','142010','142070']).map(x=>({...x,clause:x.id==='142022'?'4.2.1(1); 4.3.3(1); 4.11.1':x.id==='142010'?'4.2.3(2)':'4.2.1(5); 4.2.2.2(1),(2)'}));

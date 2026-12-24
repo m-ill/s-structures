@@ -3,6 +3,7 @@ import {kdsPunchingCapacity} from './kdsPunchingCapacity.js';
 export {kdsPunchingCapacity} from './kdsPunchingCapacity.js';
 import {evaluateRectangularFootingPunching} from './rectangularFootingPunching.js';
 import {footingColumnGeometry} from './footingColumnGeometry.js';
+import {footingReactionHeight} from './footingReactionHeight.js';
 import {footingBarLayout} from './footingBarLayout.js';
 import {getKcscRuleSources} from '../../metadata/kcscRuleSources.js';
 import {resolveMaterialRecord} from '../../materials/registry.js';
@@ -39,7 +40,22 @@ export function evaluateFootingPunching(model,footing,set,{ledger,contact,prepar
   const nominalStress=Math.min(vc,.58*fc*cuRatio,.63*Math.sqrt(fc),.25*fc);
   transfer={...perimeterShearInteraction({B,L,d,...actions,designStress:.75*nominalStress*1000}),actions,nominalStress,method:'conservative-perimeter-shear',independentMethodReview:'pending'};
   if(transfer.status==='NOT_CHECKED')return transfer;
- }else if(Math.abs(r.rmx)>1e-8||Math.abs(r.rmy)>1e-8)return nc('COMBINED_PUNCHING_MOMENT_TRANSFER_4_11_7_REQUIRED',{calculation:calc,codeReferences:calc.codeReferences});
+ }else{
+  // Legacy axial-only calls omit both horizontal forces. With lateral load,
+  // a zero applied moment need not mean zero moment at the footing base.
+  const lateral=r.rx===undefined&&r.ry===undefined?{rx:0,ry:0}:r;
+  if(![lateral.rx,lateral.ry].every(Number.isFinite))return nc('COMPRESSIVE_CONCURRENT_REACTION_REQUIRED');
+  const vertical=footingReactionHeight(footing,lateral);
+  if(!vertical.ok)return nc(vertical.reason);
+  const moments=[r.rmx,r.rmy,r.rmx-vertical.height*lateral.ry,r.rmy+vertical.height*lateral.rx];
+  if(ledger!==undefined){
+   if(!ledger?.ok||![ledger.columnBaseMx,ledger.columnBaseMy].every(Number.isFinite))return nc('PUNCHING_NET_ACTION_LEDGER_REQUIRED');
+   moments.push(ledger.columnBaseMx,ledger.columnBaseMy);
+  }
+  if(moments.some(m=>!Number.isFinite(m)||Math.abs(m)>1e-8))return nc('COMBINED_PUNCHING_MOMENT_TRANSFER_4_11_7_REQUIRED',{
+   calculation:calc,codeReferences:[...calc.codeReferences,...getKcscRuleSources(['142022']).map(v=>({...v,clause:'4.11.7(1)-(5)'}))]
+  });
+ }
  const extensions=[];
  for(const [axis,span,column,bar] of [['B',footing.B,footing.columnWidth,rb.bottomB],['L',footing.L,footing.columnDepth,rb.bottomL]]) {
   const db=bar.diameter*1000,ld=tensionDevelopment({db,fy,fck:fc,lambda:1,c:Math.min(footing.cover+bar.diameter/2,layouts[axis].minimumSpacing/2)*1000,Ktr:0,topBar:false,coating:'uncoated',sizeFactor:db<=19.1?0.8:1});

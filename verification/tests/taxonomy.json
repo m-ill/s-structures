@@ -6,16 +6,16 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 958,
+  "plannedCount": 962,
   "categoryCounts": {
     "e2e": 17,
     "integration": 55,
     "qualification": 228,
-    "unit": 658
+    "unit": 662
   },
   "executionCounts": {
     "default": 372,
-    "release-long": 586
+    "release-long": 590
   },
   "records": [
     {
@@ -5701,6 +5701,12 @@
       "owner": "release-verification"
     },
     {
+      "file": "tests/rc31-frame-numerics.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
       "file": "tests/rc31-joints.mjs",
       "taxonomy": "unit",
       "execution": "release-long",
@@ -5708,6 +5714,24 @@
     },
     {
       "file": "tests/rc31-members.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/rc31-punching.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/rc31-shear-basis.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/rc31-stability-intervals.mjs",
       "taxonomy": "unit",
       "execution": "release-long",
       "owner": "release-verification"
