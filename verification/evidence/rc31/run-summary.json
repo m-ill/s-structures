@@ -1,9 +1,9 @@
 {
-  "scope": "three-storey-rc31-synthetic-v1",
+  "scope": "three-storey-rc31-synthetic-v2",
   "git": {
-    "measuredSourceCommit": "27b7b858dac3c505ee07b01e9ea50bd347b0e478",
-    "src": "a11779f70dd2b2e744dd9e4f9f010c5243740bcd",
-    "cli": "5071f2e0d4bc97eea5dd0d43bedfdb1ddf14a35a",
+    "measuredSourceCommit": "6f7827a807365659acc0ea1ae76fb5803e88637a",
+    "src": "5a0572d87aeba46f6c2694e3ae96ff4a08222dda",
+    "cli": "ae5ca07a75f0413f261907393044815188986b5f",
     "fonts": "b9a17476004f48ada52c6bb01551a0a297dc3417"
   },
   "template": "DANB rep3",
@@ -11,6 +11,75 @@
   "engineeringQualification": "NOT_ESTABLISHED",
   "report": {
     "before": {
+      "stability": {
+        "comparedAxes": 1404,
+        "memberCases": 696,
+        "exceedingAxes": 940,
+        "intervals": 1198,
+        "firstZeroIntervals": 1194,
+        "physicalEndIntervals": 4,
+        "otherIntervals": 0,
+        "peakCases": 0,
+        "finiteSampleCases": 8,
+        "maximumWidth": 0.030050078809907177,
+        "totalWidth": 1.6285457591533214,
+        "maximumExcess": 0.28377384117597915,
+        "maximumEndAmplification": 1.90244265999354,
+        "ends": [
+          {
+            "combo": "MAX-EY-N",
+            "id": "C302",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": 0.031238351520897822,
+            "secondOrder": 0.05942917253147559,
+            "excess": 0.015695480402218638,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          },
+          {
+            "combo": "MAX-EY-N",
+            "id": "C312",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": 0.031238351547671073,
+            "secondOrder": 0.059429172612164675,
+            "excess": 0.015695480445425174,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          },
+          {
+            "combo": "MAX-EY-P",
+            "id": "C300",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": -0.050800227576473844,
+            "secondOrder": -0.07870942501586682,
+            "excess": 0.007589106408803448,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          },
+          {
+            "combo": "MAX-EY-P",
+            "id": "C310",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": -0.05080022758966152,
+            "secondOrder": -0.07870942496095619,
+            "excess": 0.007589106335430071,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          }
+        ]
+      },
       "sourceHash": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
       "counts": {
         "OK": 10981,
@@ -39,20 +108,36 @@
       "methodReview": 3666
     },
     "trial": {
-      "sourceHash": "692087999aa74fb19813d50a7cbb04904a733b4f7ffbb2ff7aa283f926cf0198",
+      "stability": {
+        "comparedAxes": 1404,
+        "memberCases": 692,
+        "exceedingAxes": 928,
+        "intervals": 1186,
+        "firstZeroIntervals": 1186,
+        "physicalEndIntervals": 0,
+        "otherIntervals": 0,
+        "peakCases": 0,
+        "finiteSampleCases": 2,
+        "maximumWidth": 0.025806029825234056,
+        "totalWidth": 1.42616129046501,
+        "maximumExcess": 0.2474120041697565,
+        "maximumEndAmplification": 1.1981969469333802,
+        "ends": []
+      },
+      "sourceHash": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee",
       "counts": {
-        "OK": 11733,
+        "OK": 11737,
         "N_A": 3582,
-        "NG": 696,
+        "NG": 692,
         "WARN": 0,
         "FAILED": 0,
         "NOT_CHECKED": 999
       },
       "total": 17010,
       "combos": 21,
-      "maxForceImbalanceKN": 4.671534270528355e-10,
+      "maxForceImbalanceKN": 1.0472689382368117e-9,
       "ng": {
-        "rc-stability": 696
+        "rc-stability": 692
       },
       "incomplete": {
         "REQUIRED_KDS_CHECKS_INCOMPLETE": 945,
@@ -63,21 +148,108 @@
       "methodReview": 3666
     },
     "files": {
-      "review.json": "b144630870d52e3f3061f70e0fe6aefc86e0e481616fe34a32779e4d7db85635",
+      "review.json": "0b577257db235889ceb7d915ff73766e9da4493e3c7cf248408d3c4c404d6e22",
       "before-checks.csv": "da15d3dc8990027f95b53d437eded43cfeaa03f5740e2691554cb66f7d4aa6a3",
-      "selected-checks.csv": "7ef477baf366afcc9ad8914667c43d68965a06c469077fbfcc95033cc70f5868",
-      "ground-review.json": "32b838a0c3a98bc887a851f9785d6c1617a81d0662e0f7f1eb79e9ba066ee99a",
-      "danb.html": "15b4ed6536be8649845a3864e37dc1ebb5f3a21514d016e3ec0799edfcf03c32"
+      "selected-checks.csv": "30e1b0572cb7e2f9ffac3b197b3395089c0aabb4ffc4b252e107bfaf6faa9a1c",
+      "ground-review.json": "20ce759d521474c51312297220ba047bf90686fb000a2a14abb624c966b22bbb",
+      "danb.html": "f7ede402a90c3f2b6bc92496c882413f86add6c42c2b43a45f66fd31c43816d0",
+      "stability-intervals.csv": "6489dbc9d2328276f7b35b6cf8ae64bed5424cd8f4207e588f8512a5b6cd1a3b"
     },
-    "resolved": 752,
+    "resolved": 756,
+    "repairedEnds": [
+      "MAX-EY-N|C302|rc-stability",
+      "MAX-EY-N|C312|rc-stability",
+      "MAX-EY-P|C300|rc-stability",
+      "MAX-EY-P|C310|rc-stability"
+    ],
+    "resolvedStability": [
+      "MAX-EX-N|C111|rc-stability",
+      "MAX-EX-P|C101|rc-stability",
+      "MIN-EX-N|C311|rc-stability",
+      "MIN-EX-P|C301|rc-stability"
+    ],
+    "localIncreases": {
+      "wider": 154,
+      "higher": 160,
+      "distinct": 170
+    },
     "regressions": 0,
     "pdf": "three-storey-danb.pdf",
-    "pages": 13,
-    "pdfSha256": "44d1f5504a58e2f961587b7c5295342480277b564c46abc7b4fec388e369706e"
+    "pages": 14,
+    "pdfSha256": "5608f1cb45e1e78ef8ed8890ddb7b63e1b9d5ef1be4d8f359cfdff29adf25bf7"
   },
   "browser": {
-    "kind": "Chrome UI",
+    "kind": "Edge UI",
     "before": {
+      "stability": {
+        "comparedAxes": 1404,
+        "memberCases": 696,
+        "exceedingAxes": 940,
+        "intervals": 1198,
+        "firstZeroIntervals": 1194,
+        "physicalEndIntervals": 4,
+        "otherIntervals": 0,
+        "peakCases": 0,
+        "finiteSampleCases": 8,
+        "maximumWidth": 0.030050078809907177,
+        "totalWidth": 1.6285457591533214,
+        "maximumExcess": 0.28377384117597915,
+        "maximumEndAmplification": 1.90244265999354,
+        "ends": [
+          {
+            "combo": "MAX-EY-N",
+            "id": "C302",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": 0.031238351520897822,
+            "secondOrder": 0.05942917253147559,
+            "excess": 0.015695480402218638,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          },
+          {
+            "combo": "MAX-EY-N",
+            "id": "C312",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": 0.031238351547671073,
+            "secondOrder": 0.059429172612164675,
+            "excess": 0.015695480445425174,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          },
+          {
+            "combo": "MAX-EY-P",
+            "id": "C300",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": -0.050800227576473844,
+            "secondOrder": -0.07870942501586682,
+            "excess": 0.007589106408803448,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          },
+          {
+            "combo": "MAX-EY-P",
+            "id": "C310",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": -0.05080022758966152,
+            "secondOrder": -0.07870942496095619,
+            "excess": 0.007589106335430071,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          }
+        ]
+      },
       "sourceHash": "a21e4e744659f723f08c2840f1e3785637c4b153841a66d80d5d343505c98058",
       "counts": {
         "OK": 10981,
@@ -106,20 +278,36 @@
       "methodReview": 3666
     },
     "trial": {
-      "sourceHash": "2ae21a202449112dc5d2ee18ded3b9f2646fb1ff2f5e3fc0e4e7c73b992949c6",
+      "stability": {
+        "comparedAxes": 1404,
+        "memberCases": 692,
+        "exceedingAxes": 928,
+        "intervals": 1186,
+        "firstZeroIntervals": 1186,
+        "physicalEndIntervals": 0,
+        "otherIntervals": 0,
+        "peakCases": 0,
+        "finiteSampleCases": 2,
+        "maximumWidth": 0.025806029825234056,
+        "totalWidth": 1.42616129046501,
+        "maximumExcess": 0.2474120041697565,
+        "maximumEndAmplification": 1.1981969469333802,
+        "ends": []
+      },
+      "sourceHash": "00a295b577cfd78cc46ca59d7d7e6602e8c43ba51fe156894de708d67ff540a1",
       "counts": {
-        "OK": 11733,
+        "OK": 11737,
         "N_A": 3582,
-        "NG": 696,
+        "NG": 692,
         "WARN": 0,
         "FAILED": 0,
         "NOT_CHECKED": 999
       },
       "total": 17010,
       "combos": 21,
-      "maxForceImbalanceKN": 4.671534270528355e-10,
+      "maxForceImbalanceKN": 1.0472689382368117e-9,
       "ng": {
-        "rc-stability": 696
+        "rc-stability": 692
       },
       "incomplete": {
         "REQUIRED_KDS_CHECKS_INCOMPLETE": 945,
@@ -130,13 +318,31 @@
       "methodReview": 3666
     },
     "files": {
-      "review.json": "e5c3d9ead03a0c6af8ae54c2dd90e7d31b07b935757c785d90d82444b660c1f9",
+      "review.json": "ec80b78620ff236cc9a8cba44afa2c6b54601b995168ee10fb6df93781725c82",
       "before-checks.csv": "850d4c7d48b9253ed40d87f90ec9faa01147b3027b4018fc065b72257f3f838d",
-      "selected-checks.csv": "15976a94af95dcca5e87afbd36145d6e54e75fdad2dfe797722aaf36e66e9366",
-      "ground-review.json": "d63d82f09466f181958b751a48d701db4fcfa92097a211b8c34440972011a698",
-      "danb.html": "f23cd0d534dd33a17664616d46327e6901adeda5a7da10ce3921f681bcf902f2"
+      "selected-checks.csv": "d3f04318b5b11bbbbc73a7a78237503d05f8c93be57b683033e72f6b1fcc488c",
+      "ground-review.json": "eee7dcba20daeef978c56df28f136619e6e55e27ff6f18c5d38d27c630d7f46e",
+      "danb.html": "cfd45608535e85e994959f08923d046148e379190ed3a071468ebe38c65487d9",
+      "stability-intervals.csv": "6489dbc9d2328276f7b35b6cf8ae64bed5424cd8f4207e588f8512a5b6cd1a3b"
     },
-    "resolved": 752,
+    "resolved": 756,
+    "repairedEnds": [
+      "MAX-EY-N|C302|rc-stability",
+      "MAX-EY-N|C312|rc-stability",
+      "MAX-EY-P|C300|rc-stability",
+      "MAX-EY-P|C310|rc-stability"
+    ],
+    "resolvedStability": [
+      "MAX-EX-N|C111|rc-stability",
+      "MAX-EX-P|C101|rc-stability",
+      "MIN-EX-N|C311|rc-stability",
+      "MIN-EX-P|C301|rc-stability"
+    ],
+    "localIncreases": {
+      "wider": 154,
+      "higher": 160,
+      "distinct": 170
+    },
     "regressions": 0,
     "comparedWithReportRun": {
       "matchingRowDecisions": 34020,
@@ -155,19 +361,89 @@
         "before-checks.csv": false,
         "selected-checks.csv": false,
         "ground-review.json": false,
-        "danb.html": false
+        "danb.html": false,
+        "stability-intervals.csv": true
       }
     },
-    "browser": "159.0.8154.112",
-    "pages": 13,
+    "browser": "159.0.4402.78",
+    "pages": 14,
     "worker": "/src/ui/rc31Worker.js",
-    "seconds": 2301,
+    "seconds": 1607,
     "originalPreserved": true,
     "pageErrors": []
   },
   "cli": {
     "kind": "Node CLI",
     "before": {
+      "stability": {
+        "comparedAxes": 1404,
+        "memberCases": 696,
+        "exceedingAxes": 940,
+        "intervals": 1198,
+        "firstZeroIntervals": 1194,
+        "physicalEndIntervals": 4,
+        "otherIntervals": 0,
+        "peakCases": 0,
+        "finiteSampleCases": 8,
+        "maximumWidth": 0.030050078809907177,
+        "totalWidth": 1.6285457591533214,
+        "maximumExcess": 0.28377384117597915,
+        "maximumEndAmplification": 1.90244265999354,
+        "ends": [
+          {
+            "combo": "MAX-EY-N",
+            "id": "C302",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": 0.031238351520897822,
+            "secondOrder": 0.05942917253147559,
+            "excess": 0.015695480402218638,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          },
+          {
+            "combo": "MAX-EY-N",
+            "id": "C312",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": 0.031238351547671073,
+            "secondOrder": 0.059429172612164675,
+            "excess": 0.015695480445425174,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          },
+          {
+            "combo": "MAX-EY-P",
+            "id": "C300",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": -0.050800227576473844,
+            "secondOrder": -0.07870942501586682,
+            "excess": 0.007589106408803448,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          },
+          {
+            "combo": "MAX-EY-P",
+            "id": "C310",
+            "axis": "My",
+            "x": 0,
+            "side": "right",
+            "firstOrder": -0.05080022758966152,
+            "secondOrder": -0.07870942496095619,
+            "excess": 0.007589106335430071,
+            "exceeds": true,
+            "root": false,
+            "physicalEnd": true
+          }
+        ]
+      },
       "sourceHash": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
       "counts": {
         "OK": 10981,
@@ -196,20 +472,36 @@
       "methodReview": 3666
     },
     "trial": {
-      "sourceHash": "692087999aa74fb19813d50a7cbb04904a733b4f7ffbb2ff7aa283f926cf0198",
+      "stability": {
+        "comparedAxes": 1404,
+        "memberCases": 692,
+        "exceedingAxes": 928,
+        "intervals": 1186,
+        "firstZeroIntervals": 1186,
+        "physicalEndIntervals": 0,
+        "otherIntervals": 0,
+        "peakCases": 0,
+        "finiteSampleCases": 2,
+        "maximumWidth": 0.025806029825234056,
+        "totalWidth": 1.42616129046501,
+        "maximumExcess": 0.2474120041697565,
+        "maximumEndAmplification": 1.1981969469333802,
+        "ends": []
+      },
+      "sourceHash": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee",
       "counts": {
-        "OK": 11733,
+        "OK": 11737,
         "N_A": 3582,
-        "NG": 696,
+        "NG": 692,
         "WARN": 0,
         "FAILED": 0,
         "NOT_CHECKED": 999
       },
       "total": 17010,
       "combos": 21,
-      "maxForceImbalanceKN": 4.671534270528355e-10,
+      "maxForceImbalanceKN": 1.0472689382368117e-9,
       "ng": {
-        "rc-stability": 696
+        "rc-stability": 692
       },
       "incomplete": {
         "REQUIRED_KDS_CHECKS_INCOMPLETE": 945,
@@ -220,13 +512,31 @@
       "methodReview": 3666
     },
     "files": {
-      "review.json": "b144630870d52e3f3061f70e0fe6aefc86e0e481616fe34a32779e4d7db85635",
+      "review.json": "0b577257db235889ceb7d915ff73766e9da4493e3c7cf248408d3c4c404d6e22",
       "before-checks.csv": "da15d3dc8990027f95b53d437eded43cfeaa03f5740e2691554cb66f7d4aa6a3",
-      "selected-checks.csv": "7ef477baf366afcc9ad8914667c43d68965a06c469077fbfcc95033cc70f5868",
-      "ground-review.json": "32b838a0c3a98bc887a851f9785d6c1617a81d0662e0f7f1eb79e9ba066ee99a",
-      "danb.html": "15b4ed6536be8649845a3864e37dc1ebb5f3a21514d016e3ec0799edfcf03c32"
+      "selected-checks.csv": "30e1b0572cb7e2f9ffac3b197b3395089c0aabb4ffc4b252e107bfaf6faa9a1c",
+      "ground-review.json": "20ce759d521474c51312297220ba047bf90686fb000a2a14abb624c966b22bbb",
+      "danb.html": "f7ede402a90c3f2b6bc92496c882413f86add6c42c2b43a45f66fd31c43816d0",
+      "stability-intervals.csv": "6489dbc9d2328276f7b35b6cf8ae64bed5424cd8f4207e588f8512a5b6cd1a3b"
     },
-    "resolved": 752,
+    "resolved": 756,
+    "repairedEnds": [
+      "MAX-EY-N|C302|rc-stability",
+      "MAX-EY-N|C312|rc-stability",
+      "MAX-EY-P|C300|rc-stability",
+      "MAX-EY-P|C310|rc-stability"
+    ],
+    "resolvedStability": [
+      "MAX-EX-N|C111|rc-stability",
+      "MAX-EX-P|C101|rc-stability",
+      "MIN-EX-N|C311|rc-stability",
+      "MIN-EX-P|C301|rc-stability"
+    ],
+    "localIncreases": {
+      "wider": 154,
+      "higher": 160,
+      "distinct": 170
+    },
     "regressions": 0,
     "comparedWithReportRun": {
       "matchingRowDecisions": 34020,
@@ -245,10 +555,11 @@
         "before-checks.csv": true,
         "selected-checks.csv": true,
         "ground-review.json": true,
-        "danb.html": true
+        "danb.html": true,
+        "stability-intervals.csv": true
       }
     },
     "node": "v24.16.0",
-    "workers": 5
+    "workers": 7
   }
 }

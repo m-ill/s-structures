@@ -1,6 +1,6 @@
 {
   "schema": "p21-local-rollback-v1",
-  "candidate": "27b7b858dac3c505ee07b01e9ea50bd347b0e478",
+  "candidate": "6f7827a807365659acc0ea1ae76fb5803e88637a",
   "prior": "c66c08e9dc3d026d3851b114831b97e39b3e89f3",
   "inputFileSha256": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a",
   "old": {
@@ -11,7 +11,7 @@
     "assets": "64a01793f2963b42bf3ec53c906d027b23ae423b"
   },
   "current": {
-    "src": "a11779f70dd2b2e744dd9e4f9f010c5243740bcd",
+    "src": "5a0572d87aeba46f6c2694e3ae96ff4a08222dda",
     "server": "b2acb9ba4fff21a94d642b50b35f5eaf774fc64f",
     "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
     "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75",
@@ -24,14 +24,14 @@
       "step": "before",
       "observations": {
         "p21-before": {
-          "sha256": "3c092f662e49ffc12e2b7120587d6cf1a76fdabfedb9ba1c52a552976dd18237",
+          "sha256": "e67ebbbce36aa5c1ae9d51fbbedec317092f036ca1a23919747e70480ef6c519",
           "report": "b6ec4da6bd1f1f9282e9d2572eef0b17ed6f9cf7d6461cf987a6c8ef3a6e833c",
           "input": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a"
         }
       },
       "raw": {
         "keys": 9,
-        "hash": "cafdb30eb6d6dc797ff8c02a0d004a8bb9985e334b56f6a3947c9cba6f95d090",
+        "hash": "736113d82c32222dc33daa59b008dfe3d2d65355e6b115d663fb38f65af5bead",
         "versions": [
           "p21-workflow-checkpoint-v2",
           null,
@@ -45,24 +45,24 @@
       "step": "upgrade",
       "observations": {
         "p21-before": {
-          "sha256": "3c092f662e49ffc12e2b7120587d6cf1a76fdabfedb9ba1c52a552976dd18237",
+          "sha256": "e67ebbbce36aa5c1ae9d51fbbedec317092f036ca1a23919747e70480ef6c519",
           "report": "b6ec4da6bd1f1f9282e9d2572eef0b17ed6f9cf7d6461cf987a6c8ef3a6e833c",
           "input": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a"
         },
         "p21-small": {
-          "sha256": "5a0fed896f0fd1f2ddbdda72fd7a6378283c643de4312dbc7fb7d3ba707b462e",
+          "sha256": "e26cb825b1329d3d316467e2b02e30d4109ef0f2c5beb4e67a5a86461a515ea2",
           "report": "77ec5fe1a007fd132f8e22a6bfffeb38e1e679f7df6db2db6d6bdf9dbd44569d",
           "input": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a"
         },
         "p21-large": {
-          "sha256": "3bcb143895724e17b2982b1593702ffebf44ebf118d51e1b175add12d51066c0",
+          "sha256": "22481d83699e99d10e1c25cac087b46b283f6c8e0c37bf295816d4906b9e0799",
           "report": "a383f1fdd24d56ff2c50f039635b010657e50ef3e16c582f96a1495de8cc7be0",
           "input": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a"
         }
       },
       "raw": {
         "keys": 33,
-        "hash": "ac4945371a68c53a37b862d411b3ee31cb3066f6810dbe92e710b28b8dd8b373",
+        "hash": "dbd3e2e7c0d2cfda001a3fed67985d4ed9a9b96dcdcca633a9052f63129c2e56",
         "versions": [
           "p21-workflow-checkpoint-v2",
           "p21-workflow-checkpoint-v2",
@@ -70,18 +70,18 @@
         ]
       },
       "retainedBytes": 0,
-      "commit": "27b7b858dac3c505ee07b01e9ea50bd347b0e478"
+      "commit": "6f7827a807365659acc0ea1ae76fb5803e88637a"
     },
     {
       "step": "rollback",
       "observations": {
         "p21-before": {
-          "sha256": "3c092f662e49ffc12e2b7120587d6cf1a76fdabfedb9ba1c52a552976dd18237",
+          "sha256": "e67ebbbce36aa5c1ae9d51fbbedec317092f036ca1a23919747e70480ef6c519",
           "report": "b6ec4da6bd1f1f9282e9d2572eef0b17ed6f9cf7d6461cf987a6c8ef3a6e833c",
           "input": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a"
         },
         "p21-small": {
-          "sha256": "5a0fed896f0fd1f2ddbdda72fd7a6378283c643de4312dbc7fb7d3ba707b462e",
+          "sha256": "e26cb825b1329d3d316467e2b02e30d4109ef0f2c5beb4e67a5a86461a515ea2",
           "report": "77ec5fe1a007fd132f8e22a6bfffeb38e1e679f7df6db2db6d6bdf9dbd44569d",
           "input": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a"
         },
@@ -91,7 +91,7 @@
       },
       "raw": {
         "keys": 33,
-        "hash": "ac4945371a68c53a37b862d411b3ee31cb3066f6810dbe92e710b28b8dd8b373",
+        "hash": "dbd3e2e7c0d2cfda001a3fed67985d4ed9a9b96dcdcca633a9052f63129c2e56",
         "versions": [
           "p21-workflow-checkpoint-v2",
           "p21-workflow-checkpoint-v2",
@@ -105,24 +105,24 @@
       "step": "return",
       "observations": {
         "p21-before": {
-          "sha256": "3c092f662e49ffc12e2b7120587d6cf1a76fdabfedb9ba1c52a552976dd18237",
+          "sha256": "e67ebbbce36aa5c1ae9d51fbbedec317092f036ca1a23919747e70480ef6c519",
           "report": "b6ec4da6bd1f1f9282e9d2572eef0b17ed6f9cf7d6461cf987a6c8ef3a6e833c",
           "input": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a"
         },
         "p21-small": {
-          "sha256": "5a0fed896f0fd1f2ddbdda72fd7a6378283c643de4312dbc7fb7d3ba707b462e",
+          "sha256": "e26cb825b1329d3d316467e2b02e30d4109ef0f2c5beb4e67a5a86461a515ea2",
           "report": "77ec5fe1a007fd132f8e22a6bfffeb38e1e679f7df6db2db6d6bdf9dbd44569d",
           "input": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a"
         },
         "p21-large": {
-          "sha256": "3bcb143895724e17b2982b1593702ffebf44ebf118d51e1b175add12d51066c0",
+          "sha256": "22481d83699e99d10e1c25cac087b46b283f6c8e0c37bf295816d4906b9e0799",
           "report": "a383f1fdd24d56ff2c50f039635b010657e50ef3e16c582f96a1495de8cc7be0",
           "input": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a"
         }
       },
       "raw": {
         "keys": 33,
-        "hash": "ac4945371a68c53a37b862d411b3ee31cb3066f6810dbe92e710b28b8dd8b373",
+        "hash": "dbd3e2e7c0d2cfda001a3fed67985d4ed9a9b96dcdcca633a9052f63129c2e56",
         "versions": [
           "p21-workflow-checkpoint-v2",
           "p21-workflow-checkpoint-v2",
@@ -130,7 +130,7 @@
         ]
       },
       "retainedBytes": 0,
-      "commit": "27b7b858dac3c505ee07b01e9ea50bd347b0e478"
+      "commit": "6f7827a807365659acc0ea1ae76fb5803e88637a"
     }
   ],
   "errors": [],

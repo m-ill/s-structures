@@ -23,6 +23,8 @@ jobs:
             /tools/p21/browser-pilot-input.mjs
             /tools/rc31.mjs
             /tools/elastic/rc31-*.mjs
+            /tools/elastic/rc31-book.py
+            /tools/elastic/rc31-geometry-audit.py
             /tools/elastic/verify-rc31-evidence.mjs
             /verification/evidence/rc31/
             /tests/rc31-*.mjs
@@ -46,5 +48,7 @@ jobs:
         run: |
           node --check tools/rc31.mjs
           node --check tools/elastic/rc31-browser-full.mjs
+          node --check tools/elastic/rc31-compare-runs.mjs
           node --check tools/elastic/rc31-schedules.mjs
+          python -B tools/elastic/rc31-geometry-audit.py --help
           node tools/elastic/verify-rc31-evidence.mjs
