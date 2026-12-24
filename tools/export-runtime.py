@@ -23,7 +23,7 @@ if not agent_files or not all(re.fullmatch(r'tools/(?:elastic/)?[A-Za-z0-9-]+\.m
     raise SystemExit('Invalid agent runtime file list')
 roots = ['src', 'server', 'assets/fonts/phase24', 'assets/fonts/danb', 'docs/user-manual', 'docs/elastic']
 files = ['index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'LICENSE.txt',
-         'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs', 'docs/WEBMCP.md', *agent_files]
+         'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs', 'tools/rc31.mjs', 'tools/elastic/rc31-schedules.mjs', 'docs/WEBMCP.md', *agent_files]
 for name in roots:
     files.extend(p.relative_to(root).as_posix() for p in (root / name).rglob('*') if p.is_file())
 records = []
@@ -45,7 +45,8 @@ Node.js가 설치된 컴퓨터에서 `Start-S-Structures.cmd`를 실행하거나
 브라우저에서 http://127.0.0.1:5173/index.html 을 엽니다.
 로컬 AI 도구는 별도로 설치하지 않고 `node tools/sstructures-agent.mjs capabilities`로 확인할 수 있습니다.
 실행 예시와 해석 적용 범위는 [탄성해석 안내서](docs/elastic/README.md)에 있습니다.
-배포 사이트: https://m-ill.github.io/s-structures/
+[3층 RC 예제](docs/elastic/RC31.md)로 배근 자동보완과 재해석을 실행할 수 있습니다.
+[배포 사이트](https://m-ill.github.io/s-structures/)
 
 이 폴더 전체를 복사해 사용할 수 있습니다. 개발 이력·테스트·과거 보고서·사용자 데이터는 포함하지 않습니다.
 Windows 기본 데이터는 %LOCALAPPDATA%/S-Structures/data, 비밀정보는 인접 secrets 폴더에 저장됩니다.

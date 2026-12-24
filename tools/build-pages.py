@@ -32,7 +32,7 @@ identity = {
     'trackedChanges': '',
 }
 roots = {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'LICENSE.txt', 'docs/releases/DEVELOPMENT_PREVIEW.md',
-         'docs/releases/PHASE21_VALIDATION.md'}
+         'docs/releases/PHASE21_VALIDATION.md', 'docs/elastic/RC31.md'}
 extensions = {'.js', '.mjs', '.json', '.html', '.css', '.wasm', '.svg', '.md', '.txt', '.csv'}
 font_assets = {'assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json'}
 font_assets.update('assets/fonts/danb/' + name for name in
@@ -64,6 +64,8 @@ required = {
     'index.html', 'src/ui/indexBridge.js', 'src/ui/webmcp/register.js',
     'src/ui/indexRuntimeAdapter.js', 'src/metadata/numericVersions.js',
     'src/solver/elastic/stages.js', 'src/nonlinear/runtime/analysisWorker.js',
+    'src/ui/rc31Desk.js', 'src/ui/rc31Worker.js', 'src/design/rc31/workflow.js',
+    'src/report/danb/rc31Report.js', 'docs/elastic/RC31.md',
     'src/nonlinear/equilibrium/backends/phase8_solver.wasm',
 }
 required |= font_assets

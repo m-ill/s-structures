@@ -1,0 +1,120 @@
+{
+  "scope": "phase21-windows-node-restored-report",
+  "source": "27b7b858dac3c505ee07b01e9ea50bd347b0e478",
+  "node": "v24.16.0",
+  "inputFileSha256": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a",
+  "gateEvidenceSha256": "7bbe8fae911fdb3070a0ad819bb923f1d9f0bbc6e76aeba5ae39cb74043dd481",
+  "engineeringQualification": "NOT_ESTABLISHED",
+  "rootCause": "unconfirmed",
+  "attempts": [
+    {
+      "id": "node",
+      "profile": "default",
+      "forGate": false,
+      "finishedUTC": "2026-12-24T00:45:07+00:00",
+      "elapsedSeconds": 87.72,
+      "exit": 1,
+      "logSha256": "8bce51c8b32cc3f859f782438ec82fcaf3889cb1301cee08f59d404416a1f6c5",
+      "status": "FAIL",
+      "records": 22,
+      "stage": "readArtifact after restore",
+      "message": "Cannot read properties of undefined (reading 'analysisCases')\n\nfalse !== true\n",
+      "failureSha256": "3cce8101bd41e2989b87487a8fc4e2f360c54881d1ae07d577046dab42f6f03e"
+    },
+    {
+      "id": "node-default",
+      "profile": "default",
+      "forGate": true,
+      "finishedUTC": "2026-12-24T00:47:58+00:00",
+      "elapsedSeconds": 113.58,
+      "exit": 0,
+      "logSha256": "191ec0d8e31efac89f116cd7a954c00911ac9df2ed82731a7b4a563550ca8c3e",
+      "status": "PASS",
+      "records": 22,
+      "summarySha256": "7bbe8fae911fdb3070a0ad819bb923f1d9f0bbc6e76aeba5ae39cb74043dd481",
+      "maximumDifferenceM": 0.0,
+      "checkpointSha256": "c25a81693958e9cde478003f83a9ff59bd7491b028ef4d150f93290117a38d9a",
+      "artifactsRechecked": [
+        "html",
+        "json",
+        "csv"
+      ]
+    },
+    {
+      "id": "node-controlled",
+      "profile": "--no-maglev",
+      "forGate": false,
+      "finishedUTC": "2026-12-24T00:47:57+00:00",
+      "elapsedSeconds": 109.16,
+      "exit": 0,
+      "logSha256": "b95c8df0c35d1e673f43e7b6bdaa09d0fa34df7387173bbf325694aca5614187",
+      "status": "PASS",
+      "records": 22,
+      "summarySha256": "7c0f014e8bed0dae990d4bf4d8cc9d86ba64ddf7c306d3b78a3279814c589e59",
+      "maximumDifferenceM": 0.0,
+      "checkpointSha256": "1beb9e0abe9b63e2279e38033166717349ec8c93f98eb735c9c13507ba9e1e21",
+      "artifactsRechecked": [
+        "html",
+        "json",
+        "csv"
+      ]
+    },
+    {
+      "id": "node-instrument",
+      "profile": "diagnostic logging via --import, excluded from gate",
+      "forGate": false,
+      "finishedUTC": "2026-12-24T00:48:40+00:00",
+      "elapsedSeconds": 115.16,
+      "exit": 0,
+      "logSha256": "d38b013ea947801460fa0f03aa27fe1f99b4de5a8a84d7f628155722e463b17f",
+      "status": "PASS",
+      "records": 22,
+      "summarySha256": "31cfd8702eb48e2831a7351336426c8232ddf60b7f4a6af007453ac65f323aaf",
+      "maximumDifferenceM": 0.0,
+      "checkpointSha256": "a83452e09a7f59b7c05f584defe58af76eb08780e5e1e840160021470fc9cae1",
+      "artifactsRechecked": [
+        "html",
+        "json",
+        "csv"
+      ]
+    },
+    {
+      "id": "node-default2",
+      "profile": "default",
+      "forGate": false,
+      "finishedUTC": "2026-12-24T00:49:49+00:00",
+      "elapsedSeconds": 112.86,
+      "exit": 0,
+      "logSha256": "4f69d0372a4059eb5c8e6ca9ea139272cd082c923aec1e42f9b209362b3a81e7",
+      "status": "PASS",
+      "records": 22,
+      "summarySha256": "a2b1ea5d1b78681c90aab62bbe810ead736e6452172efa53e09c1550615ba436",
+      "maximumDifferenceM": 0.0,
+      "checkpointSha256": "54f0a75c02c925d1c19a78540f8c68d01a1c86d55d3e0deed6efbf1bf2e307c7",
+      "artifactsRechecked": [
+        "html",
+        "json",
+        "csv"
+      ]
+    },
+    {
+      "id": "node-controlled2",
+      "profile": "--no-maglev",
+      "forGate": false,
+      "finishedUTC": "2026-12-24T00:49:47+00:00",
+      "elapsedSeconds": 111.17,
+      "exit": 0,
+      "logSha256": "96e2c06eccde54d8d3f0dc1ec4fd4df0521b5ea133a89c91ce1bed300cd1ce51",
+      "status": "PASS",
+      "records": 22,
+      "summarySha256": "0e8609b96799b509e88651d2f632b0843038bdd55ae3b5d2ffb67f2972687233",
+      "maximumDifferenceM": 0.0,
+      "checkpointSha256": "1f08db4b84a4d10a0a16b9977f7867f2fd5334adc2b7e6b65265370fdbae65d7",
+      "artifactsRechecked": [
+        "html",
+        "json",
+        "csv"
+      ]
+    }
+  ]
+}

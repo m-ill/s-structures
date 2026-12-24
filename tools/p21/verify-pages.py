@@ -16,6 +16,9 @@ BASE = 'https://m-ill.github.io/s-structures/'
 CRITICAL = [
     'SOURCE-IDENTITY.json', 'RELEASE-STATUS.json', 'index.html',
     'docs/releases/DEVELOPMENT_PREVIEW.md', 'docs/releases/PHASE21_VALIDATION.md',
+    'docs/elastic/RC31.md', 'src/ui/rc31Desk.js', 'src/ui/rc31Worker.js',
+    'src/design/rc31/workflow.js', 'src/design/rc31/analysis.js',
+    'src/design/rc31/review.js', 'src/report/danb/rc31Report.js',
     'src/compute/adapters/elasticProductionAdapter.js',
     'src/compute/runtime/workerClient.js', 'src/compute/runtime/analysisWorker.js',
     'src/compute/product/analysisProductService.js',

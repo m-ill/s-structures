@@ -145,7 +145,7 @@ def verify(folder, preview_only=False):
                  'src/compute/runtime/workerClient.js', 'assets/fonts/phase24/SStructuresSans.ttf',
                  'assets/fonts/danb/regular.woff2', 'assets/fonts/danb/bold.woff2',
                  'assets/fonts/danb/extra-bold.woff2', 'assets/fonts/danb/OFL.txt',
-                 'docs/elastic/README.md', *agent_files):
+                 'docs/elastic/README.md', 'docs/elastic/RC31.md', 'tools/rc31.mjs', 'tools/elastic/rc31-schedules.mjs', *agent_files):
         require(name in digests['runtime'], 'Missing runtime file ' + name)
     result = {'source': source, 'verifiedFiles': counts,
               'sha256': {r['file']: r['sha256'] for profile, r in zip(profiles, archives, strict=True)
@@ -161,6 +161,10 @@ def verify(folder, preview_only=False):
     require(len(set(excluded)) == len(excluded) and not listed.intersection(excluded)
             and listed.union(excluded) == set(blobs), 'Unaccounted source files')
     required = set(json.loads(spec.with_name('tests.json').read_bytes())['tests'])
+    required.update('verification/evidence/rc31/' + name for name in (
+        'three-storey-danb.pdf', 'run-summary.json', 'independent-check.json', 'footing-check.json'))
+    required.update('tools/elastic/' + name for name in (
+        'verify-rc31-evidence.mjs', 'rc31-browser-full.mjs', 'rc31-independent.py', 'rc31-footing-audit.py'))
     required.update({'tools/run-p19-validation.mjs', 'tools/run-p21-pilot.mjs', 'tests/browser/p21-checkpoint.html',
                      'tools/check-p21-release-gate.mjs', 'tools/check-pages-preview.mjs',
                      'tests/p21-current-gate.mjs', 'tests/p21-current-node-evidence.mjs',

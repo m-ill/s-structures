@@ -224,6 +224,9 @@ class RegressionDownloads(unittest.TestCase):
             'package.json': json.dumps({'agentRuntimeFiles': [agent]}).encode(),
             agent: b'export const agent = true;',
             'docs/elastic/README.md': b'Elastic analysis',
+            'docs/elastic/RC31.md': b'RC31 workflow',
+            'tools/rc31.mjs': b'export const rc31 = true;',
+            'tools/elastic/rc31-schedules.mjs': b'// RC31 schedules',
             'assets/fonts/danb/regular.woff2': b'wOF2-fixture',
             'assets/fonts/danb/OFL.txt': b'License fixture',
         }

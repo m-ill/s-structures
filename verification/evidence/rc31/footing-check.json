@@ -1,0 +1,91 @@
+{
+  "scope": "rc31-footing-numeric-v1",
+  "designTransferAllowed": false,
+  "groundBasis": "assumed",
+  "externalGroundReviewRequired": true,
+  "sourceHashes": {
+    "before": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
+    "trial": "692087999aa74fb19813d50a7cbb04904a733b4f7ffbb2ff7aa283f926cf0198"
+  },
+  "before": {
+    "footingCombinations": 126,
+    "serviceScopes": 18,
+    "distinctServicePairs": 45,
+    "minimumClearanceM": 0.25,
+    "grossContactKPa": {
+      "service": [
+        36.15811844226861,
+        57.583842629823
+      ],
+      "strength": [
+        1.8031116234635007,
+        99.22603848757839
+      ]
+    },
+    "maxAssumedSettlementM": 0.00972527119970344,
+    "maxAssumedDifferenceM": 0.002470104422066713,
+    "maxAssumedRotation": 0.0007265013006078364,
+    "maximumErrors": {
+      "reactionKN": 0.0,
+      "reactionKNm": 0.0,
+      "selfWeightKN": 2.842170943040401e-14,
+      "baseForceKN": 1.1368683772161603e-13,
+      "baseMomentKNm": 0.0,
+      "pressureForceKN": 1.1368683772161603e-13,
+      "pressureMomentKNm": 7.105427357601002e-14,
+      "pressureKPa": 1.4210854715202004e-14,
+      "resultantPosition": 1.1102230246251565e-16,
+      "clearanceM": 0.0,
+      "clearanceRatio": 0.0,
+      "bearingRatio": 1.1102230246251565e-16,
+      "settlementM": 2.6020852139652106e-18,
+      "settlementRatio": 1.1102230246251565e-16,
+      "separationM": 0.0,
+      "differenceM": 4.336808689942018e-18,
+      "rotation": 1.3010426069826053e-18,
+      "differentialRatio": 6.661338147750939e-16
+    },
+    "absoluteTolerance": 1e-09
+  },
+  "trial": {
+    "footingCombinations": 126,
+    "serviceScopes": 18,
+    "distinctServicePairs": 45,
+    "minimumClearanceM": 0.25,
+    "grossContactKPa": {
+      "service": [
+        36.15811844226861,
+        57.583842629823
+      ],
+      "strength": [
+        1.8031116234635007,
+        99.22603848757839
+      ]
+    },
+    "maxAssumedSettlementM": 0.00972527119970344,
+    "maxAssumedDifferenceM": 0.002470104422066713,
+    "maxAssumedRotation": 0.0007265013006078364,
+    "maximumErrors": {
+      "reactionKN": 0.0,
+      "reactionKNm": 0.0,
+      "selfWeightKN": 2.842170943040401e-14,
+      "baseForceKN": 1.1368683772161603e-13,
+      "baseMomentKNm": 0.0,
+      "pressureForceKN": 1.1368683772161603e-13,
+      "pressureMomentKNm": 7.105427357601002e-14,
+      "pressureKPa": 1.4210854715202004e-14,
+      "resultantPosition": 1.1102230246251565e-16,
+      "clearanceM": 0.0,
+      "clearanceRatio": 0.0,
+      "bearingRatio": 1.1102230246251565e-16,
+      "settlementM": 2.6020852139652106e-18,
+      "settlementRatio": 1.1102230246251565e-16,
+      "separationM": 0.0,
+      "differenceM": 4.336808689942018e-18,
+      "rotation": 1.3010426069826053e-18,
+      "differentialRatio": 6.661338147750939e-16
+    },
+    "absoluteTolerance": 1e-09
+  },
+  "ok": true
+}

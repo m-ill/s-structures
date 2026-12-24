@@ -21,6 +21,10 @@ jobs:
           sparse-checkout: |
             /src/
             /tools/p21/browser-pilot-input.mjs
+            /tools/rc31.mjs
+            /tools/elastic/rc31-*.mjs
+            /tools/elastic/verify-rc31-evidence.mjs
+            /verification/evidence/rc31/
             /tests/rc31-*.mjs
             /tests/elastic-rc31.mjs
             /package.json
@@ -34,3 +38,9 @@ jobs:
       - run: node tests/rc31-footing-equilibrium.mjs
       - run: node tests/rc31-footing-model.mjs
       - run: node tests/rc31-direct.mjs
+      - name: Check optional RC31 commands and archived example
+        run: |
+          node --check tools/rc31.mjs
+          node --check tools/elastic/rc31-browser-full.mjs
+          node --check tools/elastic/rc31-schedules.mjs
+          node tools/elastic/verify-rc31-evidence.mjs

@@ -12,11 +12,11 @@
     "ubuntu-regression": "PASS"
   },
   "candidate": {
-    "commit": "fe5d0eafa01c5065c5a3a55eaa3f5a6b6e728f12",
-    "tree": "ccdd2826dc69dfc20f95f67d4850c0aa916be13b"
+    "commit": "27b7b858dac3c505ee07b01e9ea50bd347b0e478",
+    "tree": "167c5f7af1ccfcea2320b67e033285af518f85c8"
   },
   "verifiedGitObjects": {
-    "src": "e953b2186f0502d91c2483a0186d8f46067f6061",
+    "src": "a11779f70dd2b2e744dd9e4f9f010c5243740bcd",
     "server": "b2acb9ba4fff21a94d642b50b35f5eaf774fc64f",
     "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
     "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
@@ -26,10 +26,10 @@
     "fixtures": "516afd5e569b4f07ffb56b0058aa45c7ad234864",
     "manifest": "193993a78db6b1addbba7eb158950d25245cf393",
     "runner": "d8440683ea03f354ed55521e6a369357e2076dbf",
-    "testObjectsSha256": "37704f6e434280001a75c251a3bab5bf3900dab273a08a7740352090916b5c02",
+    "testObjectsSha256": "625bf42e750b253afe1158a4e34f4202aa59e91656b6693ba3680522c8b15b71",
     "fixtureSha256": "904b820bde6a0d8b0796a1499c5a25fc471f5510bb037f2066b2a77eaa832765"
   },
-  "workflow": "https://github.com/m-ill/s-structures/actions/runs/51126627167",
+  "workflow": "https://github.com/m-ill/s-structures/actions/runs/51467580772",
   "history": {
     "path": "verification/evidence/phase21/m6/release-gate-931dce1.json",
     "sha256": "a0783866f260b3e6a718ca324eb3060a8e811e92b1e00a41007f90a66ad0c875"
@@ -37,27 +37,28 @@
   "evidenceDirectory": "verification/evidence/phase21/current/",
   "nodePilotScriptSha256": "3b4d56ac4ae7fcf4eea5caa721e2c81c500d8e154efe08c2a672f52603aad8ad",
   "sha256": {
-    "ci-artifacts.json": "6928aa766320d4b7888277760b1474a53b78a7455582d99ed5298872b79044ec",
-    "validation-ubuntu.json": "f4bc7a0b1312eb704c8622cafc97f5cf8fa0425315fd8a387d3357d63a11d9e6",
-    "validation-windows.json": "4dfe4d89191413b7f29e961b0730dd1ab0d34feadad0ebc69a9cce0860ce5afd",
-    "medium-node.json": "b34e10b4ef4becf31a5659da4ec8b470fb8d3768761627ac09526bda1cee87ff",
-    "medium-node-repeat2.json": "aca254aadd21abef6500354bca5a4aff407765fe271c4e12d82286112bc204aa",
-    "medium-node-repeat3.json": "70c2548e875fa85d9dc458fe42255a2e3df009bf7302d05ef55ee5b0067af55f",
-    "medium-node-default.json": "4615961e1e4384c8a155a97f415eb5db2c3a0d35f08f0099ca5f3858034c5bc6",
-    "medium-node-default-repeat2.json": "5434a9d975c27f86ebb610f706113f2ce3b0df4d9b4229c6b6754275df3911c7",
-    "medium-node-default-repeat3.json": "67e79a4dbc1e86100209455d51a9aab01a60b95dc05ba0ea51702337dd2617fe",
-    "windows-series.json": "d07c99b54ab8e6b5705183cda23c447c1dcfa0d3661fb8cd5655284ac9475e77",
+    "ci-artifacts.json": "03f1af98218cd6b918111f6fd1574cebd1fa56e0fac14ec0ce6c1f7832712c08",
+    "validation-ubuntu.json": "cb0c480fbede49c8a32801fb23b7fe6f24f34fa4eb7648da686454be4411d20b",
+    "validation-windows.json": "6864fdefbf8d881c1b5319e64a0287550a01f990da3a628cbc95a3629a7c06c5",
+    "medium-node.json": "de2d439e228877ded0b042bcce6a84bbdde2aa7e2cd7f0d651ff27f4c1c2c772",
+    "medium-node-repeat2.json": "f3a608b25273449a4a9fa6353bbb25956ecfc4b39b3c85e26545bc9d1c2cc596",
+    "medium-node-repeat3.json": "90eac4c7f788131ec1806861cfb058a152d9bc80d7d539fd2f8417d7ca52c3b3",
+    "medium-node-default.json": "7e15b9e54edc182e6669fb181474c2a82023db08f3fd6fd9ef8b811d829a4997",
+    "medium-node-default-repeat2.json": "eb2f9833d1b52850ad3ca75f7d9968c726b4667700947eb029c26d61960b78f6",
+    "medium-node-default-repeat3.json": "1f5d4fa55ee5d244cde4b4f886d96d1c8e210179347a7255c3689c20d97b035d",
+    "windows-series.json": "37b5f698ee83eb649c1d849c366022845260113223e44cab1229cd0d18f766b0",
     "medium-node-baseline.json": "23a653869f5c555b253822a8badc06dc9e00fc385d6a0f590f96a45c0534a0ec",
     "medium-comparison.json": "434ae6bf0fedfefda1ce41e81be10948f12c876e3a8d0cc1830288cf23c4dad2",
-    "medium-chrome.json": "1d6809070f100637a01c68caada466b71db45f4520266e025945c2e866f504ca",
-    "medium-edge.json": "acd7684f306f7d437a19c55d74780635225c0195c65b26d11bf8d3c915a54554",
-    "pilot-summary.json": "d0a574cdf7df4fea5f3239e5fc6f55be2fd2ee2219ff65066674d0ed65d926b0",
-    "node-pilot.json": "666d55f2049c68501dc10457dfa8175a2c778bc97849e569c97e6c11e4e32b35",
+    "medium-chrome.json": "8100e49e04700d73723ea578d71351ed0638524ec4698e2f16191ec06b9c43ca",
+    "medium-edge.json": "05da723f827669e9453ad74b59ba1b9f4850e8e8fcca0c29da8fee103b014a3f",
+    "pilot-summary.json": "d2786c1ee5bea5a60d984b284a1a5676f5b802d42f9e2a37aeb8212fb4d1a5c5",
+    "node-pilot.json": "7bbe8fae911fdb3070a0ad819bb923f1d9f0bbc6e76aeba5ae39cb74043dd481",
     "projection.json": "af2ee253252ff5e23e98d0f04425bec46b64848669d300333c8aae0a2b6f4785",
-    "native-iab.json": "4796db9153d1511edff31369b5291a8b7e65984cd0d82b7dfffc96e9a3ed90a9",
-    "rollback.json": "28f997b4d7f7badf3283686ad1c7b4a658e1e7545bacbea7178c370bd452829f",
-    "capture-qa.json": "b7af61ea6d3411c800ddb9422cda4b26019f845b7817c4cf7f58fbf2dd53280a",
-    "pilot-report.pdf": "31b9b043e2576176a1f4cce8dfae71501648a1ed4ff1546dce7f98d1a1b3a33c"
+    "native-iab.json": "7432180bb58f2321ecef10e0f79a11a88e0ee823c492f82d8537c84001bee0bb",
+    "rollback.json": "80b4c51a13253c50b81bfe4245c12e2f216ab582883f5bbc277811195ad97aeb",
+    "capture-qa.json": "047ce1d4b76ef0117d7d021efafc404b7bc04bd0cb49bb8456cd3fb9171b8548",
+    "pilot-report.pdf": "7597b0e3586e34f333ba83d268e31e3578d0fa9cc86718465c7204c510c6f1b5",
+    "medium-current-comparison.json": "ebf4a16b3ed4a6dd3fe21ccc805b41ec87d9828fea0d2bc4c33e17e07c3c2ce4"
   },
   "remainingConditions": [],
   "limitations": [

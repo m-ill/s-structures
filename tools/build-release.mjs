@@ -24,7 +24,7 @@ const {agentRuntimeFiles}=JSON.parse(await readFile(join(ROOT,'package.json'),'u
 if (!agentRuntimeFiles?.length || !agentRuntimeFiles.every(p=>/^tools\/(?:elastic\/)?[A-Za-z0-9-]+\.mjs$/.test(p))) {
   throw new Error('Invalid agent runtime file list');
 }
-const OPERATION_TOOLS = ['tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs', ...agentRuntimeFiles];
+const OPERATION_TOOLS = ['tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs', 'tools/rc31.mjs', 'tools/elastic/rc31-schedules.mjs', ...agentRuntimeFiles];
 const FORBIDDEN_PATTERNS = [
   /(^|\/)\.git(\/|$)/i,
   /(^|\/)(data|secrets)(\/|$)/i,

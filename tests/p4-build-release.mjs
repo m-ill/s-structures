@@ -20,9 +20,18 @@ for (const file of agentRuntimeFiles) {
   const bytes=await readFile(file);
   assert.equal(manifest.files.find(row=>row.path===file)?.sha256,createHash('sha256').update(bytes).digest('hex'),file);
 }
-assert.ok(manifest.files.some(row=>row.path==='docs/elastic/README.md'));
+for (const file of ['docs/elastic/README.md','docs/elastic/RC31.md','tools/rc31.mjs', 'tools/elastic/rc31-schedules.mjs']) {
+  const bytes=await readFile(file);
+  assert.equal(manifest.files.find(row=>row.path===file)?.sha256,createHash('sha256').update(bytes).digest('hex'),file);
+}
 assert.ok(!manifest.files.some(row=>row.path.startsWith('public/tools/') || row.path.startsWith('tools/elastic/verify-')));
 const invoke=(args,input='')=>execFileSync(process.execPath,args,{cwd:result.out,input,encoding:'utf8',timeout:30000,windowsHide:true});
+// Resolve all RC31 dependencies from the extracted runtime without a long solve.
+assert.equal(invoke(['--input-type=module','-e',`
+  import { writeResults } from './tools/rc31.mjs';
+  import { createRc31Model } from './src/design/rc31/model.js';
+  console.log(typeof writeResults, createRc31Model().members.length);
+`]).trim(),'function 39');
 const capabilities=JSON.parse(invoke(['tools/sstructures-agent.mjs','capabilities']));
 assert.ok(capabilities && !capabilities.error);
 const reply=JSON.parse(invoke(['tools/sstructures-mcp.mjs'],JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})+'\n'));

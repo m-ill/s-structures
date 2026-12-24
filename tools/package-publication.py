@@ -56,8 +56,9 @@ for name in sorted(filter(None, files)):
     elif p.suffix.lower() not in extensions and name not in {
         '.gitignore', '.gitattributes', '.lfsconfig', 'assets/fonts/phase24/SStructuresSans.ttf',
         'assets/fonts/danb/regular.woff2', 'assets/fonts/danb/bold.woff2', 'assets/fonts/danb/extra-bold.woff2',
-        # One reviewed synthetic capture report required by the Phase 21 gate.
+        # Reviewed synthetic reports in the optional source ZIP only.
         'verification/evidence/phase21/current/pilot-report.pdf',
+        'verification/evidence/rc31/three-storey-danb.pdf',
     }: reason = 'binary-or-unreviewed-format'
     if reason:
         excluded.append({'path': name, 'reason': reason})
@@ -67,7 +68,7 @@ source['SOURCE-IDENTITY.json'] = (json.dumps(identity, indent=2) + '\n').encode(
 agent_files = set(json.loads(source['package.json'])['agentRuntimeFiles'])
 if not agent_files or not agent_files.issubset(source):
     raise SystemExit('Missing local agent runtime tools')
-runtime = {k: v for k, v in source.items() if k in agent_files or k.startswith(('src/', 'server/', 'docs/user-manual/', 'docs/elastic/', 'assets/fonts/phase24/', 'assets/fonts/danb/')) or k in {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'package.json', 'README.md', 'LICENSE.txt', 'config.sample.json', 'SOURCE-IDENTITY.json', 'docs/WEBMCP.md', 'docs/PUBLICATION.md', 'docs/releases/PHASE21_VALIDATION.md', 'docs/releases/DEVELOPMENT_PREVIEW.md', 'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs'}}
+runtime = {k: v for k, v in source.items() if k in agent_files or k.startswith(('src/', 'server/', 'docs/user-manual/', 'docs/elastic/', 'assets/fonts/phase24/', 'assets/fonts/danb/')) or k in {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'package.json', 'README.md', 'LICENSE.txt', 'config.sample.json', 'SOURCE-IDENTITY.json', 'docs/WEBMCP.md', 'docs/PUBLICATION.md', 'docs/releases/PHASE21_VALIDATION.md', 'docs/releases/DEVELOPMENT_PREVIEW.md', 'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs', 'tools/rc31.mjs', 'tools/elastic/rc31-schedules.mjs'}}
 def archive(label, content):
     manifest = {'schema': 'sstructures-package-v1', 'source': identity, 'profile': label, 'files': [{'path': p, 'bytes': len(b), 'sha256': digest(b)} for p, b in sorted(content.items())]}
     content = dict(content)
@@ -78,7 +79,8 @@ def archive(label, content):
             info = zipfile.ZipInfo(name, (2000, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
-            z.writestr(info, data)
+            # Passing a ZipInfo bypasses the archive's default compression level.
+            z.writestr(info, data, compresslevel=9)
     with zipfile.ZipFile(target) as z:
         assert z.testzip() is None
         for record in manifest['files']:

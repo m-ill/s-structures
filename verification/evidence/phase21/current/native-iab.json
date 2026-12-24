@@ -1,6 +1,6 @@
 {
   "schema": "p21-native-checkpoint-v1",
-  "candidate": "fe5d0eafa01c5065c5a3a55eaa3f5a6b6e728f12",
+  "candidate": "27b7b858dac3c505ee07b01e9ea50bd347b0e478",
   "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
   "model": {
     "nodes": 24,
@@ -37,8 +37,8 @@
       "N_A": 2646,
       "FAILED": 0
     },
-    "designTransferAllowed": false,
     "stale": false,
+    "designTransferAllowed": false,
     "summaryAfterReloadMatched": true
   },
   "pdf": {
@@ -49,38 +49,38 @@
   },
   "checkpoint": {
     "save": {
-      "ackMs": 5975,
+      "ackMs": 6463,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "57c8a82245dc29ca1695906c73efa4ca7efd0ea7c7779993cec01bf9d1eade53",
-      "byteLength": 337136328,
+      "sha256": "f6392ffe1a10600a3b8a15fff7da10749292d7bd910395c7355e8077fd87e6ea",
+      "byteLength": 337136326,
       "durable": true,
-      "savedAt": "2026-12-22T18:59:53.545Z"
+      "savedAt": "2026-12-23T23:55:48.307Z"
     },
     "inspected": {
       "afterReload": true,
       "emptyRecords": true,
       "durable": true,
-      "sha256": "57c8a82245dc29ca1695906c73efa4ca7efd0ea7c7779993cec01bf9d1eade53",
-      "byteLength": 337136328
+      "sha256": "f6392ffe1a10600a3b8a15fff7da10749292d7bd910395c7355e8077fd87e6ea",
+      "byteLength": 337136326
     },
     "restore": {
-      "ackMs": 28,
+      "ackMs": 35,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "57c8a82245dc29ca1695906c73efa4ca7efd0ea7c7779993cec01bf9d1eade53",
       "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+      "sha256": "f6392ffe1a10600a3b8a15fff7da10749292d7bd910395c7355e8077fd87e6ea",
       "interruptedJobs": [],
       "designTransferAllowed": false
     }
   },
-  "reportSnapshotHash": "5078b8bdfe54760db1de87b06ae4e1ebec3f0e518de96ad54110c23d32ebd0a2",
+  "reportSnapshotHash": "a66e3dbca7cb529cab91552f6cbe8815d09a1920aa6b16a6f6bbf57f1d11c0eb",
   "reopened": {
     "freshHandle": true,
     "snapshotMatched": true,
@@ -93,26 +93,26 @@
     "html": {
       "byteLength": 11921540,
       "totalCharacters": 10764301,
-      "sha256": "8da599d4bfeedeb65ae848fb6d9514d9d6a2e1f0165dd7f67a6dab117e3754ca",
+      "sha256": "d01a1b9bc07213fd9e8d911777a20e55158382032d72e66a3381652dace7fc4f",
       "completeness": "complete",
-      "headSha256": "04432ef8c60ae39a3cea82f62c1a939ca1e65244fd5aa0851356f5c793298736",
-      "tailSha256": "6e86b22b93b172b0a4535db60da9c5dc709398b4bfd7e889e02f2b2f19e716c0"
+      "headSha256": "3d510787c019433a4b20cd27ac4af698f5e4033ceeb89486b00a0ade2dfcb774",
+      "tailSha256": "ec19db236891ed60189014129017fd4178f4359a7d97a3903bfb58f58c2eeb4b"
     },
     "json": {
       "byteLength": 68947895,
       "totalCharacters": 68051275,
-      "sha256": "e75052f65d94b8e17e5082b118ccdf0c1dd23f1e4658cdafa8011707a701ca3e",
+      "sha256": "64f087b96bc65fdef22a9ddfa54a9582f2f5b51f50a33fd6dfb8990b8c3497be",
       "completeness": "complete",
-      "headSha256": "c17e35345b6200a27df4cd8761078ab662170c050323d2adacd676de40ec4067",
-      "tailSha256": "dca0cf992c3d8adddce1853af9c03a2141de629d2b2aad1c0eae73471620f0c8"
+      "headSha256": "30ee168da89405cd2a8fb1f4a697c1967fefa6ef449638cf5d860ecf1410c36e",
+      "tailSha256": "0b9ed0525262af28c84f7bb3343a12f48a249e9963e7c6810689e2f512f347e4"
     },
     "csv": {
       "byteLength": 44043645,
       "totalCharacters": 43238637,
-      "sha256": "d22e4edda60798c7f21ab2fa2108e8c6613ce26bb7dd765697309bbf8099ad44",
+      "sha256": "f978a812c010922e2dd8ba28b1d6964b620972c65c90414d5821d6ec697a4fe0",
       "completeness": "complete",
-      "headSha256": "521a8fd154f47e5c87b8df1935d3f218cf20a8a4ed5951101abee02b9cf58b0e",
-      "tailSha256": "585abbb869a805e54b1c4fe9ad4a77425b0e12857283cedcbe8558535255259a"
+      "headSha256": "4aace05f7958fc2df4eb87bf051bdc1f072bbdee784805d373948421718e6e08",
+      "tailSha256": "a38463861717c9638043f718ddede06d277cc8cdc269986d42b4ed61d86b97c3"
     }
   },
   "restoredDmax": {
@@ -157,7 +157,7 @@
   "consoleWarnings": 0,
   "assets": "dfdd4dd84d1ed4d129ff29b481c965af2e805080",
   "verifiedGitObjects": {
-    "src": "e953b2186f0502d91c2483a0186d8f46067f6061",
+    "src": "a11779f70dd2b2e744dd9e4f9f010c5243740bcd",
     "server": "b2acb9ba4fff21a94d642b50b35f5eaf774fc64f",
     "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
     "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"

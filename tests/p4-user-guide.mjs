@@ -124,7 +124,7 @@ const manuals = ['docs/WEBMCP.md', ...manualRoots.flatMap(dir =>
 const packedDirectories = [...manualRoots, 'src', 'server', 'assets/fonts/danb', 'assets/fonts/phase24'];
 const packedFiles = new Set(['docs/WEBMCP.md', 'index.html', 'app.html', 'm3.html', 'help.html',
   'manual.html', 'guide.html', 'README.md', 'LICENSE.txt', 'package.json', 'tools/backup-data.mjs',
-  'tools/restore-data.mjs', 'tools/migrate-state.mjs', ...JSON.parse(readFileSync('package.json', 'utf8')).agentRuntimeFiles]);
+  'tools/restore-data.mjs', 'tools/migrate-state.mjs', 'tools/rc31.mjs', 'tools/elastic/rc31-schedules.mjs', ...JSON.parse(readFileSync('package.json', 'utf8')).agentRuntimeFiles]);
 for (const file of manuals) {
   const source = readFileSync(file, 'utf8');
   for (const [, label, href] of source.matchAll(/\[([^\]\n]+)\]\(([^)\s]+)\)/g)) {

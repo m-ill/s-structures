@@ -1,0 +1,254 @@
+{
+  "scope": "three-storey-rc31-synthetic-v1",
+  "git": {
+    "measuredSourceCommit": "27b7b858dac3c505ee07b01e9ea50bd347b0e478",
+    "src": "a11779f70dd2b2e744dd9e4f9f010c5243740bcd",
+    "cli": "5071f2e0d4bc97eea5dd0d43bedfdb1ddf14a35a",
+    "fonts": "b9a17476004f48ada52c6bb01551a0a297dc3417"
+  },
+  "template": "DANB rep3",
+  "designTransferAllowed": false,
+  "engineeringQualification": "NOT_ESTABLISHED",
+  "report": {
+    "before": {
+      "sourceHash": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
+      "counts": {
+        "OK": 10981,
+        "N_A": 3582,
+        "NG": 1448,
+        "WARN": 0,
+        "FAILED": 0,
+        "NOT_CHECKED": 999
+      },
+      "total": 17010,
+      "combos": 21,
+      "maxForceImbalanceKN": 4.671534270528355e-10,
+      "ng": {
+        "rc-reinforcement-ratio": 189,
+        "rc-confinement": 441,
+        "rc-stability": 696,
+        "rc-section-strength": 14,
+        "foundation-reinforcement": 108
+      },
+      "incomplete": {
+        "REQUIRED_KDS_CHECKS_INCOMPLETE": 945,
+        "INDEPENDENT_GROUND_REVIEW_EVIDENCE_REQUIRED": 18,
+        "GEOTECHNICAL_SETTLEMENT_REVIEW_PENDING": 18,
+        "DIFFERENTIAL_METHOD_REVIEW_PENDING": 18
+      },
+      "methodReview": 3666
+    },
+    "trial": {
+      "sourceHash": "692087999aa74fb19813d50a7cbb04904a733b4f7ffbb2ff7aa283f926cf0198",
+      "counts": {
+        "OK": 11733,
+        "N_A": 3582,
+        "NG": 696,
+        "WARN": 0,
+        "FAILED": 0,
+        "NOT_CHECKED": 999
+      },
+      "total": 17010,
+      "combos": 21,
+      "maxForceImbalanceKN": 4.671534270528355e-10,
+      "ng": {
+        "rc-stability": 696
+      },
+      "incomplete": {
+        "REQUIRED_KDS_CHECKS_INCOMPLETE": 945,
+        "INDEPENDENT_GROUND_REVIEW_EVIDENCE_REQUIRED": 18,
+        "GEOTECHNICAL_SETTLEMENT_REVIEW_PENDING": 18,
+        "DIFFERENTIAL_METHOD_REVIEW_PENDING": 18
+      },
+      "methodReview": 3666
+    },
+    "files": {
+      "review.json": "b144630870d52e3f3061f70e0fe6aefc86e0e481616fe34a32779e4d7db85635",
+      "before-checks.csv": "da15d3dc8990027f95b53d437eded43cfeaa03f5740e2691554cb66f7d4aa6a3",
+      "selected-checks.csv": "7ef477baf366afcc9ad8914667c43d68965a06c469077fbfcc95033cc70f5868",
+      "ground-review.json": "32b838a0c3a98bc887a851f9785d6c1617a81d0662e0f7f1eb79e9ba066ee99a",
+      "danb.html": "15b4ed6536be8649845a3864e37dc1ebb5f3a21514d016e3ec0799edfcf03c32"
+    },
+    "resolved": 752,
+    "regressions": 0,
+    "pdf": "three-storey-danb.pdf",
+    "pages": 13,
+    "pdfSha256": "44d1f5504a58e2f961587b7c5295342480277b564c46abc7b4fec388e369706e"
+  },
+  "browser": {
+    "kind": "Chrome UI",
+    "before": {
+      "sourceHash": "a21e4e744659f723f08c2840f1e3785637c4b153841a66d80d5d343505c98058",
+      "counts": {
+        "OK": 10981,
+        "N_A": 3582,
+        "NG": 1448,
+        "WARN": 0,
+        "FAILED": 0,
+        "NOT_CHECKED": 999
+      },
+      "total": 17010,
+      "combos": 21,
+      "maxForceImbalanceKN": 4.671534270528355e-10,
+      "ng": {
+        "rc-reinforcement-ratio": 189,
+        "rc-confinement": 441,
+        "rc-stability": 696,
+        "rc-section-strength": 14,
+        "foundation-reinforcement": 108
+      },
+      "incomplete": {
+        "REQUIRED_KDS_CHECKS_INCOMPLETE": 945,
+        "INDEPENDENT_GROUND_REVIEW_EVIDENCE_REQUIRED": 18,
+        "GEOTECHNICAL_SETTLEMENT_REVIEW_PENDING": 18,
+        "DIFFERENTIAL_METHOD_REVIEW_PENDING": 18
+      },
+      "methodReview": 3666
+    },
+    "trial": {
+      "sourceHash": "2ae21a202449112dc5d2ee18ded3b9f2646fb1ff2f5e3fc0e4e7c73b992949c6",
+      "counts": {
+        "OK": 11733,
+        "N_A": 3582,
+        "NG": 696,
+        "WARN": 0,
+        "FAILED": 0,
+        "NOT_CHECKED": 999
+      },
+      "total": 17010,
+      "combos": 21,
+      "maxForceImbalanceKN": 4.671534270528355e-10,
+      "ng": {
+        "rc-stability": 696
+      },
+      "incomplete": {
+        "REQUIRED_KDS_CHECKS_INCOMPLETE": 945,
+        "INDEPENDENT_GROUND_REVIEW_EVIDENCE_REQUIRED": 18,
+        "GEOTECHNICAL_SETTLEMENT_REVIEW_PENDING": 18,
+        "DIFFERENTIAL_METHOD_REVIEW_PENDING": 18
+      },
+      "methodReview": 3666
+    },
+    "files": {
+      "review.json": "e5c3d9ead03a0c6af8ae54c2dd90e7d31b07b935757c785d90d82444b660c1f9",
+      "before-checks.csv": "850d4c7d48b9253ed40d87f90ec9faa01147b3027b4018fc065b72257f3f838d",
+      "selected-checks.csv": "15976a94af95dcca5e87afbd36145d6e54e75fdad2dfe797722aaf36e66e9366",
+      "ground-review.json": "d63d82f09466f181958b751a48d701db4fcfa92097a211b8c34440972011a698",
+      "danb.html": "f23cd0d534dd33a17664616d46327e6901adeda5a7da10ce3921f681bcf902f2"
+    },
+    "resolved": 752,
+    "regressions": 0,
+    "comparedWithReportRun": {
+      "matchingRowDecisions": 34020,
+      "envelopeComponents": 9828,
+      "maximumAbsoluteDifference": {
+        "barCoordinateM": 7.948225411169574e-13,
+        "reviewRatio": 1.0826028962185319e-10,
+        "storeyDrift": 0,
+        "reactionKN": 0,
+        "reactionMomentKNm": 0,
+        "absMemberForceEnvelopeKN": 0,
+        "absMemberMomentEnvelopeKNm": 0
+      },
+      "fileByteEquality": {
+        "review.json": false,
+        "before-checks.csv": false,
+        "selected-checks.csv": false,
+        "ground-review.json": false,
+        "danb.html": false
+      }
+    },
+    "browser": "159.0.8154.112",
+    "pages": 13,
+    "worker": "/src/ui/rc31Worker.js",
+    "seconds": 2301,
+    "originalPreserved": true,
+    "pageErrors": []
+  },
+  "cli": {
+    "kind": "Node CLI",
+    "before": {
+      "sourceHash": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
+      "counts": {
+        "OK": 10981,
+        "N_A": 3582,
+        "NG": 1448,
+        "WARN": 0,
+        "FAILED": 0,
+        "NOT_CHECKED": 999
+      },
+      "total": 17010,
+      "combos": 21,
+      "maxForceImbalanceKN": 4.671534270528355e-10,
+      "ng": {
+        "rc-reinforcement-ratio": 189,
+        "rc-confinement": 441,
+        "rc-stability": 696,
+        "rc-section-strength": 14,
+        "foundation-reinforcement": 108
+      },
+      "incomplete": {
+        "REQUIRED_KDS_CHECKS_INCOMPLETE": 945,
+        "INDEPENDENT_GROUND_REVIEW_EVIDENCE_REQUIRED": 18,
+        "GEOTECHNICAL_SETTLEMENT_REVIEW_PENDING": 18,
+        "DIFFERENTIAL_METHOD_REVIEW_PENDING": 18
+      },
+      "methodReview": 3666
+    },
+    "trial": {
+      "sourceHash": "692087999aa74fb19813d50a7cbb04904a733b4f7ffbb2ff7aa283f926cf0198",
+      "counts": {
+        "OK": 11733,
+        "N_A": 3582,
+        "NG": 696,
+        "WARN": 0,
+        "FAILED": 0,
+        "NOT_CHECKED": 999
+      },
+      "total": 17010,
+      "combos": 21,
+      "maxForceImbalanceKN": 4.671534270528355e-10,
+      "ng": {
+        "rc-stability": 696
+      },
+      "incomplete": {
+        "REQUIRED_KDS_CHECKS_INCOMPLETE": 945,
+        "INDEPENDENT_GROUND_REVIEW_EVIDENCE_REQUIRED": 18,
+        "GEOTECHNICAL_SETTLEMENT_REVIEW_PENDING": 18,
+        "DIFFERENTIAL_METHOD_REVIEW_PENDING": 18
+      },
+      "methodReview": 3666
+    },
+    "files": {
+      "review.json": "b144630870d52e3f3061f70e0fe6aefc86e0e481616fe34a32779e4d7db85635",
+      "before-checks.csv": "da15d3dc8990027f95b53d437eded43cfeaa03f5740e2691554cb66f7d4aa6a3",
+      "selected-checks.csv": "7ef477baf366afcc9ad8914667c43d68965a06c469077fbfcc95033cc70f5868",
+      "ground-review.json": "32b838a0c3a98bc887a851f9785d6c1617a81d0662e0f7f1eb79e9ba066ee99a",
+      "danb.html": "15b4ed6536be8649845a3864e37dc1ebb5f3a21514d016e3ec0799edfcf03c32"
+    },
+    "resolved": 752,
+    "regressions": 0,
+    "comparedWithReportRun": {
+      "matchingRowDecisions": 34020,
+      "envelopeComponents": 9828,
+      "maximumAbsoluteDifference": {
+        "barCoordinateM": 0,
+        "reviewRatio": 0,
+        "storeyDrift": 0,
+        "reactionKN": 0,
+        "reactionMomentKNm": 0,
+        "absMemberForceEnvelopeKN": 0,
+        "absMemberMomentEnvelopeKNm": 0
+      },
+      "fileByteEquality": {
+        "review.json": true,
+        "before-checks.csv": true,
+        "selected-checks.csv": true,
+        "ground-review.json": true,
+        "danb.html": true
+      }
+    },
+    "node": "v24.16.0",
+    "workers": 5
+  }
+}

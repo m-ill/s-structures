@@ -1,0 +1,203 @@
+{
+  "version": "p21-medium-comparison-v1",
+  "node": "24.16.0",
+  "original": {
+    "candidate": "c66c08e9dc3d026d3851b114831b97e39b3e89f3",
+    "verifiedGitObjects": {
+      "src": "e4fcea3bbc6efcc0b3a5543b24b33897404850da",
+      "server": "9aa68c3e6a4adce84ade3dab718983ddeeaa9655",
+      "index.html": "ee673ee3e395222e5f899e999b1fc1526a7823a2",
+      "package.json": "488e7a3f183922704cce875dc03cfec85c8fa3af"
+    },
+    "fixtureSha256": "904b820bde6a0d8b0796a1499c5a25fc471f5510bb037f2066b2a77eaa832765",
+    "archiveSha256": "b7ea9b15082cf9a0b99896272075d8f46fa46449cdcbbf630e8068a8470cafce",
+    "signatures": [
+      {
+        "caseId": "M-FIRST",
+        "payloadSha256": "9648dc99a523866ea49d7d3cea1413e209ccf78aea236618980f20268792d25b",
+        "parityHash": "e487ce4c5257f01284726d518bf25e7346186ed652205365c4bb217366f3dc63"
+      },
+      {
+        "caseId": "M-DIRECT",
+        "payloadSha256": "7765d1057772075732f8dfbd88437539165c6a841167fab44a12d91fb0017188",
+        "parityHash": "e8426364a991e697d740defa70142343999598471797e44ee6c36e5c4058fe44"
+      }
+    ]
+  },
+  "revised": {
+    "candidate": "27b7b858dac3c505ee07b01e9ea50bd347b0e478",
+    "verifiedGitObjects": {
+      "src": "a11779f70dd2b2e744dd9e4f9f010c5243740bcd",
+      "server": "b2acb9ba4fff21a94d642b50b35f5eaf774fc64f",
+      "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
+      "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
+    },
+    "fixtureSha256": "904b820bde6a0d8b0796a1499c5a25fc471f5510bb037f2066b2a77eaa832765",
+    "archiveSha256": "edcf80c5835bafe59ff1103bfd8af319468f1201135860c99d4f1414f4b277c9",
+    "signatures": [
+      {
+        "caseId": "M-FIRST",
+        "payloadSha256": "94f1763110ee5953e9c0289fc6c7dfcb1567884cab91fa1f67834cc1de532947",
+        "parityHash": "b654784dac30d76be15667771a64591dc97f0896dd733c47a1947858c8e5fe3b"
+      },
+      {
+        "caseId": "M-DIRECT",
+        "payloadSha256": "a173a19eb1830e729da6d36bd13c9620143633cb97fe8fdc58706661917192bd",
+        "parityHash": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      }
+    ]
+  },
+  "models": {
+    "M-FIRST": "5306fabe29d09a101d627dbdff420838184e603521314522c672421cc4ac1a45",
+    "M-DIRECT": "c26804f5765cf390cf33e171aee92821fd99cc54ea99ac7ff372e8f77c53f838"
+  },
+  "comparison": {
+    "first": {
+      "displacements": {
+        "count": 750,
+        "maxAbsoluteDelta": 0,
+        "limit": 0
+      },
+      "reactions": {
+        "count": 150,
+        "maxAbsoluteDelta": 8.881784197001252e-16,
+        "limit": 1e-12
+      },
+      "endActions": {
+        "count": 3120,
+        "maxAbsoluteDelta": 0,
+        "limit": 0
+      },
+      "sectionActions": {
+        "count": 32760,
+        "maxAbsoluteDelta": 0,
+        "limit": 0
+      }
+    },
+    "seed": {
+      "displacements": {
+        "count": 750,
+        "maxAbsoluteDelta": 1.9694798560731502e-13,
+        "limit": 1e-12
+      },
+      "reactions": {
+        "count": 150,
+        "maxAbsoluteDelta": 1.950628529812093e-7,
+        "limit": 0.000001
+      },
+      "endActions": {
+        "count": 3120,
+        "maxAbsoluteDelta": 2.1293089957907796e-7,
+        "limit": 0.000001
+      },
+      "sectionActions": {
+        "count": 32760,
+        "maxAbsoluteDelta": 2.1293089957907796e-7,
+        "limit": 0.000001
+      }
+    },
+    "direct": {
+      "displacements": {
+        "count": 750,
+        "maxAbsoluteDelta": 0,
+        "limit": 0
+      },
+      "reactions": {
+        "count": 150,
+        "maxAbsoluteDelta": 0,
+        "limit": 0
+      },
+      "endActions": {
+        "count": 3120,
+        "maxAbsoluteDelta": 0,
+        "limit": 0
+      },
+      "sectionActions": {
+        "count": 32760,
+        "maxAbsoluteDelta": 0,
+        "limit": 0
+      }
+    },
+    "amplificationDelta": 7.418288205940371e-12
+  },
+  "checkerSha256": "7d355b8ec7ef5ba51ffb43ac123c586e87e6f96bb7f4f8f434a7069b19927916",
+  "independent": {
+    "independentAmplification": 1.001511457221196,
+    "iterations": {
+      "independent": 3,
+      "original": 11,
+      "revised": 11
+    },
+    "limits": {
+      "amplification": 1e-10,
+      "axialForceKN": 1e-9,
+      "balanceForceKN": 1e-9,
+      "balanceMomentKNm": 1e-8,
+      "endForceKN": 1e-9,
+      "endMomentKNm": 1e-9,
+      "fixedPointIncrement": 1e-16,
+      "freeForceKN": 1e-9,
+      "freeMomentKNm": 1e-9,
+      "reactionForceKN": 1e-9,
+      "reactionMomentKNm": 1e-9,
+      "rotationRad": 1e-13,
+      "translationM": 1e-13
+    },
+    "model": {
+      "freeDofs": 312,
+      "fullDofs": 750,
+      "members": 260,
+      "nodes": 125,
+      "supports": 25
+    },
+    "observed": {
+      "amplification": 5.084821452783217e-14,
+      "directFinal": {
+        "axialForceKN": 2.8421709430404007e-12,
+        "balanceForceKN": 9.626077712709957e-12,
+        "balanceMomentKNm": 1.1641532182693481e-10,
+        "endForceKN": 2.8421709430404007e-12,
+        "endMomentKNm": 8.5087492607272e-13,
+        "freeForceKN": 6.756040171751465e-12,
+        "freeMomentKNm": 1.2533358080771354e-13,
+        "reactionForceKN": 2.8421709430404007e-12,
+        "reactionMomentKNm": 8.5087492607272e-13,
+        "rotationRad": 1.260385025514399e-18,
+        "translationM": 1.157385819128276e-17
+      },
+      "directSeed": {
+        "balanceForceKN": 1.2732925824820995e-11,
+        "balanceMomentKNm": 1.6007106751203537e-10,
+        "endForceKN": 3.808509063674137e-12,
+        "endMomentKNm": 4.405364961712621e-13,
+        "freeForceKN": 6.9320105211545524e-12,
+        "freeMomentKNm": 2.5148542098938456e-13,
+        "reactionForceKN": 3.808509063674137e-12,
+        "reactionMomentKNm": 4.405364961712621e-13,
+        "rotationRad": 6.335806445462167e-19,
+        "translationM": 5.095750210681871e-18
+      },
+      "firstOrder": {
+        "balanceForceKN": 1.2732925824820995e-11,
+        "balanceMomentKNm": 1.6007106751203537e-10,
+        "endForceKN": 3.808509063674137e-12,
+        "endMomentKNm": 4.405364961712621e-13,
+        "freeForceKN": 6.9320105211545524e-12,
+        "freeMomentKNm": 2.5148542098938456e-13,
+        "reactionForceKN": 3.808509063674137e-12,
+        "reactionMomentKNm": 4.405364961712621e-13,
+        "rotationRad": 6.335806445462167e-19,
+        "translationM": 5.095750210681871e-18
+      },
+      "fixedPointIncrement": 1.2197274440461925e-18,
+      "original": {
+        "amplification": 7.367439991412539e-12
+      }
+    },
+    "ok": true,
+    "originalFinalExactMatch": true,
+    "version": "p21-medium-frame-check-v1"
+  },
+  "sourceSha256": "f3e06ba45283e78ea59bbe5cc656a83017eb5b2009a658b928ed70977216bd11",
+  "runnerSha256": "749c36288b90a2c84c27905affca27ebe83c75fc97a2d6334ad2a127d4516def"
+}
