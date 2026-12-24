@@ -177,7 +177,8 @@ def verify(folder, preview_only=False):
         'rc33-review-groups.py', 'rc33-axis-changes.py', 'rc33-clearance-check.py',
         'rc31-book.py', 'rc31-coverage-audit.py', 'rc31-geometry-audit.py', 'rc31-interval-audit.py'))
     required.update('tools/elastic/' + name for name in (
-        'verify-rc31-evidence.mjs', 'rc31-browser-full.mjs', 'rc31-independent.py', 'rc31-footing-audit.py'))
+        'verify-rc31-evidence.mjs', 'browser-session.mjs', 'rc31-browser-smoke.mjs', 'rc31-browser-full.mjs',
+        'rc31-independent.py', 'rc31-footing-audit.py'))
     required.update({'tools/run-p19-validation.mjs', 'tools/run-p21-pilot.mjs', 'tests/browser/p21-checkpoint.html',
                      'tools/check-p21-release-gate.mjs', 'tools/check-pages-preview.mjs',
                      'tests/p21-current-gate.mjs', 'tests/p21-current-node-evidence.mjs',

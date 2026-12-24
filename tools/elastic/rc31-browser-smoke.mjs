@@ -7,13 +7,13 @@ import {browserSession} from './browser-session.mjs';
 import {createProductBook,extractProductModel,productModelSignature,PRODUCT_BOOK_FORMAT} from '../../src/ui/indexNativePersistence.js';
 import {createRc31Model} from '../../src/design/rc31/model.js';
 import {frameHash} from '../../src/design/rc31/analysis.js';
-import {RC31_REQUEST,RC31_VERSION} from '../../src/design/rc31/workflow.js';
+import {RC33_REQUEST,RC31_VERSION} from '../../src/design/rc31/workflow.js';
 
 const args=process.argv.slice(2), probe=args.includes('--probe');
 const initialModel=createRc31Model(), expected=frameHash(initialModel);
 const nodeBook=JSON.stringify(createProductBook(initialModel,{fixtureVersion:RC31_VERSION}));
 const session=await browserSession(args.filter(s=>s!=='--probe'));
-const report={browser:session.browser.version(),probe,viewports:[],errors:session.errors};
+const report={browser:session.browser.version(),probe,request:RC33_REQUEST,viewports:[],errors:session.errors};
 const nextPaint=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
 const activeModel=page=>page.evaluate(()=>window.SStructuresAgent.getElasticContext().modelInputHash);
 
@@ -67,6 +67,14 @@ function verifySize(info){
   assert.ok(Math.abs(scale*fullWidth-canvasWidth)<1.1 && Math.abs(scale*fullHeight-canvasHeight)<1.1);
 }
 
+async function requireWorkerStopped(closed){
+  let timer;
+  try{
+    const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('RC31_WORKER_NOT_TERMINATED')),6000);});
+    await Promise.race([closed,timeout]);
+  }finally{clearTimeout(timer);}
+}
+
 async function test(viewport){
   const mobile=viewport.width<500;
   const page=await session.open(viewport,{isMobile:mobile,hasTouch:mobile});
@@ -75,8 +83,24 @@ async function test(viewport){
   const inner=page.locator('dialog[aria-label="3층 RC 탄성설계"]');
   const q=id=>inner.locator('#'+id);
   const snapshot=name=>page.screenshot({path:session.file(label+'-'+name+'.png')});
-  const workerUrls=[];
-  page.on('worker',w=>{if(w.url().endsWith('/rc31Worker.js'))workerUrls.push(w.url());});
+  // The parent and its per-combination workers share a URL. The worker
+  // count depends on available CPUs and how far the analysis progressed.
+  const isRcWorker=w=>w.url().endsWith('/rc31Worker.js');
+  const seen=new Set(),terminated=new Set();
+  page.on('worker',w=>{
+    if(!isRcWorker(w))return;
+    seen.add(w);
+    w.once('close',()=>terminated.add(w));
+  });
+  async function verifyCleanup(){
+    const deadline=Date.now()+6000;
+    while(terminated.size!==seen.size&&Date.now()<deadline)
+      await new Promise(resolve=>setTimeout(resolve,25));
+    await nextPaint(page);
+    assert.equal(page.workers().filter(isRcWorker).length,0);
+    assert.equal(terminated.size,seen.size);
+    return seen.size;
+  }
   try{
     const initial=await activeModel(page);
     assert.ok(initial);
@@ -89,7 +113,7 @@ async function test(viewport){
     assert.equal(await inner.count(),1);
     assert.equal(await q('run').isEnabled(),true);
     for(const id of ['html','print'])assert.equal(await q(id).isEnabled(),false);
-    assert.deepEqual(JSON.parse(await q('request').textContent()),RC31_REQUEST);
+    assert.deepEqual(JSON.parse(await q('request').textContent()),RC33_REQUEST);
     const info=await measure(inner);
     await snapshot('ready');
     verifySize(info);
@@ -142,7 +166,7 @@ async function test(viewport){
     info.book={version:book.version,signatureVersion:book.signature.version,runtime,differences};
     await download.delete();
     const start=Date.now();
-    const [worker]=await Promise.all([page.waitForEvent('worker',w=>w.url().endsWith('/rc31Worker.js')),q('run').click()]);
+    const [worker]=await Promise.all([page.waitForEvent('worker',isRcWorker),q('run').click()]);
     const closed=new Promise(resolve=>worker.once('close',resolve));
     const status=q('status');
     const target=probe?/2차 해석\s+([1-9]\d*)\s*\/\s*21/:/2차 해석\s+\d+\s*\/\s*21/;
@@ -164,11 +188,10 @@ async function test(viewport){
     const cancel=Date.now();
     await q('stop').click();
     await status.filter({hasText:'계산을 중단했습니다'}).waitFor({timeout:5000});
-    let timer;
-    try{
-      await Promise.race([closed,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('RC31_WORKER_NOT_TERMINATED')),6000);})]);
-    }finally{clearTimeout(timer);}
+    await requireWorkerStopped(closed);
     info.cancelMs=Date.now()-cancel;
+    info.workersOnCancel=await verifyCleanup();
+    assert.ok(terminated.has(worker));
     assert.ok(await q('run').isEnabled());
     for(const id of ['files','bar','stop'])assert.equal(await q(id).isVisible(),false);
     for(const id of ['html','print'])assert.equal(await q(id).isEnabled(),false);
@@ -182,14 +205,31 @@ async function test(viewport){
     assert.equal(await inner.count(),1);
     assert.equal(await q('status').innerText(),'준비됨');
     assert.equal(await q('run').isEnabled(),true);
+    assert.deepEqual(JSON.parse(await q('request').textContent()),RC33_REQUEST);
+    for(const id of ['html','print'])assert.equal(await q(id).isEnabled(),false);
+    const [restart]=await Promise.all([
+      page.waitForEvent('worker',isRcWorker),q('run').click()
+    ]);
+    assert.notEqual(restart,worker);
+    const restartedClosed=new Promise(resolve=>restart.once('close',resolve));
+    await status.filter({hasText:/초기안\s*·\s*2차 해석\s+\d+\s*\/\s*21/}).waitFor({timeout:45000});
+    info.restartProgress=await status.innerText();
+    assert.ok(await q('stop').isVisible());
+    assert.ok(await q('run').isDisabled());
+    for(const id of ['html','print'])assert.equal(await q(id).isEnabled(),false);
+    const escape=Date.now();
     await page.keyboard.press('Escape');
     await inner.waitFor({state:'detached'});
+    await requireWorkerStopped(restartedClosed);
+    info.closeWhileRunningMs=Date.now()-escape;
     await outer.locator('#close').click();
     await outer.waitFor({state:'hidden'});
     await nextPaint(page);
     assert.equal(await activeModel(page),initial);
-    assert.equal(page.workers().filter(w=>w.url().endsWith('/rc31Worker.js')).length,0);
-    info.workerEvents=workerUrls.length;
+    info.workerEvents=await verifyCleanup();
+    assert.ok(terminated.has(restart));
+    assert.ok(info.workerEvents>info.workersOnCancel);
+    info.workerClosures=terminated.size;
     report.viewports.push(info);
     console.log('PASS',label,'Book v2',info.progress.replaceAll('\n',' '),'cancel',info.cancelMs+'ms');
   }catch(error){
