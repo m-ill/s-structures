@@ -1,6 +1,8 @@
 // A separate rectangular option for this six-base example only. All six
 // column bases are fixed at foundation top. Changing the foundation below
 // the support does not change that frame, but does change the load ledgers.
+import {resolveMaterialRecord} from '../../materials/registry.js';
+import {eccentricModel} from './rc34Seismic.js';
 import {stableHash} from '../../core/stableHash.js';
 import {rebarCatalogProduct} from '../../materials/rebarProductCatalog.js';
 import {evaluateProvidedFooting} from '../foundation/providedFooting.js';
@@ -18,6 +20,11 @@ const steelChecks=['anchorage','distribution','depth','spacing','column-transfer
 function option(f,B){
  const r=structuredClone(f);
  r.B=B;r.barDistribution='kds-centered-band';
+ // The square base uses 95 mm. On the wider centred band, 115 mm
+ // leaves 48 central bars even after regenerating at ±10 mm and
+ // increases tolerance to local pitch reduction. Nominal extension
+ // stays the same. Recalculate all strengths below.
+ r.reinforcement.bottomL.spacing=.115;
  r.reinforcement.topL={diameter:d19.diameterMm/1000,area:d19.areaMm2/1e6,designation:d19.designation,
   unitMassKgPerM:d19.unitMassKgPerM,areaBasis:'specified-nominal',spacing:.225};
  return r;
@@ -91,7 +98,20 @@ function placementRisks(model,f,placement){
  // by the two-way shear critical perimeter in the production solver.
  const d=f.thickness-f.cover-(.75*f.reinforcement.bottomB.diameter+.25*bar.diameter);
  const limit=(f.L-f.columnDepth-d)/2-f.cover-f.thickness-.010-.013/2-.025;
- const margin=delta=>limit-development(bar,40,pitch/2-delta);
+ const fc=resolveMaterialRecord(model,f.materialId)?.strength?.concrete?.fck;
+ need(fc===40,'OPTION_MATERIAL');
+ const margin=(delta,spacing=pitch)=>limit-development(bar,fc,Math.min(f.cover+bar.diameter/2,spacing/2-delta));
+ // Previous pitch is the same widened base with the 95 mm input.
+ const previous=structuredClone(f);
+ previous.reinforcement.bottomL.spacing=.095;
+ const previousLayer=footingBarLayout(previous,'bottom','L');
+ const layer=placement.mats.find(r=>r.face==='bottom'&&r.axis==='L');
+ need(previousLayer.status==='OK'&&layer.count===56&&layer.band===48&&
+  offsets.every(({dxMm,dyMm})=>{
+   const bars=footingBarLayout({...f,columnOffsetX:dxMm/1000,columnOffsetY:dyMm/1000},'bottom','L');
+   return bars.status==='OK'&&bars.count===layer.count&&bars.centerBand?.count===layer.band&&
+    Math.abs(bars.minimumSpacing-pitch)<1e-9;
+  }),'OPTION_BOTTOM_GRID');
  need(margin(0)>0,'OPTION_EXTENSION');
  let lo=0,hi=(pitch-bar.diameter)/2-1e-9;
  for(let i=0;i<45;i++){
@@ -101,7 +121,10 @@ function placementRisks(model,f,placement){
  return {inputSpacingMm:225,formerSpacingMm:220,unchangedNominalGrid:true,regenerated:offsets,former,
   regenerationReview:offsets.some(r=>r.intersects),
   extension:{pitchMm:1000*pitch,limitMm:limit*1000,simultaneousMarginMm:1000*margin(0),
-   eachClosingMm:1000*lo,atTwoPointFiveMm:1000*margin(.0025)}};
+   bottomSpacingMm:1000*bar.spacing,bottomCount:layer.count,previousCount:previousLayer.count,
+   previousInputMm:95,previousPitchMm:1000*previousLayer.minimumSpacing,
+   previousAtTwoPointFiveMm:1000*margin(.0025,previousLayer.minimumSpacing),
+   eachClosingMm:1000*lo,atTwoPointFiveMm:1000*margin(.0025),atEndFiftyMm:1000*margin(.0025)-25}};
 }
 
 function recheck(model,run,mode,extra=[]){
@@ -110,7 +133,7 @@ function recheck(model,run,mode,extra=[]){
   model.loadCombinations.filter(r=>r.type==='strength').map(c=>({id:c.id,offset:0}));
  for(const {id,offset,solution} of cases){
   const combo=model.loadCombinations.find(c=>c.id===id);
-  const response=solution??run.responses.find(r=>r.id===combo.id);
+  const response=extra.length?solution:run.responses.find(r=>r.id===combo.id);
   need(combo.type==='strength'&&response.reactions.length===6&&new Set(response.reactions.map(r=>r.node)).size===6&&
    (solution?Math.abs(offset)===.05&&[4,6,8].includes(response.mesh):response.mesh.converged),'OPTION_CONVERGENCE');
   const set={combo,reactions:Object.fromEntries(response.reactions.map(r=>[r.node,r]))};
@@ -133,11 +156,35 @@ function recheck(model,run,mode,extra=[]){
  return {rows,maxima,computed:rows.length,checkedItemsWithinLimits:rows.filter(r=>!r.open.length&&r.qmin>=0).length};
 }
 
+// Do not substitute the nominal reactions for a missing 5% eccentric run.
+export function requireEccentricReactions(model,rows){
+ const nodes=new Set(model.nodes.filter(n=>n.support==='fixed').map(n=>n.id));
+ const seen=new Set(),hashes=new Map();
+ need(nodes.size===6&&Array.isArray(rows)&&rows.length===16,'OPTION_ECCENTRIC_SCOPE');
+ for(const r of rows){
+  const c=model.loadCombinations.find(c=>c.id===r?.comboId);
+  const id=c?.id+'|'+r?.offset;
+  need(c?.type==='strength'&&['EX','EY','EX-NEG','EY-NEG'].includes(r.pattern)&&c.factors[r.pattern]===1&&
+   [-.05,.05].includes(r.offset)&&!seen.has(id),'OPTION_ECCENTRIC_CASE');
+  seen.add(id);
+  for(const mode of ['direct','linear']){
+   const s=r[mode];
+   need([4,6,8].includes(s?.mesh)&&Array.isArray(s.reactions)&&s.reactions.length===6&&
+    new Set(s.reactions.map(a=>a?.node)).size===6&&s.reactions.every(a=>nodes.has(a?.node)&&
+     ['rx','ry','rz','rmx','rmy','rmz'].every(k=>Number.isFinite(a[k]))),'OPTION_ECCENTRIC_SOLUTION');
+  }
+  const key=r.pattern+'|'+r.offset;
+  if(!hashes.has(key))hashes.set(key,frameHash(eccentricModel(model,r.pattern,r.offset)));
+  need(r.sourceHash===hashes.get(key),'OPTION_ECCENTRIC_HASH');
+ }
+ need(hashes.size===8,'OPTION_ECCENTRIC_COVERAGE');
+}
+
 export function baseOptionReview(model,direct,linear,pressure,baseSeismic,options={}){
  const {signal,onProgress=()=>{}}=options;
  need(frameHash(model)===direct.sourceHash&&baseSeismic.sourceHash===direct.sourceHash&&
-  baseSeismic.rows.length===16&&new Set(baseSeismic.rows.map(r=>r.comboId+'|'+r.offset)).size===16&&
   pressure.sourceHash===direct.sourceHash&&direct.sourceHash===linear.sourceHash,'OPTION_SOURCE');
+ requireEccentricReactions(model,baseSeismic.rows);
  const proposal=selectWiderBase(model,pressure),[base]=proposal.foundations;
  const m={...model,designDetails:{...model.designDetails,foundations:proposal.foundations}};
  const {B,L,thickness}=base,service=[];

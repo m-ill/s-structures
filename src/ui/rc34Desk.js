@@ -45,6 +45,7 @@ export function showCandidate(target,get,v,checkLabel){
  const mark=r=>r.node+' '+r.member+' B'+r.bar;
  const rec=v.external.matched?'사전 기록 일치':'기록 불일치 · 재검산 필요';
  get('candidate').hidden=false;
+ get('detail').hidden=false;
  get('domain').value='zones';
  get('record').textContent=join(['직접 NG '+s.direct.NG+'건 · 1차 NG '+s.linear.NG+'건',
   '동시 검산 '+s.cuts.detail.met+' / '+s.cuts.detail.stations+'곳',
@@ -106,6 +107,8 @@ export function showCandidate(target,get,v,checkLabel){
     '분포 '+ratio('distribution')+' · 간격 '+ratio('spacing'),
     '깊이 '+ratio('depth')+' · 합력 위치 '+ratio('overturning'),
     '상부 L 최대 간격 입력 220 → 225 mm',
+    '하부 L 최대 간격 입력 95 → 115 mm',
+    '하부 L 공칭 '+v.option.risks.extension.bottomCount+'개 · 복합 오차 연장 여유 '+fixed(v.option.risks.extension.atTwoPointFiveMm,3)+' mm',
     '공칭 28개 위치 유지 · 재배치 후 간섭 '+v.option.risks.regenerated.filter(a=>a.intersects).length+'건',
     '원본 기초 유지 · 상세·지반 확인 전']];
   })));

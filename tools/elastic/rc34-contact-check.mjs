@@ -43,7 +43,10 @@ for(const [i,r] of pressure.rows.entries()){
  assert.ok(ref.muNecessary>=0&&ref.muSufficient>=ref.muNecessary-1e-10);
  const w=o.service[i];
  for(const k of ['comboId','dxMm','dyMm','node'])assert.equal(w[k],r[k]);
- const n=ref.P+r.d*2.4*9.80665*B*L;
+ const selfWeightKPa=(ref.N-ref.P)/(3.178*3.178);
+ near('deadFactor',r.d*H*2.4*9.80665,selfWeightKPa);
+ near('baseWeightKPa',r.weightKPa,selfWeightKPa);
+ const n=ref.P+selfWeightKPa*B*L;
  const g=6*(Math.abs(ref.Mx)/L+Math.abs(ref.My)/B)/(B*L);
  assert.ok(n/(B*L)>g&&!w.partial);
  near('optionN',w.N,n);near('optionMin',w.qMinKPa,n/(B*L)-g);near('optionMax',w.qMaxKPa,n/(B*L)+g);
@@ -76,7 +79,14 @@ for(const p of o.checks)for(const group of Object.values(p.records))for(const r 
 assert.equal(tests.size,2040);
 assert.equal(o.summary.checked,tests.size);assert.equal(o.status,'REVIEW_REQUIRED');
 assert.ok(o.risks.former.every(s=>s.intersects)&&o.risks.regenerated.every(s=>!s.intersects));
-assert.ok(o.risks.extension.atTwoPointFiveMm<0);
+const e=o.risks.extension;
+assert.deepEqual([e.previousCount,e.bottomCount,e.previousInputMm,e.bottomSpacingMm],[70,56,95,115]);
+near('bottomPitch',e.pitchMm,3178/48);
+near('previousPitch',e.previousPitchMm,3178/60);
+assert.ok(e.previousAtTwoPointFiveMm< -4.88&&e.previousAtTwoPointFiveMm> -4.90);
+near('improvedExtension',e.atTwoPointFiveMm,1.35);
+near('fiftyExtension',e.atEndFiftyMm,-23.65);
+assert.ok(e.eachClosingMm>8.73&&e.eachClosingMm<8.74);
 console.log(JSON.stringify({version:'rc34-contact-agreement-v1',sourceHash:v.sourceHash,reviewDigest:digest,
  independent:f.summary,alternative:f.alternative,proof:f.proof,externalPending:f.externalPending,
  placement:o.proposal.placement,risks:o.risks,servicePressure:3120,originalServiceScopes:f.service.length,

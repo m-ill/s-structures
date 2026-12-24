@@ -293,13 +293,13 @@ function rectangular(v){
   table(['배근','철근','합계','중앙대','최소 피치 mm','최대 피치 mm','기둥근 이격 mm'],p.placement.mats.map(a=>[
    (a.face==='top'?'상부 ':'하부 ')+(a.axis==='B'?'X':'Y'),a.bar,a.count,a.band??'해당 없음',mm(a.minimumSpacing),
    mm(a.maximumSpacing),a.clear===null?'높이 분리':mm(a.clear)]))+
-  note('상부 Y방향 D19의 최대 간격 입력 '+t.formerSpacingMm+' → '+t.inputSpacingMm+' mm. 중앙의 28개 좌표는 동일합니다. 기둥 위치 네 조합을 재생성한 결과 간섭 '+old+' → '+now+'건입니다.')+
+  note('상부 Y방향 D19의 최대 간격 입력 '+t.formerSpacingMm+' → '+t.inputSpacingMm+' mm. 공칭 28개 좌표는 동일합니다. 기둥 위치 네 조합을 재생성한 결과 간섭 '+old+' → '+now+'건입니다.')+
   header(null,'계수하중으로 다시 계산한 항목','KDS 14 20 70 · 22 · 52')+
   keyValues([['검토 범위','강도 18 + 지진 편심 추가 16조합 · 1차와 2차 별도 해석 × 6기초 × 5곳'],
    ['수치 충족',s.checked+' / '+s.expected+'건 · 하중별 10항목 한정 · 기초 사이 순이격 최소 '+f(s.gapAtOffsetMm,1)+' mm'],
    ['검산 최대비','휨 '+ratio('flexure')+' · 전단 '+ratio('one-way-shear')+' · 뚫림 '+ratio('punching')+' · 기둥력 '+ratio('column-transfer')],
    ['배근 최대비','분포 '+ratio('distribution')+' · 보강량 '+ratio('reinforcement')+' · 정착 '+ratio('anchorage')+' · 순간격 '+ratio('spacing')]])+
-  note('위치 10, 깊이 13, 단부 25 mm의 복합 가정에서 하부 Y방향 뚫림 철근 연장 여유 '+f(e.simultaneousMarginMm,3)+' mm입니다. 중앙대 피치 '+f(e.pitchMm,3)+' mm에서 양쪽 가닥이 각각 '+f(e.eachClosingMm,3)+' mm 접근하면 여유가 소진됩니다. 각 2.5 mm에서는 '+f(e.atTwoPointFiveMm,3)+' mm입니다.',true)+
+  note('하부 Y방향 최대 간격 '+e.previousInputMm+' → '+e.bottomSpacingMm+' mm, '+e.previousCount+' → '+e.bottomCount+'개. 위치 10, 깊이 13, 단부 25 mm와 이웃 철근 각 2.5 mm 접근 시 뚫림 철근 연장 여유 '+f(e.previousAtTwoPointFiveMm,3)+' → '+f(e.atTwoPointFiveMm,3)+' mm입니다. 단부 50 mm이면 '+f(e.atEndFiftyMm,3)+' mm입니다.',true)+
   note('간격·폭·편심 변경 시 배근을 다시 확인합니다. 공차와 지반 허용값, 부지 적합성, 굴착 및 지반과의 상호작용이 확인되지 않아 시공용으로 채택하지 않습니다.');
 }
 

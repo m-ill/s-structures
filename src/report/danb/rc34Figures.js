@@ -203,7 +203,9 @@ export function bandDrawing(proposal){
    }
   }
   h+=rect(cx-columnWidth*scale/2,cy-columnWidth*scale/2,columnWidth*scale,columnWidth*scale,'none',warm);
-  h+=text(cx,183,'중앙대 '+mm(L)+' mm · '+(face==='top'?'2 + 24 + 2':'5 + 60 + 5')+'개',12);
+  const mat=proposal.placement.mats.find(s=>s.face===face&&s.axis==='L');
+  const left=mat.positions.filter(p=>p<(B-L)/2).length;
+  h+=text(cx,183,'중앙대 '+mm(L)+' mm · '+[left,mat.band,mat.count-mat.band-left].join(' + ')+'개',12);
  }
  return svg('X방향 폭을 늘린 기초의 상부망과 하부망 실제 배근 위치',190,h);
 }

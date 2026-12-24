@@ -60,17 +60,25 @@ function installLoadProfile(m) {
 /** Dimensions in metres. Rebuild explicit gravity loads and seismic mass on
  * every resize. D contains the slab, beam stems and joint-lumped columns. */
 export function baseRcFrame({columnWidth=0.4,beamWidth=0.3,beamDepth=0.5,
-  beamDepthX=beamDepth,beamDepthY=beamDepth,fck=24,roofHead=0}={}) {
+  beamDepthX=beamDepth,beamDepthY=beamDepth,beamDimensions={},fck=24,roofHead=0}={}) {
   const m=createModel();
   m.meta={projectId:FRAME_ID};
   m.projectName='3층 RC 탄성설계 검증용';
   installMaterials(m);
-  if(![24,30,36,40].includes(fck))throw new RangeError('RC31_GRADE_INVALID');
-  const matId=fck===24?'concrete':'RC31-FC'+fck+'@1';
-  if(fck!==24)stage(m,{type:'material-record',id:'RC31-FC'+fck,name:'시험용 콘크리트 '+fck,
-    version:1,kind:'concrete',fck,E:Math.round(8500*Math.cbrt(fck+4)),nu:.2,density:2.4,
-    basisStatus:'assumed',product:'concrete',grade:String(fck),
-    sourceReference:FRAME_ID,edition:'pilot-1',sourceNote},[]);
+  const grades=new Map();
+  function concrete(fck){
+    if(![24,30,36,40].includes(fck))throw new RangeError('RC31_GRADE_INVALID');
+    if(!grades.has(fck)){
+      const matId=fck===24?'concrete':'RC31-FC'+fck+'@1';
+      if(fck!==24)stage(m,{type:'material-record',id:'RC31-FC'+fck,name:'시험용 콘크리트 '+fck,
+        version:1,kind:'concrete',fck,E:Math.round(8500*Math.cbrt(fck+4)),nu:.2,density:2.4,
+        basisStatus:'assumed',product:'concrete',grade:String(fck),
+        sourceReference:FRAME_ID,edition:'pilot-1',sourceNote},[]);
+      grades.set(fck,matId);
+    }
+    return grades.get(fck);
+  }
+  const matId=concrete(fck);
   function section(id,b,h) {
     const B=millimetres(b),H=millimetres(h);
     stage(m,{type:'section-record',id,version:1,name:id+' '+B+'×'+H,
@@ -94,10 +102,30 @@ export function baseRcFrame({columnWidth=0.4,beamWidth=0.3,beamDepth=0.5,
   m.members = [];
   m.loads = [];
   m.diaphragms = [];
-  const member = (id, n1, n2, secId) => m.members.push({id, n1, n2, type: 'frame', matId, secId});
+  const member = (id, n1, n2, secId) => m.members.push({id, n1, n2, type: 'frame', matId:beamChanges.get(id)?.matId??matId, secId});
   const load = (name, data) => m.loads.push({id: `P${m.loads.length + 1}`, case: name, ...data});
   const weights = levels.map(k => floorArea * slab[k] + 3 * spanX * weightX + 4 * spanY * weightY
     + 6 * columnWeight * (height[k] + (height[k + 1] || 0)) / 2);
+  // Selective beam resizing is restricted to centred floor masses because
+  // this example applies earthquake forces at the six nodes in equal shares.
+  // Only the part below the 150 mm slab adds to the existing dead load.
+  if(!beamDimensions||Object.getPrototypeOf(beamDimensions)!==Object.prototype)
+    throw new RangeError('RC31_BEAM_DIMENSIONS');
+  const beamChanges=new Map(),changedSections=new Map();
+  const moments=levels.map(()=>[0,0]);
+  for(const [id,d] of Object.entries(beamDimensions).sort(([a],[b])=>a<b?-1:a>b?1:0)){
+    if(!/^(BX[1-3][012]|BY[1-3][01][01])$/.test(id)||!Number.isInteger(d?.B)||!Number.isInteger(d?.H))
+      throw new RangeError('RC31_BEAM_DIMENSION_ID');
+    const x=id[1]==='X',i=Number(id[3]),j=Number(id[4]),floor=Number(id[2])-1;
+    const {B,H}=d,key=B+'-'+H;
+    if(!changedSections.has(key))changedSections.set(key,section('RC31-B-'+key,B/1000,H/1000));
+    const w=24*B*(H-150)/1e6,delta=(x?spanX:spanY)*(w-(x?weightX:weightY));
+    beamChanges.set(id,{secId:changedSections.get(key),matId:concrete(d.fck??fck),w});
+    weights[floor]+=delta;
+    moments[floor][0]+=x?0:delta*(i-.5)*spanX;
+    moments[floor][1]+=delta*(x?i-1:j-.5)*spanY;
+  }
+  if(moments.flat().some(v=>!Number.isFinite(v)||Math.abs(v)>1e-8))throw new RangeError('RC31_MASS_OFF_CENTRE');
   // Lump half each column at its ends. Weight applied to the fixed base does
   // contribute to D reactions, but not to the three elevated floor masses.
   weights[2]+=6*columnWeight*roofHead;
@@ -127,8 +155,8 @@ export function baseRcFrame({columnWidth=0.4,beamWidth=0.3,beamDepth=0.5,
     // Distribute each floor's tributary area 1:2:1 to the three X beams.
     for (const j of [0, 1, 2]) {
       const id = `BX${k}${j}`, width = floorArea * (j === 1 ? 0.5 : 0.25) / spanX;
-      member(id, n(k, 0, j), n(k, 1, j), beamX);
-      load('D', {type: 'udl', member: id, dir: '-z', w: weightX + slab[k] * width});
+      member(id, n(k, 0, j), n(k, 1, j), beamChanges.get(id)?.secId??beamX);
+      load('D', {type: 'udl', member: id, dir: '-z', w: (beamChanges.get(id)?.w??weightX) + slab[k] * width});
       // SLS-G minus D gives equal end reactions of 18, 18 and 9 kN
       // on each occupied floor. The tributary areas are 9, 18 and 9 m².
       const variablePressure = k === 3 ? 1 : [4, 2, 2][j];
@@ -136,8 +164,8 @@ export function baseRcFrame({columnWidth=0.4,beamWidth=0.3,beamDepth=0.5,
     }
     for (const i of [0, 1]) for (const j of [0, 1]) {
       const id = `BY${k}${i}${j}`;
-      member(id, n(k, i, j), n(k, i, j + 1), beamY);
-      load('D', {type: 'udl', member: id, dir: '-z', w: weightY});
+      member(id, n(k, i, j), n(k, i, j + 1), beamChanges.get(id)?.secId??beamY);
+      load('D', {type: 'udl', member: id, dir: '-z', w: beamChanges.get(id)?.w??weightY});
     }
   }
   const factors = {

@@ -15,9 +15,10 @@ import {record} from '../src/design/rc31/rc34ReferenceData.js';
 import {DETAIL_CHANGES,RC34_VERSION,runRcPilot,validateRc34} from '../src/design/rc31/rc34Workflow.js';
 import {pressurePlane} from '../src/design/rc31/rc34Pressure.js';
 import {bearingCombinations,bearingStudy} from '../src/design/rc31/rc34Bearing.js';
-import {selectWiderBase} from '../src/design/rc31/rc34BaseOption.js';
+import {selectWiderBase,requireEccentricReactions} from '../src/design/rc31/rc34BaseOption.js';
 import {footingBarLayout} from '../src/design/foundation/footingBarLayout.js';
-import {footingDrawing} from '../src/report/danb/rc34Figures.js';
+import {showCandidate} from '../src/ui/rc34Desk.js';
+import {footingDrawing,bandDrawing} from '../src/report/danb/rc34Figures.js';
 
 const near=(a,b,tol=1e-10)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<tol,a+' vs '+b);
 assert.deepEqual([RC31_REQUEST,RC33_REQUEST,RC34_REQUEST].map(r=>r.version),[1,2,3]);
@@ -37,6 +38,32 @@ for(const invalidate of [m=>m.loads[0].w=10,m=>m.analysisSettings.shearDeformati
  m=>m.diaphragms.splice(0,1),m=>m.nodes[0].x+=.001,m=>m.members[0].releases.i='hinged']){
  const changed=structuredClone(model);invalidate(changed);
  assert.notEqual(inputIdentity(changed),record.stages.detail.input);
+}
+// Changing a subset of beams must update stem self-weight and the
+// lateral pattern, without borrowing the original OpenSees comparison.
+{
+ const resize=beamDimensions=>createRc31Model({...detail,beamDimensions});
+ const narrow={B:260,H:810},shallow={B:260,H:670};
+ const end={...shallow,fck:30},ordinary={B:260,H:680,fck:30};
+ const dims={BX20:narrow,BX21:narrow,BX22:narrow,BY100:end,BY101:shallow,BY110:end,BY111:shallow,
+  BY200:ordinary,BY210:ordinary};
+ const alt=resize(dims);
+ assert.equal(frameHash(alt),frameHash(resize(Object.fromEntries(Object.entries(dims).reverse()))));
+ assert.notEqual(inputIdentity(alt),inputIdentity(model));
+ assert.equal(alt.members.filter(m=>m.matId==='RC31-FC30@1').length,4);
+ const lateral=(m,id)=>m.loads.filter(r=>r.case===id).reduce((n,r)=>n+r.P,0);
+ const loss=.26*24*(3*4.6*.03+4*3.4*.01);
+ for(const id of ['EX','EX-NEG','EY','EY-NEG']){
+  near(lateral(alt,id),239.2174656,1e-8);
+  near(lateral(model,id)-lateral(alt,id),.15*loss,1e-8);
+ }
+ const retained=m=>m.loads.filter(r=>['WX','WY','L','S'].includes(r.case));
+ assert.deepEqual(retained(alt),retained(model));
+ assert.throws(()=>resize({BX20:narrow}),/MASS_OFF_CENTRE/);
+ assert.throws(()=>resize({BY200:shallow}),/MASS_OFF_CENTRE/);
+ assert.throws(()=>resize({C101:narrow}),/BEAM_DIMENSION_ID/);
+ assert.throws(()=>resize({BX11:{B:260,H:840.5}}),/BEAM_DIMENSION_ID/);
+ assert.throws(()=>resize({BX11:{...narrow,fck:31}}),/GRADE_INVALID/);
 }
 const axis=(a,b,p=300)=>magnifiedAxis(a,b,p,.66,30008,3.6);
 const single=axis(50,100),reverse=axis(-100,50),zero=axis(0,0);
@@ -149,14 +176,67 @@ for(const k of ['uniformOverburdenPressure','uniformBuoyancyPressure','columnOff
 const basis={summary:{widening:{candidate:{widthMm:3910},maxWidthMm:4380}}};
 const wider=selectWiderBase(model,basis),base=wider.foundations[0];
 assert.equal(wider.uniform.status,'NG');assert.equal(wider.widthMm,4240);
+assert.match(bandDrawing(wider),/2 \+ 24 \+ 2개/);assert.match(bandDrawing(wider),/4 \+ 48 \+ 4개/);
 assert.ok(wider.placement.marginMm>0&&wider.placement.marginMm<1);
 for(const delta of [-.01,0,.01]){
  const footing={...base,columnOffsetX:delta};
  const layer=footingBarLayout(footing,'top','L'),bottom=footingBarLayout(footing,'bottom','L');
- assert.deepEqual([layer.count,layer.centerBand.count,bottom.count,bottom.centerBand.count],[28,24,70,60]);
+ assert.deepEqual([layer.count,layer.centerBand.count,bottom.count,bottom.centerBand.count],[28,24,56,48]);
+ assert.equal(footing.reinforcement.bottomL.spacing,.115);
+ near(bottom.minimumSpacing,3.178/48);assert.ok(bottom.maximumSpacing<=.115);
  const old=structuredClone(footing);old.reinforcement.topL.spacing=.22;
  const other=footingBarLayout(old,'top','L');
  if(delta)assert.equal(other.count,35);else assert.deepEqual(other.positions,layer.positions);
 }
 assert.equal(frameHash(model),hash);
+// Missing or mislabeled eccentric reactions must never fall back to the
+// nominal (zero-offset) case even if the total row count is correct.
+{
+ const reactions=model.nodes.filter(n=>n.support==='fixed').map(n=>({
+  node:n.id,rx:0,ry:0,rz:1,rmx:0,rmy:0,rmz:0
+ }));
+ const rows=[];
+ for(const c of model.loadCombinations){
+  const pattern=['EX','EY','EX-NEG','EY-NEG'].find(id=>c.factors[id]===1);
+  if(!pattern)continue;
+  for(const offset of [-.05,.05]){
+   const sourceHash=frameHash(eccentricModel(model,pattern,offset));
+   const set=()=>({mesh:4,reactions:structuredClone(reactions)});
+   rows.push({comboId:c.id,pattern,offset,sourceHash,direct:set(),linear:set()});
+  }
+ }
+ requireEccentricReactions(model,rows);
+ for(const mutate of [v=>v.pop(),v=>delete v[0].direct,v=>delete v[0].linear,
+  v=>v[0].linear.reactions.pop(),v=>v[0].direct.reactions[1].node=v[0].direct.reactions[0].node,
+  v=>v[0].linear.reactions[0].rmx=NaN,v=>v[0].direct.mesh=0,v=>v[0].sourceHash=hash,
+  v=>v[0].offset=0,v=>v[0].comboId='ULS-G2',v=>v[1]=v[0]]){
+  const bad=structuredClone(rows);mutate(bad);
+  assert.throws(()=>requireEccentricReactions(model,bad),/OPTION_ECCENTRIC/);
+ }
+}
+// The worker resets both the wrapper and the inner details before starting.
+// A completed run must expose the disclosure on both the first and next run.
+{
+ class Option{constructor(text,value){Object.assign(this,{text,value});}}
+ const fields=new Map();
+ const get=id=>{
+  if(!fields.has(id))fields.set(id,{hidden:true,replaceChildren(...rows){this.options=rows;this.value=rows[0]?.value;}});
+  return fields.get(id);
+ };
+ const cut={memberId:'C100',comboId:'ULS-G1',axis:'My',x:.45,start:.44,end:.46,firstZeroX:.45,
+  excess:.1,section:.14,shearY:.02,shearZ:.03,torsion:.07};
+ const view={external:{matched:true,candidate:{version:'test'}},magnification:{rows:[{...cut,directStatus:'NG'}]},
+  details:{candidate:{schedule:[{id:'C100',start:0,end:3.2}]}},transfer:{rows:[],columns:[]},
+  cuts:{detail:{rows:[cut]}},summary:{direct:{NG:1},linear:{NG:0},joints:{anchorage:{}},
+  cuts:{detail:{met:1,stations:1}},pending:{source:1,computed:1,open:0},pressure:{total:{partial:1}},option:{partial:0}}};
+ for(let run=0;run<2;run++){
+  get('candidate').hidden=get('detail').hidden=true;
+  get('domain').value='pressure';
+  showCandidate({Option},get,view,id=>id);
+  assert.equal(get('candidate').hidden,false);assert.equal(get('detail').hidden,false);
+  assert.equal(get('domain').value,'zones');assert.equal(get('subject').value,'C100');
+  assert.match(get('valueReading').textContent,/ULS-G1 · My · NG/);
+  assert.match(get('valueReading').textContent,/1차 영점 450\.000 mm/);
+ }
+}
 console.log('PASS RC34 KDS bounds, 72 unit actions, seismic scenarios, contact, report and receipt boundaries');
