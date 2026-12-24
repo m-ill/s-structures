@@ -227,7 +227,13 @@ assert.equal(frameHash(model),hash);
   excess:.1,section:.14,shearY:.02,shearZ:.03,torsion:.07};
  const view={external:{matched:true,candidate:{version:'test'}},magnification:{rows:[{...cut,directStatus:'NG'}]},
   details:{candidate:{schedule:[{id:'C100',start:0,end:3.2}]}},transfer:{rows:[],columns:[]},
-  cuts:{detail:{rows:[cut]}},summary:{direct:{NG:1},linear:{NG:0},joints:{anchorage:{}},
+  baseSeismic:{rows:[{comboId:'MAX-EX-P',pattern:'EX',offset:.05,axes:[{
+   memberId:'C212',axis:'My',length:3.2,ends:[
+    {first:-1,second:1.1,overFive:true,overLimit:false,signReversed:true},
+    {first:.01,second:.015,overFive:true,overLimit:true,signReversed:false}
+   ],intervals:[{firstZero:false,maxExcess:.001}],peakLimits:[false,false]
+  }]}]},
+  cuts:{detail:{rows:[cut]}},summary:{direct:{NG:1},linear:{NG:0},joints:{anchorage:{}},eccentric:{cases:1,endExcess:1},
   cuts:{detail:{met:1,stations:1}},pending:{source:1,computed:1,open:0},pressure:{total:{partial:1}},option:{partial:0}}};
  for(let run=0;run<2;run++){
   get('candidate').hidden=get('detail').hidden=true;
@@ -237,6 +243,13 @@ assert.equal(frameHash(model),hash);
   assert.equal(get('domain').value,'zones');assert.equal(get('subject').value,'C100');
   assert.match(get('valueReading').textContent,/ULS-G1 · My · NG/);
   assert.match(get('valueReading').textContent,/1차 영점 450\.000 mm/);
+  assert.match(get('record').textContent,/지진 편심 1건 중 단부 1\.4배 초과 1곳/);
+  get('domain').value='eccentric';
+  get('domain').onchange();
+  assert.equal(get('subject').value,'C212');
+  assert.match(get('valueReading').textContent,/MAX-EX-P · \+5% · My/);
+  assert.match(get('valueReading').textContent,/i단 .*5% 초과 · 부호 반전/);
+  assert.match(get('valueReading').textContent,/j단 .*1\.4배 초과 · 5% 초과/);
  }
 }
 console.log('PASS RC34 KDS bounds, 72 unit actions, seismic scenarios, contact, report and receipt boundaries');
