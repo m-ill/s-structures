@@ -1,0 +1,472 @@
+{
+  "scope": "rc33-confinement-v1",
+  "firstOrderDigest": "9ad81c55d3c466d690ffd7d2f36946245f119d158e81241410079a9aff6f8400",
+  "designTransferAllowed": false,
+  "fabricationApproved": false,
+  "engineeringQualification": "NOT_ESTABLISHED",
+  "methodReviewRequired": true,
+  "seismicCreditEstablished": false,
+  "separateReview": [
+    "material ductility and certificates",
+    "capacity-design shear",
+    "inelastic deformation",
+    "seismic hook alternation and fabrication",
+    "member-to-joint cage interfaces",
+    "cross-tie credit and actual path contact"
+  ],
+  "directDisposition": "NG",
+  "firstOrderDisposition": "REVIEW_REQUIRED",
+  "diaphragmCollectorTransfer": "NOT_CHECKED",
+  "absoluteTolerance": {
+    "m": 1e-10,
+    "mm2": 1e-07,
+    "MPa": 1e-10,
+    "bars": 0,
+    "kN.m": 1e-06,
+    "kN": 1e-08,
+    "ratio": 1e-09
+  },
+  "implementation": [
+    "specialFrameConfinement.js",
+    "rectangularTieRequirements.js",
+    "stirrupDistribution.js",
+    "jointCrossTieTopology.js",
+    "kdsJointHoopQuantity.js"
+  ],
+  "notes": [
+    "Independent reconstruction of the special-frame subchecks and six ordinary tie ratios. Successful agreement does not resolve the method review.",
+    "Beam nominal moments use an independently integrated rectangular block, solving axial force and minor-axis moment equilibrium with both bending signs.",
+    "Rigid diaphragm beam axial demand is bounded by the reported absolute envelope. The signed compression maximum at every station is not separately exported.",
+    "Beam start and end and column B and H labels are inferred from export order. The compact checks retain the face label only for longitudinal beam steel.",
+    "Nominal area includes cross-ties, with no determination of seismic eligibility.",
+    "One detail CSV row spans all load combinations checked separately by both methods."
+  ],
+  "before": {
+    "sourceHash": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
+    "combinations": 21,
+    "geometry": {
+      "beams": 21,
+      "columns": 18,
+      "beamEnds": 42,
+      "beamHoopPitchM": [
+        0.07391304347826087,
+        0.07419354838709677
+      ],
+      "beamFirstCenterM": [
+        0.020108695652173658,
+        0.021370967741935587
+      ],
+      "beamFirstEdgeMarginM": [
+        0.01534369565217366,
+        0.01660596774193559
+      ],
+      "beamEndsWithNegativeEdgeMargin": 0,
+      "beamSteelPerFaceMm2": [
+        427.98,
+        467.39
+      ],
+      "beamRequiredPerFaceMm2": [
+        492.61864558545227,
+        575.3301877017874
+      ],
+      "columnHoopPitchM": [
+        0.06923076923076923,
+        0.06976744186046512
+      ],
+      "columnMaximumPitchM": [
+        0.11460000000000001,
+        0.11460000000000001
+      ],
+      "columnMaxSupportGapM": [
+        0.16624270725545792,
+        0.16624270725545792
+      ],
+      "columnDirectionalCases": 36,
+      "columnRequiredMm2": [
+        252.33116727548165,
+        254.2872228357567
+      ],
+      "columnOuterOnlyMm2": [
+        142.66,
+        142.66
+      ],
+      "columnExtraNominalMm2": [
+        213.99,
+        213.99
+      ],
+      "columnTotalNominalMm2": [
+        356.65,
+        356.65
+      ],
+      "directionsDependingOnCrossTies": 36
+    },
+    "direct": {
+      "memberCases": 819,
+      "ngMemberCases": 441,
+      "methodReviewCases": 819,
+      "missingAggregateLinks": 819,
+      "failedAggregateLinks": 441,
+      "subchecks": 12915,
+      "ngSubchecks": 882,
+      "ngById": {
+        "beam-minimum-face-steel": 882
+      },
+      "maxCombinedRatio": 1.3442922279120226,
+      "maxAbsBeamAxialKN": 2.0372681319713593e-10,
+      "maxAbsDifference": {
+        "m": 0,
+        "ratio": 1.9366752646021723e-10,
+        "MPa": 0,
+        "mm2": 5.684341886080802e-14,
+        "kN": 1.964508555829525e-10,
+        "bars": 0,
+        "kN.m": 1.6779715394932282e-08
+      }
+    },
+    "firstOrder": {
+      "memberCases": 819,
+      "ngMemberCases": 441,
+      "methodReviewCases": 819,
+      "missingAggregateLinks": 819,
+      "failedAggregateLinks": 441,
+      "subchecks": 12915,
+      "ngSubchecks": 882,
+      "ngById": {
+        "beam-minimum-face-steel": 882
+      },
+      "maxCombinedRatio": 1.3442922279120226,
+      "maxAbsBeamAxialKN": 9.458744898438454e-11,
+      "maxAbsDifference": {
+        "m": 0,
+        "ratio": 1.9366752646021723e-10,
+        "MPa": 0,
+        "mm2": 5.684341886080802e-14,
+        "kN": 9.458744898438454e-11,
+        "bars": 0,
+        "kN.m": 1.6779715394932282e-08
+      }
+    }
+  },
+  "trial": {
+    "sourceHash": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee",
+    "combinations": 21,
+    "geometry": {
+      "beams": 21,
+      "columns": 18,
+      "beamEnds": 42,
+      "beamHoopPitchM": [
+        0.07391304347826087,
+        0.07419354838709677
+      ],
+      "beamFirstCenterM": [
+        0.0026086956521736426,
+        0.0038709677419355715
+      ],
+      "beamFirstEdgeMarginM": [
+        -0.0021563043478263566,
+        -0.0008940322580644278
+      ],
+      "beamEndsWithNegativeEdgeMargin": 42,
+      "beamSteelPerFaceMm2": [
+        633.5,
+        760.1999999999999
+      ],
+      "beamRequiredPerFaceMm2": [
+        468.86728692352415,
+        574.5850474583674
+      ],
+      "columnHoopPitchM": [
+        0.06923076923076923,
+        0.06976744186046512
+      ],
+      "columnMaximumPitchM": [
+        0.11460000000000001,
+        0.11460000000000001
+      ],
+      "columnMaxSupportGapM": [
+        0.17499270725545796,
+        0.17499270725545796
+      ],
+      "columnDirectionalCases": 36,
+      "columnRequiredMm2": [
+        255.92161846153851,
+        257.90550697674416
+      ],
+      "columnOuterOnlyMm2": [
+        142.66,
+        142.66
+      ],
+      "columnExtraNominalMm2": [
+        213.99,
+        213.99
+      ],
+      "columnTotalNominalMm2": [
+        356.65,
+        356.65
+      ],
+      "directionsDependingOnCrossTies": 36
+    },
+    "direct": {
+      "memberCases": 819,
+      "ngMemberCases": 0,
+      "methodReviewCases": 819,
+      "missingAggregateLinks": 819,
+      "failedAggregateLinks": 0,
+      "subchecks": 12915,
+      "ngSubchecks": 0,
+      "ngById": {},
+      "maxCombinedRatio": 1.0000000000000002,
+      "maxAbsBeamAxialKN": 1.1641532182693481e-10,
+      "maxAbsDifference": {
+        "m": 0,
+        "ratio": 1.3799217324361734e-10,
+        "MPa": 0,
+        "mm2": 2.842170943040401e-14,
+        "kN": 1.1641532182693481e-10,
+        "bars": 0,
+        "kN.m": 2.2293477286439156e-08
+      }
+    },
+    "firstOrder": {
+      "memberCases": 819,
+      "ngMemberCases": 0,
+      "methodReviewCases": 819,
+      "missingAggregateLinks": 819,
+      "failedAggregateLinks": 0,
+      "subchecks": 12915,
+      "ngSubchecks": 0,
+      "ngById": {},
+      "maxCombinedRatio": 1.0000000000000002,
+      "maxAbsBeamAxialKN": 9.458744898438454e-11,
+      "maxAbsDifference": {
+        "m": 0,
+        "ratio": 1.3799217324361734e-10,
+        "MPa": 0,
+        "mm2": 2.842170943040401e-14,
+        "kN": 9.458744898438454e-11,
+        "bars": 0,
+        "kN.m": 2.2293477286439156e-08
+      }
+    }
+  },
+  "sensitivity": {
+    "scope": "trial beams, uniform pitch L/n and equal half-pitch end offsets",
+    "budget": "integer n from current count through floor(1.30 times current count), a search bound only. No mass estimate or design criterion.",
+    "objective": "maximize worst projected face clearance over both ends, then minimize n",
+    "filters": "No larger pitch. All projected bodies inside full member length. Hoop radius clear of both support planes. First centre <= 0.05 m. Edge option adds full section inside 0.05 m. Cross-tie options also require the offset bodies to clear both support faces.",
+    "coordinates": "Stations are numbered from the member start. Positive signed distance is inward from the named support face. Negative margins flag nominal plane overlap.",
+    "restrictions": "Nominal planes and straight tie bodies only. No 3D interference, hook path, development, construction tolerance, concrete cover or assembly verification. No changed Book or reanalysis. Not for fabrication or design transfer.",
+    "analysisRepeated": false,
+    "designTransferAllowed": false,
+    "distinctBeamEnds": 42,
+    "candidateEndRows": 678,
+    "totalBeamHoopStations": {
+      "existing": 1110,
+      "minimumHoopCenter": 1203,
+      "minimumHoopEdge": 1212,
+      "minimumWithCrossTies": 1233,
+      "maximumFaceMargin": 1326
+    },
+    "addedBeamHoopStations": {
+      "existing": 0,
+      "minimumHoopCenter": 93,
+      "minimumHoopEdge": 102,
+      "minimumWithCrossTies": 123,
+      "maximumFaceMargin": 216
+    },
+    "endsWithProjectedPlaneOverlap": {
+      "existing": 42,
+      "minimumHoopCenter": 21,
+      "minimumHoopEdge": 21,
+      "minimumWithCrossTies": 0,
+      "maximumFaceMargin": 0
+    },
+    "families": {
+      "BX": {
+        "members": 9,
+        "maxStations": 80,
+        "lengthM": 4.6,
+        "supportWidthsM": [
+          0.66,
+          0.66
+        ],
+        "crossTieOffsetsM": [
+          0.025
+        ],
+        "crossTiesPerStation": 4,
+        "choices": {
+          "existing": {
+            "stations": 62,
+            "countFactor": 1.0,
+            "pitchM": 0.074193548387,
+            "endOffsetM": 0.037096774194,
+            "radiusM": 0.004765,
+            "minFullLengthMarginM": 0.007331774194,
+            "minHoopMarginM": -0.000894032258,
+            "minProjectedFaceMarginM": -0.000894032258,
+            "maxFirstCenterM": 0.003870967742,
+            "maxFirstFarEdgeM": 0.008635967742,
+            "hoopAndCenter": false,
+            "hoopAndEdge": false,
+            "allBodyProjections": false
+          },
+          "minimumHoopCenter": {
+            "stations": 67,
+            "countFactor": 1.08064516129,
+            "pitchM": 0.068656716418,
+            "endOffsetM": 0.034328358209,
+            "radiusM": 0.004765,
+            "minFullLengthMarginM": 0.004563358209,
+            "minHoopMarginM": 0.016279776119,
+            "minProjectedFaceMarginM": -0.000809776119,
+            "maxFirstCenterM": 0.047611940299,
+            "maxFirstFarEdgeM": 0.052376940299,
+            "hoopAndCenter": true,
+            "hoopAndEdge": false,
+            "allBodyProjections": false
+          },
+          "minimumHoopEdge": {
+            "stations": 68,
+            "countFactor": 1.096774193548,
+            "pitchM": 0.067647058824,
+            "endOffsetM": 0.033823529412,
+            "radiusM": 0.004765,
+            "minFullLengthMarginM": 0.004058529412,
+            "minHoopMarginM": 0.020823235294,
+            "minProjectedFaceMarginM": -0.004176764706,
+            "maxFirstCenterM": 0.042058823529,
+            "maxFirstFarEdgeM": 0.046823823529,
+            "hoopAndCenter": true,
+            "hoopAndEdge": true,
+            "allBodyProjections": false
+          },
+          "minimumWithCrossTies": {
+            "stations": 69,
+            "countFactor": 1.112903225806,
+            "pitchM": 0.066666666667,
+            "endOffsetM": 0.033333333333,
+            "radiusM": 0.004765,
+            "minFullLengthMarginM": 0.003568333333,
+            "minHoopMarginM": 0.025235,
+            "minProjectedFaceMarginM": 0.000235,
+            "maxFirstCenterM": 0.036666666667,
+            "maxFirstFarEdgeM": 0.041431666667,
+            "hoopAndCenter": true,
+            "hoopAndEdge": true,
+            "allBodyProjections": true
+          },
+          "maximumFaceMargin": {
+            "stations": 74,
+            "countFactor": 1.193548387097,
+            "pitchM": 0.062162162162,
+            "endOffsetM": 0.031081081081,
+            "radiusM": 0.004765,
+            "minFullLengthMarginM": 0.001316081081,
+            "minHoopMarginM": 0.007126891892,
+            "minProjectedFaceMarginM": 0.007126891892,
+            "maxFirstCenterM": 0.011891891892,
+            "maxFirstFarEdgeM": 0.016656891892,
+            "hoopAndCenter": true,
+            "hoopAndEdge": true,
+            "allBodyProjections": true
+          }
+        }
+      },
+      "BY": {
+        "members": 12,
+        "maxStations": 59,
+        "lengthM": 3.4,
+        "supportWidthsM": [
+          0.66,
+          0.66
+        ],
+        "crossTieOffsetsM": [
+          0.025
+        ],
+        "crossTiesPerStation": 3,
+        "choices": {
+          "existing": {
+            "stations": 46,
+            "countFactor": 1.0,
+            "pitchM": 0.073913043478,
+            "endOffsetM": 0.036956521739,
+            "radiusM": 0.004765,
+            "minFullLengthMarginM": 0.007191521739,
+            "minHoopMarginM": -0.002156304348,
+            "minProjectedFaceMarginM": -0.002156304348,
+            "maxFirstCenterM": 0.002608695652,
+            "maxFirstFarEdgeM": 0.007373695652,
+            "hoopAndCenter": false,
+            "hoopAndEdge": false,
+            "allBodyProjections": false
+          },
+          "minimumHoopCenter": {
+            "stations": 50,
+            "countFactor": 1.086956521739,
+            "pitchM": 0.068,
+            "endOffsetM": 0.034,
+            "radiusM": 0.004765,
+            "minFullLengthMarginM": 0.004235,
+            "minHoopMarginM": 0.019235,
+            "minProjectedFaceMarginM": -0.003765,
+            "maxFirstCenterM": 0.044,
+            "maxFirstFarEdgeM": 0.048765,
+            "hoopAndCenter": true,
+            "hoopAndEdge": true,
+            "allBodyProjections": false
+          },
+          "minimumHoopEdge": {
+            "stations": 50,
+            "countFactor": 1.086956521739,
+            "pitchM": 0.068,
+            "endOffsetM": 0.034,
+            "radiusM": 0.004765,
+            "minFullLengthMarginM": 0.004235,
+            "minHoopMarginM": 0.019235,
+            "minProjectedFaceMarginM": -0.003765,
+            "maxFirstCenterM": 0.044,
+            "maxFirstFarEdgeM": 0.048765,
+            "hoopAndCenter": true,
+            "hoopAndEdge": true,
+            "allBodyProjections": false
+          },
+          "minimumWithCrossTies": {
+            "stations": 51,
+            "countFactor": 1.108695652174,
+            "pitchM": 0.066666666667,
+            "endOffsetM": 0.033333333333,
+            "radiusM": 0.004765,
+            "minFullLengthMarginM": 0.003568333333,
+            "minHoopMarginM": 0.025235,
+            "minProjectedFaceMarginM": 0.000235,
+            "maxFirstCenterM": 0.036666666667,
+            "maxFirstFarEdgeM": 0.041431666667,
+            "hoopAndCenter": true,
+            "hoopAndEdge": true,
+            "allBodyProjections": true
+          },
+          "maximumFaceMargin": {
+            "stations": 55,
+            "countFactor": 1.195652173913,
+            "pitchM": 0.061818181818,
+            "endOffsetM": 0.030909090909,
+            "radiusM": 0.004765,
+            "minFullLengthMarginM": 0.001144090909,
+            "minHoopMarginM": 0.005235,
+            "minProjectedFaceMarginM": 0.005235,
+            "maxFirstCenterM": 0.01,
+            "maxFirstFarEdgeM": 0.014765,
+            "hoopAndCenter": true,
+            "hoopAndEdge": true,
+            "allBodyProjections": true
+          }
+        }
+      }
+    }
+  },
+  "ok": true,
+  "memberCases": 3276,
+  "subchecks": 51660,
+  "detailCsvRows": 1230,
+  "confinementCausesCompared": 3276
+}

@@ -59,6 +59,8 @@ for name in sorted(filter(None, files)):
         # Reviewed synthetic reports in the optional source ZIP only.
         'verification/evidence/phase21/current/pilot-report.pdf',
         'verification/evidence/rc31/three-storey-danb.pdf',
+        'verification/evidence/rc33/three-storey-danb.pdf',
+        'verification/evidence/rc33/detail-trial-danb.pdf',
     }: reason = 'binary-or-unreviewed-format'
     if reason:
         excluded.append({'path': name, 'reason': reason})

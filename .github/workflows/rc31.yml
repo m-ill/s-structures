@@ -30,7 +30,9 @@ jobs:
             /tools/elastic/rc33-*.mjs
             /tests/p25-m5-plan-clearance.mjs
             /tools/elastic/verify-rc31-evidence.mjs
+            /tools/elastic/verify-rc33-evidence.mjs
             /verification/evidence/rc31/
+            /verification/evidence/rc33/
             /tests/rc31-*.mjs
             /tests/elastic-rc31.mjs
             /package.json
@@ -66,3 +68,7 @@ jobs:
           python -B tools/elastic/rc33-footing-margins.py --self-test
           python -m py_compile tools/elastic/rc33-independent.py tools/elastic/rc33-confinement-tests.py
           node tools/elastic/verify-rc31-evidence.mjs
+          node --check tools/elastic/rc33-direct-sets.mjs
+          python -m py_compile tools/elastic/rc33-direct-audit.py tools/elastic/rc33-review-groups.py tools/elastic/rc33-axis-changes.py
+          python -I -B -S tools/elastic/rc33-clearance-check.py
+          node tools/elastic/verify-rc33-evidence.mjs

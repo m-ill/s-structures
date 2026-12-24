@@ -1,0 +1,224 @@
+{
+  "scope": "rc33-paired-open-items-v1",
+  "sourceHash": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee",
+  "inputs": {
+    "review.json": "0b577257db235889ceb7d915ff73766e9da4493e3c7cf248408d3c4c404d6e22",
+    "first-order.json": "55c9e214cd5da251cfa15adc2d608a86920307631c4717f83ef7e1a59cdfe803",
+    "review-causes.csv": "affd454b9b3c577605fcb51ecb83cd22ae9c9b5fbabd999a18f059d7a3bf614f"
+  },
+  "total": 999,
+  "aggregate": 945,
+  "independentGround": 54,
+  "groups": [
+    {
+      "check": "rc-code-compliance",
+      "reason": "REQUIRED_KDS_CHECKS_INCOMPLETE",
+      "direct": [
+        "rc-confinement",
+        "rc-stability"
+      ],
+      "directNG": [
+        "rc-stability"
+      ],
+      "firstOrder": [
+        "rc-confinement"
+      ],
+      "firstOrderNG": [],
+      "count": 378,
+      "entities": 21,
+      "combinations": 18,
+      "independentGround": false
+    },
+    {
+      "check": "rc-code-compliance",
+      "reason": "REQUIRED_KDS_CHECKS_INCOMPLETE",
+      "direct": [
+        "rc-confinement",
+        "rc-stability"
+      ],
+      "directNG": [
+        "rc-stability"
+      ],
+      "firstOrder": [
+        "rc-confinement",
+        "rc-stability"
+      ],
+      "firstOrderNG": [],
+      "count": 314,
+      "entities": 18,
+      "combinations": 18,
+      "independentGround": false
+    },
+    {
+      "check": "foundation-code-compliance",
+      "reason": "REQUIRED_KDS_CHECKS_INCOMPLETE",
+      "direct": [
+        "foundation-column-transfer",
+        "foundation-overturning",
+        "foundation-plan-clearance",
+        "foundation-punching"
+      ],
+      "directNG": [],
+      "firstOrder": [
+        "foundation-column-transfer",
+        "foundation-overturning",
+        "foundation-plan-clearance",
+        "foundation-punching"
+      ],
+      "firstOrderNG": [],
+      "count": 108,
+      "entities": 6,
+      "combinations": 18,
+      "independentGround": false
+    },
+    {
+      "check": "rc-code-compliance",
+      "reason": "REQUIRED_KDS_CHECKS_INCOMPLETE",
+      "direct": [
+        "rc-confinement",
+        "rc-deflection"
+      ],
+      "directNG": [],
+      "firstOrder": [
+        "rc-confinement",
+        "rc-deflection"
+      ],
+      "firstOrderNG": [],
+      "count": 99,
+      "entities": 39,
+      "combinations": 3,
+      "independentGround": false
+    },
+    {
+      "check": "rc-code-compliance",
+      "reason": "REQUIRED_KDS_CHECKS_INCOMPLETE",
+      "direct": [
+        "rc-confinement",
+        "rc-deflection",
+        "rc-serviceability"
+      ],
+      "directNG": [],
+      "firstOrder": [
+        "rc-confinement",
+        "rc-deflection",
+        "rc-serviceability"
+      ],
+      "firstOrderNG": [],
+      "count": 18,
+      "entities": 18,
+      "combinations": 1,
+      "independentGround": false
+    },
+    {
+      "check": "foundation-code-compliance",
+      "reason": "REQUIRED_KDS_CHECKS_INCOMPLETE",
+      "direct": [
+        "foundation-bearing",
+        "foundation-differential-settlement",
+        "foundation-ground-review",
+        "foundation-overturning",
+        "foundation-plan-clearance",
+        "foundation-settlement",
+        "foundation-sliding"
+      ],
+      "directNG": [],
+      "firstOrder": [
+        "foundation-bearing",
+        "foundation-differential-settlement",
+        "foundation-ground-review",
+        "foundation-overturning",
+        "foundation-plan-clearance",
+        "foundation-settlement",
+        "foundation-sliding"
+      ],
+      "firstOrderNG": [],
+      "count": 12,
+      "entities": 6,
+      "combinations": 2,
+      "independentGround": false
+    },
+    {
+      "check": "rc-code-compliance",
+      "reason": "REQUIRED_KDS_CHECKS_INCOMPLETE",
+      "direct": [
+        "rc-confinement",
+        "rc-stability"
+      ],
+      "directNG": [],
+      "firstOrder": [
+        "rc-confinement",
+        "rc-stability"
+      ],
+      "firstOrderNG": [],
+      "count": 10,
+      "entities": 6,
+      "combinations": 8,
+      "independentGround": false
+    },
+    {
+      "check": "foundation-code-compliance",
+      "reason": "REQUIRED_KDS_CHECKS_INCOMPLETE",
+      "direct": [
+        "foundation-bearing",
+        "foundation-differential-settlement",
+        "foundation-ground-review",
+        "foundation-overturning",
+        "foundation-plan-clearance",
+        "foundation-settlement"
+      ],
+      "directNG": [],
+      "firstOrder": [
+        "foundation-bearing",
+        "foundation-differential-settlement",
+        "foundation-ground-review",
+        "foundation-overturning",
+        "foundation-plan-clearance",
+        "foundation-settlement"
+      ],
+      "firstOrderNG": [],
+      "count": 6,
+      "entities": 6,
+      "combinations": 1,
+      "independentGround": false
+    },
+    {
+      "check": "foundation-differential-settlement",
+      "reason": "DIFFERENTIAL_METHOD_REVIEW_PENDING",
+      "direct": [],
+      "directNG": [],
+      "firstOrder": [],
+      "firstOrderNG": [],
+      "count": 18,
+      "entities": 6,
+      "combinations": 3,
+      "independentGround": true
+    },
+    {
+      "check": "foundation-ground-review",
+      "reason": "INDEPENDENT_GROUND_REVIEW_EVIDENCE_REQUIRED",
+      "direct": [],
+      "directNG": [],
+      "firstOrder": [],
+      "firstOrderNG": [],
+      "count": 18,
+      "entities": 6,
+      "combinations": 3,
+      "independentGround": true
+    },
+    {
+      "check": "foundation-settlement",
+      "reason": "GEOTECHNICAL_SETTLEMENT_REVIEW_PENDING",
+      "direct": [],
+      "directNG": [],
+      "firstOrder": [],
+      "firstOrderNG": [],
+      "count": 18,
+      "entities": 6,
+      "combinations": 3,
+      "independentGround": true
+    }
+  ],
+  "disposition": "NG",
+  "designTransferAllowed": false,
+  "engineeringQualification": "NOT_ESTABLISHED"
+}

@@ -1,0 +1,1541 @@
+{
+  "scope": "rc31-coverage-audit-v1",
+  "designTransferAllowed": false,
+  "engineeringQualification": "NOT_ESTABLISHED",
+  "selected": "trial",
+  "before": {
+    "totals": {
+      "tracedRows": 5840,
+      "incomplete": 999,
+      "independentGround": 54,
+      "methodReview": 3666,
+      "methodExcluded": 36,
+      "methodIncomplete": 36,
+      "methodLinked": 2046,
+      "detailNG": 1448,
+      "aggregateNG": 0,
+      "missingLink": 2208,
+      "failedLink": 1448,
+      "applicableDetails": 12483,
+      "excludedDetails": 3582,
+      "applied": 7935,
+      "noClause": 4548,
+      "noParent": 2340
+    },
+    "parents": {
+      "rc-code-compliance": {
+        "total": 819,
+        "missingLinks": 1656,
+        "failedLinks": 1340,
+        "failedOutsideMissing": 203,
+        "withFailure": 759,
+        "incompleteWithFailure": 759,
+        "NOT_CHECKED": 819
+      },
+      "foundation-code-compliance": {
+        "total": 126,
+        "missingLinks": 552,
+        "failedLinks": 108,
+        "failedOutsideMissing": 108,
+        "withFailure": 108,
+        "incompleteWithFailure": 108,
+        "NOT_CHECKED": 126
+      }
+    },
+    "checks": {
+      "rc-section-strength": {
+        "excludedDetails": 117,
+        "applicableDetails": 702,
+        "applied": 702,
+        "detailNG": 14,
+        "failedLink": 14
+      },
+      "rc-stability": {
+        "excludedDetails": 117,
+        "methodReview": 702,
+        "methodLinked": 702,
+        "detailNG": 696,
+        "missingLink": 702,
+        "failedLink": 696,
+        "applicableDetails": 702,
+        "noClause": 702
+      },
+      "rc-shear-y": {
+        "excludedDetails": 117,
+        "applicableDetails": 702,
+        "applied": 702
+      },
+      "rc-shear-z": {
+        "excludedDetails": 117,
+        "applicableDetails": 702,
+        "applied": 702
+      },
+      "rc-spacing": {
+        "applicableDetails": 819,
+        "applied": 819
+      },
+      "rc-cover": {
+        "applicableDetails": 819,
+        "applied": 819
+      },
+      "rc-reinforcement-ratio": {
+        "applicableDetails": 819,
+        "applied": 819,
+        "detailNG": 189,
+        "failedLink": 189
+      },
+      "rc-confinement": {
+        "methodReview": 819,
+        "methodLinked": 819,
+        "missingLink": 819,
+        "applicableDetails": 819,
+        "noClause": 819,
+        "detailNG": 441,
+        "failedLink": 441
+      },
+      "rc-anchorage": {
+        "applicableDetails": 819,
+        "applied": 819
+      },
+      "rc-splices": {
+        "excludedDetails": 819
+      },
+      "rc-deflection": {
+        "methodReview": 117,
+        "methodLinked": 117,
+        "missingLink": 117,
+        "applicableDetails": 117,
+        "noClause": 117,
+        "excludedDetails": 702
+      },
+      "rc-serviceability": {
+        "methodReview": 54,
+        "methodLinked": 18,
+        "missingLink": 18,
+        "applicableDetails": 81,
+        "noClause": 18,
+        "applied": 63,
+        "excludedDetails": 738,
+        "methodExcluded": 36
+      },
+      "rc-torsion": {
+        "excludedDetails": 117,
+        "applicableDetails": 702,
+        "applied": 702
+      },
+      "rc-code-compliance": {
+        "incomplete": 819
+      },
+      "foundation-bearing": {
+        "missingLink": 18,
+        "applicableDetails": 18,
+        "noClause": 18,
+        "excludedDetails": 108
+      },
+      "foundation-ground-review": {
+        "incomplete": 18,
+        "independentGround": 18,
+        "missingLink": 18,
+        "applicableDetails": 18,
+        "noClause": 18,
+        "excludedDetails": 108
+      },
+      "foundation-sliding": {
+        "applicableDetails": 18,
+        "applied": 6,
+        "excludedDetails": 108,
+        "methodReview": 12,
+        "methodLinked": 12,
+        "missingLink": 12,
+        "noClause": 12
+      },
+      "foundation-overturning": {
+        "missingLink": 126,
+        "applicableDetails": 126,
+        "noClause": 126
+      },
+      "foundation-flexure": {
+        "excludedDetails": 18,
+        "applicableDetails": 108,
+        "applied": 108
+      },
+      "foundation-one-way-shear": {
+        "excludedDetails": 18,
+        "applicableDetails": 108,
+        "applied": 108
+      },
+      "foundation-punching": {
+        "excludedDetails": 18,
+        "methodReview": 108,
+        "methodLinked": 108,
+        "missingLink": 108,
+        "applicableDetails": 108,
+        "noClause": 108
+      },
+      "foundation-reinforcement": {
+        "excludedDetails": 18,
+        "detailNG": 108,
+        "failedLink": 108,
+        "applicableDetails": 108,
+        "applied": 108
+      },
+      "foundation-spacing": {
+        "applicableDetails": 126,
+        "applied": 126
+      },
+      "foundation-depth": {
+        "applicableDetails": 126,
+        "applied": 126
+      },
+      "foundation-distribution": {
+        "applicableDetails": 126,
+        "applied": 126
+      },
+      "foundation-anchorage": {
+        "applicableDetails": 126,
+        "applied": 126
+      },
+      "foundation-column-transfer": {
+        "excludedDetails": 18,
+        "methodReview": 108,
+        "methodLinked": 108,
+        "missingLink": 108,
+        "applicableDetails": 108,
+        "noClause": 108
+      },
+      "foundation-settlement": {
+        "incomplete": 18,
+        "independentGround": 18,
+        "methodReview": 18,
+        "methodIncomplete": 18,
+        "methodLinked": 18,
+        "missingLink": 18,
+        "applicableDetails": 18,
+        "noClause": 18,
+        "excludedDetails": 108
+      },
+      "foundation-code-compliance": {
+        "incomplete": 126
+      },
+      "foundation-differential-settlement": {
+        "incomplete": 18,
+        "independentGround": 18,
+        "methodReview": 18,
+        "methodIncomplete": 18,
+        "methodLinked": 18,
+        "missingLink": 18,
+        "applicableDetails": 18,
+        "noClause": 18,
+        "excludedDetails": 108
+      },
+      "foundation-plan-clearance": {
+        "methodReview": 126,
+        "methodLinked": 126,
+        "missingLink": 126,
+        "applicableDetails": 126,
+        "noClause": 126
+      },
+      "joint-equilibrium": {
+        "applicableDetails": 378,
+        "noClause": 378,
+        "noParent": 378
+      },
+      "joint-probable-forces": {
+        "excludedDetails": 54,
+        "applicableDetails": 324,
+        "applied": 324
+      },
+      "joint-shear": {
+        "excludedDetails": 54,
+        "methodReview": 324,
+        "applicableDetails": 324,
+        "noClause": 324,
+        "noParent": 324
+      },
+      "joint-confinement": {
+        "applicableDetails": 378,
+        "applied": 378
+      },
+      "joint-hoop-detail": {
+        "methodReview": 378,
+        "applicableDetails": 378,
+        "noClause": 378,
+        "noParent": 378
+      },
+      "joint-bar-congestion": {
+        "methodReview": 378,
+        "applicableDetails": 378,
+        "noClause": 378,
+        "noParent": 378
+      },
+      "joint-member-strength-ratio": {
+        "methodReview": 378,
+        "applicableDetails": 378,
+        "noClause": 378,
+        "noParent": 378
+      },
+      "joint-anchorage": {
+        "applicableDetails": 378,
+        "applied": 252,
+        "methodReview": 126,
+        "noClause": 126,
+        "noParent": 126
+      },
+      "joint-stiffness": {
+        "applicableDetails": 378,
+        "noClause": 378,
+        "noParent": 378
+      }
+    },
+    "patterns": [
+      {
+        "parent": "foundation-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "foundation-bearing",
+          "foundation-differential-settlement",
+          "foundation-ground-review",
+          "foundation-overturning",
+          "foundation-plan-clearance",
+          "foundation-settlement"
+        ],
+        "count": 6
+      },
+      {
+        "parent": "foundation-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "foundation-bearing",
+          "foundation-differential-settlement",
+          "foundation-ground-review",
+          "foundation-overturning",
+          "foundation-plan-clearance",
+          "foundation-settlement",
+          "foundation-sliding"
+        ],
+        "count": 12
+      },
+      {
+        "parent": "foundation-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "foundation-column-transfer",
+          "foundation-overturning",
+          "foundation-plan-clearance",
+          "foundation-punching"
+        ],
+        "count": 108
+      },
+      {
+        "parent": "rc-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "rc-confinement",
+          "rc-deflection"
+        ],
+        "count": 99
+      },
+      {
+        "parent": "rc-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "rc-confinement",
+          "rc-deflection",
+          "rc-serviceability"
+        ],
+        "count": 18
+      },
+      {
+        "parent": "rc-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "rc-confinement",
+          "rc-stability"
+        ],
+        "count": 702
+      }
+    ],
+    "sourceHash": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
+    "coverage": {
+      "requiredRows": 17010,
+      "additionalRows": 0,
+      "entities": 63,
+      "combinations": 21
+    },
+    "counts": {
+      "OK": 10981,
+      "NG": 1448,
+      "N_A": 3582,
+      "WARN": 0,
+      "FAILED": 0,
+      "NOT_CHECKED": 999
+    },
+    "ngByCheck": {
+      "rc-reinforcement-ratio": 189,
+      "rc-confinement": 441,
+      "rc-stability": 696,
+      "rc-section-strength": 14,
+      "foundation-reinforcement": 108
+    }
+  },
+  "trial": {
+    "totals": {
+      "tracedRows": 5529,
+      "incomplete": 999,
+      "independentGround": 54,
+      "methodReview": 3666,
+      "methodExcluded": 36,
+      "methodIncomplete": 36,
+      "methodLinked": 2046,
+      "detailNG": 692,
+      "aggregateNG": 0,
+      "missingLink": 2208,
+      "failedLink": 692,
+      "applicableDetails": 12483,
+      "excludedDetails": 3582,
+      "applied": 7935,
+      "noClause": 4548,
+      "noParent": 2340
+    },
+    "parents": {
+      "rc-code-compliance": {
+        "total": 819,
+        "missingLinks": 1656,
+        "failedLinks": 692,
+        "failedOutsideMissing": 0,
+        "withFailure": 692,
+        "incompleteWithFailure": 692,
+        "NOT_CHECKED": 819
+      },
+      "foundation-code-compliance": {
+        "total": 126,
+        "missingLinks": 552,
+        "failedLinks": 0,
+        "failedOutsideMissing": 0,
+        "withFailure": 0,
+        "incompleteWithFailure": 0,
+        "NOT_CHECKED": 126
+      }
+    },
+    "checks": {
+      "rc-section-strength": {
+        "excludedDetails": 117,
+        "applicableDetails": 702,
+        "applied": 702
+      },
+      "rc-stability": {
+        "excludedDetails": 117,
+        "methodReview": 702,
+        "methodLinked": 702,
+        "detailNG": 692,
+        "missingLink": 702,
+        "failedLink": 692,
+        "applicableDetails": 702,
+        "noClause": 702
+      },
+      "rc-shear-y": {
+        "excludedDetails": 117,
+        "applicableDetails": 702,
+        "applied": 702
+      },
+      "rc-shear-z": {
+        "excludedDetails": 117,
+        "applicableDetails": 702,
+        "applied": 702
+      },
+      "rc-spacing": {
+        "applicableDetails": 819,
+        "applied": 819
+      },
+      "rc-cover": {
+        "applicableDetails": 819,
+        "applied": 819
+      },
+      "rc-reinforcement-ratio": {
+        "applicableDetails": 819,
+        "applied": 819
+      },
+      "rc-confinement": {
+        "methodReview": 819,
+        "methodLinked": 819,
+        "missingLink": 819,
+        "applicableDetails": 819,
+        "noClause": 819
+      },
+      "rc-anchorage": {
+        "applicableDetails": 819,
+        "applied": 819
+      },
+      "rc-splices": {
+        "excludedDetails": 819
+      },
+      "rc-deflection": {
+        "methodReview": 117,
+        "methodLinked": 117,
+        "missingLink": 117,
+        "applicableDetails": 117,
+        "noClause": 117,
+        "excludedDetails": 702
+      },
+      "rc-serviceability": {
+        "methodReview": 54,
+        "methodLinked": 18,
+        "missingLink": 18,
+        "applicableDetails": 81,
+        "noClause": 18,
+        "applied": 63,
+        "excludedDetails": 738,
+        "methodExcluded": 36
+      },
+      "rc-torsion": {
+        "excludedDetails": 117,
+        "applicableDetails": 702,
+        "applied": 702
+      },
+      "rc-code-compliance": {
+        "incomplete": 819
+      },
+      "foundation-bearing": {
+        "missingLink": 18,
+        "applicableDetails": 18,
+        "noClause": 18,
+        "excludedDetails": 108
+      },
+      "foundation-ground-review": {
+        "incomplete": 18,
+        "independentGround": 18,
+        "missingLink": 18,
+        "applicableDetails": 18,
+        "noClause": 18,
+        "excludedDetails": 108
+      },
+      "foundation-sliding": {
+        "applicableDetails": 18,
+        "applied": 6,
+        "excludedDetails": 108,
+        "methodReview": 12,
+        "methodLinked": 12,
+        "missingLink": 12,
+        "noClause": 12
+      },
+      "foundation-overturning": {
+        "missingLink": 126,
+        "applicableDetails": 126,
+        "noClause": 126
+      },
+      "foundation-flexure": {
+        "excludedDetails": 18,
+        "applicableDetails": 108,
+        "applied": 108
+      },
+      "foundation-one-way-shear": {
+        "excludedDetails": 18,
+        "applicableDetails": 108,
+        "applied": 108
+      },
+      "foundation-punching": {
+        "excludedDetails": 18,
+        "methodReview": 108,
+        "methodLinked": 108,
+        "missingLink": 108,
+        "applicableDetails": 108,
+        "noClause": 108
+      },
+      "foundation-reinforcement": {
+        "excludedDetails": 18,
+        "applicableDetails": 108,
+        "applied": 108
+      },
+      "foundation-spacing": {
+        "applicableDetails": 126,
+        "applied": 126
+      },
+      "foundation-depth": {
+        "applicableDetails": 126,
+        "applied": 126
+      },
+      "foundation-distribution": {
+        "applicableDetails": 126,
+        "applied": 126
+      },
+      "foundation-anchorage": {
+        "applicableDetails": 126,
+        "applied": 126
+      },
+      "foundation-column-transfer": {
+        "excludedDetails": 18,
+        "methodReview": 108,
+        "methodLinked": 108,
+        "missingLink": 108,
+        "applicableDetails": 108,
+        "noClause": 108
+      },
+      "foundation-settlement": {
+        "incomplete": 18,
+        "independentGround": 18,
+        "methodReview": 18,
+        "methodIncomplete": 18,
+        "methodLinked": 18,
+        "missingLink": 18,
+        "applicableDetails": 18,
+        "noClause": 18,
+        "excludedDetails": 108
+      },
+      "foundation-code-compliance": {
+        "incomplete": 126
+      },
+      "foundation-differential-settlement": {
+        "incomplete": 18,
+        "independentGround": 18,
+        "methodReview": 18,
+        "methodIncomplete": 18,
+        "methodLinked": 18,
+        "missingLink": 18,
+        "applicableDetails": 18,
+        "noClause": 18,
+        "excludedDetails": 108
+      },
+      "foundation-plan-clearance": {
+        "methodReview": 126,
+        "methodLinked": 126,
+        "missingLink": 126,
+        "applicableDetails": 126,
+        "noClause": 126
+      },
+      "joint-equilibrium": {
+        "applicableDetails": 378,
+        "noClause": 378,
+        "noParent": 378
+      },
+      "joint-probable-forces": {
+        "excludedDetails": 54,
+        "applicableDetails": 324,
+        "applied": 324
+      },
+      "joint-shear": {
+        "excludedDetails": 54,
+        "methodReview": 324,
+        "applicableDetails": 324,
+        "noClause": 324,
+        "noParent": 324
+      },
+      "joint-confinement": {
+        "applicableDetails": 378,
+        "applied": 378
+      },
+      "joint-hoop-detail": {
+        "methodReview": 378,
+        "applicableDetails": 378,
+        "noClause": 378,
+        "noParent": 378
+      },
+      "joint-bar-congestion": {
+        "methodReview": 378,
+        "applicableDetails": 378,
+        "noClause": 378,
+        "noParent": 378
+      },
+      "joint-member-strength-ratio": {
+        "methodReview": 378,
+        "applicableDetails": 378,
+        "noClause": 378,
+        "noParent": 378
+      },
+      "joint-anchorage": {
+        "applicableDetails": 378,
+        "applied": 252,
+        "methodReview": 126,
+        "noClause": 126,
+        "noParent": 126
+      },
+      "joint-stiffness": {
+        "applicableDetails": 378,
+        "noClause": 378,
+        "noParent": 378
+      }
+    },
+    "patterns": [
+      {
+        "parent": "foundation-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "foundation-bearing",
+          "foundation-differential-settlement",
+          "foundation-ground-review",
+          "foundation-overturning",
+          "foundation-plan-clearance",
+          "foundation-settlement"
+        ],
+        "count": 6
+      },
+      {
+        "parent": "foundation-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "foundation-bearing",
+          "foundation-differential-settlement",
+          "foundation-ground-review",
+          "foundation-overturning",
+          "foundation-plan-clearance",
+          "foundation-settlement",
+          "foundation-sliding"
+        ],
+        "count": 12
+      },
+      {
+        "parent": "foundation-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "foundation-column-transfer",
+          "foundation-overturning",
+          "foundation-plan-clearance",
+          "foundation-punching"
+        ],
+        "count": 108
+      },
+      {
+        "parent": "rc-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "rc-confinement",
+          "rc-deflection"
+        ],
+        "count": 99
+      },
+      {
+        "parent": "rc-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "rc-confinement",
+          "rc-deflection",
+          "rc-serviceability"
+        ],
+        "count": 18
+      },
+      {
+        "parent": "rc-code-compliance",
+        "status": "NOT_CHECKED",
+        "missing": [
+          "rc-confinement",
+          "rc-stability"
+        ],
+        "count": 702
+      }
+    ],
+    "sourceHash": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee",
+    "coverage": {
+      "requiredRows": 17010,
+      "additionalRows": 0,
+      "entities": 63,
+      "combinations": 21
+    },
+    "counts": {
+      "OK": 11737,
+      "NG": 692,
+      "N_A": 3582,
+      "WARN": 0,
+      "FAILED": 0,
+      "NOT_CHECKED": 999
+    },
+    "ngByCheck": {
+      "rc-stability": 692
+    }
+  },
+  "firstOrder": {
+    "scope": "rc33-first-order-coverage-v1",
+    "designTransferAllowed": false,
+    "disposition": "REVIEW_REQUIRED",
+    "digest": "9ad81c55d3c466d690ffd7d2f36946245f119d158e81241410079a9aff6f8400",
+    "diaphragmCollectorTransfer": "NOT_CHECKED",
+    "before": {
+      "totals": {
+        "tracedRows": 5462,
+        "incomplete": 999,
+        "independentGround": 54,
+        "methodReview": 3288,
+        "methodExcluded": 36,
+        "methodIncomplete": 36,
+        "methodLinked": 1668,
+        "detailNG": 752,
+        "aggregateNG": 0,
+        "missingLink": 1830,
+        "failedLink": 752,
+        "applicableDetails": 12105,
+        "excludedDetails": 3960,
+        "applied": 7935,
+        "noClause": 4170,
+        "noParent": 2340
+      },
+      "parents": {
+        "rc-code-compliance": {
+          "total": 819,
+          "missingLinks": 1278,
+          "failedLinks": 644,
+          "failedOutsideMissing": 203,
+          "withFailure": 441,
+          "incompleteWithFailure": 441,
+          "NOT_CHECKED": 819
+        },
+        "foundation-code-compliance": {
+          "total": 126,
+          "missingLinks": 552,
+          "failedLinks": 108,
+          "failedOutsideMissing": 108,
+          "withFailure": 108,
+          "incompleteWithFailure": 108,
+          "NOT_CHECKED": 126
+        }
+      },
+      "checks": {
+        "rc-section-strength": {
+          "excludedDetails": 117,
+          "applicableDetails": 702,
+          "applied": 702,
+          "detailNG": 14,
+          "failedLink": 14
+        },
+        "rc-stability": {
+          "excludedDetails": 495,
+          "methodReview": 324,
+          "methodLinked": 324,
+          "missingLink": 324,
+          "applicableDetails": 324,
+          "noClause": 324
+        },
+        "rc-shear-y": {
+          "excludedDetails": 117,
+          "applicableDetails": 702,
+          "applied": 702
+        },
+        "rc-shear-z": {
+          "excludedDetails": 117,
+          "applicableDetails": 702,
+          "applied": 702
+        },
+        "rc-spacing": {
+          "applicableDetails": 819,
+          "applied": 819
+        },
+        "rc-cover": {
+          "applicableDetails": 819,
+          "applied": 819
+        },
+        "rc-reinforcement-ratio": {
+          "applicableDetails": 819,
+          "applied": 819,
+          "detailNG": 189,
+          "failedLink": 189
+        },
+        "rc-confinement": {
+          "methodReview": 819,
+          "methodLinked": 819,
+          "missingLink": 819,
+          "applicableDetails": 819,
+          "noClause": 819,
+          "detailNG": 441,
+          "failedLink": 441
+        },
+        "rc-anchorage": {
+          "applicableDetails": 819,
+          "applied": 819
+        },
+        "rc-splices": {
+          "excludedDetails": 819
+        },
+        "rc-deflection": {
+          "methodReview": 117,
+          "methodLinked": 117,
+          "missingLink": 117,
+          "applicableDetails": 117,
+          "noClause": 117,
+          "excludedDetails": 702
+        },
+        "rc-serviceability": {
+          "methodReview": 54,
+          "methodLinked": 18,
+          "missingLink": 18,
+          "applicableDetails": 81,
+          "noClause": 18,
+          "applied": 63,
+          "excludedDetails": 738,
+          "methodExcluded": 36
+        },
+        "rc-torsion": {
+          "excludedDetails": 117,
+          "applicableDetails": 702,
+          "applied": 702
+        },
+        "rc-code-compliance": {
+          "incomplete": 819
+        },
+        "foundation-bearing": {
+          "missingLink": 18,
+          "applicableDetails": 18,
+          "noClause": 18,
+          "excludedDetails": 108
+        },
+        "foundation-ground-review": {
+          "incomplete": 18,
+          "independentGround": 18,
+          "missingLink": 18,
+          "applicableDetails": 18,
+          "noClause": 18,
+          "excludedDetails": 108
+        },
+        "foundation-sliding": {
+          "applicableDetails": 18,
+          "applied": 6,
+          "excludedDetails": 108,
+          "methodReview": 12,
+          "methodLinked": 12,
+          "missingLink": 12,
+          "noClause": 12
+        },
+        "foundation-overturning": {
+          "missingLink": 126,
+          "applicableDetails": 126,
+          "noClause": 126
+        },
+        "foundation-flexure": {
+          "excludedDetails": 18,
+          "applicableDetails": 108,
+          "applied": 108
+        },
+        "foundation-one-way-shear": {
+          "excludedDetails": 18,
+          "applicableDetails": 108,
+          "applied": 108
+        },
+        "foundation-punching": {
+          "excludedDetails": 18,
+          "methodReview": 108,
+          "methodLinked": 108,
+          "missingLink": 108,
+          "applicableDetails": 108,
+          "noClause": 108
+        },
+        "foundation-reinforcement": {
+          "excludedDetails": 18,
+          "detailNG": 108,
+          "failedLink": 108,
+          "applicableDetails": 108,
+          "applied": 108
+        },
+        "foundation-spacing": {
+          "applicableDetails": 126,
+          "applied": 126
+        },
+        "foundation-depth": {
+          "applicableDetails": 126,
+          "applied": 126
+        },
+        "foundation-distribution": {
+          "applicableDetails": 126,
+          "applied": 126
+        },
+        "foundation-anchorage": {
+          "applicableDetails": 126,
+          "applied": 126
+        },
+        "foundation-column-transfer": {
+          "excludedDetails": 18,
+          "methodReview": 108,
+          "methodLinked": 108,
+          "missingLink": 108,
+          "applicableDetails": 108,
+          "noClause": 108
+        },
+        "foundation-settlement": {
+          "incomplete": 18,
+          "independentGround": 18,
+          "methodReview": 18,
+          "methodIncomplete": 18,
+          "methodLinked": 18,
+          "missingLink": 18,
+          "applicableDetails": 18,
+          "noClause": 18,
+          "excludedDetails": 108
+        },
+        "foundation-code-compliance": {
+          "incomplete": 126
+        },
+        "foundation-differential-settlement": {
+          "incomplete": 18,
+          "independentGround": 18,
+          "methodReview": 18,
+          "methodIncomplete": 18,
+          "methodLinked": 18,
+          "missingLink": 18,
+          "applicableDetails": 18,
+          "noClause": 18,
+          "excludedDetails": 108
+        },
+        "foundation-plan-clearance": {
+          "methodReview": 126,
+          "methodLinked": 126,
+          "missingLink": 126,
+          "applicableDetails": 126,
+          "noClause": 126
+        },
+        "joint-equilibrium": {
+          "applicableDetails": 378,
+          "noClause": 378,
+          "noParent": 378
+        },
+        "joint-probable-forces": {
+          "excludedDetails": 54,
+          "applicableDetails": 324,
+          "applied": 324
+        },
+        "joint-shear": {
+          "excludedDetails": 54,
+          "methodReview": 324,
+          "applicableDetails": 324,
+          "noClause": 324,
+          "noParent": 324
+        },
+        "joint-confinement": {
+          "applicableDetails": 378,
+          "applied": 378
+        },
+        "joint-hoop-detail": {
+          "methodReview": 378,
+          "applicableDetails": 378,
+          "noClause": 378,
+          "noParent": 378
+        },
+        "joint-bar-congestion": {
+          "methodReview": 378,
+          "applicableDetails": 378,
+          "noClause": 378,
+          "noParent": 378
+        },
+        "joint-member-strength-ratio": {
+          "methodReview": 378,
+          "applicableDetails": 378,
+          "noClause": 378,
+          "noParent": 378
+        },
+        "joint-anchorage": {
+          "applicableDetails": 378,
+          "applied": 252,
+          "methodReview": 126,
+          "noClause": 126,
+          "noParent": 126
+        },
+        "joint-stiffness": {
+          "applicableDetails": 378,
+          "noClause": 378,
+          "noParent": 378
+        }
+      },
+      "patterns": [
+        {
+          "parent": "foundation-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "foundation-bearing",
+            "foundation-differential-settlement",
+            "foundation-ground-review",
+            "foundation-overturning",
+            "foundation-plan-clearance",
+            "foundation-settlement"
+          ],
+          "count": 6
+        },
+        {
+          "parent": "foundation-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "foundation-bearing",
+            "foundation-differential-settlement",
+            "foundation-ground-review",
+            "foundation-overturning",
+            "foundation-plan-clearance",
+            "foundation-settlement",
+            "foundation-sliding"
+          ],
+          "count": 12
+        },
+        {
+          "parent": "foundation-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "foundation-column-transfer",
+            "foundation-overturning",
+            "foundation-plan-clearance",
+            "foundation-punching"
+          ],
+          "count": 108
+        },
+        {
+          "parent": "rc-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "rc-confinement"
+          ],
+          "count": 378
+        },
+        {
+          "parent": "rc-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "rc-confinement",
+            "rc-deflection"
+          ],
+          "count": 99
+        },
+        {
+          "parent": "rc-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "rc-confinement",
+            "rc-deflection",
+            "rc-serviceability"
+          ],
+          "count": 18
+        },
+        {
+          "parent": "rc-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "rc-confinement",
+            "rc-stability"
+          ],
+          "count": 324
+        }
+      ],
+      "sourceHash": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
+      "coverage": {
+        "requiredRows": 17010,
+        "additionalRows": 0,
+        "entities": 63,
+        "combinations": 21
+      },
+      "counts": {
+        "OK": 11299,
+        "NG": 752,
+        "N_A": 3960,
+        "WARN": 0,
+        "FAILED": 0,
+        "NOT_CHECKED": 999
+      },
+      "ngByCheck": {
+        "rc-reinforcement-ratio": 189,
+        "rc-confinement": 441,
+        "rc-section-strength": 14,
+        "foundation-reinforcement": 108
+      },
+      "screen": {
+        "eligible": true,
+        "observed": 48,
+        "undefinedQ": 60,
+        "globalStabilityQualified": false
+      },
+      "firstOrderStatusForDirectNG": {
+        "rc-reinforcement-ratio": {
+          "NG": 189
+        },
+        "rc-confinement": {
+          "NG": 441
+        },
+        "rc-stability": {
+          "OK": 318,
+          "N_A": 378
+        },
+        "rc-section-strength": {
+          "NG": 14
+        },
+        "foundation-reinforcement": {
+          "NG": 108
+        }
+      }
+    },
+    "trial": {
+      "totals": {
+        "tracedRows": 5151,
+        "incomplete": 999,
+        "independentGround": 54,
+        "methodReview": 3288,
+        "methodExcluded": 36,
+        "methodIncomplete": 36,
+        "methodLinked": 1668,
+        "detailNG": 0,
+        "aggregateNG": 0,
+        "missingLink": 1830,
+        "failedLink": 0,
+        "applicableDetails": 12105,
+        "excludedDetails": 3960,
+        "applied": 7935,
+        "noClause": 4170,
+        "noParent": 2340
+      },
+      "parents": {
+        "rc-code-compliance": {
+          "total": 819,
+          "missingLinks": 1278,
+          "failedLinks": 0,
+          "failedOutsideMissing": 0,
+          "withFailure": 0,
+          "incompleteWithFailure": 0,
+          "NOT_CHECKED": 819
+        },
+        "foundation-code-compliance": {
+          "total": 126,
+          "missingLinks": 552,
+          "failedLinks": 0,
+          "failedOutsideMissing": 0,
+          "withFailure": 0,
+          "incompleteWithFailure": 0,
+          "NOT_CHECKED": 126
+        }
+      },
+      "checks": {
+        "rc-section-strength": {
+          "excludedDetails": 117,
+          "applicableDetails": 702,
+          "applied": 702
+        },
+        "rc-stability": {
+          "excludedDetails": 495,
+          "methodReview": 324,
+          "methodLinked": 324,
+          "missingLink": 324,
+          "applicableDetails": 324,
+          "noClause": 324
+        },
+        "rc-shear-y": {
+          "excludedDetails": 117,
+          "applicableDetails": 702,
+          "applied": 702
+        },
+        "rc-shear-z": {
+          "excludedDetails": 117,
+          "applicableDetails": 702,
+          "applied": 702
+        },
+        "rc-spacing": {
+          "applicableDetails": 819,
+          "applied": 819
+        },
+        "rc-cover": {
+          "applicableDetails": 819,
+          "applied": 819
+        },
+        "rc-reinforcement-ratio": {
+          "applicableDetails": 819,
+          "applied": 819
+        },
+        "rc-confinement": {
+          "methodReview": 819,
+          "methodLinked": 819,
+          "missingLink": 819,
+          "applicableDetails": 819,
+          "noClause": 819
+        },
+        "rc-anchorage": {
+          "applicableDetails": 819,
+          "applied": 819
+        },
+        "rc-splices": {
+          "excludedDetails": 819
+        },
+        "rc-deflection": {
+          "methodReview": 117,
+          "methodLinked": 117,
+          "missingLink": 117,
+          "applicableDetails": 117,
+          "noClause": 117,
+          "excludedDetails": 702
+        },
+        "rc-serviceability": {
+          "methodReview": 54,
+          "methodLinked": 18,
+          "missingLink": 18,
+          "applicableDetails": 81,
+          "noClause": 18,
+          "applied": 63,
+          "excludedDetails": 738,
+          "methodExcluded": 36
+        },
+        "rc-torsion": {
+          "excludedDetails": 117,
+          "applicableDetails": 702,
+          "applied": 702
+        },
+        "rc-code-compliance": {
+          "incomplete": 819
+        },
+        "foundation-bearing": {
+          "missingLink": 18,
+          "applicableDetails": 18,
+          "noClause": 18,
+          "excludedDetails": 108
+        },
+        "foundation-ground-review": {
+          "incomplete": 18,
+          "independentGround": 18,
+          "missingLink": 18,
+          "applicableDetails": 18,
+          "noClause": 18,
+          "excludedDetails": 108
+        },
+        "foundation-sliding": {
+          "applicableDetails": 18,
+          "applied": 6,
+          "excludedDetails": 108,
+          "methodReview": 12,
+          "methodLinked": 12,
+          "missingLink": 12,
+          "noClause": 12
+        },
+        "foundation-overturning": {
+          "missingLink": 126,
+          "applicableDetails": 126,
+          "noClause": 126
+        },
+        "foundation-flexure": {
+          "excludedDetails": 18,
+          "applicableDetails": 108,
+          "applied": 108
+        },
+        "foundation-one-way-shear": {
+          "excludedDetails": 18,
+          "applicableDetails": 108,
+          "applied": 108
+        },
+        "foundation-punching": {
+          "excludedDetails": 18,
+          "methodReview": 108,
+          "methodLinked": 108,
+          "missingLink": 108,
+          "applicableDetails": 108,
+          "noClause": 108
+        },
+        "foundation-reinforcement": {
+          "excludedDetails": 18,
+          "applicableDetails": 108,
+          "applied": 108
+        },
+        "foundation-spacing": {
+          "applicableDetails": 126,
+          "applied": 126
+        },
+        "foundation-depth": {
+          "applicableDetails": 126,
+          "applied": 126
+        },
+        "foundation-distribution": {
+          "applicableDetails": 126,
+          "applied": 126
+        },
+        "foundation-anchorage": {
+          "applicableDetails": 126,
+          "applied": 126
+        },
+        "foundation-column-transfer": {
+          "excludedDetails": 18,
+          "methodReview": 108,
+          "methodLinked": 108,
+          "missingLink": 108,
+          "applicableDetails": 108,
+          "noClause": 108
+        },
+        "foundation-settlement": {
+          "incomplete": 18,
+          "independentGround": 18,
+          "methodReview": 18,
+          "methodIncomplete": 18,
+          "methodLinked": 18,
+          "missingLink": 18,
+          "applicableDetails": 18,
+          "noClause": 18,
+          "excludedDetails": 108
+        },
+        "foundation-code-compliance": {
+          "incomplete": 126
+        },
+        "foundation-differential-settlement": {
+          "incomplete": 18,
+          "independentGround": 18,
+          "methodReview": 18,
+          "methodIncomplete": 18,
+          "methodLinked": 18,
+          "missingLink": 18,
+          "applicableDetails": 18,
+          "noClause": 18,
+          "excludedDetails": 108
+        },
+        "foundation-plan-clearance": {
+          "methodReview": 126,
+          "methodLinked": 126,
+          "missingLink": 126,
+          "applicableDetails": 126,
+          "noClause": 126
+        },
+        "joint-equilibrium": {
+          "applicableDetails": 378,
+          "noClause": 378,
+          "noParent": 378
+        },
+        "joint-probable-forces": {
+          "excludedDetails": 54,
+          "applicableDetails": 324,
+          "applied": 324
+        },
+        "joint-shear": {
+          "excludedDetails": 54,
+          "methodReview": 324,
+          "applicableDetails": 324,
+          "noClause": 324,
+          "noParent": 324
+        },
+        "joint-confinement": {
+          "applicableDetails": 378,
+          "applied": 378
+        },
+        "joint-hoop-detail": {
+          "methodReview": 378,
+          "applicableDetails": 378,
+          "noClause": 378,
+          "noParent": 378
+        },
+        "joint-bar-congestion": {
+          "methodReview": 378,
+          "applicableDetails": 378,
+          "noClause": 378,
+          "noParent": 378
+        },
+        "joint-member-strength-ratio": {
+          "methodReview": 378,
+          "applicableDetails": 378,
+          "noClause": 378,
+          "noParent": 378
+        },
+        "joint-anchorage": {
+          "applicableDetails": 378,
+          "applied": 252,
+          "methodReview": 126,
+          "noClause": 126,
+          "noParent": 126
+        },
+        "joint-stiffness": {
+          "applicableDetails": 378,
+          "noClause": 378,
+          "noParent": 378
+        }
+      },
+      "patterns": [
+        {
+          "parent": "foundation-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "foundation-bearing",
+            "foundation-differential-settlement",
+            "foundation-ground-review",
+            "foundation-overturning",
+            "foundation-plan-clearance",
+            "foundation-settlement"
+          ],
+          "count": 6
+        },
+        {
+          "parent": "foundation-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "foundation-bearing",
+            "foundation-differential-settlement",
+            "foundation-ground-review",
+            "foundation-overturning",
+            "foundation-plan-clearance",
+            "foundation-settlement",
+            "foundation-sliding"
+          ],
+          "count": 12
+        },
+        {
+          "parent": "foundation-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "foundation-column-transfer",
+            "foundation-overturning",
+            "foundation-plan-clearance",
+            "foundation-punching"
+          ],
+          "count": 108
+        },
+        {
+          "parent": "rc-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "rc-confinement"
+          ],
+          "count": 378
+        },
+        {
+          "parent": "rc-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "rc-confinement",
+            "rc-deflection"
+          ],
+          "count": 99
+        },
+        {
+          "parent": "rc-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "rc-confinement",
+            "rc-deflection",
+            "rc-serviceability"
+          ],
+          "count": 18
+        },
+        {
+          "parent": "rc-code-compliance",
+          "status": "NOT_CHECKED",
+          "missing": [
+            "rc-confinement",
+            "rc-stability"
+          ],
+          "count": 324
+        }
+      ],
+      "sourceHash": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee",
+      "coverage": {
+        "requiredRows": 17010,
+        "additionalRows": 0,
+        "entities": 63,
+        "combinations": 21
+      },
+      "counts": {
+        "OK": 12051,
+        "NG": 0,
+        "N_A": 3960,
+        "WARN": 0,
+        "FAILED": 0,
+        "NOT_CHECKED": 999
+      },
+      "ngByCheck": {},
+      "screen": {
+        "eligible": true,
+        "observed": 48,
+        "undefinedQ": 60,
+        "globalStabilityQualified": false
+      },
+      "firstOrderStatusForDirectNG": {
+        "rc-stability": {
+          "OK": 314,
+          "N_A": 378
+        }
+      }
+    },
+    "resolvedCount": 752,
+    "remainingCount": 0,
+    "regressionCount": 0
+  },
+  "ok": true,
+  "resolvedCount": 756,
+  "remainingCount": 692,
+  "disposition": "NG"
+}

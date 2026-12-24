@@ -147,6 +147,11 @@ def verify(folder, preview_only=False):
                  'assets/fonts/danb/extra-bold.woff2', 'assets/fonts/danb/OFL.txt',
                  'docs/elastic/README.md', 'docs/elastic/RC31.md', 'tools/rc31.mjs', 'tools/elastic/rc31-schedules.mjs', *agent_files):
         require(name in digests['runtime'], 'Missing runtime file ' + name)
+    # Keep the RC33 archive and optional numerical tools out of both small ZIPs.
+    rc33_prefixes = ('verification/evidence/rc33/', 'tools/elastic/rc33-', 'tools/elastic/verify-rc33-')
+    for key in ('runtime', 'evidence'):
+        require(not any(path.startswith(rc33_prefixes) for path in digests[key]),
+                'Optional RC33 files in the lightweight ' + key + ' package')
     result = {'source': source, 'verifiedFiles': counts,
               'sha256': {r['file']: r['sha256'] for profile, r in zip(profiles, archives, strict=True)
                          if profile in digests}}
@@ -163,6 +168,14 @@ def verify(folder, preview_only=False):
     required = set(json.loads(spec.with_name('tests.json').read_bytes())['tests'])
     required.update('verification/evidence/rc31/' + name for name in (
         'three-storey-danb.pdf', 'run-summary.json', 'independent-check.json', 'footing-check.json'))
+    required.update(name for name in blobs if name.startswith(rc33_prefixes))
+    required.update('verification/evidence/rc33/' + name for name in (
+        'run.json', 'three-storey-danb.pdf', 'detail-trial-danb.pdf', 'axis-changes.json',
+        'direct-endpoints.json', 'direct-refinement.json', 'paired-open.json'))
+    required.update('tools/elastic/' + name for name in (
+        'verify-rc33-evidence.mjs', 'rc33-direct-sets.mjs', 'rc33-direct-audit.py',
+        'rc33-review-groups.py', 'rc33-axis-changes.py', 'rc33-clearance-check.py',
+        'rc31-book.py', 'rc31-coverage-audit.py', 'rc31-geometry-audit.py', 'rc31-interval-audit.py'))
     required.update('tools/elastic/' + name for name in (
         'verify-rc31-evidence.mjs', 'rc31-browser-full.mjs', 'rc31-independent.py', 'rc31-footing-audit.py'))
     required.update({'tools/run-p19-validation.mjs', 'tools/run-p21-pilot.mjs', 'tests/browser/p21-checkpoint.html',

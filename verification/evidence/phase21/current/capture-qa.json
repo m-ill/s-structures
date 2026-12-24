@@ -1,48 +1,48 @@
 {
   "version": "p21-capture-qa-v1",
-  "candidate": "6f7827a807365659acc0ea1ae76fb5803e88637a",
+  "candidate": "c5c777722da69ae75606dda95049b2474179364e",
   "paritySha256": "6dcc4fae994b62bad38f883f49cfe2edd891e9bddc21395acd066981b77d6ce0",
-  "pdfSha256": "438d6d9af6919206fb83ba2234ada8f990bf085bbea632e2fb6daa493346e5e1",
+  "pdfSha256": "64dc32200faa76708cf646c38626cba1665727f6e3fa846bfe5b5d483f3d963e",
   "rendered": [
     {
       "page": 1,
-      "pngSha256": "623517b14162b28e9c11bed6d5fa73a08d913a3e21b9e8066ee3195fba1b7c48",
+      "pngSha256": "64dfba2c78822bc13637360fdd67ec27243544403e4b53553d0f0f4d9f68449c",
       "textCharacters": 853,
       "visualReview": "PASS"
     },
     {
       "page": 2,
-      "pngSha256": "e65d6e990c1f0ffa0ffbc36311985eea2084847bb9351ddcbbf85b75aa6f4546",
+      "pngSha256": "ca1534647d462ea89eed2c03dc389c25407e46f10559f59c9f3e3aedae6dbb6c",
       "textCharacters": 656,
       "visualReview": "PASS"
     },
     {
       "page": 3,
-      "pngSha256": "386126011f75dd8686c6421cc48ec33d0e625422f94defa3c54c214a5b96ffee",
+      "pngSha256": "946276f6171d560aa6749bda35f0479800d0f63109babea44044bacbf3d84991",
       "textCharacters": 634,
       "visualReview": "PASS"
     },
     {
       "page": 4,
-      "pngSha256": "86e62c26eb14caab73d32cc87ba63726ec3a26fd3093b71fa3edc427d24a6eb9",
+      "pngSha256": "c62cc75e130c05dcbd509dfc054fb137c652f3c4d70c0ba755ee41d4d5784431",
       "textCharacters": 584,
       "visualReview": "PASS"
     },
     {
       "page": 5,
-      "pngSha256": "aed6287095caa0c5df201b24dd91b5a5e639f0a1ad7f97fdc8d0111a23865040",
+      "pngSha256": "e3afec2d4653cd75e8cbda2d898e163cdd2af9f0d9e1dbe2b37277c39514b84a",
       "textCharacters": 706,
       "visualReview": "PASS"
     },
     {
       "page": 6,
-      "pngSha256": "3c4f7bb3aa373cac1ab61fbde0e4e2878729009f1ecab5523402dbd4801769d3",
+      "pngSha256": "149034310782818441efe3addddfdbec57619435e169d3d1b27b6bd14fd6be27",
       "textCharacters": 1103,
       "visualReview": "PASS"
     },
     {
       "page": 7,
-      "pngSha256": "9be0320ebfa5e5fff598c5cc042a098c8451dc9e35f04da55c57161861150786",
+      "pngSha256": "78732eec6f3f0d8d13ff0f22ca59d3f381bbd19b4a274a5d4d7af5ea383759e6",
       "textCharacters": 1006,
       "visualReview": "PASS"
     }
@@ -106,9 +106,9 @@
           "view": "modeling",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:52:39.971Z",
+          "timestamp": "2026-12-24T09:10:54.424Z",
           "screenshotPath": "01-import.png",
-          "sha256": "809e9b4a92b00deddd9665b1085dca4e05f817de75407c9a8b03454b752f12b1"
+          "sha256": "ec39b58b387f8b8128340adde6b01b66f7b7a8a397710b063c2a5e7f55290408"
         },
         {
           "stepId": "basis",
@@ -143,7 +143,7 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:52:40.205Z",
+          "timestamp": "2026-12-24T09:10:54.670Z",
           "screenshotPath": "02-basis.png",
           "sha256": "9034faa97b105a1e69ad2872458a0e07517a97745c991e2000d469804b54f35b"
         },
@@ -180,9 +180,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:52:40.400Z",
+          "timestamp": "2026-12-24T09:10:54.870Z",
           "screenshotPath": "03-loads.png",
-          "sha256": "788996fc3392f09abfeff7082bc81aae40b9aa1cbeafa46dbeeafd03ed589ada"
+          "sha256": "0e8131027b10cf33f55ba5e066bb6b30e10ce7f5a9469b7f254cc3426ff39266"
         },
         {
           "stepId": "combinations",
@@ -217,9 +217,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:52:40.599Z",
+          "timestamp": "2026-12-24T09:10:55.066Z",
           "screenshotPath": "04-combinations.png",
-          "sha256": "720bd8e133158b18a8648124c6c5962dd5e4af90262735570c12b62269331e89"
+          "sha256": "c02b5bd9ddee8e9e15c093cd50070eb61c7b0600ea5ae9bfd30ef8d9bbdabe2a"
         },
         {
           "stepId": "validation",
@@ -254,9 +254,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:52:40.778Z",
+          "timestamp": "2026-12-24T09:10:55.262Z",
           "screenshotPath": "05-validation.png",
-          "sha256": "5cb86ef7778a0c69708b18149d9ec953b1039cd7bba940288f6395af8ba3172c"
+          "sha256": "e0c27fff8fc2d4cbb737cc2cebb7f8ecbc0cafd86311a2a745278da3b62b4b09"
         },
         {
           "stepId": "first-order",
@@ -268,7 +268,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G2:2026-12-24T03:52:56.638Z:20",
+          "runId": "A-ULS-G2:2026-12-24T09:11:11.793Z:20",
           "method": "off",
           "comboId": "ULS-G2",
           "caseId": "A-ULS-G2",
@@ -293,9 +293,9 @@
           "view": "elastic",
           "managedBytes": 207173900,
           "peakManagedBytes": 221905654,
-          "timestamp": "2026-12-24T03:52:57.687Z",
+          "timestamp": "2026-12-24T09:11:12.824Z",
           "screenshotPath": "06-first-order.png",
-          "sha256": "17029d52b3729061c9ab0e27bfe3a50b5bd840cfaeaec9aaac53277d97e8d0c1"
+          "sha256": "a1306118588081ee44e7865be0c3d4876a7897cb14880c6df1a2e2b51733c826"
         },
         {
           "stepId": "direct-x",
@@ -307,7 +307,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-24T03:52:58.567Z:21",
+          "runId": "A-DIRECT-X:2026-12-24T09:11:13.718Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -332,9 +332,9 @@
           "view": "elastic",
           "managedBytes": 223950298,
           "peakManagedBytes": 245837616,
-          "timestamp": "2026-12-24T03:52:59.584Z",
+          "timestamp": "2026-12-24T09:11:14.724Z",
           "screenshotPath": "07-direct-x.png",
-          "sha256": "bbc76a4761d2d3448c1b28a00856c1cdb17697ffe2addc14f99806c9bebf7fdc"
+          "sha256": "bd9ecf51eec0e1614aa9abbed1de71f277333262f718c9a111255cc0d78a9766"
         },
         {
           "stepId": "direct-y",
@@ -346,7 +346,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-24T03:53:00.473Z:22",
+          "runId": "A-DIRECT-Y:2026-12-24T09:11:15.616Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -371,9 +371,9 @@
           "view": "elastic",
           "managedBytes": 240036426,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-24T03:53:01.461Z",
+          "timestamp": "2026-12-24T09:11:16.638Z",
           "screenshotPath": "08-direct-y.png",
-          "sha256": "c9bb5e2c6c86583c06714e0b5a2248c30ff6ad5c0c6c43390dedc590d3bda727"
+          "sha256": "2bf6c70e41391e304fffb78a5b84b465eddff5d2a88583fbcfd1e970c4740b56"
         },
         {
           "stepId": "A-D-ONLY",
@@ -389,7 +389,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-D-ONLY:2026-12-24T03:52:41.920Z:1",
+          "runId": "A-D-ONLY:2026-12-24T09:10:56.476Z:1",
           "method": "off",
           "comboId": "D-ONLY",
           "caseId": "A-D-ONLY",
@@ -414,9 +414,9 @@
           "view": "elastic",
           "managedBytes": 239315698,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-24T03:53:02.629Z",
+          "timestamp": "2026-12-24T09:11:17.861Z",
           "screenshotPath": "09-A-D-ONLY.png",
-          "sha256": "4e8a49ab15ddff3011c449961cda2ebfc0a6681d865d33bdaee493bab6a4c724"
+          "sha256": "058453fb218638b3ca0560ce734928d84ac025f87f1b545f69f300a2df4ffb6b"
         },
         {
           "stepId": "A-ULS-G1",
@@ -432,7 +432,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G1:2026-12-24T03:52:55.826Z:19",
+          "runId": "A-ULS-G1:2026-12-24T09:11:10.964Z:19",
           "method": "off",
           "comboId": "ULS-G1",
           "caseId": "A-ULS-G1",
@@ -457,7 +457,7 @@
           "view": "elastic",
           "managedBytes": 239315700,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-24T03:53:02.825Z",
+          "timestamp": "2026-12-24T09:11:18.085Z",
           "screenshotPath": "10-A-ULS-G1.png",
           "sha256": "01b9ad40ab2072af0686d10f858a8a53e29980f97a8e856d707bf02862e889b7"
         },
@@ -475,7 +475,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EX-P:2026-12-24T03:52:43.448Z:3",
+          "runId": "A-MAX-EX-P:2026-12-24T09:10:58.138Z:3",
           "method": "off",
           "comboId": "MAX-EX-P",
           "caseId": "A-MAX-EX-P",
@@ -500,9 +500,9 @@
           "view": "elastic",
           "managedBytes": 239336470,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-24T03:53:03.022Z",
+          "timestamp": "2026-12-24T09:11:18.298Z",
           "screenshotPath": "11-A-MAX-EX-P.png",
-          "sha256": "49a592525147b9a689e8a18a7be6a66b2aadb47875ef7ed5fe3d1fbaf8614d70"
+          "sha256": "b82e7a649de5c07af6953496e401e5327391d2be1b39f7e3ce89cc100330016c"
         },
         {
           "stepId": "A-DIRECT-X",
@@ -518,7 +518,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-24T03:52:58.567Z:21",
+          "runId": "A-DIRECT-X:2026-12-24T09:11:13.718Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -543,7 +543,7 @@
           "view": "elastic",
           "managedBytes": 240036100,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-24T03:53:03.231Z",
+          "timestamp": "2026-12-24T09:11:18.522Z",
           "screenshotPath": "12-A-DIRECT-X.png",
           "sha256": "84651d87722905bbafb1bf3559bb294b6542b01e5093add956edea2195165e8b"
         },
@@ -561,7 +561,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EY-P:2026-12-24T03:52:44.920Z:5",
+          "runId": "A-MAX-EY-P:2026-12-24T09:10:59.681Z:5",
           "method": "off",
           "comboId": "MAX-EY-P",
           "caseId": "A-MAX-EY-P",
@@ -586,7 +586,7 @@
           "view": "elastic",
           "managedBytes": 239336790,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-24T03:53:03.432Z",
+          "timestamp": "2026-12-24T09:11:18.743Z",
           "screenshotPath": "13-A-MAX-EY-P.png",
           "sha256": "71ca270fc08e1b6ce972b08036ee6b072081ed23b55e9c6cf852efb7854a9ee2"
         },
@@ -604,7 +604,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-24T03:53:00.473Z:22",
+          "runId": "A-DIRECT-Y:2026-12-24T09:11:15.616Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -629,7 +629,7 @@
           "view": "elastic",
           "managedBytes": 240036426,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-24T03:53:03.633Z",
+          "timestamp": "2026-12-24T09:11:18.955Z",
           "screenshotPath": "14-A-DIRECT-Y.png",
           "sha256": "ebcdb1d89d17c536b25f1d33cc1a14773b7f11e6a3a025d5f6e7efa98352f059"
         },
@@ -668,9 +668,9 @@
           "view": "elastic",
           "managedBytes": 364202124,
           "peakManagedBytes": 931088692,
-          "timestamp": "2026-12-24T03:53:07.987Z",
+          "timestamp": "2026-12-24T09:11:23.535Z",
           "screenshotPath": "15-review.png",
-          "sha256": "dda3d213f6c9e0f9c6b7b6a05a03ada702dd5e382fb18e0020728f2efcbbc14f"
+          "sha256": "2375613ea4b81bd8ef1001adb9da41e657e8d8ab59a19ff5ebd796fcb3e5332c"
         },
         {
           "stepId": "report",
@@ -684,8 +684,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 10764301,
               "byteLength": 11921540,
-              "sha256": "e2334f606ecc2bad917c19f66b0d3acb13bb7585f9989f8e94c446eede829291",
-              "reportSnapshotHash": "751f45410beb613910f619305cceccc8bbbbe578cacb352054f2977b7467c9f0",
+              "sha256": "be045909c32ec3c843677b81bcbb6daf1c3a467e978823e3858c5a002cfbb50d",
+              "reportSnapshotHash": "ac4b7f5029326a325db1f6d467908f0574ecde167b7e2fa59666ddaec4bbb926",
               "completeness": "complete"
             },
             "json": {
@@ -695,8 +695,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 68051275,
               "byteLength": 68947895,
-              "sha256": "b6bd237cffec5f462c4106003778481d0f19932417b67b7397b54f587eb46489",
-              "reportSnapshotHash": "751f45410beb613910f619305cceccc8bbbbe578cacb352054f2977b7467c9f0",
+              "sha256": "311e89c70d852035e981c65a5190c757def690643bfa41f98b6208918f985c81",
+              "reportSnapshotHash": "ac4b7f5029326a325db1f6d467908f0574ecde167b7e2fa59666ddaec4bbb926",
               "completeness": "complete"
             },
             "csv": {
@@ -706,8 +706,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 43238637,
               "byteLength": 44043645,
-              "sha256": "62912ff8144d2046cab8b58066c007b1e433bda14a96d7f082b1164e6ad5f156",
-              "reportSnapshotHash": "751f45410beb613910f619305cceccc8bbbbe578cacb352054f2977b7467c9f0",
+              "sha256": "da21f2a7681b1a16cb2e93e32c687ad55d81aaf5b7ca781061e04315266f1cdb",
+              "reportSnapshotHash": "ac4b7f5029326a325db1f6d467908f0574ecde167b7e2fa59666ddaec4bbb926",
               "completeness": "complete"
             }
           },
@@ -739,9 +739,9 @@
           "view": "elastic",
           "managedBytes": 754520116,
           "peakManagedBytes": 931088692,
-          "timestamp": "2026-12-24T03:53:16.176Z",
+          "timestamp": "2026-12-24T09:11:31.971Z",
           "screenshotPath": "16-report.png",
-          "sha256": "0bdefe60903ff54afe543b0fc353c4cb7de53aa3f7895ab39f93b482fd5e5cad"
+          "sha256": "8e0b4e385bb762075e09904344ed8f524ffcb237eb5d93de3a2d7a665e244195"
         },
         {
           "stepId": "product-pdf",
@@ -781,9 +781,9 @@
           "view": "elastic",
           "managedBytes": 754520116,
           "peakManagedBytes": 931088692,
-          "timestamp": "2026-12-24T03:53:16.297Z",
+          "timestamp": "2026-12-24T09:11:32.113Z",
           "screenshotPath": "17-product-pdf.png",
-          "sha256": "0bdefe60903ff54afe543b0fc353c4cb7de53aa3f7895ab39f93b482fd5e5cad"
+          "sha256": "8e0b4e385bb762075e09904344ed8f524ffcb237eb5d93de3a2d7a665e244195"
         },
         {
           "stepId": "save",
@@ -792,9 +792,9 @@
           "actual": {
             "ok": true,
             "projectId": "P21-RECONSTRUCTION-V1",
-            "sha256": "dd01db759abac4b12fa478d917a6cce9df09f34762d25e42236c1e767660cc7f",
-            "byteLength": 337136291,
-            "savedAt": "2026-12-24T03:53:16.494Z",
+            "sha256": "847e2ac1655a984485ff9f7f7f65db307c082756f356be89297b2ae09d535e63",
+            "byteLength": 337136327,
+            "savedAt": "2026-12-24T09:11:32.350Z",
             "durable": true,
             "designRunIds": [
               "design-1"
@@ -829,16 +829,16 @@
           "view": "elastic",
           "managedBytes": 754520116,
           "peakManagedBytes": 931088692,
-          "timestamp": "2026-12-24T03:53:52.470Z",
+          "timestamp": "2026-12-24T09:12:08.195Z",
           "screenshotPath": "18-save.png",
-          "sha256": "0bdefe60903ff54afe543b0fc353c4cb7de53aa3f7895ab39f93b482fd5e5cad"
+          "sha256": "8e0b4e385bb762075e09904344ed8f524ffcb237eb5d93de3a2d7a665e244195"
         },
         {
           "stepId": "restore",
           "action": "새 문서에서 복원",
           "expected": "입력 · 해석 · 예비검토 · 파일 전체 일치",
           "actual": {
-            "sha256": "dd01db759abac4b12fa478d917a6cce9df09f34762d25e42236c1e767660cc7f",
+            "sha256": "847e2ac1655a984485ff9f7f7f65db307c082756f356be89297b2ae09d535e63",
             "cases": 22,
             "files": [
               "html",
@@ -874,9 +874,9 @@
           "view": "elastic",
           "managedBytes": 864062750,
           "peakManagedBytes": 895946986,
-          "timestamp": "2026-12-24T03:54:32.512Z",
+          "timestamp": "2026-12-24T09:12:49.386Z",
           "screenshotPath": "19-restore.png",
-          "sha256": "b941765eec17bb144fe72349700e6fa3b0bcad6015a903e636bb468209ed0223"
+          "sha256": "2f8ad3c3ebeda50be8f2677b094670462e783d9cbeaf38163fd875082e8ef9de"
         }
       ]
     },
@@ -938,7 +938,7 @@
           "view": "modeling",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:52:39.906Z",
+          "timestamp": "2026-12-24T09:10:54.365Z",
           "screenshotPath": "01-import.png",
           "sha256": "5708e6eb6f734d30a4c26bac7eb90f159057c6309b47f8a6aebcb669881bc3d5"
         },
@@ -975,9 +975,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:52:40.149Z",
+          "timestamp": "2026-12-24T09:10:54.612Z",
           "screenshotPath": "02-basis.png",
-          "sha256": "1db718d0f1d82855fd920cf55c0de2415e2bd07964725f2e57c74fa43428b5f7"
+          "sha256": "cae9b1abd375a27e8ee0fd277efcda87f230bd4a55b90829a9a3e4116bf4f171"
         },
         {
           "stepId": "loads",
@@ -1012,9 +1012,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:52:40.352Z",
+          "timestamp": "2026-12-24T09:10:54.811Z",
           "screenshotPath": "03-loads.png",
-          "sha256": "992ff3e7b6cf0d5a1ba1d9d4f6d3b6d3fcecdd52e685153a6628e9529fbcf6ae"
+          "sha256": "4cf3841e113592cc14992c504233780f2bb015d9e8747e51cd9b1d91fe5e2540"
         },
         {
           "stepId": "combinations",
@@ -1049,7 +1049,7 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:52:40.533Z",
+          "timestamp": "2026-12-24T09:10:55.009Z",
           "screenshotPath": "04-combinations.png",
           "sha256": "5662baac5c5084fa3b08368e3ab7f265534d87a77ec47aaf4791faec9d2cf21e"
         },
@@ -1086,7 +1086,7 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:52:40.710Z",
+          "timestamp": "2026-12-24T09:10:55.203Z",
           "screenshotPath": "05-validation.png",
           "sha256": "02bce1f772d4369a009d6cf7d54a22d122ad653d3daaa1545e0f8b66e58e3f20"
         },
@@ -1100,7 +1100,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G2:2026-12-24T03:53:02.131Z:20",
+          "runId": "A-ULS-G2:2026-12-24T09:11:17.088Z:20",
           "method": "off",
           "comboId": "ULS-G2",
           "caseId": "A-ULS-G2",
@@ -1125,9 +1125,9 @@
           "view": "elastic",
           "managedBytes": 207173340,
           "peakManagedBytes": 221905094,
-          "timestamp": "2026-12-24T03:53:03.738Z",
+          "timestamp": "2026-12-24T09:11:18.749Z",
           "screenshotPath": "06-first-order.png",
-          "sha256": "a8fa592261b2a5b3d376b050769d1bd6800989578a637032299fbc5645b8ca1a"
+          "sha256": "f1d03690aadf6a6d6e730cc1bcb7ee950366598efc34e98e09f6845ca07bdaa6"
         },
         {
           "stepId": "direct-x",
@@ -1139,7 +1139,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-24T03:53:04.953Z:21",
+          "runId": "A-DIRECT-X:2026-12-24T09:11:20.036Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -1164,9 +1164,9 @@
           "view": "elastic",
           "managedBytes": 223949710,
           "peakManagedBytes": 245837028,
-          "timestamp": "2026-12-24T03:53:06.505Z",
+          "timestamp": "2026-12-24T09:11:21.642Z",
           "screenshotPath": "07-direct-x.png",
-          "sha256": "a3d6f3dfcdd2338a01775957f0dc7d25864c96ef0a40e46960bea5a54f538325"
+          "sha256": "a63764f06bc3dccb96b14617856346fb9f8e68c8c31f6821f222e515e9331b2c"
         },
         {
           "stepId": "direct-y",
@@ -1178,7 +1178,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-24T03:53:07.683Z:22",
+          "runId": "A-DIRECT-Y:2026-12-24T09:11:22.878Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -1203,9 +1203,9 @@
           "view": "elastic",
           "managedBytes": 240035810,
           "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-24T03:53:09.243Z",
+          "timestamp": "2026-12-24T09:11:24.438Z",
           "screenshotPath": "08-direct-y.png",
-          "sha256": "2b3eb4cb152ef8129e1f820535f40a9fb73f657e7797996fc217a8b7b7737e2e"
+          "sha256": "1889cb8ccb6c8df477126f9e4dccef30b3ab825974c85cb8d66604e83bafe341"
         },
         {
           "stepId": "A-D-ONLY",
@@ -1221,7 +1221,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-D-ONLY:2026-12-24T03:52:41.849Z:1",
+          "runId": "A-D-ONLY:2026-12-24T09:10:56.409Z:1",
           "method": "off",
           "comboId": "D-ONLY",
           "caseId": "A-D-ONLY",
@@ -1246,9 +1246,9 @@
           "view": "elastic",
           "managedBytes": 239315082,
           "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-24T03:53:10.759Z",
+          "timestamp": "2026-12-24T09:11:26.065Z",
           "screenshotPath": "09-A-D-ONLY.png",
-          "sha256": "88e59ae1994e3a8a8dfa5778ef365d3aefa39d4340d7da043ef16f809833dc1a"
+          "sha256": "4e8a49ab15ddff3011c449961cda2ebfc0a6681d865d33bdaee493bab6a4c724"
         },
         {
           "stepId": "A-ULS-G1",
@@ -1264,7 +1264,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G1:2026-12-24T03:53:00.813Z:19",
+          "runId": "A-ULS-G1:2026-12-24T09:11:15.768Z:19",
           "method": "off",
           "comboId": "ULS-G1",
           "caseId": "A-ULS-G1",
@@ -1289,7 +1289,7 @@
           "view": "elastic",
           "managedBytes": 239315084,
           "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-24T03:53:10.980Z",
+          "timestamp": "2026-12-24T09:11:26.286Z",
           "screenshotPath": "10-A-ULS-G1.png",
           "sha256": "01b9ad40ab2072af0686d10f858a8a53e29980f97a8e856d707bf02862e889b7"
         },
@@ -1307,7 +1307,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EX-P:2026-12-24T03:52:43.351Z:3",
+          "runId": "A-MAX-EX-P:2026-12-24T09:10:58.059Z:3",
           "method": "off",
           "comboId": "MAX-EX-P",
           "caseId": "A-MAX-EX-P",
@@ -1332,7 +1332,7 @@
           "view": "elastic",
           "managedBytes": 239335854,
           "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-24T03:53:11.194Z",
+          "timestamp": "2026-12-24T09:11:26.510Z",
           "screenshotPath": "11-A-MAX-EX-P.png",
           "sha256": "1f54947181d8450ce7e75c3405b0e4b3075071b25d3ca12785196d79f99692c9"
         },
@@ -1350,7 +1350,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-24T03:53:04.953Z:21",
+          "runId": "A-DIRECT-X:2026-12-24T09:11:20.036Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -1375,7 +1375,7 @@
           "view": "elastic",
           "managedBytes": 240035484,
           "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-24T03:53:11.439Z",
+          "timestamp": "2026-12-24T09:11:26.752Z",
           "screenshotPath": "12-A-DIRECT-X.png",
           "sha256": "84651d87722905bbafb1bf3559bb294b6542b01e5093add956edea2195165e8b"
         },
@@ -1393,7 +1393,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EY-P:2026-12-24T03:52:44.784Z:5",
+          "runId": "A-MAX-EY-P:2026-12-24T09:10:59.583Z:5",
           "method": "off",
           "comboId": "MAX-EY-P",
           "caseId": "A-MAX-EY-P",
@@ -1418,9 +1418,9 @@
           "view": "elastic",
           "managedBytes": 239336174,
           "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-24T03:53:11.645Z",
+          "timestamp": "2026-12-24T09:11:26.979Z",
           "screenshotPath": "13-A-MAX-EY-P.png",
-          "sha256": "5a12f81dc067bce8188b8d5cec2fcebee26f487ec53d7bb9934ab5b711637261"
+          "sha256": "fd5491f4126372dd50393de7cf1e8282a1c6cbcf06bc0188328c8834b3ead244"
         },
         {
           "stepId": "A-DIRECT-Y",
@@ -1436,7 +1436,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-24T03:53:07.683Z:22",
+          "runId": "A-DIRECT-Y:2026-12-24T09:11:22.878Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -1461,9 +1461,9 @@
           "view": "elastic",
           "managedBytes": 240035810,
           "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-24T03:53:11.872Z",
+          "timestamp": "2026-12-24T09:11:27.210Z",
           "screenshotPath": "14-A-DIRECT-Y.png",
-          "sha256": "3c87bbc0cd32446f0999f2fcef8db8e9079600f0245f549959a56470cfb919f2"
+          "sha256": "ebcdb1d89d17c536b25f1d33cc1a14773b7f11e6a3a025d5f6e7efa98352f059"
         },
         {
           "stepId": "review",
@@ -1500,9 +1500,9 @@
           "view": "elastic",
           "managedBytes": 364201508,
           "peakManagedBytes": 931088076,
-          "timestamp": "2026-12-24T03:53:18.659Z",
+          "timestamp": "2026-12-24T09:11:34.169Z",
           "screenshotPath": "15-review.png",
-          "sha256": "374377f779e551a84c8ca052592a147d3d928bb7306a0c4d858e0f09f109d1f7"
+          "sha256": "515e3f75e7a564ce1187b11911ddbe8fc571d5eb55b20ab1f3a35579ba74dced"
         },
         {
           "stepId": "report",
@@ -1516,8 +1516,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 10764301,
               "byteLength": 11921540,
-              "sha256": "05d028bff03cd03b470c62b1c8dfe04e8f6c8c063abdc84bbea18d68e72f1dba",
-              "reportSnapshotHash": "3104fb7fa8910f628512716d7f7842a887d86474f466b3f31cd9d54b89fa05f2",
+              "sha256": "02ff960033678651482c0112c2c65cbe839e1a4df529d2e12e7853fb5bbd9463",
+              "reportSnapshotHash": "dc863bad132ff699f366be844961a7dcea48359fae5b74066b90aa1f8398b965",
               "completeness": "complete"
             },
             "json": {
@@ -1527,8 +1527,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 68051275,
               "byteLength": 68947895,
-              "sha256": "823b78a0f0ea4818a430ed8b1011c4e3726956f3cba958d0e5106994f27b46cd",
-              "reportSnapshotHash": "3104fb7fa8910f628512716d7f7842a887d86474f466b3f31cd9d54b89fa05f2",
+              "sha256": "c1460c0c129146f7288606607c7d3ab00cc4fe72a826bc3b647807e6e854f9e6",
+              "reportSnapshotHash": "dc863bad132ff699f366be844961a7dcea48359fae5b74066b90aa1f8398b965",
               "completeness": "complete"
             },
             "csv": {
@@ -1538,8 +1538,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 43238637,
               "byteLength": 44043645,
-              "sha256": "ec0e4ed654d5b854720c4fb894183990a01c546761e714a6cb50bf91a40cc597",
-              "reportSnapshotHash": "3104fb7fa8910f628512716d7f7842a887d86474f466b3f31cd9d54b89fa05f2",
+              "sha256": "8e2db4d50e16fe2c177d51390bcb3253950bf78b7823e17062b9344bc06239a0",
+              "reportSnapshotHash": "dc863bad132ff699f366be844961a7dcea48359fae5b74066b90aa1f8398b965",
               "completeness": "complete"
             }
           },
@@ -1571,9 +1571,9 @@
           "view": "elastic",
           "managedBytes": 754519500,
           "peakManagedBytes": 931088076,
-          "timestamp": "2026-12-24T03:53:30.402Z",
+          "timestamp": "2026-12-24T09:11:46.230Z",
           "screenshotPath": "16-report.png",
-          "sha256": "713e8b74fd5999f5c990e864cef8fba46bf8897390959bf578c798e8b158e2b8"
+          "sha256": "46d12cdee805657b2ad722510894e49b43612f91c6d46f3e89e325c324f4dff6"
         },
         {
           "stepId": "product-pdf",
@@ -1613,9 +1613,9 @@
           "view": "elastic",
           "managedBytes": 754519500,
           "peakManagedBytes": 931088076,
-          "timestamp": "2026-12-24T03:53:30.512Z",
+          "timestamp": "2026-12-24T09:11:46.360Z",
           "screenshotPath": "17-product-pdf.png",
-          "sha256": "713e8b74fd5999f5c990e864cef8fba46bf8897390959bf578c798e8b158e2b8"
+          "sha256": "46d12cdee805657b2ad722510894e49b43612f91c6d46f3e89e325c324f4dff6"
         },
         {
           "stepId": "save",
@@ -1624,9 +1624,9 @@
           "actual": {
             "ok": true,
             "projectId": "P21-RECONSTRUCTION-V1",
-            "sha256": "445d8d943c3f0d891b29a4ed9ae5b4ec26e625aee7a9abfa245507a9dfdb240c",
-            "byteLength": 337136340,
-            "savedAt": "2026-12-24T03:53:30.886Z",
+            "sha256": "9393622be827174090c68cfb6e933406ce4d09107f6bc4768fc587d47ef9cfe6",
+            "byteLength": 337136339,
+            "savedAt": "2026-12-24T09:11:46.782Z",
             "durable": true,
             "designRunIds": [
               "design-1"
@@ -1661,16 +1661,16 @@
           "view": "elastic",
           "managedBytes": 754519500,
           "peakManagedBytes": 931088076,
-          "timestamp": "2026-12-24T03:54:10.300Z",
+          "timestamp": "2026-12-24T09:12:26.175Z",
           "screenshotPath": "18-save.png",
-          "sha256": "713e8b74fd5999f5c990e864cef8fba46bf8897390959bf578c798e8b158e2b8"
+          "sha256": "46d12cdee805657b2ad722510894e49b43612f91c6d46f3e89e325c324f4dff6"
         },
         {
           "stepId": "restore",
           "action": "새 문서에서 복원",
           "expected": "입력 · 해석 · 예비검토 · 파일 전체 일치",
           "actual": {
-            "sha256": "445d8d943c3f0d891b29a4ed9ae5b4ec26e625aee7a9abfa245507a9dfdb240c",
+            "sha256": "9393622be827174090c68cfb6e933406ce4d09107f6bc4768fc587d47ef9cfe6",
             "cases": 22,
             "files": [
               "html",
@@ -1706,9 +1706,9 @@
           "view": "elastic",
           "managedBytes": 864062750,
           "peakManagedBytes": 895946986,
-          "timestamp": "2026-12-24T03:54:48.759Z",
+          "timestamp": "2026-12-24T09:13:05.845Z",
           "screenshotPath": "19-restore.png",
-          "sha256": "dcb66f6d98f4246d44efc4252e2e16a467f8ddab9d12df9c1273b886f6fffc2c"
+          "sha256": "2f8ad3c3ebeda50be8f2677b094670462e783d9cbeaf38163fd875082e8ef9de"
         }
       ]
     },
@@ -1770,7 +1770,7 @@
           "view": "modeling",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:54:35.256Z",
+          "timestamp": "2026-12-24T09:12:52.439Z",
           "screenshotPath": "01-import.png",
           "sha256": "5708e6eb6f734d30a4c26bac7eb90f159057c6309b47f8a6aebcb669881bc3d5"
         },
@@ -1807,9 +1807,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:54:35.524Z",
+          "timestamp": "2026-12-24T09:12:52.701Z",
           "screenshotPath": "02-basis.png",
-          "sha256": "54ec30cdd97abab4b098fe45b686c325fc772f146a19546dab7914868c69760e"
+          "sha256": "44b5629b9d26317cabab3f149cc3b4bc98a760811c34f8d1c0b895df21ae2c31"
         },
         {
           "stepId": "loads",
@@ -1844,7 +1844,7 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:54:35.718Z",
+          "timestamp": "2026-12-24T09:12:52.908Z",
           "screenshotPath": "03-loads.png",
           "sha256": "788996fc3392f09abfeff7082bc81aae40b9aa1cbeafa46dbeeafd03ed589ada"
         },
@@ -1881,9 +1881,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:54:35.916Z",
+          "timestamp": "2026-12-24T09:12:53.104Z",
           "screenshotPath": "04-combinations.png",
-          "sha256": "720bd8e133158b18a8648124c6c5962dd5e4af90262735570c12b62269331e89"
+          "sha256": "b5b44513316143dc2613552c74cae718ab2065c1a2fb4696b9bcd96cbcf93a81"
         },
         {
           "stepId": "validation",
@@ -1918,9 +1918,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:54:36.114Z",
+          "timestamp": "2026-12-24T09:12:53.298Z",
           "screenshotPath": "05-validation.png",
-          "sha256": "e0c27fff8fc2d4cbb737cc2cebb7f8ecbc0cafd86311a2a745278da3b62b4b09"
+          "sha256": "5cb86ef7778a0c69708b18149d9ec953b1039cd7bba940288f6395af8ba3172c"
         },
         {
           "stepId": "first-order",
@@ -1932,7 +1932,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G2:2026-12-24T03:54:53.838Z:20",
+          "runId": "A-ULS-G2:2026-12-24T09:13:20.252Z:20",
           "method": "off",
           "comboId": "ULS-G2",
           "caseId": "A-ULS-G2",
@@ -1957,7 +1957,7 @@
           "view": "elastic",
           "managedBytes": 207193488,
           "peakManagedBytes": 221925242,
-          "timestamp": "2026-12-24T03:54:55.115Z",
+          "timestamp": "2026-12-24T09:13:22.362Z",
           "screenshotPath": "06-first-order.png",
           "sha256": "8811bc729c66c1b5594bcd4594d88f00b6bf62cf68013a80adf97314bfec43d2"
         },
@@ -1971,7 +1971,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-24T03:54:56.412Z:21",
+          "runId": "A-DIRECT-X:2026-12-24T09:13:24.340Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -1996,9 +1996,9 @@
           "view": "elastic",
           "managedBytes": 223977706,
           "peakManagedBytes": 245865024,
-          "timestamp": "2026-12-24T03:54:57.674Z",
+          "timestamp": "2026-12-24T09:13:27.091Z",
           "screenshotPath": "07-direct-x.png",
-          "sha256": "f323eafd1758473a9e5d72b464386ebb842cb45159ecdc83dbaefcb9b520fc52"
+          "sha256": "004276922a77e9d6132c19b894b08f316326f401fd561ff5b8f12e6f9c8a47ce"
         },
         {
           "stepId": "direct-y",
@@ -2010,7 +2010,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-24T03:54:59.039Z:22",
+          "runId": "A-DIRECT-Y:2026-12-24T09:13:29.048Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -2035,9 +2035,9 @@
           "view": "elastic",
           "managedBytes": 240071654,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-24T03:55:00.309Z",
+          "timestamp": "2026-12-24T09:13:31.462Z",
           "screenshotPath": "08-direct-y.png",
-          "sha256": "256e36bf4f2309edd2f35778e49c036c39b39e4a8260e3eb4f320bd768002675"
+          "sha256": "fde1ad776f3b25d7563aa37d9bfc94370672c0c0b90a4bbbaf486c8e98da14c0"
         },
         {
           "stepId": "A-D-ONLY",
@@ -2053,7 +2053,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-D-ONLY:2026-12-24T03:54:36.987Z:1",
+          "runId": "A-D-ONLY:2026-12-24T09:12:54.207Z:1",
           "method": "off",
           "comboId": "D-ONLY",
           "caseId": "A-D-ONLY",
@@ -2078,9 +2078,9 @@
           "view": "elastic",
           "managedBytes": 239386248,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-24T03:55:12.472Z",
+          "timestamp": "2026-12-24T09:13:50.995Z",
           "screenshotPath": "09-A-D-ONLY.png",
-          "sha256": "da61a796556c2bab9dfca1c074035bfe10dbd583dc4a790fce107c7579b43a76"
+          "sha256": "cd8fc15fb8101a4e7b24d61dd0bc39a481f2cff69bacc1f1071397953cf9266e"
         },
         {
           "stepId": "A-ULS-G1",
@@ -2096,7 +2096,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G1:2026-12-24T03:54:52.821Z:19",
+          "runId": "A-ULS-G1:2026-12-24T09:13:18.596Z:19",
           "method": "off",
           "comboId": "ULS-G1",
           "caseId": "A-ULS-G1",
@@ -2121,7 +2121,7 @@
           "view": "elastic",
           "managedBytes": 239386250,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-24T03:55:12.664Z",
+          "timestamp": "2026-12-24T09:13:51.244Z",
           "screenshotPath": "10-A-ULS-G1.png",
           "sha256": "e77bbbbdfb38dfc7065c8d6aa95bc10bc56c5195150cf3a610162d99845fe728"
         },
@@ -2139,7 +2139,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EX-P:2026-12-24T03:54:38.528Z:3",
+          "runId": "A-MAX-EX-P:2026-12-24T09:12:55.771Z:3",
           "method": "off",
           "comboId": "MAX-EX-P",
           "caseId": "A-MAX-EX-P",
@@ -2164,7 +2164,7 @@
           "view": "elastic",
           "managedBytes": 239407020,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-24T03:55:12.855Z",
+          "timestamp": "2026-12-24T09:13:51.498Z",
           "screenshotPath": "11-A-MAX-EX-P.png",
           "sha256": "1f54947181d8450ce7e75c3405b0e4b3075071b25d3ca12785196d79f99692c9"
         },
@@ -2182,7 +2182,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-24T03:54:56.412Z:21",
+          "runId": "A-DIRECT-X:2026-12-24T09:13:24.340Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -2207,7 +2207,7 @@
           "view": "elastic",
           "managedBytes": 240106650,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-24T03:55:13.065Z",
+          "timestamp": "2026-12-24T09:13:51.772Z",
           "screenshotPath": "12-A-DIRECT-X.png",
           "sha256": "65c9241c030da33fccbd7223dafa3bfc4b6043841cd28a68255224279c13a5ac"
         },
@@ -2225,7 +2225,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EY-P:2026-12-24T03:54:40.100Z:5",
+          "runId": "A-MAX-EY-P:2026-12-24T09:12:57.385Z:5",
           "method": "off",
           "comboId": "MAX-EY-P",
           "caseId": "A-MAX-EY-P",
@@ -2250,7 +2250,7 @@
           "view": "elastic",
           "managedBytes": 239407340,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-24T03:55:13.277Z",
+          "timestamp": "2026-12-24T09:13:52.034Z",
           "screenshotPath": "13-A-MAX-EY-P.png",
           "sha256": "fd5491f4126372dd50393de7cf1e8282a1c6cbcf06bc0188328c8834b3ead244"
         },
@@ -2268,7 +2268,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-24T03:54:59.039Z:22",
+          "runId": "A-DIRECT-Y:2026-12-24T09:13:29.048Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -2293,9 +2293,9 @@
           "view": "elastic",
           "managedBytes": 240106976,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-24T03:55:13.492Z",
+          "timestamp": "2026-12-24T09:13:52.325Z",
           "screenshotPath": "14-A-DIRECT-Y.png",
-          "sha256": "97754f6cb341100c149406235dc97b7fcf287ccf499b034e71c90bc5f5928949"
+          "sha256": "ebf948365cb32e66fe3a37cd165fede2ec9fdbbc5f35afba58483fb5378c0c20"
         },
         {
           "stepId": "review",
@@ -2332,9 +2332,9 @@
           "view": "elastic",
           "managedBytes": 754612846,
           "peakManagedBytes": 931179368,
-          "timestamp": "2026-12-24T03:55:24.330Z",
+          "timestamp": "2026-12-24T09:14:10.200Z",
           "screenshotPath": "15-review.png",
-          "sha256": "5bb3b3a996c904fb22100d4ba5e06c3db717732e226f0d1f251149bdb7e78b72"
+          "sha256": "1616d672629162d755a0fb8690770924eb9fc94ce7b117d4e9abc02f60f5b929"
         },
         {
           "stepId": "report",
@@ -2348,8 +2348,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 10764301,
               "byteLength": 11921540,
-              "sha256": "00bd7e48c139f94dedd5c8e2e2ec9422e0848d3b6379980468dd14a10c8e34ed",
-              "reportSnapshotHash": "b7cf999b95cce4524449ce4fb78e16f3b264559f94f1f5855c9c4c4105a0567f",
+              "sha256": "e0ef1dcd733e46eaa8b3e5dabbb2ab6a094b57aad46e5d84ffa13b25f4848547",
+              "reportSnapshotHash": "2b873d9a07e15c5c1d7fa951f8ecdfd2fe3a65bdfe051e76ea559c8aed5372ea",
               "completeness": "complete"
             },
             "json": {
@@ -2359,8 +2359,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 68051275,
               "byteLength": 68947895,
-              "sha256": "4901375f7b7f60ba379f5ac2ad1d887ca2838f031b4df83ee642fe3209faf910",
-              "reportSnapshotHash": "b7cf999b95cce4524449ce4fb78e16f3b264559f94f1f5855c9c4c4105a0567f",
+              "sha256": "6dee0ad8f16ddf44205f13cc16530c562dc140a3b63c87225001be33e36b4553",
+              "reportSnapshotHash": "2b873d9a07e15c5c1d7fa951f8ecdfd2fe3a65bdfe051e76ea559c8aed5372ea",
               "completeness": "complete"
             },
             "csv": {
@@ -2370,8 +2370,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 43238637,
               "byteLength": 44043645,
-              "sha256": "569a68db86dc02287e81f005791ca841eaa078cab10d7991a23818369ed922ea",
-              "reportSnapshotHash": "b7cf999b95cce4524449ce4fb78e16f3b264559f94f1f5855c9c4c4105a0567f",
+              "sha256": "653c024ccb1540f47d639cea2df5d5bd8e406f7992f27651015e5e5e80ae2052",
+              "reportSnapshotHash": "2b873d9a07e15c5c1d7fa951f8ecdfd2fe3a65bdfe051e76ea559c8aed5372ea",
               "completeness": "complete"
             }
           },
@@ -2403,9 +2403,9 @@
           "view": "elastic",
           "managedBytes": 754612846,
           "peakManagedBytes": 931179368,
-          "timestamp": "2026-12-24T04:02:04.292Z",
+          "timestamp": "2026-12-24T09:20:57.260Z",
           "screenshotPath": "16-report.png",
-          "sha256": "063284b82ea1d59f6d8d359e578df4954d329f78a67d0435f8f830fd91ef6b3f"
+          "sha256": "aa836215c9b3d9bb970497f543d5936bf53bf9690e409323af7de66af6bd549e"
         },
         {
           "stepId": "product-pdf",
@@ -2445,9 +2445,9 @@
           "view": "elastic",
           "managedBytes": 754613266,
           "peakManagedBytes": 931179368,
-          "timestamp": "2026-12-24T04:02:04.470Z",
+          "timestamp": "2026-12-24T09:20:57.448Z",
           "screenshotPath": "17-product-pdf.png",
-          "sha256": "063284b82ea1d59f6d8d359e578df4954d329f78a67d0435f8f830fd91ef6b3f"
+          "sha256": "aa836215c9b3d9bb970497f543d5936bf53bf9690e409323af7de66af6bd549e"
         },
         {
           "stepId": "save",
@@ -2456,9 +2456,9 @@
           "actual": {
             "ok": true,
             "projectId": "P21-RECONSTRUCTION-V1",
-            "sha256": "0ef9c8c33174441e81fe37ae7b29d4faadbffc1ca2f9212bf713d2eb4314591e",
-            "byteLength": 337136340,
-            "savedAt": "2026-12-24T04:02:04.904Z",
+            "sha256": "adccf18d32861c3ddd1b0fc676e3a66dbc9bdbed99a74a817f4656ec46621603",
+            "byteLength": 337136325,
+            "savedAt": "2026-12-24T09:20:57.877Z",
             "durable": true,
             "designRunIds": [
               "design-1"
@@ -2493,16 +2493,16 @@
           "view": "elastic",
           "managedBytes": 754615384,
           "peakManagedBytes": 931179368,
-          "timestamp": "2026-12-24T04:02:47.049Z",
+          "timestamp": "2026-12-24T09:21:41.063Z",
           "screenshotPath": "18-save.png",
-          "sha256": "063284b82ea1d59f6d8d359e578df4954d329f78a67d0435f8f830fd91ef6b3f"
+          "sha256": "aa836215c9b3d9bb970497f543d5936bf53bf9690e409323af7de66af6bd549e"
         },
         {
           "stepId": "restore",
           "action": "새 문서에서 복원",
           "expected": "입력 · 해석 · 예비검토 · 파일 전체 일치",
           "actual": {
-            "sha256": "0ef9c8c33174441e81fe37ae7b29d4faadbffc1ca2f9212bf713d2eb4314591e",
+            "sha256": "adccf18d32861c3ddd1b0fc676e3a66dbc9bdbed99a74a817f4656ec46621603",
             "cases": 22,
             "files": [
               "html",
@@ -2538,9 +2538,9 @@
           "view": "elastic",
           "managedBytes": 864102680,
           "peakManagedBytes": 895948218,
-          "timestamp": "2026-12-24T04:03:49.601Z",
+          "timestamp": "2026-12-24T09:22:43.923Z",
           "screenshotPath": "19-restore.png",
-          "sha256": "0be778d1cf80826d2c134bed1548f8da5a8aea6fcd6ef86ed348ca571557ac5d"
+          "sha256": "662f1d6c716abf717449ad2439a5921e885b4982c306d9fb74bbb33016e0735d"
         }
       ]
     },
@@ -2602,7 +2602,7 @@
           "view": "modeling",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:54:51.423Z",
+          "timestamp": "2026-12-24T09:13:08.649Z",
           "screenshotPath": "01-import.png",
           "sha256": "5708e6eb6f734d30a4c26bac7eb90f159057c6309b47f8a6aebcb669881bc3d5"
         },
@@ -2639,7 +2639,7 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:54:51.685Z",
+          "timestamp": "2026-12-24T09:13:08.911Z",
           "screenshotPath": "02-basis.png",
           "sha256": "cae9b1abd375a27e8ee0fd277efcda87f230bd4a55b90829a9a3e4116bf4f171"
         },
@@ -2676,9 +2676,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:54:51.885Z",
+          "timestamp": "2026-12-24T09:13:09.111Z",
           "screenshotPath": "03-loads.png",
-          "sha256": "0e8131027b10cf33f55ba5e066bb6b30e10ce7f5a9469b7f254cc3426ff39266"
+          "sha256": "788996fc3392f09abfeff7082bc81aae40b9aa1cbeafa46dbeeafd03ed589ada"
         },
         {
           "stepId": "combinations",
@@ -2713,9 +2713,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:54:52.064Z",
+          "timestamp": "2026-12-24T09:13:09.310Z",
           "screenshotPath": "04-combinations.png",
-          "sha256": "720bd8e133158b18a8648124c6c5962dd5e4af90262735570c12b62269331e89"
+          "sha256": "39d7abb92690dd755e95de5213155e73ba6b8df427ce92a1b8396c342ea78b51"
         },
         {
           "stepId": "validation",
@@ -2750,7 +2750,7 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-24T03:54:52.241Z",
+          "timestamp": "2026-12-24T09:13:09.486Z",
           "screenshotPath": "05-validation.png",
           "sha256": "d0818f1fe3be387c0143421c53e30bf7d4ee4c68bf535afc1bd2060ea933ad76"
         },
@@ -2764,7 +2764,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G2:2026-12-24T03:55:17.167Z:20",
+          "runId": "A-ULS-G2:2026-12-24T09:13:34.800Z:20",
           "method": "off",
           "comboId": "ULS-G2",
           "caseId": "A-ULS-G2",
@@ -2789,7 +2789,7 @@
           "view": "elastic",
           "managedBytes": 207192928,
           "peakManagedBytes": 221924682,
-          "timestamp": "2026-12-24T03:55:19.102Z",
+          "timestamp": "2026-12-24T09:13:36.819Z",
           "screenshotPath": "06-first-order.png",
           "sha256": "8811bc729c66c1b5594bcd4594d88f00b6bf62cf68013a80adf97314bfec43d2"
         },
@@ -2803,7 +2803,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-24T03:55:20.938Z:21",
+          "runId": "A-DIRECT-X:2026-12-24T09:13:38.722Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -2828,7 +2828,7 @@
           "view": "elastic",
           "managedBytes": 223977118,
           "peakManagedBytes": 245864436,
-          "timestamp": "2026-12-24T03:55:23.234Z",
+          "timestamp": "2026-12-24T09:13:41.041Z",
           "screenshotPath": "07-direct-x.png",
           "sha256": "db173c9249dded0e3c9999e3c37c914bc1d76f6838c92d4cdf78667b85ed37e7"
         },
@@ -2842,7 +2842,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-24T03:55:25.113Z:22",
+          "runId": "A-DIRECT-Y:2026-12-24T09:13:42.992Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -2867,9 +2867,9 @@
           "view": "elastic",
           "managedBytes": 240071038,
           "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-24T03:55:27.554Z",
+          "timestamp": "2026-12-24T09:13:45.395Z",
           "screenshotPath": "08-direct-y.png",
-          "sha256": "256e36bf4f2309edd2f35778e49c036c39b39e4a8260e3eb4f320bd768002675"
+          "sha256": "6421afa139a2d82516c4dd4decb816349a971e23e287d7cea85514470c1e8c19"
         },
         {
           "stepId": "A-D-ONLY",
@@ -2885,7 +2885,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-D-ONLY:2026-12-24T03:54:53.111Z:1",
+          "runId": "A-D-ONLY:2026-12-24T09:13:10.388Z:1",
           "method": "off",
           "comboId": "D-ONLY",
           "caseId": "A-D-ONLY",
@@ -2910,9 +2910,9 @@
           "view": "elastic",
           "managedBytes": 239385632,
           "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-24T03:55:46.719Z",
+          "timestamp": "2026-12-24T09:14:04.717Z",
           "screenshotPath": "09-A-D-ONLY.png",
-          "sha256": "d9bee0e36c4da6b3617f80f9efc515e5df07ce276165481c968ac870e417c72f"
+          "sha256": "438cbfea7666dd988420f3b1043e33e875a9a84a9c82a5b26b6870969c66eaf0"
         },
         {
           "stepId": "A-ULS-G1",
@@ -2928,7 +2928,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G1:2026-12-24T03:55:15.551Z:19",
+          "runId": "A-ULS-G1:2026-12-24T09:13:33.183Z:19",
           "method": "off",
           "comboId": "ULS-G1",
           "caseId": "A-ULS-G1",
@@ -2953,9 +2953,9 @@
           "view": "elastic",
           "managedBytes": 239385634,
           "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-24T03:55:46.930Z",
+          "timestamp": "2026-12-24T09:14:04.943Z",
           "screenshotPath": "10-A-ULS-G1.png",
-          "sha256": "e77bbbbdfb38dfc7065c8d6aa95bc10bc56c5195150cf3a610162d99845fe728"
+          "sha256": "2b8c51d99634f24e535fc96f3e30924be74f68d21c0040ad11a76fd40163fc8c"
         },
         {
           "stepId": "A-MAX-EX-P",
@@ -2971,7 +2971,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EX-P:2026-12-24T03:54:54.654Z:3",
+          "runId": "A-MAX-EX-P:2026-12-24T09:13:12.015Z:3",
           "method": "off",
           "comboId": "MAX-EX-P",
           "caseId": "A-MAX-EX-P",
@@ -2996,9 +2996,9 @@
           "view": "elastic",
           "managedBytes": 239406404,
           "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-24T03:55:47.153Z",
+          "timestamp": "2026-12-24T09:14:05.150Z",
           "screenshotPath": "11-A-MAX-EX-P.png",
-          "sha256": "fd2ff22e1b08bb73c5113d01c8437e206c22fca9eb797705c5864dd072670c5b"
+          "sha256": "85eaf9c38681af41f1f59c0a731184b245f6f5a0619d300cb6fb7fa4a00adbf0"
         },
         {
           "stepId": "A-DIRECT-X",
@@ -3014,7 +3014,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-24T03:55:20.938Z:21",
+          "runId": "A-DIRECT-X:2026-12-24T09:13:38.722Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -3039,9 +3039,9 @@
           "view": "elastic",
           "managedBytes": 240106034,
           "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-24T03:55:47.386Z",
+          "timestamp": "2026-12-24T09:14:05.388Z",
           "screenshotPath": "12-A-DIRECT-X.png",
-          "sha256": "65c9241c030da33fccbd7223dafa3bfc4b6043841cd28a68255224279c13a5ac"
+          "sha256": "876b0ab907541f30688c06605a5b2c53cbef234933aa2f930bd37db4d493a898"
         },
         {
           "stepId": "A-MAX-EY-P",
@@ -3057,7 +3057,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EY-P:2026-12-24T03:54:56.168Z:5",
+          "runId": "A-MAX-EY-P:2026-12-24T09:13:13.575Z:5",
           "method": "off",
           "comboId": "MAX-EY-P",
           "caseId": "A-MAX-EY-P",
@@ -3082,7 +3082,7 @@
           "view": "elastic",
           "managedBytes": 239406724,
           "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-24T03:55:47.610Z",
+          "timestamp": "2026-12-24T09:14:05.599Z",
           "screenshotPath": "13-A-MAX-EY-P.png",
           "sha256": "fd5491f4126372dd50393de7cf1e8282a1c6cbcf06bc0188328c8834b3ead244"
         },
@@ -3100,7 +3100,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-24T03:55:25.113Z:22",
+          "runId": "A-DIRECT-Y:2026-12-24T09:13:42.992Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -3125,9 +3125,9 @@
           "view": "elastic",
           "managedBytes": 240106360,
           "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-24T03:55:47.836Z",
+          "timestamp": "2026-12-24T09:14:05.834Z",
           "screenshotPath": "14-A-DIRECT-Y.png",
-          "sha256": "6421afa139a2d82516c4dd4decb816349a971e23e287d7cea85514470c1e8c19"
+          "sha256": "cbce2fa2190d9e3011704094772d9d3decd46bb51509f540acc3a3d84426378c"
         },
         {
           "stepId": "review",
@@ -3164,9 +3164,9 @@
           "view": "elastic",
           "managedBytes": 754612230,
           "peakManagedBytes": 931178752,
-          "timestamp": "2026-12-24T03:56:05.148Z",
+          "timestamp": "2026-12-24T09:14:23.158Z",
           "screenshotPath": "15-review.png",
-          "sha256": "eb58772fa5573d1921ddd09fe300e0b71fc0926ad12e1c0bdd657b501fd33d19"
+          "sha256": "352890a7a37fb2b851c03d76fe7f9c1043ff608f89362ced15ff465abf8ce945"
         },
         {
           "stepId": "report",
@@ -3180,8 +3180,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 10764301,
               "byteLength": 11921540,
-              "sha256": "8b0458326f0ac6d9de47c384279c1f756dccaf3c28230e1e912d7ea07f9eea0e",
-              "reportSnapshotHash": "fa4c892f8f99526f6a3af43bfcffc0af67f6c4d3d5ec5842a879c34c22a5e87b",
+              "sha256": "62b83f77153d5addf73382a060061e5da040213aeeeb92be1a64d3610cc78ed4",
+              "reportSnapshotHash": "cd51c34367b2a93a63a61431b6eab873477194471290941e9cfe95020c1f41d6",
               "completeness": "complete"
             },
             "json": {
@@ -3191,8 +3191,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 68051275,
               "byteLength": 68947895,
-              "sha256": "0cffef8dc0969e6fc51833c310e58d287011823762f8aae862e06a3d5f89c676",
-              "reportSnapshotHash": "fa4c892f8f99526f6a3af43bfcffc0af67f6c4d3d5ec5842a879c34c22a5e87b",
+              "sha256": "25fe30dad50b8e3bfb5c27cc0199610e7813a10caf759abb4d06eecef277ef52",
+              "reportSnapshotHash": "cd51c34367b2a93a63a61431b6eab873477194471290941e9cfe95020c1f41d6",
               "completeness": "complete"
             },
             "csv": {
@@ -3202,8 +3202,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 43238637,
               "byteLength": 44043645,
-              "sha256": "f38f55f933092bd3140439d7a0f0c87aa3df6962024299a5b570585802cd2c62",
-              "reportSnapshotHash": "fa4c892f8f99526f6a3af43bfcffc0af67f6c4d3d5ec5842a879c34c22a5e87b",
+              "sha256": "9213547c3348aa59cc29847a9af668d82eede005c5fe90315fc1960bb32180a0",
+              "reportSnapshotHash": "cd51c34367b2a93a63a61431b6eab873477194471290941e9cfe95020c1f41d6",
               "completeness": "complete"
             }
           },
@@ -3235,9 +3235,9 @@
           "view": "elastic",
           "managedBytes": 754612230,
           "peakManagedBytes": 931178752,
-          "timestamp": "2026-12-24T04:02:44.321Z",
+          "timestamp": "2026-12-24T09:21:05.721Z",
           "screenshotPath": "16-report.png",
-          "sha256": "5622f1417900c9aa5f21d90a458dab518147377ec9102f3c029ffec65d595304"
+          "sha256": "cb980ce7e19da23de7984881843309e5bb54b1baf38720b0cf6079b77a4db0f5"
         },
         {
           "stepId": "product-pdf",
@@ -3277,9 +3277,9 @@
           "view": "elastic",
           "managedBytes": 754612650,
           "peakManagedBytes": 931178752,
-          "timestamp": "2026-12-24T04:02:44.500Z",
+          "timestamp": "2026-12-24T09:21:05.871Z",
           "screenshotPath": "17-product-pdf.png",
-          "sha256": "5622f1417900c9aa5f21d90a458dab518147377ec9102f3c029ffec65d595304"
+          "sha256": "cb980ce7e19da23de7984881843309e5bb54b1baf38720b0cf6079b77a4db0f5"
         },
         {
           "stepId": "save",
@@ -3288,9 +3288,9 @@
           "actual": {
             "ok": true,
             "projectId": "P21-RECONSTRUCTION-V1",
-            "sha256": "9754b2dbcf816980be40e479a741eb67696dfbcd4da5e5029272d9a6e65ad6cb",
-            "byteLength": 337136341,
-            "savedAt": "2026-12-24T04:02:44.940Z",
+            "sha256": "46af18b0c8ee2de15e1b05cb755d706d502bf1964da061cbda584f6a54b073a6",
+            "byteLength": 337136326,
+            "savedAt": "2026-12-24T09:21:06.271Z",
             "durable": true,
             "designRunIds": [
               "design-1"
@@ -3325,16 +3325,16 @@
           "view": "elastic",
           "managedBytes": 754614768,
           "peakManagedBytes": 931178752,
-          "timestamp": "2026-12-24T04:03:25.803Z",
+          "timestamp": "2026-12-24T09:21:47.180Z",
           "screenshotPath": "18-save.png",
-          "sha256": "5622f1417900c9aa5f21d90a458dab518147377ec9102f3c029ffec65d595304"
+          "sha256": "cb980ce7e19da23de7984881843309e5bb54b1baf38720b0cf6079b77a4db0f5"
         },
         {
           "stepId": "restore",
           "action": "새 문서에서 복원",
           "expected": "입력 · 해석 · 예비검토 · 파일 전체 일치",
           "actual": {
-            "sha256": "9754b2dbcf816980be40e479a741eb67696dfbcd4da5e5029272d9a6e65ad6cb",
+            "sha256": "46af18b0c8ee2de15e1b05cb755d706d502bf1964da061cbda584f6a54b073a6",
             "cases": 22,
             "files": [
               "html",
@@ -3370,9 +3370,9 @@
           "view": "elastic",
           "managedBytes": 864102680,
           "peakManagedBytes": 895948218,
-          "timestamp": "2026-12-24T04:04:26.127Z",
+          "timestamp": "2026-12-24T09:22:48.393Z",
           "screenshotPath": "19-restore.png",
-          "sha256": "c223efe6a88cb5642a211771f28feb51a01ff92ec53436c6c8e54b66d0eb8564"
+          "sha256": "9932405130b9d30ac009195be1415c59c11003d4165853ba2b16231f3afbfbc4"
         }
       ]
     }

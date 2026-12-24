@@ -1,0 +1,70 @@
+{
+  "scope": "rc31-fixed-frame-independent-v1",
+  "solver": "Gauss quadrature / sparse LU / axial fixed point",
+  "fullRawCompared": true,
+  "responses": 42,
+  "designTransferAllowed": false,
+  "tolerances": {
+    "firstControlMomentKNm": 1e-06,
+    "freeResidual": 1e-07,
+    "levelMovementM": 1e-09,
+    "memberEndForceKN": 1e-06,
+    "memberEndMomentKNm": 1e-06,
+    "reactionForceKN": 1e-06,
+    "reactionMomentKNm": 1e-06,
+    "relativeIncrement": 1e-10,
+    "rotationRad": 1e-09,
+    "secondControlMomentKNm": 1e-06,
+    "sectionProperties": 1e-10,
+    "storeyDrift": 1e-10,
+    "translationM": 1e-09
+  },
+  "maximumErrors": {
+    "firstControlMomentKNm": 1.7854762113245215e-10,
+    "freeResidual": 2.35459651776182e-10,
+    "levelMovementM": 3.784810093836355e-15,
+    "memberEndForceKN": 2.6410518216835044e-10,
+    "memberEndMomentKNm": 5.641709321935195e-10,
+    "reactionForceKN": 2.6381030693301e-10,
+    "reactionMomentKNm": 5.641709321935195e-10,
+    "relativeIncrement": 8.721080744845276e-12,
+    "rotationRad": 2.8013206734830167e-15,
+    "secondControlMomentKNm": 1.3138320195237724e-10,
+    "sectionProperties": 5.551115123125783e-17,
+    "storeyDrift": 1.0796485233610653e-15,
+    "translationM": 1.472953703451907e-14
+  },
+  "failures": [],
+  "ok": true,
+  "amplification": {
+    "before": {
+      "ng": 696,
+      "axes": 940
+    },
+    "trial": {
+      "ng": 692,
+      "axes": 928
+    }
+  },
+  "sourceHashes": {
+    "before": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
+    "trial": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee"
+  },
+  "meshSensitivity": {
+    "combinations": 21,
+    "fineNG": 692,
+    "fineAxes": 928,
+    "comparedAxes": 1404,
+    "axisChanges": 0,
+    "additional": 0,
+    "resolved": 0,
+    "maxAbsoluteDifferences": {
+      "translationM": 6.591361137453511e-12,
+      "rotationRad": 1.113609530110915e-12,
+      "reactionForceKN": 2.3501621626564884e-07,
+      "reactionMomentKNm": 8.01316417664566e-07,
+      "memberEndForceKN": 2.3501621626564884e-07,
+      "memberEndMomentKNm": 8.01316417664566e-07
+    }
+  }
+}

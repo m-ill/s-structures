@@ -1,0 +1,1148 @@
+{
+  "version": "rc33-detail-study-v1",
+  "detail": {
+    "footingWidth": 3.2,
+    "divisions": {
+      "BX": 74,
+      "BY": 55
+    }
+  },
+  "sourceHash": "1230693c2b963b716d216c42f0a6ae1abbcb7bfb0595c02f97f2ac515f7b78e2",
+  "baselineHash": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee",
+  "scope": "Changed projection and spacing trial only. No fabrication, soil, bearing, collector, interaction or construction approval.",
+  "geometry": {
+    "before": {
+      "members": [
+        {
+          "member": "BX10",
+          "node": "N100",
+          "first": 0.0038709677419354604,
+          "hoop": -0.0008940322580645388,
+          "crossTie": 0.024105967741935484,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX10",
+          "node": "N110",
+          "first": 0.0038709677419355715,
+          "hoop": -0.0008940322580644278,
+          "crossTie": 0.016364032258064785,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX11",
+          "node": "N101",
+          "first": 0.0038709677419354604,
+          "hoop": -0.0008940322580645388,
+          "crossTie": 0.024105967741935484,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX11",
+          "node": "N111",
+          "first": 0.0038709677419355715,
+          "hoop": -0.0008940322580644278,
+          "crossTie": 0.016364032258064785,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX12",
+          "node": "N102",
+          "first": 0.0038709677419354604,
+          "hoop": -0.0008940322580645388,
+          "crossTie": 0.024105967741935484,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX12",
+          "node": "N112",
+          "first": 0.0038709677419355715,
+          "hoop": -0.0008940322580644278,
+          "crossTie": 0.016364032258064785,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY100",
+          "node": "N100",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY100",
+          "node": "N101",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY101",
+          "node": "N101",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY101",
+          "node": "N102",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY110",
+          "node": "N110",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY110",
+          "node": "N111",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY111",
+          "node": "N111",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY111",
+          "node": "N112",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX20",
+          "node": "N200",
+          "first": 0.0038709677419354604,
+          "hoop": -0.0008940322580645388,
+          "crossTie": 0.024105967741935484,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX20",
+          "node": "N210",
+          "first": 0.0038709677419355715,
+          "hoop": -0.0008940322580644278,
+          "crossTie": 0.016364032258064785,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX21",
+          "node": "N201",
+          "first": 0.0038709677419354604,
+          "hoop": -0.0008940322580645388,
+          "crossTie": 0.024105967741935484,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX21",
+          "node": "N211",
+          "first": 0.0038709677419355715,
+          "hoop": -0.0008940322580644278,
+          "crossTie": 0.016364032258064785,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX22",
+          "node": "N202",
+          "first": 0.0038709677419354604,
+          "hoop": -0.0008940322580645388,
+          "crossTie": 0.024105967741935484,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX22",
+          "node": "N212",
+          "first": 0.0038709677419355715,
+          "hoop": -0.0008940322580644278,
+          "crossTie": 0.016364032258064785,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY200",
+          "node": "N200",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY200",
+          "node": "N201",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY201",
+          "node": "N201",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY201",
+          "node": "N202",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY210",
+          "node": "N210",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY210",
+          "node": "N211",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY211",
+          "node": "N211",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY211",
+          "node": "N212",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX30",
+          "node": "N300",
+          "first": 0.0038709677419354604,
+          "hoop": -0.0008940322580645388,
+          "crossTie": 0.024105967741935484,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX30",
+          "node": "N310",
+          "first": 0.0038709677419355715,
+          "hoop": -0.0008940322580644278,
+          "crossTie": 0.016364032258064785,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX31",
+          "node": "N301",
+          "first": 0.0038709677419354604,
+          "hoop": -0.0008940322580645388,
+          "crossTie": 0.024105967741935484,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX31",
+          "node": "N311",
+          "first": 0.0038709677419355715,
+          "hoop": -0.0008940322580644278,
+          "crossTie": 0.016364032258064785,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX32",
+          "node": "N302",
+          "first": 0.0038709677419354604,
+          "hoop": -0.0008940322580645388,
+          "crossTie": 0.024105967741935484,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BX32",
+          "node": "N312",
+          "first": 0.0038709677419355715,
+          "hoop": -0.0008940322580644278,
+          "crossTie": 0.016364032258064785,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY300",
+          "node": "N300",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY300",
+          "node": "N301",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY301",
+          "node": "N301",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY301",
+          "node": "N302",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY310",
+          "node": "N310",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY310",
+          "node": "N311",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY311",
+          "node": "N311",
+          "first": 0.00260869565217392,
+          "hoop": -0.002156304347826079,
+          "crossTie": 0.022843695652173944,
+          "projectionCrosses": true
+        },
+        {
+          "member": "BY311",
+          "node": "N312",
+          "first": 0.0026086956521736426,
+          "hoop": -0.0021563043478263566,
+          "crossTie": 0.01762630434782627,
+          "projectionCrosses": true
+        }
+      ],
+      "pairs": [
+        {
+          "id": "F-N000",
+          "peerId": "F-N001",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 0.25,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.15,
+          "gapY": 0.25,
+          "ratio": 0.8
+        },
+        {
+          "id": "F-N000",
+          "peerId": "F-N002",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 3.65,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.15,
+          "gapY": 3.65,
+          "ratio": 0.05479452054794521
+        },
+        {
+          "id": "F-N000",
+          "peerId": "F-N010",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.4499999999999997,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.4499999999999997,
+          "gapY": -3.15,
+          "ratio": 0.13793103448275865
+        },
+        {
+          "id": "F-N000",
+          "peerId": "F-N011",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.471393896956216,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.4499999999999997,
+          "gapY": 0.25,
+          "ratio": 0.135925533206117
+        },
+        {
+          "id": "F-N000",
+          "peerId": "F-N012",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 3.9274673773310957,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.4499999999999997,
+          "gapY": 3.65,
+          "ratio": 0.050923401975119575
+        },
+        {
+          "id": "F-N001",
+          "peerId": "F-N002",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 0.25,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.15,
+          "gapY": 0.25,
+          "ratio": 0.8
+        },
+        {
+          "id": "F-N001",
+          "peerId": "F-N010",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.471393896956216,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.4499999999999997,
+          "gapY": 0.25,
+          "ratio": 0.135925533206117
+        },
+        {
+          "id": "F-N001",
+          "peerId": "F-N011",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.4499999999999997,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.4499999999999997,
+          "gapY": -3.15,
+          "ratio": 0.13793103448275865
+        },
+        {
+          "id": "F-N001",
+          "peerId": "F-N012",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.471393896956216,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.4499999999999997,
+          "gapY": 0.25,
+          "ratio": 0.135925533206117
+        },
+        {
+          "id": "F-N002",
+          "peerId": "F-N010",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 3.9274673773310957,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.4499999999999997,
+          "gapY": 3.65,
+          "ratio": 0.050923401975119575
+        },
+        {
+          "id": "F-N002",
+          "peerId": "F-N011",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.471393896956216,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.4499999999999997,
+          "gapY": 0.25,
+          "ratio": 0.135925533206117
+        },
+        {
+          "id": "F-N002",
+          "peerId": "F-N012",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.4499999999999997,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.4499999999999997,
+          "gapY": -3.15,
+          "ratio": 0.13793103448275865
+        },
+        {
+          "id": "F-N010",
+          "peerId": "F-N011",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 0.25,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.15,
+          "gapY": 0.25,
+          "ratio": 0.8
+        },
+        {
+          "id": "F-N010",
+          "peerId": "F-N012",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 3.65,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.15,
+          "gapY": 3.65,
+          "ratio": 0.05479452054794521
+        },
+        {
+          "id": "F-N011",
+          "peerId": "F-N012",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 0.25,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.15,
+          "gapY": 0.25,
+          "ratio": 0.8
+        }
+      ],
+      "projectedCrossings": 42,
+      "minimumProjectedGapM": -0.0021563043478263566,
+      "minimumPlanClearanceM": 0.25,
+      "atBoundary": 0,
+      "failedPairs": 0
+    },
+    "trial": {
+      "members": [
+        {
+          "member": "BX10",
+          "node": "N100",
+          "first": 0.011891891891891881,
+          "hoop": 0.007126891891891882,
+          "crossTie": 0.02050527027027029,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX10",
+          "node": "N110",
+          "first": 0.01189189189189227,
+          "hoop": 0.007126891891892271,
+          "crossTie": 0.008343108108108087,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX11",
+          "node": "N101",
+          "first": 0.011891891891891881,
+          "hoop": 0.007126891891891882,
+          "crossTie": 0.02050527027027029,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX11",
+          "node": "N111",
+          "first": 0.01189189189189227,
+          "hoop": 0.007126891891892271,
+          "crossTie": 0.008343108108108087,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX12",
+          "node": "N102",
+          "first": 0.011891891891891881,
+          "hoop": 0.007126891891891882,
+          "crossTie": 0.02050527027027029,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX12",
+          "node": "N112",
+          "first": 0.01189189189189227,
+          "hoop": 0.007126891891892271,
+          "crossTie": 0.008343108108108087,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY100",
+          "node": "N100",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY100",
+          "node": "N101",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY101",
+          "node": "N101",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY101",
+          "node": "N102",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY110",
+          "node": "N110",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY110",
+          "node": "N111",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY111",
+          "node": "N111",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY111",
+          "node": "N112",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX20",
+          "node": "N200",
+          "first": 0.011891891891891881,
+          "hoop": 0.007126891891891882,
+          "crossTie": 0.02050527027027029,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX20",
+          "node": "N210",
+          "first": 0.01189189189189227,
+          "hoop": 0.007126891891892271,
+          "crossTie": 0.008343108108108087,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX21",
+          "node": "N201",
+          "first": 0.011891891891891881,
+          "hoop": 0.007126891891891882,
+          "crossTie": 0.02050527027027029,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX21",
+          "node": "N211",
+          "first": 0.01189189189189227,
+          "hoop": 0.007126891891892271,
+          "crossTie": 0.008343108108108087,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX22",
+          "node": "N202",
+          "first": 0.011891891891891881,
+          "hoop": 0.007126891891891882,
+          "crossTie": 0.02050527027027029,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX22",
+          "node": "N212",
+          "first": 0.01189189189189227,
+          "hoop": 0.007126891891892271,
+          "crossTie": 0.008343108108108087,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY200",
+          "node": "N200",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY200",
+          "node": "N201",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY201",
+          "node": "N201",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY201",
+          "node": "N202",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY210",
+          "node": "N210",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY210",
+          "node": "N211",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY211",
+          "node": "N211",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY211",
+          "node": "N212",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX30",
+          "node": "N300",
+          "first": 0.011891891891891881,
+          "hoop": 0.007126891891891882,
+          "crossTie": 0.02050527027027029,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX30",
+          "node": "N310",
+          "first": 0.01189189189189227,
+          "hoop": 0.007126891891892271,
+          "crossTie": 0.008343108108108087,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX31",
+          "node": "N301",
+          "first": 0.011891891891891881,
+          "hoop": 0.007126891891891882,
+          "crossTie": 0.02050527027027029,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX31",
+          "node": "N311",
+          "first": 0.01189189189189227,
+          "hoop": 0.007126891891892271,
+          "crossTie": 0.008343108108108087,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX32",
+          "node": "N302",
+          "first": 0.011891891891891881,
+          "hoop": 0.007126891891891882,
+          "crossTie": 0.02050527027027029,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BX32",
+          "node": "N312",
+          "first": 0.01189189189189227,
+          "hoop": 0.007126891891892271,
+          "crossTie": 0.008343108108108087,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY300",
+          "node": "N300",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY300",
+          "node": "N301",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY301",
+          "node": "N301",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY301",
+          "node": "N302",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY310",
+          "node": "N310",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY310",
+          "node": "N311",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY311",
+          "node": "N311",
+          "first": 0.009999999999999953,
+          "hoop": 0.005234999999999954,
+          "crossTie": 0.022053181818181854,
+          "projectionCrosses": false
+        },
+        {
+          "member": "BY311",
+          "node": "N312",
+          "first": 0.010000000000000286,
+          "hoop": 0.005235000000000287,
+          "crossTie": 0.010234999999999626,
+          "projectionCrosses": false
+        }
+      ],
+      "pairs": [
+        {
+          "id": "F-N000",
+          "peerId": "F-N001",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 0.2,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.2,
+          "gapY": 0.2,
+          "ratio": 1
+        },
+        {
+          "id": "F-N000",
+          "peerId": "F-N002",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 3.5999999999999996,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.2,
+          "gapY": 3.5999999999999996,
+          "ratio": 0.055555555555555566
+        },
+        {
+          "id": "F-N000",
+          "peerId": "F-N010",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.3999999999999995,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.3999999999999995,
+          "gapY": -3.2,
+          "ratio": 0.14285714285714293
+        },
+        {
+          "id": "F-N000",
+          "peerId": "F-N011",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.4142135623730947,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.3999999999999995,
+          "gapY": 0.19999999999999973,
+          "ratio": 0.14142135623730956
+        },
+        {
+          "id": "F-N000",
+          "peerId": "F-N012",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 3.862641583165593,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.3999999999999995,
+          "gapY": 3.5999999999999996,
+          "ratio": 0.05177803730784978
+        },
+        {
+          "id": "F-N001",
+          "peerId": "F-N002",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 0.2,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.2,
+          "gapY": 0.2,
+          "ratio": 1
+        },
+        {
+          "id": "F-N001",
+          "peerId": "F-N010",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.4142135623730947,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.3999999999999995,
+          "gapY": 0.19999999999999973,
+          "ratio": 0.14142135623730956
+        },
+        {
+          "id": "F-N001",
+          "peerId": "F-N011",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.3999999999999995,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.3999999999999995,
+          "gapY": -3.2,
+          "ratio": 0.14285714285714293
+        },
+        {
+          "id": "F-N001",
+          "peerId": "F-N012",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.4142135623730947,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.3999999999999995,
+          "gapY": 0.19999999999999973,
+          "ratio": 0.14142135623730956
+        },
+        {
+          "id": "F-N002",
+          "peerId": "F-N010",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 3.862641583165593,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.3999999999999995,
+          "gapY": 3.5999999999999996,
+          "ratio": 0.05177803730784978
+        },
+        {
+          "id": "F-N002",
+          "peerId": "F-N011",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.4142135623730947,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.3999999999999995,
+          "gapY": 0.19999999999999973,
+          "ratio": 0.14142135623730956
+        },
+        {
+          "id": "F-N002",
+          "peerId": "F-N012",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 1.3999999999999995,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": 1.3999999999999995,
+          "gapY": -3.2,
+          "ratio": 0.14285714285714293
+        },
+        {
+          "id": "F-N010",
+          "peerId": "F-N011",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 0.2,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.2,
+          "gapY": 0.2,
+          "ratio": 1
+        },
+        {
+          "id": "F-N010",
+          "peerId": "F-N012",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 3.5999999999999996,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.2,
+          "gapY": 3.5999999999999996,
+          "ratio": 0.055555555555555566
+        },
+        {
+          "id": "F-N011",
+          "peerId": "F-N012",
+          "peerVersion": 1,
+          "status": "OK",
+          "clearance": 0.2,
+          "required": 0.2,
+          "overlap": false,
+          "gapX": -3.2,
+          "gapY": 0.2,
+          "ratio": 1
+        }
+      ],
+      "projectedCrossings": 0,
+      "minimumProjectedGapM": 0.005234999999999954,
+      "minimumPlanClearanceM": 0.2,
+      "atBoundary": 4,
+      "failedPairs": 0
+    }
+  },
+  "contactComparison": "full-contact-only",
+  "direct": {
+    "counts": {
+      "OK": 11737,
+      "N_A": 3582,
+      "NG": 692,
+      "WARN": 0,
+      "FAILED": 0,
+      "NOT_CHECKED": 999
+    },
+    "changes": [],
+    "adverseChanges": [],
+    "coverage": {
+      "requiredRows": 17010,
+      "additionalRows": 0,
+      "entities": 63,
+      "combinations": 21
+    },
+    "ngByCheck": {
+      "rc-stability": 692
+    },
+    "incomplete": 999,
+    "externalGround": 54,
+    "equilibrium": 1.0472689382368117e-9,
+    "minimumPressureKPa": [
+      0.8700504272632557,
+      1.6409571946892243
+    ],
+    "maximumPressureKPa": [
+      102.45245881855328,
+      99.33466313393184
+    ],
+    "governingMin": [
+      "MIN-EY-N/foundation:N002",
+      "MIN-EY-N/foundation:N012",
+      "MIN-EY-P/foundation:N000",
+      "MIN-EY-P/foundation:N010"
+    ]
+  },
+  "linear": {
+    "counts": {
+      "OK": 12051,
+      "N_A": 3960,
+      "NG": 0,
+      "WARN": 0,
+      "FAILED": 0,
+      "NOT_CHECKED": 999
+    },
+    "changes": [],
+    "adverseChanges": [],
+    "coverage": {
+      "requiredRows": 17010,
+      "additionalRows": 0,
+      "entities": 63,
+      "combinations": 21
+    },
+    "ngByCheck": {},
+    "incomplete": 999,
+    "externalGround": 54,
+    "equilibrium": 1.436177399227745e-9,
+    "minimumPressureKPa": [
+      0.9372019949929951,
+      1.7052685985410434
+    ],
+    "maximumPressureKPa": [
+      102.37727116167525,
+      99.26257680659259
+    ],
+    "governingMin": [
+      "MIN-EY-N/foundation:N002",
+      "MIN-EY-N/foundation:N012",
+      "MIN-EY-P/foundation:N000",
+      "MIN-EY-P/foundation:N010"
+    ]
+  },
+  "selected": false,
+  "disposition": "NG",
+  "designTransferAllowed": false,
+  "engineeringQualification": "NOT_ESTABLISHED"
+}

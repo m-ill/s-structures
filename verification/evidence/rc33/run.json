@@ -1,0 +1,462 @@
+{
+  "scope": "rc33-paired-demo-v1",
+  "source": "c5c777722da69ae75606dda95049b2474179364e",
+  "objects": {
+    "src": "e8c3b32e7b89878e63c144c3e79365503c894266",
+    "server": "b2acb9ba4fff21a94d642b50b35f5eaf774fc64f",
+    "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
+    "assets/fonts/danb": "b9a17476004f48ada52c6bb01551a0a297dc3417",
+    "tools/rc31.mjs": "d56b4bd5cf523e0c78679d58d67874aa24c88726",
+    "tools/elastic/rc33-detail-trial.mjs": "21ffbac96adc64bccea752e17ea194fed6e585ae",
+    "tools/elastic/rc33-detail-summary.mjs": "22baa5d602566a2b5503633dcf8ac290192a936e",
+    "tools/elastic/rc31-browser-full.mjs": "2692c2ec3d5c5967386243f64ffaeb4f87b4906c"
+  },
+  "disposition": "NG",
+  "designTransferAllowed": false,
+  "engineeringQualification": "NOT_ESTABLISHED",
+  "sample": "Reconstructed synthetic three-storey RC model. End-to-end numerical comparison only.",
+  "reports": [
+    {
+      "pdf": "three-storey-danb.pdf",
+      "pages": 17,
+      "template": "danb-structure-1.8.0-rep3"
+    },
+    {
+      "pdf": "detail-trial-danb.pdf",
+      "pages": 3,
+      "template": "danb-structure-1.8.0-rep3"
+    }
+  ],
+  "node": "v24.16.0",
+  "request": {
+    "command": "run_rc31_elastic_pilot",
+    "version": 2,
+    "scenario": "three-storey",
+    "maxCorrections": 1,
+    "firstOrderStudy": true
+  },
+  "selected": "trial",
+  "direct": {
+    "before": {
+      "sourceHash": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
+      "summary": {
+        "total": 17010,
+        "counts": {
+          "OK": 10981,
+          "N_A": 3582,
+          "NG": 1448,
+          "WARN": 0,
+          "FAILED": 0,
+          "NOT_CHECKED": 999
+        },
+        "aggregates": 945,
+        "independentGround": 54,
+        "methodReview": 3666,
+        "ngByCheck": {
+          "rc-reinforcement-ratio": 189,
+          "rc-confinement": 441,
+          "rc-stability": 696,
+          "rc-section-strength": 14,
+          "foundation-reinforcement": 108
+        }
+      },
+      "coverage": {
+        "requiredRows": 17010,
+        "additionalRows": 0,
+        "entities": 63,
+        "combinations": 21
+      }
+    },
+    "trial": {
+      "sourceHash": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee",
+      "summary": {
+        "total": 17010,
+        "counts": {
+          "OK": 11737,
+          "N_A": 3582,
+          "NG": 692,
+          "WARN": 0,
+          "FAILED": 0,
+          "NOT_CHECKED": 999
+        },
+        "aggregates": 945,
+        "independentGround": 54,
+        "methodReview": 3666,
+        "ngByCheck": {
+          "rc-stability": 692
+        }
+      },
+      "coverage": {
+        "requiredRows": 17010,
+        "additionalRows": 0,
+        "entities": 63,
+        "combinations": 21
+      }
+    }
+  },
+  "linear": {
+    "before": {
+      "sourceHash": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
+      "summary": {
+        "total": 17010,
+        "counts": {
+          "OK": 11299,
+          "N_A": 3960,
+          "NG": 752,
+          "WARN": 0,
+          "FAILED": 0,
+          "NOT_CHECKED": 999
+        },
+        "aggregates": 945,
+        "independentGround": 54,
+        "methodReview": 3288,
+        "ngByCheck": {
+          "rc-reinforcement-ratio": 189,
+          "rc-confinement": 441,
+          "rc-section-strength": 14,
+          "foundation-reinforcement": 108
+        }
+      },
+      "coverage": {
+        "requiredRows": 17010,
+        "additionalRows": 0,
+        "entities": 63,
+        "combinations": 21
+      }
+    },
+    "trial": {
+      "sourceHash": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee",
+      "summary": {
+        "total": 17010,
+        "counts": {
+          "OK": 12051,
+          "N_A": 3960,
+          "NG": 0,
+          "WARN": 0,
+          "FAILED": 0,
+          "NOT_CHECKED": 999
+        },
+        "aggregates": 945,
+        "independentGround": 54,
+        "methodReview": 3288,
+        "ngByCheck": {}
+      },
+      "coverage": {
+        "requiredRows": 17010,
+        "additionalRows": 0,
+        "entities": 63,
+        "combinations": 21
+      }
+    }
+  },
+  "directResolved": 756,
+  "directRegressions": 0,
+  "firstOrderResolved": 752,
+  "linearRegressions": 0,
+  "linearDigest": "9ad81c55d3c466d690ffd7d2f36946245f119d158e81241410079a9aff6f8400",
+  "directIntervals": 1186,
+  "physicalEndIntervals": 0,
+  "references": {
+    "axes": 1404,
+    "comparisons": 12127,
+    "roots": 1186,
+    "maxDifference": 1.010775463328173e-09,
+    "columnEnds": 1296,
+    "aboveFivePercent": 10,
+    "governing": {
+      "memberId": "C301",
+      "comboId": "MIN-EX-P",
+      "axis": "Mz",
+      "x": 3,
+      "ratio": 1.1981969469333802
+    }
+  },
+  "clearanceBoundary": {
+    "moduleHash": "5183a91dc81e25c2d0e5e5c174facecfdc27f48eb722abd9047ef68cc464a72d",
+    "seed": 17391472,
+    "inputHash": "e341091537fbb921a2d97407e75c434f1bb366eb337149d002cd11cbca148e12",
+    "cases": 24000,
+    "directions": 2,
+    "counts": {
+      "above": 8433,
+      "below": 5842,
+      "equal": 9063,
+      "overlap": 662
+    },
+    "comparisons": 48000,
+    "statusDiscrepancies": 0,
+    "designTransferAllowed": false
+  },
+  "browser": {
+    "browser": "159.0.4402.78",
+    "worker": "/src/ui/rc31Worker.js",
+    "ok": true,
+    "originalPreserved": true,
+    "before": {
+      "hash": "a21e4e744659f723f08c2840f1e3785637c4b153841a66d80d5d343505c98058",
+      "checks": {
+        "OK": 10981,
+        "N_A": 3582,
+        "NG": 1448,
+        "WARN": 0,
+        "FAILED": 0,
+        "NOT_CHECKED": 999
+      },
+      "combos": 21
+    },
+    "selected": {
+      "hash": "00a295b577cfd78cc46ca59d7d7e6602e8c43ba51fe156894de708d67ff540a1",
+      "checks": {
+        "OK": 11737,
+        "N_A": 3582,
+        "NG": 692,
+        "WARN": 0,
+        "FAILED": 0,
+        "NOT_CHECKED": 999
+      },
+      "combos": 21
+    },
+    "errors": [],
+    "resolved": 756,
+    "pages": 17,
+    "firstOrder": {
+      "digest": "742ffec676f61edfffc78357202cdc94664cc399a1470b5d691ddd0fc16c244b",
+      "maxQ": 0.00374060688578234,
+      "counts": {
+        "OK": 12051,
+        "N_A": 3960,
+        "NG": 0,
+        "WARN": 0,
+        "FAILED": 0,
+        "NOT_CHECKED": 999
+      }
+    },
+    "margins": "최소 모서리 접지압 초기 → 선택 · 2차 1.803 → 0.870 kPa · 1차 1.872 → 0.937 kPa\n기초 접촉 한계 2차 지배 MIN-EY-N, MIN-EY-P · 전면 접촉 가정의 계산값이며 지반 안전율은 별도 확인\n보 양단 지점면 투영 후프·크로스타이 몸통 42 / 42곳 교차 · 투영 순거리 최솟값 X보 -0.894 mm, Y보 -2.156 mm\n상세 적용 범위 하부 정사각 기둥에 직교하는 보 · 면 안팎 구분 없이 중심에서 면까지 거리 − 반지름 · 음수는 투영 겹침, 3차원 간섭 및 시공 오차 별도 확인",
+    "disposition": "NG",
+    "request": {
+      "command": "run_rc31_elastic_pilot",
+      "version": 2,
+      "scenario": "three-storey",
+      "maxCorrections": 1,
+      "firstOrderStudy": true
+    },
+    "saved": {
+      "before-book.json": {
+        "bytes": 402912,
+        "sha256": "bcfaae977a16f0fea93f9880000c9cb42befe9e3f0ae994c9852731879f7ee38"
+      },
+      "selected-book.json": {
+        "bytes": 401476,
+        "sha256": "0fd3332dd2cbef1525c507e2e4f28e0f79b9fc4dbdd5fa7a28516bc2ded2892f"
+      },
+      "before-checks.csv": {
+        "bytes": 2116398,
+        "sha256": "850d4c7d48b9253ed40d87f90ec9faa01147b3027b4018fc065b72257f3f838d"
+      },
+      "selected-checks.csv": {
+        "bytes": 2092304,
+        "sha256": "d3f04318b5b11bbbbc73a7a78237503d05f8c93be57b683033e72f6b1fcc488c"
+      },
+      "ground-review.json": {
+        "bytes": 1185823,
+        "sha256": "eee7dcba20daeef978c56df28f136619e6e55e27ff6f18c5d38d27c630d7f46e"
+      },
+      "review.json": {
+        "bytes": 17589777,
+        "sha256": "ec80b78620ff236cc9a8cba44afa2c6b54601b995168ee10fb6df93781725c82"
+      },
+      "stability-intervals.csv": {
+        "bytes": 586090,
+        "sha256": "6489dbc9d2328276f7b35b6cf8ae64bed5424cd8f4207e588f8512a5b6cd1a3b"
+      },
+      "first-order.json": {
+        "bytes": 15243947,
+        "sha256": "764cfa29c5880fcbf2efeb4506f2f3a0631ed754ff1413b768548c97d3cb4145"
+      },
+      "first-order-before.csv": {
+        "bytes": 2122165,
+        "sha256": "7a26bb71f7e7aafdf658d08b5c16bd8c7647979417e8abbf213846dbeef93350"
+      },
+      "first-order-trial.csv": {
+        "bytes": 2101272,
+        "sha256": "f9800e03b0131296cb6085c3f00a26c67d843d1eb2699ba0c3d144eac5ebc637"
+      },
+      "storey-stability.csv": {
+        "bytes": 44297,
+        "sha256": "1e61db7f5cb05aeda589d3e020076675adc873229ef96465210f4ae7dd68a46e"
+      },
+      "first-order-ground.json": {
+        "bytes": 1155953,
+        "sha256": "abb19519ef3ac21bab9d9cc46700a5c96fd114091d6e38e144ca947fa4b7045a"
+      },
+      "review-causes.csv": {
+        "bytes": 1304975,
+        "sha256": "affd454b9b3c577605fcb51ecb83cd22ae9c9b5fbabd999a18f059d7a3bf614f"
+      },
+      "danb.html": {
+        "bytes": 1643250,
+        "sha256": "dfcc99aebd454814bf9048649be90867f3a7b104677c4c582ae2357959664cb1"
+      }
+    }
+  },
+  "comparisonOutputs": {
+    "independent-edge-d.json": {
+      "sha256": "49010b84de25fb0ece8e53431b64c61d39a6fdf4ec8b1efc8170066f01e3b530",
+      "bytes": 9358
+    },
+    "coverage-edge-d.json": {
+      "sha256": "98542e623ce0d7c4fbd54e5308e0fcbd2dae75f584636e4f1548e137d64ade11",
+      "bytes": 40335
+    },
+    "extra-edge/ties.json": {
+      "sha256": "d61ccbddfcc6f7d9394d41fe36ee467426f4a517b755bd924e74b5e13cf1da23",
+      "bytes": 15240
+    },
+    "extra-edge/margin-summary.json": {
+      "sha256": "a6c51d44ecf766425e3eedceaf91ffe7e034e302730c946bdc41b96d89ee6edc",
+      "bytes": 7855
+    }
+  },
+  "cliOutputs": {
+    "before-book.json": {
+      "sha256": "cc6cbf0c99e6424a3b611a878b56cfafb4d133ee912df750727286aada4b8186",
+      "bytes": 403011
+    },
+    "before-checks.csv": {
+      "sha256": "da15d3dc8990027f95b53d437eded43cfeaa03f5740e2691554cb66f7d4aa6a3",
+      "bytes": 2116097
+    },
+    "danb.html": {
+      "sha256": "6f198a917fc8beb4aa5e80e69c237cf19ccb5b6fa1fa92142e3bcf309a4b1fb5",
+      "bytes": 1643251
+    },
+    "first-order-before.csv": {
+      "sha256": "29c335e99f213579251183c96bff3a9573b583c94442b90d5c35976bcfef8c70",
+      "bytes": 2121826
+    },
+    "first-order-ground.json": {
+      "sha256": "abb19519ef3ac21bab9d9cc46700a5c96fd114091d6e38e144ca947fa4b7045a",
+      "bytes": 1155953
+    },
+    "first-order-trial.csv": {
+      "sha256": "6bc000364dbd246faee7a4a8e29bef88e0ec2db1094801c548beb251dd79f239",
+      "bytes": 2101315
+    },
+    "first-order.json": {
+      "sha256": "55c9e214cd5da251cfa15adc2d608a86920307631c4717f83ef7e1a59cdfe803",
+      "bytes": 15244407
+    },
+    "ground-review.json": {
+      "sha256": "20ce759d521474c51312297220ba047bf90686fb000a2a14abb624c966b22bbb",
+      "bytes": 1185833
+    },
+    "review-causes.csv": {
+      "sha256": "affd454b9b3c577605fcb51ecb83cd22ae9c9b5fbabd999a18f059d7a3bf614f",
+      "bytes": 1304975
+    },
+    "review.json": {
+      "sha256": "0b577257db235889ceb7d915ff73766e9da4493e3c7cf248408d3c4c404d6e22",
+      "bytes": 17590311
+    },
+    "selected-book.json": {
+      "sha256": "46cecaeedf149a9a38d343c4ede894fb328a04da76c11a819ebcb763af8af31e",
+      "bytes": 401458
+    },
+    "selected-checks.csv": {
+      "sha256": "30e1b0572cb7e2f9ffac3b197b3395089c0aabb4ffc4b252e107bfaf6faa9a1c",
+      "bytes": 2092386
+    },
+    "stability-intervals.csv": {
+      "sha256": "6489dbc9d2328276f7b35b6cf8ae64bed5424cd8f4207e588f8512a5b6cd1a3b",
+      "bytes": 586090
+    },
+    "storey-stability.csv": {
+      "sha256": "1e61db7f5cb05aeda589d3e020076675adc873229ef96465210f4ae7dd68a46e",
+      "bytes": 44297
+    }
+  },
+  "alternativeOutputs": {
+    "test-book.json": {
+      "sha256": "aa1eff8de06928caa663d804d0b0272db8f8bdd4e24702987529cb1e42e1a275",
+      "bytes": 401489
+    },
+    "direct.json": {
+      "sha256": "4dff38dd422d6da9751ea7c5ab950e54d93edf0ca14f8d90703c292e7b3256a9",
+      "bytes": 8723641
+    },
+    "linear.json": {
+      "sha256": "e7ba2e7eb275c6c2a0c9942cc73768f3484321dbc287425eccb900705796895a",
+      "bytes": 7582614
+    },
+    "direct.csv": {
+      "sha256": "4054f8909d8886eea4a038f4e53e28d405ce836eadf3fceb003c1cf4dd85c3b7",
+      "bytes": 2092444
+    },
+    "linear.csv": {
+      "sha256": "388dbc3d5de9bf3f60832c358afe5a75a6b0019363d382702e25a777bcb38d01",
+      "bytes": 2101322
+    },
+    "danb.html": {
+      "sha256": "bd224369983863e594b082dd56537f53c5dacb470b028b6073da66070d0afe24",
+      "bytes": 1549827
+    }
+  },
+  "files": {
+    "axis-changes.json": {
+      "sha256": "23e254a2eafdfca8b1c69cdd0e8c384f42fffe26210d9102470c1567933aba52",
+      "bytes": 4077
+    },
+    "confinement.json": {
+      "sha256": "565ef1c604293ba3b6e686f1843d62292293bf6fd8a89cedcc2c65aae73973d3",
+      "bytes": 15243
+    },
+    "coverage.json": {
+      "sha256": "b746d9d042261f24513d871691695b9035c9c354d37c19194409eb6d9624343d",
+      "bytes": 40335
+    },
+    "detail-trial-danb.pdf": {
+      "sha256": "05ce228918a340b8df715b251151223dd763a1f5ff11dd3dd8a89b107228c7f8",
+      "bytes": 123364
+    },
+    "detail-trial.json": {
+      "sha256": "00fff7b064b078daf39cec5f864c3077b55f6dd691e065a328473410e61c80a8",
+      "bytes": 32240
+    },
+    "direct-agreement.json": {
+      "sha256": "7d9655594346160794f90c3b276dbd62321252bbfa2055b763e518c8cbb77f9b",
+      "bytes": 425
+    },
+    "direct-endpoints.json": {
+      "sha256": "ce3c0a7e8c9534eda2638793629058d2e22f21f433f2b7caddb4464bd0194b39",
+      "bytes": 4139
+    },
+    "direct-refinement.json": {
+      "sha256": "8d0239094656b7ea7f125a8d55573b2ec60dbfd3dd70d7695e8fea3e08f65f5c",
+      "bytes": 2109
+    },
+    "footing-margins.json": {
+      "sha256": "a8e15a96f12f8970bfac94ff13c4081bbb9f2f5219543fc41742515ccee11e2b",
+      "bytes": 7855
+    },
+    "geometry-check.json": {
+      "sha256": "5c76cdecbd90778cbd064d781b8e95e6d6483617d64cdc691261d971292b7a5f",
+      "bytes": 591
+    },
+    "independent-check.json": {
+      "sha256": "e00fa9f4ced07f5bfa77edd3f89a4a96f1e9d86150a399950560a6a8a766a84f",
+      "bytes": 9358
+    },
+    "linear-agreement.json": {
+      "sha256": "b38e976d6cbff638bbff4c53a139ae98e6c6a373b40abee11ac10e002e39e9e5",
+      "bytes": 516
+    },
+    "paired-open.json": {
+      "sha256": "0c1b9f40d4e189d69c005569d5db518b724769ad9359fb6a76d002229eaa50de",
+      "bytes": 5772
+    },
+    "three-storey-danb.pdf": {
+      "sha256": "30c99c361482ee4a225b72dd0b53cc47e673f4306d7881de35b25bd6df44c269",
+      "bytes": 307702
+    }
+  }
+}

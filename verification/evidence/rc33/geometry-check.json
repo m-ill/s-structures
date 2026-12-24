@@ -1,0 +1,14 @@
+{
+  "schema": "rc31-selected-geometry-v1",
+  "ok": true,
+  "sourceHash": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee",
+  "members": 39,
+  "footings": 6,
+  "scope": "3층 예제 배근 좌표·표 및 직선부 기하 대조. 굽힘·이음·제작오차와 시공성 및 현장 조건은 별도 확인. 횡근 위치 수는 부재 및 패널 기준선 내의 별도 수치로 합산 금지.",
+  "steel": 516,
+  "footingSteel": 624,
+  "joints": 18,
+  "designTransferAllowed": false,
+  "minimumParallelBarClearMM": 85.451577,
+  "minProjectedColumnTopGridMM": 37.983444
+}

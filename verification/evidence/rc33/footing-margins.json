@@ -1,0 +1,220 @@
+{
+  "scope": "rc33-footing-margins-v1",
+  "numericalAgreement": true,
+  "analysisFileSha256": {
+    "direct": "0b577257db235889ceb7d915ff73766e9da4493e3c7cf248408d3c4c404d6e22",
+    "first": "55c9e214cd5da251cfa15adc2d608a86920307631c4717f83ef7e1a59cdfe803"
+  },
+  "designTransferAllowed": false,
+  "designChangeApplied": false,
+  "sourceHashes": {
+    "before": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
+    "trial": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee"
+  },
+  "groundBasis": "assumed",
+  "externalGroundReviewRequired": true,
+  "codeStabilityFactors": "NOT_CHECKED",
+  "adoptedSafetyFactor": null,
+  "fullContactBasis": "q = N/A + Mx*y/Ix - My*x/Iy. Corner zero is onset of decompression. contactUtilization = 1 - qmin/(N/A), not a soil capacity check.",
+  "edgeBasis": "Signed inward distance times N. xPlus is the +X face parallel to Y. Resultant location is not an overturning safety factor.",
+  "perturbationBasis": "One change at a time. Reduce N with moments fixed or increase one absolute moment with N and the other moment fixed.",
+  "horizontalBasis": "First order only. Keep gravity and factored footing weight fixed. Scale every reaction component of one signed horizontal pattern. The first zero is a linear full-contact boundary, not a capacity.",
+  "widthBasis": "First order only. Same square size on all six footings. Recompute factored footing weights only. Hold thickness and superstructure reactions fixed.",
+  "widthNotChecked": [
+    "reinforcement",
+    "shear",
+    "soil",
+    "reaction redistribution",
+    "soil-structure interaction"
+  ],
+  "planBasis": "Signed distance between plan rectangles. Compare the declared 200 mm on the input grid in whole millimetres. Raw binary rounding differences are reported separately. No excavation, construction tolerance or parcel check.",
+  "basePressureChange": "At fixed plan size B=L, delta(qmin) = delta(N)/B^2 - 6*(delta(abs(Mx))+delta(abs(My)))/B^3.",
+  "observed": {
+    "before_direct": {
+      "supportCases": 126,
+      "sourceNG": 1448,
+      "sourceNotChecked": 999,
+      "sourceFootingStatus": "NG",
+      "sourceFoundationNG": 108,
+      "groundPendingRows": 54,
+      "minPressureKPa": 1.8031116234634934,
+      "minPressureCases": "MIN-EY-N/N002;MIN-EY-N/N012;MIN-EY-P/N000;MIN-EY-P/N010",
+      "minDistanceToEdgeM": 1.1183551356623236,
+      "minSignedEdgeMomentKNm": 295.2418468339711,
+      "minVerticalDropToZeroKN": 17.891375083816513,
+      "maxEdgeUtilization": 0.28993324719852476,
+      "maxContactUtilization": 0.9322287425593218,
+      "maxPressureIntegralErrorKNm": 4.547473508864641e-13
+    },
+    "before_first": {
+      "supportCases": 126,
+      "sourceNG": 752,
+      "sourceNotChecked": 999,
+      "sourceFootingStatus": "NG",
+      "sourceFoundationNG": 108,
+      "groundPendingRows": 54,
+      "minPressureKPa": 1.872109612173033,
+      "minPressureCases": "MIN-EY-N/N002;MIN-EY-N/N012;MIN-EY-P/N000;MIN-EY-P/N010",
+      "minDistanceToEdgeM": 1.1196628449748216,
+      "minSignedEdgeMomentKNm": 295.78861293416486,
+      "minVerticalDropToZeroKN": 18.576007626786918,
+      "maxEdgeUtilization": 0.2891029555715418,
+      "maxContactUtilization": 0.9296833460174184,
+      "maxPressureIntegralErrorKNm": 4.547473508864641e-13
+    },
+    "trial_direct": {
+      "supportCases": 126,
+      "sourceNG": 692,
+      "sourceNotChecked": 999,
+      "sourceFootingStatus": "PENDING_REVIEW",
+      "sourceFoundationNG": 0,
+      "groundPendingRows": 54,
+      "minPressureKPa": 0.8700504272632487,
+      "minPressureCases": "MIN-EY-N/N002;MIN-EY-N/N012;MIN-EY-P/N000;MIN-EY-P/N010",
+      "minDistanceToEdgeM": 1.09864529206069,
+      "minSignedEdgeMomentKNm": 300.2362223262926,
+      "minVerticalDropToZeroKN": 8.633075364519584,
+      "maxEdgeUtilization": 0.3024474336122602,
+      "maxContactUtilization": 0.9684092494511775,
+      "maxPressureIntegralErrorKNm": 4.547473508864641e-13
+    },
+    "trial_first": {
+      "supportCases": 126,
+      "sourceNG": 0,
+      "sourceNotChecked": 999,
+      "sourceFootingStatus": "PENDING_REVIEW",
+      "sourceFoundationNG": 0,
+      "groundPendingRows": 54,
+      "minPressureKPa": 0.9372019949929915,
+      "minPressureCases": "MIN-EY-N/N002;MIN-EY-N/N012;MIN-EY-P/N000;MIN-EY-P/N010",
+      "minDistanceToEdgeM": 1.0998890771980931,
+      "minSignedEdgeMomentKNm": 300.7625549944048,
+      "minVerticalDropToZeroKN": 9.299386795317957,
+      "maxEdgeUtilization": 0.30165772876311553,
+      "maxContactUtilization": 0.9659921297017854,
+      "maxPressureIntegralErrorKNm": 4.547473508864641e-13
+    }
+  },
+  "widths": [
+    {
+      "stage": "before",
+      "side_mm": 3150,
+      "minGap_mm": 250,
+      "signedGapMargin_mm": 50,
+      "pairsBelowGap": 0,
+      "pairsAtGap": 0,
+      "rawComparisonDifferences": 0,
+      "minStrength_kPa": 1.8721096121730387,
+      "maxService_kPa": 57.58167166192082,
+      "firstZeroScale": 1.0602326535626956
+    },
+    {
+      "stage": "before",
+      "side_mm": 3200,
+      "minGap_mm": 200,
+      "signedGapMargin_mm": 0,
+      "pairsBelowGap": 0,
+      "pairsAtGap": 4,
+      "rawComparisonDifferences": 4,
+      "minStrength_kPa": 2.5828862969940407,
+      "maxService_kPa": 56.175297104399924,
+      "firstZeroScale": 1.0867762936389285
+    },
+    {
+      "stage": "before",
+      "side_mm": 3250,
+      "minGap_mm": 150,
+      "signedGapMargin_mm": -50,
+      "pairsBelowGap": 4,
+      "pairsAtGap": 0,
+      "rawComparisonDifferences": 0,
+      "minStrength_kPa": 3.2442105247117974,
+      "maxService_kPa": 54.8359857966584,
+      "firstZeroScale": 1.113733553147056
+    },
+    {
+      "stage": "before",
+      "side_mm": 3300,
+      "minGap_mm": 100,
+      "signedGapMargin_mm": -100,
+      "pairsBelowGap": 4,
+      "pairsAtGap": 0,
+      "rawComparisonDifferences": 0,
+      "minStrength_kPa": 3.8600577344893514,
+      "maxService_kPa": 53.55954701741524,
+      "firstZeroScale": 1.1411092533062934
+    },
+    {
+      "stage": "trial",
+      "side_mm": 3150,
+      "minGap_mm": 250,
+      "signedGapMargin_mm": 50,
+      "pairsBelowGap": 0,
+      "pairsAtGap": 0,
+      "rawComparisonDifferences": 0,
+      "minStrength_kPa": 0.9372019949929915,
+      "maxService_kPa": 58.73690391227035,
+      "firstZeroScale": 1.0284643503058972
+    },
+    {
+      "stage": "trial",
+      "side_mm": 3200,
+      "minGap_mm": 200,
+      "signedGapMargin_mm": 0,
+      "pairsBelowGap": 0,
+      "pairsAtGap": 4,
+      "rawComparisonDifferences": 4,
+      "minStrength_kPa": 1.7052685985410485,
+      "maxService_kPa": 57.293716438399365,
+      "firstZeroScale": 1.054094488302335
+    },
+    {
+      "stage": "trial",
+      "side_mm": 3250,
+      "minGap_mm": 150,
+      "signedGapMargin_mm": -50,
+      "pairsBelowGap": 4,
+      "pairsAtGap": 0,
+      "rawComparisonDifferences": 0,
+      "minStrength_kPa": 2.4199826396557995,
+      "maxService_kPa": 55.91932299203667,
+      "firstZeroScale": 1.0801221443341287
+    },
+    {
+      "stage": "trial",
+      "side_mm": 3300,
+      "minGap_mm": 100,
+      "signedGapMargin_mm": -100,
+      "pairsBelowGap": 4,
+      "pairsAtGap": 0,
+      "rawComparisonDifferences": 0,
+      "minStrength_kPa": 3.08562973575633,
+      "maxService_kPa": 54.60942609980096,
+      "firstZeroScale": 1.1065520538714746
+    }
+  ],
+  "rowCounts": {
+    "cases": 504,
+    "layout": 30,
+    "lateral": 192,
+    "widths": 8,
+    "changes": 126
+  },
+  "checkedWidthLoadPairs": 768,
+  "directExtrapolation": false,
+  "horizontalScaleAtObservedLoad": 1,
+  "matchedDirectPressureDecreases": 48,
+  "matchedFirstPressureDecreases": 48,
+  "maxBoundarySearchDifference": 8.881784197001252e-15,
+  "selfTests": {
+    "geometryCases": 4,
+    "boundaryCases": 7,
+    "millimetreCases": 3,
+    "rejectedMutations": [
+      "pressurePlane",
+      "qmin",
+      "totalMy",
+      "columnOffsetY"
+    ]
+  }
+}

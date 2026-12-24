@@ -1,0 +1,117 @@
+{
+  "scope": "rc33-fixed-frame-direct-endpoints-v1",
+  "ok": true,
+  "solver": "Independent Gauss quadrature / sparse LU / axial fixed point",
+  "inputs": "b042b3b64736318d330d1dad3befd1b56eb28188fcecb33f2e47c2cfe0aa08a9",
+  "designTransferAllowed": false,
+  "engineeringQualification": "NOT_ESTABLISHED",
+  "coverage": {
+    "bytes": 902606,
+    "combinations": 63,
+    "translations": 4536,
+    "rotations": 4536,
+    "supportComponents": 2268,
+    "endComponents": 29484
+  },
+  "absoluteTolerances": {
+    "reactionForceKN": 1e-06,
+    "reactionMomentKNm": 1e-06,
+    "storeyDrift": 1e-10,
+    "levelMovementM": 1e-09,
+    "translationM": 1e-09,
+    "rotationRad": 1e-09,
+    "memberEndForceKN": 1e-06,
+    "memberEndMomentKNm": 1e-06,
+    "freeResidual": 1e-07,
+    "relativeIncrement": 1e-10,
+    "sectionProperties": 1e-10,
+    "firstControlMomentKNm": 1e-06,
+    "secondControlMomentKNm": 1e-06
+  },
+  "stages": {
+    "before": {
+      "sourceHash": "b4954952ff887d61892cf14b503be5a3d550a6735a640480875c52e804eb27bb",
+      "coverage": {
+        "bytes": 300568,
+        "combinations": 21,
+        "translations": 1512,
+        "rotations": 1512,
+        "supportComponents": 756,
+        "endComponents": 9828
+      },
+      "maxAbsoluteDifferences": {
+        "sectionProperties": 5.551115123125783e-17,
+        "freeResidual": 1.9372237147763366e-10,
+        "relativeIncrement": 1.1535669130847045e-12,
+        "reactionForceKN": 2.334843429707689e-10,
+        "reactionMomentKNm": 4.1170267195411725e-10,
+        "levelMovementM": 3.784810093836355e-15,
+        "storeyDrift": 5.302290724540359e-16,
+        "translationM": 1.472953703451907e-14,
+        "rotationRad": 2.8013206734830167e-15,
+        "memberEndForceKN": 2.6410518216835044e-10,
+        "memberEndMomentKNm": 4.1170267195411725e-10,
+        "firstControlMomentKNm": 1.0578560249996372e-10,
+        "secondControlMomentKNm": 1.3138320195237724e-10
+      },
+      "stabilityNG": 696,
+      "exceedingAxes": 940
+    },
+    "trial": {
+      "sourceHash": "4cf4c0efec9ce86fc3bfe67c10b943fbf8ad749c061d6c83ba01e53a20e705ee",
+      "coverage": {
+        "bytes": 301019,
+        "combinations": 21,
+        "translations": 1512,
+        "rotations": 1512,
+        "supportComponents": 756,
+        "endComponents": 9828
+      },
+      "maxAbsoluteDifferences": {
+        "sectionProperties": 2.7755575615628914e-17,
+        "freeResidual": 2.35459651776182e-10,
+        "relativeIncrement": 8.721080744845276e-12,
+        "reactionForceKN": 2.6381030693301e-10,
+        "reactionMomentKNm": 5.641709321935195e-10,
+        "levelMovementM": 3.77866141154648e-15,
+        "storeyDrift": 1.0796485233610653e-15,
+        "translationM": 1.4323611741140496e-14,
+        "rotationRad": 1.9471728916753417e-15,
+        "memberEndForceKN": 2.6381030693301e-10,
+        "memberEndMomentKNm": 5.641709321935195e-10,
+        "firstControlMomentKNm": 1.7854762113245215e-10,
+        "secondControlMomentKNm": 1.1415452732936072e-10
+      },
+      "stabilityNG": 692,
+      "exceedingAxes": 928
+    },
+    "alternative": {
+      "sourceHash": "1230693c2b963b716d216c42f0a6ae1abbcb7bfb0595c02f97f2ac515f7b78e2",
+      "coverage": {
+        "bytes": 301019,
+        "combinations": 21,
+        "translations": 1512,
+        "rotations": 1512,
+        "supportComponents": 756,
+        "endComponents": 9828
+      },
+      "maxAbsoluteDifferences": {
+        "sectionProperties": 2.7755575615628914e-17,
+        "freeResidual": 2.35459651776182e-10,
+        "relativeIncrement": 8.721080744845276e-12,
+        "reactionForceKN": 2.6381030693301e-10,
+        "reactionMomentKNm": 5.641709321935195e-10,
+        "levelMovementM": 3.77866141154648e-15,
+        "storeyDrift": 1.0796485233610653e-15,
+        "translationM": 1.4323611741140496e-14,
+        "rotationRad": 1.9471728916753417e-15,
+        "memberEndForceKN": 2.6381030693301e-10,
+        "memberEndMomentKNm": 5.641709321935195e-10,
+        "firstControlMomentKNm": 1.7854762113245215e-10,
+        "secondControlMomentKNm": 1.1415452732936072e-10
+      },
+      "stabilityNG": 692,
+      "exceedingAxes": 928
+    }
+  }
+}
