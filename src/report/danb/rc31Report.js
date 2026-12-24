@@ -4,6 +4,7 @@ import {frameHash} from '../../design/rc31/analysis.js';
 import {finishRc31} from '../../design/rc31/workflow.js';
 import {summarizeRows} from '../../design/rc31/review.js';
 import {stableHash} from '../../core/stableHash.js';
+import {firstOrderPages} from './firstOrderPages.js';
 
 const fmt=(v,n=3)=>Number.isFinite(v)?Number(v.toFixed(n)):'—';
 const mm=v=>fmt(1000*v,2);
@@ -22,7 +23,8 @@ const names={
  'foundation-column-transfer':'기둥 하중 전달','foundation-settlement':'침하','foundation-code-compliance':'기초 기준 종합',
  'foundation-differential-settlement':'부등침하','foundation-plan-clearance':'기초 간격'
 };
-const label=id=>names[id]??id;
+export const rc31CheckLabel=id=>names[id]??id;
+const label=rc31CheckLabel;
 const caption=id=>id.replace(/^(joint|foundation):/,'');
 function cage(r,b,h,title){
  const scale=Math.min(184/b,230/h),w=b*scale,d=h*scale,ox=112-w/2,oy=141-d/2;
@@ -79,7 +81,7 @@ function intervalPage(packet,result){
   note('선택안에서 각 부호별 극값 위치의 동일 단면 초과는 '+b.peakCases+'건입니다. 유한한 분모를 가진 조사점에서도 초과한 부재·조합은 '+b.finiteSampleCases+'건이며, 분할점은 물리적 단부와 구분했습니다. 영점 주변 초과도 NG로 남아 있습니다.',true);
 }
 
-export function rc31Report(packet){
+export function rc31Report(packet,study){
  const verified=finishRc31(packet.before,packet.trial),result=verified[verified.selected];
  const options=verified.selected==='trial'?verified.proposed:verified.initial;
  const model=createRc31Model(options),source=frameHash(model),s=result.summary,rows=result.rows;
@@ -216,6 +218,7 @@ export function rc31Report(packet){
   note('기준 참조는 KDS 14 20 20, 22, 30, 50, 52, 80 등의 구현 범위에 따릅니다. 하중조합의 프로젝트 적용성 및 특수모멘트골조 전체의 내진 적합성은 별도 확인이 필요합니다.',true)+
   note('모든 조합의 검토 행은 CSV, 지반 확인 범위는 기초 검토 요청 JSON, 변경 전후의 해석 결과와 남은 NG는 검토 데이터 JSON에서 확인할 수 있습니다.')+
   note(message));
+ if(study)pages.push(...firstOrderPages(verified,study,label));
  if(pages.length>400)throw Error('RC31_REPORT_PAGE_LIMIT');
  return {ok:true,title,template:DANB_TEMPLATE,pages:framePages(pages,source),sourceHash:source,designTransferAllowed:false};
 }

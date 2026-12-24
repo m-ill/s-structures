@@ -25,6 +25,8 @@ jobs:
             /tools/elastic/rc31-*.mjs
             /tools/elastic/rc31-book.py
             /tools/elastic/rc31-geometry-audit.py
+            /tools/elastic/rc31-coverage-audit.py
+            /tools/elastic/rc33-independent.py
             /tools/elastic/verify-rc31-evidence.mjs
             /verification/evidence/rc31/
             /tests/rc31-*.mjs
@@ -43,6 +45,7 @@ jobs:
       - run: node tests/rc31-shear-basis.mjs
       - run: node tests/rc31-frame-numerics.mjs
       - run: node tests/rc31-stability-intervals.mjs
+      - run: node tests/rc31-short-frame.mjs
       - run: node tests/rc31-direct.mjs
       - name: Check optional RC31 commands and archived example
         run: |
@@ -51,4 +54,6 @@ jobs:
           node --check tools/elastic/rc31-compare-runs.mjs
           node --check tools/elastic/rc31-schedules.mjs
           python -B tools/elastic/rc31-geometry-audit.py --help
+          python -B tools/elastic/rc31-coverage-audit.py --help
+          python -m py_compile tools/elastic/rc33-independent.py
           node tools/elastic/verify-rc31-evidence.mjs

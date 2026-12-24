@@ -1,4 +1,5 @@
-import {runRc31,RC31_REQUEST} from '../design/rc31/workflow.js';
+import {runRc31,RC31_REQUEST,RC33_REQUEST} from '../design/rc31/workflow.js';
+import {runShortFrameStudy} from '../design/rc31/linearWorkflow.js';
 import {solveRc31Combo} from '../design/rc31/analysis.js';
 import {rc31Report} from '../report/danb/rc31Report.js';
 
@@ -10,7 +11,7 @@ self.onmessage=async event=>{
    self.postMessage({set:await solveRc31Combo(input.model,input.id)});
    return;
   }
-  if(JSON.stringify(input)!==JSON.stringify(RC31_REQUEST))throw Error('RC31_REQUEST_INVALID');
+  if(![RC31_REQUEST,RC33_REQUEST].some(r=>JSON.stringify(input)===JSON.stringify(r)))throw Error('RC31_REQUEST_INVALID');
   const concurrency=Math.max(1,Math.min(3,Math.floor((navigator.hardwareConcurrency||2)/4)));
   const solve=(model,id)=>new Promise((resolve,reject)=>{
    const worker=new Worker(new URL('./rc31Worker.js',import.meta.url),{type:'module'});
@@ -18,8 +19,10 @@ self.onmessage=async event=>{
    worker.onerror=()=>{worker.terminate();reject(Error('RC31_COMBO_WORKER '+id));};
    worker.postMessage({type:'combo',model,id});
   });
-  const packet=await runRc31({concurrency,solve:concurrency>1?solve:solveRc31Combo,onProgress:p=>self.postMessage({progress:p})});
-  const report=rc31Report(packet);
-  self.postMessage({packet,report});
+  const onProgress=progress=>self.postMessage({progress});
+  const packet=await runRc31({concurrency,solve:concurrency>1?solve:solveRc31Combo,onProgress});
+  const study=input.firstOrderStudy?await runShortFrameStudy(packet,{onProgress}):null;
+  const report=rc31Report(packet,study);
+  self.postMessage({packet,report,study});
  }catch(error){self.postMessage({error:error.message||'RC31_RUN_FAILED'});}
 };

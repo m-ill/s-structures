@@ -6,6 +6,7 @@ import {stabilityReview} from './stabilityReview.js';
 
 export const RC31_VERSION='rc31-elastic-pilot-v2';
 export const RC31_REQUEST=Object.freeze({command:'run_rc31_elastic_pilot',version:1,scenario:'three-storey',maxCorrections:1});
+export const RC33_REQUEST=Object.freeze({...RC31_REQUEST,version:2,firstOrderStudy:true});
 const has=(keys,c)=>keys.includes(c.checkId);
 const beamChecks=['rc-section-strength','rc-reinforcement-ratio','rc-serviceability','rc-deflection'];
 const footingChecks=['foundation-flexure','foundation-reinforcement','foundation-spacing','foundation-distribution'];

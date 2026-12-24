@@ -3,6 +3,7 @@ import {DIRECT_MOMENT_COMPARISON_VERSION} from '../../metadata/directMomentCompa
 import {getKcscRuleSources} from '../../metadata/kcscRuleSources.js';
 import {resolveSectionRecord,resolveMaterialRecord} from '../../materials/registry.js';
 import {evaluateRefinedDirectStability} from './refinedDirectStability.js';
+import {shortFrameProof,shortFrameCheck} from './shortFrameProof.js';
 
 // m, MPa, kN, kN.m. Conservative non-sway option: k=Cm=beta_dns=1.
 export function kdsBracedColumnMagnification({B,H,E,L,N,My,Mz}) {
@@ -35,6 +36,8 @@ export function prepareProvidedStability(model,member,details,tuples,method,set)
  // A diaphragm can hold their axial force at zero (or roundoff of either sign).
  // Only the separate local compression-magnifier path is gated by compression.
  const fullFrame=method==='direct'&&set?.stiffnessProvenance?.stiffnessMode==='kds-elastic-second-order';
+ const linear=method==='off'&&shortFrameProof(model,set);
+ if(linear)return {check:shortFrameCheck(linear,member),strengthTuples:tuples};
  if(!fullFrame&&!tuples.some(t=>t.N<0))return {check:{status:'N_A',ratio:null,reason:'NO_COMPRESSION_DEMAND',spliceLayoutIndependent:true},strengthTuples:tuples};
  if(member.taper!=null)return nc('PRISMATIC_COLUMN_STABILITY_REQUIRED');
  if(requiresOffsetAwareDesign(member))return nc('OFFSET_COLUMN_STABILITY_REQUIRED');

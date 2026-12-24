@@ -1,6 +1,7 @@
 import {getKcscRuleSources} from '../../metadata/kcscRuleSources.js';
 import {resolveSectionRecord,resolveMaterialRecord} from '../../materials/registry.js';
 import {refinedDirectSourceProof} from './refinedDirectStability.js';
+import {shortFrameProof} from './shortFrameProof.js';
 import {subtractRcMemberServiceResponses,prepareRcMemberServiceResponses} from './frameServiceResponse.js';
 
 // The KDS minimum depth route and the supplementary frame-displacement limit
@@ -40,12 +41,14 @@ export function evaluateFrameServiceEnvelope(model,member,details,set,allSets) {
       Object.entries(factors).some(([caseId,v])=>v!==0&&(v!==1||!active.some(c=>c.id===caseId&&allowed.includes(c.type)))))
       return nc('UNFACTORED_DEAD_LIVE_OR_SNOW_SERVICE_REQUIRED');
     const source=key===id?set:allSets?.[key];
-    if(!source?.ok||source.combo?.id!==key||source.stiffnessProvenance?.stiffnessMode!=='kds-elastic-second-order')
+    const linear=shortFrameProof(model,source);
+    if(!source?.ok||source.combo?.id!==key||linear?.screen!==shortFrameProof(model,set)?.screen||
+       !linear&&source.stiffnessProvenance?.stiffnessMode!=='kds-elastic-second-order')
       return nc('MATCHING_FRAME_SERVICE_SOURCES_REQUIRED');
     // Prove provenance and displacement convergence for this service field.
     // Full moment amplification is independently mandatory under rc-stability.
-    const proof=refinedDirectSourceProof(model,member,details,source);
-    if(proof.blockers.length)return {...nc('REFINED_FRAME_SERVICE_PROOF_REQUIRED'),blockingReasons:proof.blockers};
+    const proof=linear||refinedDirectSourceProof(model,member,details,source);
+    if(!linear&&proof.blockers.length)return {...nc('REFINED_FRAME_SERVICE_PROOF_REQUIRED'),blockingReasons:proof.blockers};
     const response=source.memberServiceResponses?.[member.id];
     if(response?.memberId!==member.id||!Array.isArray(response.segments)||response.segments.length!==proof.mesh.divisions||
       response.segments.some(r=>r.memberId!==member.id))return nc('FULL_MEMBER_SERVICE_STATIONS_REQUIRED');

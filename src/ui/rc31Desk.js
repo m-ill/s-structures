@@ -1,6 +1,8 @@
 import {standaloneReport} from '../report/danb/reportKit.js';
-import {RC31_REQUEST} from '../design/rc31/workflow.js';
+import {RC33_REQUEST} from '../design/rc31/workflow.js';
 import {rc31Book,rc31Files} from '../design/rc31/exports.js';
+import {openItems} from '../design/rc31/openItems.js';
+import {rc31CheckLabel} from '../report/danb/rc31Report.js';
 
 function save(target,name,value){
  const blob=new Blob([value],{type:name.endsWith('html')?'text/html;charset=utf-8':name.endsWith('csv')?'text/csv;charset=utf-8':'application/json'});
@@ -25,9 +27,10 @@ export function openRc31(target){
   aside button,aside select,progress{width:100%;margin:4px 0}p{margin:9px 0 14px}small{display:block;color:#516577;line-height:1.65}
   pre{white-space:pre-wrap;word-break:break-all;font:12px/1.6 monospace}
   #status{font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}#paper{position:relative;overflow:hidden;background:#e8eef3}
-  #zones{border-block:1px solid #d9e5ed;padding:10px 0}#zones summary{font-weight:650;color:#174d69}
-  #zones select{max-width:100%;font-weight:500}#zones label{font-size:13px}
-  #measure{font-variant-numeric:tabular-nums;background:#f3f7fa;border-radius:7px;padding:10px;white-space:pre-line;overflow-wrap:anywhere;font-size:13px}
+  details.review{border-top:1px solid #d9e5ed;padding-top:10px}details.review summary{font-weight:650;color:#174d69}
+  select{max-width:100%;font-weight:500}label{font-size:13px}
+  details.review p{font-variant-numeric:tabular-nums;background:#f3f7fa;border-radius:7px;padding:10px;white-space:pre-line;overflow-wrap:anywhere;font-size:13px}
+  #qReading{border-left:3px solid #20776e}#causeReading{border-left:3px solid #c78431}
   #intro{height:100%;max-width:540px;padding:28px;margin:0 auto;overflow:auto;align-content:safe center}#intro h2{font-size:24px;letter-spacing:-.8px}
   #intro div{margin:14px 0;padding:15px 0;border-top:1px solid #c3d2dd}
   iframe{border:0;transform-origin:0 0}summary{cursor:pointer}details{margin:16px 0}
@@ -48,15 +51,29 @@ export function openRc31(target){
  <button id="book">초기 모델 저장</button>
  <button class="primary" id="run">설계 · 자동보완 · 재해석</button>
  <button id="stop" hidden>계산 중단</button>
- <progress id="bar" max="84" value="0" hidden></progress>
+ <progress id="bar" aria-label="검토 진행률" max="190" value="0" hidden></progress>
  <p id="status" role="status" aria-live="polite">준비됨</p>
- <details id="zones" hidden><summary>2차 모멘트 초과 구간</summary>
+ <details id="linear" class="review" hidden><summary>1차 해석 · 층별 안정지수</summary>
+ <label>검토안<select id="linearPass"><option value="trial">보완안</option><option value="before">초기안</option></select></label>
+ <label>층·방향<select id="floor"></select></label>
+ <label>강도 조합<select id="linearCombo"></select></label>
+ <p id="qReading" role="status"></p>
+ <small>포락값은 이 예제의 횡하중 패턴에 한합니다. 횡전단이 없는 조합의 Q는 산정할 수 없습니다. 2차 해석 NG는 유지합니다.</small>
+ </details>
+ <details id="zones" class="review" hidden><summary>2차 모멘트 초과 구간</summary>
  <label>검토안<select id="phase"><option value="selected">선택안</option><option value="before">초기안</option></select></label>
  <label>초과 위치<select id="kind"><option value="all">전체 · 폭이 큰 순서</option><option value="end">물리적 단부</option><option value="root">1차 영점 포함</option><option value="other">기타 내부 구간</option></select></label>
  <label>부재<select id="member"></select></label>
  <label>조합 · 축 · 폭<select id="zone"></select></label>
  <p id="measure" role="status"></p>
  <small>시작 절점 기준 거리입니다. 영점을 포함한 구간도 NG에 포함합니다.</small>
+ </details>
+ <details id="causes" class="review" hidden><summary>종합판정 보류 원인</summary>
+ <label>선택안 해석 경로<select id="path"><option value="direct">2차 해석</option><option value="linear">1차 해석</option></select></label>
+ <label>검토 항목<select id="cause"></select></label>
+ <label>대상별 건수<select id="entity"></select></label>
+ <p id="causeReading" role="status"></p>
+ <small>하나의 종합판정에 원인이 여러 개일 수 있습니다. 항목별 건수를 합산하지 마세요.</small>
  </details>
  <div id="files" hidden><label>근거 자료<select id="file"></select></label><button id="download">선택 자료 저장</button></div>
  <small>컴퓨터에서 직접 계산하므로 시간이 걸립니다. 창을 닫으면 실행을 중단합니다.</small>
@@ -65,6 +82,7 @@ export function openRc31(target){
  <div><b>01　하중조합별 탄성 2차 해석</b><p>강도 18개와 사용하중 3개 조합에서 변위·반력·부재력을 구합니다.</p></div>
  <div><b>02　배근과 접합부·기초 검토</b><p>강도·사용성·정착·철근 간섭과 기초의 지반 조건을 구분해 확인합니다.</p></div>
  <div><b>03　보완안 검증과 단비 계산서</b><p>보와 기초 배근, 단부 확대에 따른 기둥 단면을 조정합니다. 새 NG나 검토 누락이 생기면 초기안을 유지합니다.</p></div>
+ <div><b>04　1차 해석 적용 조건과 비교</b><p>별도 1차 해석으로 층별 안정지수와 기둥 양축 세장비를 확인하고 두 경로의 보류 원인을 비교합니다.</p></div>
  <small>부재 확대 한계와 미확인 지반 조건은 별도 검토가 필요합니다. 설계 승인용 자료로 사용할 수 없습니다.</small>
  </div><iframe sandbox="allow-same-origin allow-modals" title="단비 3층 RC 계산서" hidden></iframe></div></main></section>`;
  const get=id=>root.getElementById(id),frame=root.querySelector('iframe');
@@ -110,6 +128,60 @@ export function openRc31(target){
   get('member').onchange=byMember;get('zone').onchange=detail;
   get('zones').hidden=false;refresh();
  }
+ function showStudy(packet,study){
+  const fill=(id,pairs)=>get(id).replaceChildren(...pairs.map(([k,v])=>new target.Option(v,k)));
+  const fixed=(v,n=6)=>v==null?'산정 불가':v.toFixed(n);
+  const screen=()=>study[get('linearPass').value].screen;
+  const atFloor=r=>r.level+r.axis===get('floor').value;
+  const readings=()=>{
+   const sc=screen(),r=sc.stories.find(p=>atFloor(p)&&p.comboId===get('linearCombo').value);
+   const column=sc.columns.find(c=>c.axis===r.axis&&c.memberId.startsWith('C'+r.level));
+   const floor=sc.diaphragms.find(f=>f.comboId===r.comboId&&f.level===r.level);
+   get('qReading').textContent=[
+    'Q  '+fixed(r.q)+'  /  0.05', '별도 포락값  '+fixed(r.envelope),
+    'ΣPu  '+fixed(r.sumPu,3)+' kN','층전단력  '+fixed(r.shear,3)+' kN',
+    '횡력 변위  '+fixed(r.drift*1000,5)+' mm','중력 변위  '+fixed(r.gravityDrift*1000,5)+' mm',
+    '층고  '+fixed(r.height,2)+' m','세장비  '+fixed(column.slenderness,3)+'  /  22',
+    '최대 바닥 구속력  '+fixed(floor.maxForce,3)+' kN','막·수집재 설계 미검토',
+    '장주효과 생략 조건  '+(sc.eligible?'충족 · 적용성 검토 필요':'검토 필요')
+   ].join('\n');
+  };
+  const combos=()=>{
+   const rows=screen().stories.filter(atFloor).sort((a,b)=>(b.q??-1)-(a.q??-1));
+   fill('linearCombo',rows.map(r=>[r.comboId,r.comboId+' · '+fixed(r.q)]));readings();
+  };
+  get('linearPass').value='trial';
+  fill('floor',screen().floors.map(f=>[f.level+f.axis,f.level+'층 · '+f.axis]));
+  const peak=screen().stories.reduce((a,b)=>(a.q??-1)>=(b.q??-1)?a:b);
+  get('floor').value=peak.level+peak.axis;
+  get('linearPass').onchange=get('floor').onchange=combos;
+  get('linearCombo').onchange=readings;
+  combos();
+  let open,rows;
+  const detail=()=>{
+   const items=rows.filter(c=>c.entityId===get('entity').value);
+   get('causeReading').textContent=[
+    '종합 보류  부재 '+open.counts.member+'건 · 기초 '+open.counts.footing+'건',
+    '선택 대상  '+items.length+'건 · NG '+items.filter(c=>c.failed).length+'건',
+    '방법 검토  '+items.filter(c=>c.review).length+'건',
+    ...items.map(c=>c.comboId+'  '+c.status)
+   ].join('\n');
+  };
+  const group=()=>{
+   rows=open.causes.filter(c=>c.checkId===get('cause').value);
+   const counts=new Map();
+   for(const c of rows)counts.set(c.entityId,(counts.get(c.entityId)??0)+1);
+   fill('entity',[...counts].map(([id,n])=>[id,id+' · '+n+'건']));detail();
+  };
+  const refresh=()=>{
+   open=openItems((get('path').value==='linear'?study:packet)[packet.selected]);
+   fill('cause',open.groups.map(g=>[g.checkId,rc31CheckLabel(g.checkId)+' · '+g.count+'건']));
+   group();
+  };
+  get('path').value='direct';get('path').onchange=refresh;
+  get('cause').onchange=group;get('entity').onchange=detail;
+  refresh();get('linear').hidden=get('causes').hidden=false;
+ }
  const resize=()=>{
   const {clientWidth:w,clientHeight:h}=get('paper'),scale=Math.min(1,w/836);
   if(w&&h)frame.style.cssText='width:'+Math.max(w,836)+'px;height:'+Math.floor(h/scale)+'px;transform:scale('+scale+')';
@@ -121,8 +193,8 @@ export function openRc31(target){
  }
  function clear(){
   report=null;files=[];get('file').replaceChildren();get('files').hidden=true;
-  get('zones').hidden=true;get('zones').open=false;
-  for(const id of ['phase','kind','member','zone'])get(id).onchange=null;
+  for(const id of ['zones','linear','causes']){get(id).hidden=true;get(id).open=false;}
+  for(const id of ['phase','kind','member','zone','linearPass','floor','linearCombo','path','cause','entity'])get(id).onchange=null;
   frame.onload=null;frame.hidden=true;frame.removeAttribute('srcdoc');get('intro').hidden=false;
   get('html').disabled=get('print').disabled=true;
  }
@@ -130,7 +202,7 @@ export function openRc31(target){
  get('close').onclick=()=>dialog.close();
  get('stop').onclick=()=>{end();status('계산을 중단했습니다. 진행 중인 결과는 저장되지 않았습니다.');};
  get('book').onclick=()=>{try{save(target,'before-book.json',JSON.stringify(rc31Book()));}catch(e){status(e.message);}};
- get('request').textContent=JSON.stringify(RC31_REQUEST,null,2);
+ get('request').textContent=JSON.stringify(RC33_REQUEST,null,2);
  get('copy').onclick=async()=>{try{await target.navigator.clipboard.writeText(get('request').textContent);get('copy').textContent='복사 완료';}catch{get('copy').textContent='위 요청을 직접 복사하세요';}};
  get('run').onclick=()=>{
   clear();get('run').disabled=true;get('stop').hidden=get('bar').hidden=false;get('bar').value=0;
@@ -145,18 +217,25 @@ export function openRc31(target){
      if(data.error)throw Error(data.error);
      if(data.progress){
       const {pass,stage,done,total,comboId}=data.progress;
-      get('bar').value=(pass==='trial'?42:0)+(stage==='analysis'?0:21)+done;
-      status((pass==='trial'?'보완안':'초기안')+' · '+({analysis:'2차 해석',geometry:'철근 형상 검토',checks:'상세 검토'})[stage]+' '+done+' / '+total+'\n'+(comboId||''));return;
+      get('bar').value=(stage.startsWith('linear')?84+(pass==='trial'?53:0)+(stage==='linear'?0:32):
+       (pass==='trial'?42:0)+(stage==='analysis'?0:21))+done;
+      const labels={analysis:'2차 해석',geometry:'철근 형상 검토',checks:'2차 상세 검토',linear:'1차 해석',
+       'linear-geometry':'1차 형상 검토','linear-checks':'1차 상세 검토'};
+      status((pass==='trial'?'보완안':'초기안')+' · '+labels[stage]+' '+done+' / '+total+'\n'+(comboId||''));return;
      }
      const packet=data.packet,summary=packet[packet.selected].summary;
      const html=await standaloneReport(data.report,{preview:true});
      if(active!==worker)return;
-     end();report=data.report;files=rc31Files(packet);
-     ['초기 모델','선택 모델','초기 검토표 CSV','선택 검토표 CSV','지반 검토 요청','전체 검토 결과','안정성 초과 구간 CSV'].forEach((label,i)=>get('file').add(new target.Option(label,String(i))));
+     const study=data.study,first=study[packet.selected];
+     end();report=data.report;files=rc31Files(packet,study);
+     ['초기 모델','선택 모델','2차 초기 검토표 CSV','2차 선택 검토표 CSV','2차 지반 검토 요청','2차 전체 검토 결과','안정성 초과 구간 CSV',
+      '1차 전체 검토 결과','1차 초기 검토표 CSV','1차 보완 검토표 CSV','층별 안정지수 CSV','1차 지반 검토 요청','종합 보류 원인 CSV'
+     ].forEach((label,i)=>get('file').add(new target.Option(label,String(i))));
+     showStudy(packet,study);
      showIntervals(packet);
      get('file').value='1';get('files').hidden=false;
      const st=packet[packet.selected].stability;
-     status((packet.selected==='trial'?'보완안 채택':'초기안 유지')+' · NG '+summary.counts.NG+'건\n미완료 '+summary.incomplete+'건 · 설계 전달 차단\n단부 초과 '+packet.before.stability.ends.length+' → '+st.ends.length+'곳 · 영점 포함 '+st.firstZeroIntervals+'개 구간');
+     status((packet.selected==='trial'?'보완안 채택':'초기안 유지')+' · 2차 NG '+summary.counts.NG+'건\n미완료 '+summary.incomplete+'건 · 설계 전달 차단\n단부 초과 '+packet.before.stability.ends.length+' → '+st.ends.length+'곳 · 영점 포함 '+st.firstZeroIntervals+'개 구간\n1차 NG '+first.summary.counts.NG+'건 · 미완료 '+first.summary.incomplete+'건\n최대 Q '+first.screen.maxQ.toFixed(6)+' · 세장비 '+first.screen.maxSlenderness.toFixed(2));
      frame.onload=async()=>{
       try{
        const pdf=frame.contentDocument;await pdf.fonts.ready;
@@ -171,7 +250,7 @@ export function openRc31(target){
      get('intro').hidden=true;frame.hidden=false;resize();frame.srcdoc=html;
     }catch(e){failure(e);}
    };
-   worker.postMessage(RC31_REQUEST);
+   worker.postMessage(RC33_REQUEST);
   }catch(e){failure(e);}
  };
  get('print').onclick=()=>frame.contentWindow.print();

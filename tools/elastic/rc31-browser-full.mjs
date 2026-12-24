@@ -7,13 +7,17 @@ import {createHash} from 'node:crypto';
 import {browserSession} from './browser-session.mjs';
 import {extractProductModel} from '../../src/ui/indexNativePersistence.js';
 import {frameHash} from '../../src/design/rc31/analysis.js';
-import {compareReanalysis,proposeCorrections,RC31_REQUEST,rc31Csv} from '../../src/design/rc31/workflow.js';
+import {compareReanalysis,proposeCorrections,RC31_REQUEST,RC33_REQUEST,rc31Csv} from '../../src/design/rc31/workflow.js';
+import {reviewCsv,storyCsv} from '../../src/design/rc31/openItems.js';
+import {screenFirstOrder} from '../../src/design/rc31/shortFrameScreen.js';
+import {compareFirstOrder} from '../../src/design/rc31/linearWorkflow.js';
+import {stableHash} from '../../src/core/stableHash.js';
 import {verifyRows,summarizeRows} from '../../src/design/rc31/review.js';
 import {stabilityReview,intervalCsv} from '../../src/design/rc31/stabilityReview.js';
 const session=await browserSession(), start=Date.now();
 const elapsed=()=>Math.round((Date.now()-start)/1000);
 const output=(x)=>console.log(new Date().toISOString(),JSON.stringify(x));
-const log={browser:session.browser.version(),request:RC31_REQUEST,progress:[],saved:{},errors:session.errors};
+const log={browser:session.browser.version(),request:RC33_REQUEST,progress:[],saved:{},errors:session.errors};
 const write=(n,b)=>fs.writeFile(session.file(n),b,{flag:'wx'});
 try{
  const page=await session.open({width:1440,height:960});
@@ -25,7 +29,7 @@ try{
  await page.locator('[data-ss-action-proxy="mElasticReport"]').click();
  await page.locator('#ssElasticDesk #rc31').click();
  await panel.waitFor({state:'visible'});
- assert.deepEqual(JSON.parse(await q('request').textContent()),RC31_REQUEST);
+ assert.deepEqual(JSON.parse(await q('request').textContent()),RC33_REQUEST);
  assert.equal(await q('print').isDisabled(),true);
  const [worker]=await Promise.all([page.waitForEvent('worker',w=>w.url().endsWith('/rc31Worker.js')),q('run').click()]);
  log.worker=new URL(worker.url()).pathname;
@@ -44,7 +48,7 @@ try{
  await page.screenshot({path:session.file('complete.png')});
  const final=await progress.innerText();
  assert.match(final,/보완안 채택.*NG [0-9]+건\s+미완료 [0-9]+건 · 설계 전달 차단/);
- assert.equal(await q('file').locator('option').count(),7);
+ assert.equal(await q('file').locator('option').count(),13);
  await q('zones').locator('summary').click();
  assert.match(await q('measure').textContent(),/NG.*구간 폭/s);
  await q('kind').selectOption('end');
@@ -65,7 +69,8 @@ try{
   await write(name,bytes);await download.delete();
   log.saved[name]={bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
  }
- for(const [i,name] of ['before-book.json','selected-book.json','before-checks.csv','selected-checks.csv','ground-review.json','review.json','stability-intervals.csv'].entries()){
+ for(const [i,name] of ['before-book.json','selected-book.json','before-checks.csv','selected-checks.csv','ground-review.json','review.json','stability-intervals.csv',
+  'first-order.json','first-order-before.csv','first-order-trial.csv','storey-stability.csv','first-order-ground.json','review-causes.csv'].entries()){
   await q('file').selectOption(String(i));
   await collect('download',name);
  }
@@ -103,6 +108,47 @@ try{
  await panel.locator('#html:enabled').waitFor({timeout:20000});
  assert.ok(await q('print').isEnabled());
  await collect('html','danb.html');
+ const study=JSON.parse(await read('first-order.json'));
+ const {digest,...proof}=study;
+ assert.equal(digest,stableHash(proof));
+ assert.deepEqual(study.request,RC33_REQUEST);
+ assert.equal(study.designTransferAllowed,false);
+ assert.equal(study.diaphragmCollectorTransfer,'NOT_CHECKED');
+ assert.deepEqual(study.comparison,compareFirstOrder(study.before,study.trial));
+ for(const [name,run] of [['before',study.before],['trial',study.trial]]){
+  const model=extractProductModel(await read((name==='trial'?'selected':'before')+'-book.json'));
+  assert.equal(run.sourceHash,data[name].sourceHash);
+  assert.deepEqual(run.coverage,verifyRows(model,run.rows));
+  assert.equal(run.rows.length,17010);
+  assert.deepEqual(run.summary,summarizeRows(run.rows));
+  assert.deepEqual(screenFirstOrder(model,run),run.screen);
+  assert.equal(run.screen.eligible,true);assert.equal(run.screen.undefinedQ,60);
+  assert.equal(run.screen.observed,48);
+  assert.equal(await read('first-order-'+name+'.csv'),rc31Csv(run));
+ }
+ assert.equal(await read('storey-stability.csv'),storyCsv(study));
+ assert.equal(await read('review-causes.csv'),reviewCsv(data,study));
+ assert.deepEqual(JSON.parse(await read('first-order-ground.json')),study.trial.footingReview);
+ log.firstOrder={digest,maxQ:study.trial.screen.maxQ,counts:study.trial.summary.counts};
+ await q('linear').locator('summary').click();
+ assert.equal(await q('floor').locator('option').count(),6);
+ assert.equal(await q('linearCombo').locator('option').count(),18);
+ assert.ok((await q('qReading').innerText()).includes(study.trial.screen.maxQ.toFixed(6)));
+ await q('linearCombo').selectOption('ULS-G2');
+ assert.match(await q('qReading').innerText(),/Q\s+산정 불가/);
+ await q('linearPass').selectOption('before');
+ await q('floor').selectOption('1X');
+ assert.match(await q('qReading').innerText(),/19\.200/);
+ await page.screenshot({path:session.file('first-order.png')});
+ await q('linear').locator('summary').click();
+ await q('causes').locator('summary').click();
+ await q('cause').selectOption('rc-stability');
+ assert.equal(await q('entity').locator('option').count(),39);
+ await q('path').selectOption('linear');
+ await q('cause').selectOption('foundation-overturning');
+ assert.equal(await q('entity').locator('option').count(),6);
+ await page.screenshot({path:session.file('causes.png')});
+ await q('causes').locator('summary').click();
  log.pages=await panel.frameLocator('iframe').locator('.page').count();
  assert.ok(log.pages>1);
  await page.screenshot({path:session.file('report.png')});

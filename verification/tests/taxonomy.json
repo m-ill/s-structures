@@ -6,16 +6,16 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 962,
+  "plannedCount": 963,
   "categoryCounts": {
     "e2e": 17,
     "integration": 55,
     "qualification": 228,
-    "unit": 662
+    "unit": 663
   },
   "executionCounts": {
     "default": 372,
-    "release-long": 590
+    "release-long": 591
   },
   "records": [
     {
@@ -5726,6 +5726,12 @@
     },
     {
       "file": "tests/rc31-shear-basis.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
+      "file": "tests/rc31-short-frame.mjs",
       "taxonomy": "unit",
       "execution": "release-long",
       "owner": "release-verification"

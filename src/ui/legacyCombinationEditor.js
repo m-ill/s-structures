@@ -1,3 +1,7 @@
+// Compatibility policy for the HTML load editor (product-analysis-ui).
+// Keep draft edits, approval invalidation and a single undo transaction
+// until the shared model commands replace the final setup dialog caller.
+// Removal criteria and owners live in verification/specs/phase20/compatibility.json.
 import { COMBINATION_TYPES, LOAD_CASE_TYPES } from '../core/schema.js';
 import { nextCombinationId, formatCombinationFactors } from '../core/combinations.js';
 import { stableHash } from '../core/stableHash.js';

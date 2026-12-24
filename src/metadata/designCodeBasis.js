@@ -47,6 +47,7 @@ const targets={
 function reviewReferences(checkId,result,proposed){
  let selected=targets[checkId]||[];
  if(checkId==='rc-stability'&&result.method==='refined-direct-elastic-second-order')selected=[['142020','4.4.2(2),(3),(4); 4.4.4']];
+ if(checkId==='rc-stability'&&result.method==='rc33-first-order-short-frame')selected=[['142020','4.4.1; 4.4.5(3); 4.4.6(5)']];
  // The appendix has its own numbering; a default main-body target with the
  // same number must not appear to be the basis of an appendix calculation.
  if(checkId==='rc-serviceability'&&proposed.length&&proposed.every(r=>r.documentPart==='appendix'))return proposed;

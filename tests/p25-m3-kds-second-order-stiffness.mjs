@@ -3,6 +3,7 @@ import {createModel} from '../src/core/model.js';
 import {stagePracticalDesignInput} from '../src/modeling/practicalDesignInputs.js';
 import {sectionOf} from '../src/core/catalogs.js';
 import {prepareKdsSecondOrderProfiles} from '../src/design/rc/kdsSecondOrderStiffness.js';
+import {runRcServiceIteration} from '../src/compute/product/rcServiceIteration.js';
 import {designContext} from './fixtures/p24/context.js';
 import {runSecondOrderPDelta} from '../src/solver/pdelta/secondOrder.js';
 import {prepareProvidedStability} from '../src/design/rc/kdsStability.js';
@@ -59,18 +60,30 @@ try{
   [s=>{s.stiffnessProvenance.sourceModelHash='outdated';},'KDS_APPLIED_STIFFNESS_PROOF_REQUIRED'],
   [s=>{s.secondOrderTrace.limitationCodes=['TIMOSHENKO_GEOMETRIC_STIFFNESS_UNQUALIFIED'];},'DIRECT_FORMULATION_LIMITATIONS_REMAIN'],
   [s=>{s.memberResults.AB.refinement.cutEquilibriumVerified=false;},'DIRECT_FRAME_REFINEMENT_PROOF_REQUIRED'],
+  [s=>{s.firstOrderMomentComparison.members.AB.status='EXCEEDS_IN_RECOVERY_INTERVALS';},'FULL_MEMBER_MOMENT_COMPARISON_REQUIRED'],
   [s=>{s.firstOrderMomentComparison.version='outdated';s.firstOrderMomentComparison.members.AB.status='EXCEEDS_IN_RECOVERY_INTERVALS';},'FULL_MEMBER_MOMENT_COMPARISON_REQUIRED']
  ]){
   const invalid=structuredClone(set);mutate(invalid);
   const result=prepareProvidedStability(ctx.model,ctx.model.members[0],ctx.model.designDetails.reinforcement,tuples,'direct',invalid);
   assert.equal(result.check.status,'NOT_CHECKED',reason);assert.ok(result.check.incompleteReasons.includes(reason));assert.equal(result.strengthTuples,tuples);
  }
- const exceeded=structuredClone(set);exceeded.firstOrderMomentComparison.members.AB.status='EXCEEDS_IN_RECOVERY_INTERVALS';
- exceeded.firstOrderMomentComparison.members.AB.axes.My.maximumFiniteRatio=1.1;
- const excess=prepareProvidedStability(ctx.model,ctx.model.members[0],ctx.model.designDetails.reinforcement,tuples,'direct',exceeded);
- assert.equal(excess.check.status,'NG');assert.equal(excess.check.ratio,1.1);assert.equal(excess.check.incomplete,false);assert.equal(excess.check.designTransferAllowed,false);
- exceeded.firstOrderMomentComparison.members.AB.axes.My.zeroReferenceExceedance=true;
- assert.equal(prepareProvidedStability(ctx.model,ctx.model.members[0],ctx.model.designDetails.reinforcement,tuples,'direct',exceeded).check.ratio,null);
+ // Exercise two actual Direct failures. The tip moment moves the first-order
+ // zero into the span, where a finite amplification ratio cannot be given.
+ for(const zeroReference of [false,true]){
+  const model=structuredClone(ctx.model);
+  if(zeroReference)model.loads.push({id:'TIP',type:'nmoment',node:'B',dir:'+z',M:1,case:'D'});
+  else model.loads.find(l=>l.id==='N').P=900;
+  const trial=await runRcServiceIteration(model,{stiffnessMode:'kds-elastic-second-order',comboIds:['U'],spatialTolerance:.02,maxRefinements:3});
+  assert.equal(trial.converged,true);
+  const exceeded=trial.analysis.byCombo.U,axis=exceeded.firstOrderMomentComparison.members.AB.axes.My;
+  const forces=exceeded.memberResults.AB,demands=[{N:forces.N[0],My:forces.My[0],Mz:forces.Mz[0]}];
+  const {check,strengthTuples}=prepareProvidedStability(model,model.members[0],model.designDetails.reinforcement,demands,'direct',exceeded);
+  assert.ok(axis.exceedanceCount>0);assert.equal(axis.zeroReferenceExceedance,zeroReference);
+  assert.equal(check.status,'NG');assert.equal(check.incomplete,false);assert.equal(check.designTransferAllowed,false);
+  assert.equal(strengthTuples,demands);
+  if(zeroReference)assert.equal(check.ratio,null);
+  else {assert.ok(axis.maximumFiniteRatio>1);assert.equal(check.ratio,axis.maximumFiniteRatio);}
+ }
  const grossRun=runSecondOrderPDelta(ctx.model,{D:1.4});assert.equal(grossRun.ok,true);
  const baseMoment=r=>Math.hypot(r.My[0],r.Mz[0]);
  const reducedMoment=baseMoment(snapshot.sets[0].set.memberResults.AB),grossMoment=baseMoment(grossRun.result.memberResults.AB);

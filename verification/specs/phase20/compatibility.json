@@ -436,7 +436,7 @@
       "role": "legacy-ui-adapter",
       "owner": "product-analysis-ui",
       "reason": "The load case and combination dialog still uses the HTML controls. Stage edits, invalidate changed approvals and commit through the existing undo transaction.",
-      "sourceHash": "32062b52a717e5f9784cfbfb7c7c484d1b1932e5737a45dfea0f6e0eec091c8b",
+      "sourceHash": "0897ee8d49a0b290733bfe55ac5009ac3febc0516e6969b64f26eb9989821965",
       "allowedCallers": [
         "src/ui/indexElasticSetupWorkflow.js"
       ],

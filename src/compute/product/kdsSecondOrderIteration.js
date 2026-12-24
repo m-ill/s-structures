@@ -16,19 +16,7 @@ export async function runKdsSecondOrderIteration(source,{comboIds,maxIterations=
  if(!Number.isInteger(maxIterations)||maxIterations<1||maxIterations>30||!Number.isFinite(tolerance)||tolerance<=0||tolerance>.01)throw Error('FLEXURAL_ITERATION_OPTIONS_INVALID');
  const policy=prepareKdsSecondOrderProfiles(source),byCombo={},profilesByCombo={},trace=[],secondOrderByCombo={},spatialTrace={};
  const sourceModelHash=stableHash(workflowModelInput(source)),prepared=prepareFlexuralAnalysisModel(source,{sourceModelHash,profiles:policy.profiles});
- if(prismaticStudy){
-  // The KDS projection contains exactly one constant section. Use that
-  // analysis-only section directly, including shear area and torsion, so
-  // the consistent Timoshenko geometric matrix can be used. Never replace a
-  // physical taper, coupled section, or a multi-region stiffness profile.
-  for(const member of prepared.model.members){
-   const segments=member.taper?.segments,segment=segments?.[0];
-   if(segments?.length!==1||segment.start!==0||segment.end!==1||!segment.sectionId)
-    throw Error('KDS_PRISMATIC_STUDY_SECTION_REQUIRED');
-   member.secId=segment.sectionId;
-   delete member.taper;
-  }
- }
+ if(prismaticStudy)usePrismaticProjection(prepared);
  const check=()=>{if(signal?.aborted)throw Error('FLEXURAL_ITERATION_CANCELLED');if(stableHash(workflowModelInput(source))!==sourceModelHash)throw Error('STALE_FLEXURAL_ITERATION');};
  for(const comboId of comboIds){
   const combo=source.loadCombinations.find(c=>c.id===comboId),levels=[];let previous=null,selected=null;
@@ -55,4 +43,16 @@ export async function runKdsSecondOrderIteration(source,{comboIds,maxIterations=
   trace.push({comboId,iterations:levels.length,appliedProfileHash:prepared.profileHash,profileResidual:0,displacementResidual:levels.at(-1).maximumNormalizedChange});
  }
  check();return {ok:true,converged:true,sourceModelHash,analysis:{ok:true,pDeltaMethod:'direct',byCombo},profilesByCombo,trace,spatialTrace,spatialTolerance,spatialConverged:true,secondOrderByCombo,pDeltaMethod:'direct',method:'KDS-142020-4.4.4-specified-inertia',codeReferences:policy.codeReferences,memberFactors:policy.members,globalMethodQualified:false,designTransferAllowed:false,qualification:'KDS inertia factors and frame refinement applied; full-member stability applicability and global method verification remain separate'};
+}
+
+// This private projection contains exactly one constant section per member.
+// Preserve shear areas and torsion, with identical inertias for both studies.
+export function usePrismaticProjection(prepared){
+ for(const member of prepared.model.members){
+  const segments=member.taper?.segments,segment=segments?.[0];
+  if(segments?.length!==1||segment.start!==0||segment.end!==1||!segment.sectionId)
+   throw Error('KDS_PRISMATIC_STUDY_SECTION_REQUIRED');
+  member.secId=segment.sectionId;
+  delete member.taper;
+ }
 }

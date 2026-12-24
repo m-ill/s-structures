@@ -5,14 +5,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {stableHash} from '../src/core/stableHash.js';
-import {RC31_REQUEST,runRc31} from '../src/design/rc31/workflow.js';
+import {RC31_REQUEST,RC33_REQUEST,runRc31} from '../src/design/rc31/workflow.js';
+import {runShortFrameStudy} from '../src/design/rc31/linearWorkflow.js';
 import {rc31Files} from '../src/design/rc31/exports.js';
 import {solveRc31Combo} from '../src/design/rc31/analysis.js';
 import {rc31Report} from '../src/report/danb/rc31Report.js';
 import {standaloneReport} from '../src/report/danb/reportKit.js';
 
-export async function writeResults(packet,out){
- const report=rc31Report(packet),html=await standaloneReport(report);
+export async function writeResults(packet,out,study){
+ const report=rc31Report(packet,study),html=await standaloneReport(report);
  const chosen=packet[packet.selected];
  const summary={version:packet.version,selected:packet.selected,disposition:packet.disposition,
   sourceHash:chosen.sourceHash,completed:true,designTransferAllowed:false,
@@ -23,7 +24,14 @@ export async function writeResults(packet,out){
   stability:{before:packet.before.stability,selected:chosen.stability},
   report:{template:report.template,pages:report.pages.length},coverage:chosen.coverage};
  const save=(name,content)=>fs.writeFileSync(path.join(out,name),content,{flag:'wx'});
- for(const [name,make] of rc31Files(packet))save(name,make());
+ if(study){
+  const {maxQ,maxEnvelope,maxSlenderness,observed,undefinedQ,eligible}=study[packet.selected].screen;
+  summary.firstOrder={version:study.version,digest:study.digest,maxQ,maxEnvelope,maxSlenderness,
+   observed,undefinedQ,eligible,before:study.before.summary,trial:study.trial.summary,
+   resolved:study.comparison.resolved.length,regressions:study.comparison.regressions.length,
+   diaphragmCollectorTransfer:study.diaphragmCollectorTransfer,designTransferAllowed:false};
+ }
+ for(const [name,make] of rc31Files(packet,study))save(name,make());
  save('danb.html',html);
  save('summary.json',JSON.stringify(summary,null,2)+'\n');
  return summary;
@@ -33,7 +41,8 @@ async function main([dir,parallel='1',request,...extra]){
  const concurrency=Number(parallel);
  if(!dir||extra.length||!Number.isInteger(concurrency)||concurrency<1||concurrency>8)
   throw Error('Usage: node tools/rc31.mjs <new-output-folder> [workers: 1..8] [request.json]');
- if(request&&stableHash(JSON.parse(fs.readFileSync(request,'utf8')))!==stableHash(RC31_REQUEST))
+ const input=request?JSON.parse(fs.readFileSync(request,'utf8')):RC33_REQUEST;
+ if(![RC31_REQUEST,RC33_REQUEST].some(r=>stableHash(input)===stableHash(r)))
   throw Error('RC31_REQUEST_INVALID');
  const out=path.resolve(dir),workers=new Set();
  fs.mkdirSync(out,{recursive:false});
@@ -45,11 +54,12 @@ async function main([dir,parallel='1',request,...extra]){
   worker.once('exit',code=>{workers.delete(worker);reject(Error('RC31_WORKER_EXIT '+code+' '+id));});
  });
  try{
-  const data=await runRc31({concurrency,solve:concurrency===1?solveRc31Combo:solve,
-   onProgress:event=>console.error(JSON.stringify(event))});
-  const summary=await writeResults(data,out);
+  const onProgress=event=>console.error(JSON.stringify(event));
+  const data=await runRc31({concurrency,solve:concurrency===1?solveRc31Combo:solve,onProgress});
+  const study=input.firstOrderStudy?await runShortFrameStudy(data,{onProgress}):null;
+  const summary=await writeResults(data,out,study);
   console.log(JSON.stringify({out,disposition:summary.disposition,selected:summary.selected,report:summary.report,
-   counts:data[data.selected].summary.counts,designTransferAllowed:false}));
+   counts:data[data.selected].summary.counts,firstOrder:study?.[data.selected].summary.counts,designTransferAllowed:false}));
  }finally{for(const worker of workers)await worker.terminate();}
 }
 

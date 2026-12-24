@@ -1,3 +1,4 @@
+import {response} from './frameResponse.js';
 import {stableHash} from '../../core/stableHash.js';
 import {checkIncomplete} from '../../metadata/checkCompleteness.js';
 import {
@@ -9,6 +10,7 @@ import {prepareDetailGeometry} from '../rc/preparedDetailGeometry.js';
 import {buildFootingReviewRequest} from './footings.js';
 import {frameHash} from './analysis.js';
 import {stabilityReview} from './stabilityReview.js';
+import {shortFrameProof} from '../rc/shortFrameProof.js';
 
 export const rowKey=r=>[r.comboId,r.entityId,r.checkId].join('|');
 const aggregate=new Set(['foundation-code-compliance','rc-code-compliance']);
@@ -97,37 +99,6 @@ export function summarizeRows(rows){
  return summary;
 }
 
-function response(model,set){
- const displacements=set.disp,levels=[];
- for(let k=1;k<=3;k++){
-  const members=model.members.filter(m=>m.id.startsWith('C'+k));
-  const points=members.map(({n1,n2})=>{
-   const u=displacements[n1],v=displacements[n2];
-   const h=model.nodes.find(n=>n.id===n2).z-model.nodes.find(n=>n.id===n1).z;
-   if(u?.length!==6||v?.length!==6||!Array.from(u).every(Number.isFinite)||!Array.from(v).every(Number.isFinite)||!(h>0))throw Error('RC31_DRIFT_SOURCE');
-   return {node:n2,dx:v[0]-u[0],dy:v[1]-u[1],height:h,ratio:Math.hypot(v[0]-u[0],v[1]-u[1])/h};
-  });
-  if(points.length!==6)throw Error('RC31_STOREY_COVERAGE');
-  levels.push({level:k,...points.reduce((a,b)=>a.ratio>=b.ratio?a:b)});
- }
- const reactions=Object.entries(set.reactions).filter(([node])=>model.nodes.some(n=>n.id===node&&n.support==='fixed'))
-  .map(([node,r])=>({node,...Object.fromEntries(['rx','ry','rz','rmx','rmy','rmz'].map(k=>[k,r[k]]))}));
- if(reactions.length!==6||reactions.some(r=>Object.entries(r).some(([k,v])=>k!=='node'&&!Number.isFinite(v))))throw Error('RC31_REACTIONS_INVALID');
- const forces=model.members.map(({id})=>{
-  const result=set.memberResults[id];
-  if(!result?.refinement?.cutEquilibriumVerified||!result.xs?.length)throw Error('RC31_FORCE_SOURCE '+id);
-  const envelope={id};
-  for(const k of ['N','Vy','Vz','Tq','My','Mz']){
-   if(result[k].length!==result.xs.length||!result[k].every(Number.isFinite))throw Error('RC31_FORCE_VALUES');
-   envelope[k]=result[k].reduce((a,b)=>Math.abs(a)>=Math.abs(b)?a:b);
-  }
-  return envelope;
- });
- return {id:set.combo.id,levels,reactions,forces,iterations:set.secondOrderTrace.iterations,
-  mesh:set.stiffnessProvenance.frameRefinement,profileHash:set.stiffnessProvenance.appliedProfileHash,
-  maximumDrift:Math.max(...levels.map(l=>l.ratio)),vertical:reactions.reduce((s,r)=>s+r.rz,0)};
-}
-
 export function verifySet(model,set,combo,hash=frameHash(model)){
  if(!set?.ok||set.method!=='direct'||set.combo?.id!==combo.id||stableHash(combo)!==stableHash(set.combo)||
     set.stiffnessProvenance?.sourceModelHash!==hash||!set.secondOrderTrace?.converged||
@@ -140,18 +111,24 @@ export function verifySet(model,set,combo,hash=frameHash(model)){
 }
 
 export async function reviewFrame(model,byCombo,{onProgress=()=>{},signal}={}){
- const sourceHash=frameHash(model),analysis={ok:true,byCombo,pDeltaMethod:'direct'};
+ const screen=shortFrameProof(model,byCombo[model.loadCombinations[0].id])?.screen;
+ const sourceHash=frameHash(model),analysis={ok:true,byCombo,pDeltaMethod:screen?'off':'direct'};
  const rows=[],footingRows=[],responses=[],comboIds=model.loadCombinations.map(c=>c.id);
  const coverage=designCombinationCoverage(model,byCombo);
  if(Object.keys(byCombo).length!==comboIds.length||coverage.missingIds.length||coverage.missingPurposes.length||
    coverage.projectProfile.status!=='OK')throw Error('RC31_COMBINATION_COVERAGE');
- for(const combo of model.loadCombinations)verifySet(model,byCombo[combo.id],combo,sourceHash);
+ for(const combo of model.loadCombinations){
+  const set=byCombo[combo.id];
+  if(!screen)verifySet(model,set,combo,sourceHash);
+  else if(shortFrameProof(model,set)?.screen!==screen||!set.ok||stableHash(combo)!==stableHash(set.combo)||
+    set.stiffnessProvenance.sourceModelHash!==sourceHash)throw Error('RC33_MIXED_ANALYSIS');
+ }
  onProgress({stage:'geometry',done:0,total:comboIds.length});
  const preparedDetails=prepareDetailGeometry(model);
  for(const comboId of comboIds){
   if(signal?.aborted)throw Error('CANCELLED');
   const set=byCombo[comboId];
-  const evaluation=evaluatePracticalDesign(model,analysis,{resultSet:set,analysisMethod:'direct',preparedDetails});
+  const evaluation=evaluatePracticalDesign(model,analysis,{resultSet:set,analysisMethod:analysis.pDeltaMethod,preparedDetails});
   for(const check of evaluation.checks){
    if(check.comboId!==comboId)throw Error('RC31_CHECK_SCOPE');
    if(check.category==='foundation')footingRows.push(check);
@@ -164,6 +141,7 @@ export async function reviewFrame(model,byCombo,{onProgress=()=>{},signal}={}){
  if(sourceHash!==frameHash(model))throw Error('RC31_MODEL_CHANGED');
  const footingReview=buildFootingReviewRequest(model,analysis,{checks:footingRows});
  if(footingReview.rows.length!==comboIds.length*6||footingReview.summary.scopeCount!==model.loadCombinations.filter(c=>c.type==='service').length*6)throw Error('RC31_FOOTING_SCOPE');
- return {sourceHash,comboIds,responses,rows,coverage:verifyRows(model,rows),summary:summarizeRows(rows),stability:stabilityReview(model,rows),
+ return {sourceHash,comboIds,responses,rows,coverage:verifyRows(model,rows),summary:summarizeRows(rows),
+  ...(screen?{screen}:{stability:stabilityReview(model,rows)}),
   footingReview,globalMethodQualified:false,designTransferAllowed:false};
 }
