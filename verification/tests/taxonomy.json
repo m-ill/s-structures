@@ -5719,6 +5719,12 @@
       "owner": "release-verification"
     },
     {
+      "file": "tests/rc31-kds-candidate.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
+    },
+    {
       "file": "tests/rc31-members.mjs",
       "taxonomy": "unit",
       "execution": "release-long",

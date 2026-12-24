@@ -72,6 +72,15 @@ export function auditDirectReferences(direct,run){
 // The rigid floor constraint can carry a nonzero in-plane action even with
 // zero beam axial strain. Recover nodal residuals, never a collector capacity.
 export function floorActions(model,r,combo){
+ return floorResultants(model,r,combo,false);
+}
+
+// A constrained Rz can transmit a nodal moment when a floor twists. Its
+// resultant must balance the torsion from all diaphragm forces.
+export function eccentricFloorActions(model,r,combo){
+ return floorResultants(model,r,combo,true);
+}
+function floorResultants(model,r,combo,includeTorque){
  const nodes=new Map(model.nodes.map(n=>[n.id,n]));
  const sums=new Map(model.nodes.map(n=>[n.id,Array(6).fill(0)]));
  for(const [i,m] of model.members.entries()){
@@ -95,9 +104,9 @@ export function floorActions(model,r,combo){
   let x=0,y=0,mz=0;
   const forces=floor.nodeIds.map(node=>{
    const n=nodes.get(node),[fx,fy,fz,mx,my,torque]=sums.get(node);
-   if(![fz,mx,my,torque].every(close))throw Error('RC33_JOINT_EQUILIBRIUM '+node+' '+[fz,mx,my,torque].join('/'));
-   x+=fx;y+=fy;mz+=n.x*fy-n.y*fx;
-   return {node,fx,fy};
+   if(![fz,mx,my].every(close)||!Number.isFinite(torque)||!includeTorque&&!close(torque))throw Error('RC33_JOINT_EQUILIBRIUM '+node+' '+[fz,mx,my,torque].join('/'));
+   x+=fx;y+=fy;mz+=n.x*fy-n.y*fx+(includeTorque?torque:0);
+   return includeTorque?{node,fx,fy,torque}:{node,fx,fy};
   });
   if(![x,y,mz].every(close))throw Error('RC33_DIAPHRAGM_EQUILIBRIUM');
   return {comboId:combo.id,level:i+1,forces,maxForce:Math.max(...forces.map(f=>Math.hypot(f.fx,f.fy)))};

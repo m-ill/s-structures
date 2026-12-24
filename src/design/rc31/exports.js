@@ -2,19 +2,20 @@ import {createProductBook,extractProductModel} from '../../ui/indexNativePersist
 import {createRc31Model} from './model.js';
 import {frameHash} from './analysis.js';
 import {rc31Csv,RC31_VERSION} from './workflow.js';
+import {detailFiles} from './rc34Files.js';
 import {intervalCsv} from './stabilityReview.js';
 import {reviewCsv,storyCsv} from './openItems.js';
 
-export function rc31Book(options={},hash){
+export function rc31Book(options={},hash,version=RC31_VERSION){
  const model=createRc31Model(options);
- const book=createProductBook(model,{fixtureVersion:RC31_VERSION,title:'3층 RC 탄성설계 검증'});
+ const book=createProductBook(model,{fixtureVersion:version,title:version===RC31_VERSION?'3층 RC 탄성설계 검증':'3층 RC 추가 상세 후보 · 검토용'});
  const source=frameHash(model);
  if(hash&&source!==hash||source!==frameHash(extractProductModel(JSON.stringify(book))))
   throw Error('RC31_BOOK_IDENTITY');
  return book;
 }
 
-export function rc31Files(packet,study){
+export function rc31Files(packet,study,detail){
  const selected=packet[packet.selected];
  return [
   ['before-book.json',()=>JSON.stringify(rc31Book(packet.initial,packet.before.sourceHash))],
@@ -30,6 +31,6 @@ export function rc31Files(packet,study){
    ['storey-stability.csv',()=>storyCsv(study)],
    ['first-order-ground.json',()=>JSON.stringify(study[packet.selected].footingReview,null,2)],
    ['review-causes.csv',()=>reviewCsv(packet,study)]
-  ]:[])
+  ]:[]),...detailFiles(detail,rc31Book)
  ];
 }

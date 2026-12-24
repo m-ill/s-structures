@@ -28,6 +28,8 @@ jobs:
             /tools/elastic/rc31-coverage-audit.py
             /tools/elastic/rc33-*.py
             /tools/elastic/rc33-*.mjs
+            /tools/elastic/rc34-*.py
+            /tools/elastic/rc34-*.mjs
             /tests/p25-m5-plan-clearance.mjs
             /tools/elastic/verify-rc31-evidence.mjs
             /tools/elastic/verify-rc33-evidence.mjs
@@ -52,6 +54,7 @@ jobs:
       - run: node tests/rc31-short-frame.mjs
       - run: node tests/rc31-direct.mjs
       - run: node tests/rc31-detail-limits.mjs
+      - run: node tests/rc31-kds-candidate.mjs
       - run: node tests/p25-m5-plan-clearance.mjs
       - name: Check optional RC31 commands and archived example
         run: |
@@ -72,3 +75,16 @@ jobs:
           python -m py_compile tools/elastic/rc33-direct-audit.py tools/elastic/rc33-review-groups.py tools/elastic/rc33-axis-changes.py
           python -I -B -S tools/elastic/rc33-clearance-check.py
           node tools/elastic/verify-rc33-evidence.mjs
+      - name: Check KDS and optional OpenSees verification commands
+        run: |
+          node --check tools/elastic/rc34-contact-check.mjs
+          node --check tools/elastic/rc34-reference.mjs
+          node --check tools/elastic/rc34-compare-runs.mjs
+          node --check tools/elastic/rc34-service-test.mjs
+          node --check tools/elastic/rc34-joint-tests.mjs
+          node --check tools/elastic/rc34-base-test.mjs
+          node --check tools/elastic/rc34-detail-tests.mjs
+          python -I -B -m py_compile tools/elastic/rc34-opensees.py tools/elastic/rc34-plane.py tools/elastic/rc34-influence.py tools/elastic/rc34-energy.py tools/elastic/rc34-refinement.py tools/elastic/rc34-sway.py tools/elastic/rc34-base-seismic.py tools/elastic/rc34-ground-envelope.py tools/elastic/rc34-tie-sensitivity.py
+          python -B tools/elastic/rc34-base-audit.py --help
+          python -B tools/elastic/rc34-detail-check.py --help
+          python -B tools/elastic/rc34-detail-negative.py --help

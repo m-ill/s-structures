@@ -10,7 +10,7 @@ import {auditDirectReferences} from './linearActions.js';
 export const STUDY_VERSION='rc33-first-order-study-v1';
 const same=(a,b)=>stableHash(a)===stableHash(b);
 
-function validateRun(model,direct,run){
+export function validateLinearRun(model,direct,run){
  if(!run||run.sourceHash!==frameHash(model)||run.sourceHash!==direct.sourceHash||
     run.designTransferAllowed!==false||run.globalMethodQualified!==false||
     !same(run.comboIds,direct.comboIds)||!same(run.coverage,verifyRows(model,run.rows))||
@@ -77,7 +77,7 @@ export function validateFirstOrder(packet,study){
   throw Error('RC33_PAIRED_STUDY_REQUIRED');
  for(const stage of ['before','trial']){
   const model=createRc31Model(stage==='before'?direct.initial:direct.proposed);
-  validateRun(model,direct[stage],study[stage]);
+  validateLinearRun(model,direct[stage],study[stage]);
  }
  if(!same(study.comparison,compareFirstOrder(study.before,study.trial))||!same(study.request,RC33_REQUEST)||
     study.diaphragmCollectorTransfer!=='NOT_CHECKED')throw Error('RC33_COMPARISON_CHANGED');

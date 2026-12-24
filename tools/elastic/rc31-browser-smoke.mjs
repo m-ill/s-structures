@@ -7,13 +7,13 @@ import {browserSession} from './browser-session.mjs';
 import {createProductBook,extractProductModel,productModelSignature,PRODUCT_BOOK_FORMAT} from '../../src/ui/indexNativePersistence.js';
 import {createRc31Model} from '../../src/design/rc31/model.js';
 import {frameHash} from '../../src/design/rc31/analysis.js';
-import {RC33_REQUEST,RC31_VERSION} from '../../src/design/rc31/workflow.js';
+import {RC34_REQUEST,RC31_VERSION} from '../../src/design/rc31/workflow.js';
 
 const args=process.argv.slice(2), probe=args.includes('--probe');
 const initialModel=createRc31Model(), expected=frameHash(initialModel);
 const nodeBook=JSON.stringify(createProductBook(initialModel,{fixtureVersion:RC31_VERSION}));
 const session=await browserSession(args.filter(s=>s!=='--probe'));
-const report={browser:session.browser.version(),probe,request:RC33_REQUEST,viewports:[],errors:session.errors};
+const report={browser:session.browser.version(),probe,request:RC34_REQUEST,viewports:[],errors:session.errors};
 const nextPaint=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
 const activeModel=page=>page.evaluate(()=>window.SStructuresAgent.getElasticContext().modelInputHash);
 
@@ -113,7 +113,7 @@ async function test(viewport){
     assert.equal(await inner.count(),1);
     assert.equal(await q('run').isEnabled(),true);
     for(const id of ['html','print'])assert.equal(await q(id).isEnabled(),false);
-    assert.deepEqual(JSON.parse(await q('request').textContent()),RC33_REQUEST);
+    assert.deepEqual(JSON.parse(await q('request').textContent()),RC34_REQUEST);
     const info=await measure(inner);
     await snapshot('ready');
     verifySize(info);
@@ -205,7 +205,7 @@ async function test(viewport){
     assert.equal(await inner.count(),1);
     assert.equal(await q('status').innerText(),'준비됨');
     assert.equal(await q('run').isEnabled(),true);
-    assert.deepEqual(JSON.parse(await q('request').textContent()),RC33_REQUEST);
+    assert.deepEqual(JSON.parse(await q('request').textContent()),RC34_REQUEST);
     for(const id of ['html','print'])assert.equal(await q(id).isEnabled(),false);
     const [restart]=await Promise.all([
       page.waitForEvent('worker',isRcWorker),q('run').click()

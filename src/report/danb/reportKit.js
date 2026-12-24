@@ -67,10 +67,11 @@ export function appendTable(pages, no, title, ref, columns, rows, description, g
   }
   if (chunk.length) flush();
 }
-export function framePages(content, sourceId) {
+export function framePages(content, sourceId, appendix = null) {
   return content.map((body,i) => {
+    const id = appendix && i >= appendix.from ? appendix.sourceId : sourceId;
     const footer = '<div class="pfoot"><span class="l brand">'+reportBrand(i+1)+
-      '<small>S-Structures · '+esc(sourceId.slice(0,12))+'</small></span><span class="c"></span>'+
+      '<small>S-Structures · '+esc(id.slice(0,12))+'</small></span><span class="c"></span>'+
       '<span class="r">'+(i+1)+' / '+content.length+'</span></div>';
     return '<div class="page'+(i?' cont':'')+'"><div class="rhead"><div class="meta"></div>'+
       '<div class="meta right"></div></div>'+body+footer+'</div>';

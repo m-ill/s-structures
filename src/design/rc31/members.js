@@ -17,7 +17,7 @@ function geometry(m, member) {
   return {B:section.params.B/1000, H:section.params.H/1000, length:Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)};
 }
 
-function cage({B,H,length}, {column,x,cover,main,sideBar,sidePairs,faceCount,hoop,spacing,closureSeparation}) {
+function cage({B,H,length}, {column,x,cover,main,sideBar,sidePairs,faceCount,hoop,spacing,closureSeparation,rc34Layout,rc34Plane}) {
   const tieDiameter=size(hoop), insideRadius=2*tieDiameter;
   const {bars,pairs,barLayerGroups}=perimeterBarLayout([{diameter:size(main)*1000}],
     {B,H,cover,tieDiameter,insideRadius,yCount:column?faceCount:2,zCount:column?faceCount:2+sidePairs});
@@ -25,14 +25,22 @@ function cage({B,H,length}, {column,x,cover,main,sideBar,sidePairs,faceCount,hoo
     b.diameter=size(sideBar)*1000;
     b.z=Math.sign(b.z)*(B/2-cover-tieDiameter-size(sideBar)/2);
   }
-  const pitch = length/Math.ceil(length/spacing-1e-9);
+  // RC34 trial only. Move the topmost side pair together. The 3 mm
+  // shift keeps the bent hoop contact path below 150 mm and avoids the
+  // panel ties in the 660 mm column model. Recheck every altered model.
+  if(rc34Layout && !column && x) {
+    const topSide = Math.max(...bars.slice(4).map(b=>b.y));
+    for(const b of bars.slice(4))if(b.y===topSide)b.y+=.003;
+  }
+  const pitch = rc34Layout&&!column?length/(x?70:52):length/Math.ceil(length/spacing-1e-9);
+  const plane = rc34Layout?(column?.019:rc34Plane):.025;
   const fields={cover,bars,stirrupDiameter:hoop,stirrupSpacing:pitch*1000,stirrupLegs:2,
     stirrupForm:'closed-rectangular-two-leg',tieClosure:'standard-135',tieClosureCorner:'+y+z',
     tieClosureSeparation:column?closureSeparation:main<=13?.026:.022,tieBendInsideRadius:insideRadius,tieHookTail:Math.max(6*tieDiameter,.075),
     tieFirstStart:pitch/2,tieFirstEnd:pitch/2,topAnchorBolts:false,
     confinementStandard:detailing,confinementSystem:column?'ordinary-tied-column':'ordinary-flexural-member',
     crossTieBarPairs:pairs,crossTieHookSides:pairs.map(()=>'left'),
-    crossTiePlaneOffsets:pairs.map((_,i)=>String(column&&i<faceCount-2?-.025:.025)),
+    crossTiePlaneOffsets:pairs.map((_,i)=>String(column&&i<faceCount-2?-plane:plane)),
     ...(!column?{barLayerGroups,sideBarTermination:'straight'}:{})};
   const normalized = {...fields,bars:bars.map(b=>({...b,diameter:b.diameter/1000})),
     stirrups:{diameter:tieDiameter,spacing:pitch}};
@@ -90,11 +98,13 @@ export function applyMemberDetails(model, options={}) {
   for(const member of model.members){
     const column=member.id.startsWith('C'), x=member.id.startsWith('BX');
     const section=geometryById.get(member.id);
-    const cfg={column,x,main:column?19:x?(options.mainX??13):(options.mainY??13),
+    const cfg={column,x,rc34Layout:options.rc34Layout===true,rc34Plane:options.rc34Plane??.022,
+      main:column?19:x?(options.mainX??13):(options.mainY??13),
       faceCount:options.columnFaceCount??5,sideBar:x?(options.sideX??13):(options.sideY??10),
       allStraight:options.allStraight??true,sidePairs:x?4:3,hoop:column?(options.columnHoop??10):10,
       columnHoop:options.columnHoop??10,closureSeparation:options.closureSeparation??.018,
-      cover:column?.04:x?.05:.055,spacing:column?.07:.075};
+      cover:column?.04:options.rc34Layout===true?(x?(options.rc34CoverX??.05):(options.rc34CoverY??.043)):(x?.05:.055),
+      spacing:column?.07:.075};
     const key=JSON.stringify([section,cfg]);
     if(!cages.has(key))cages.set(key,cage(section,cfg));
     commands.push({type:'reinforcement-record',id:'R-'+member.id,name:member.id+' 배근',version:1,memberId:member.id,

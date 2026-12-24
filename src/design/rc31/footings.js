@@ -13,7 +13,6 @@ export {buildFootingReviewRequest} from './footingReview.js';
 const groundId = 'RC31-G';
 const footingId = node => 'F-' + node.id;
 const sourceNote = 'RC31 검증용 가정. 시공·지반조사·외부 검토 증빙 아님.';
-const cover = .08;
 const topBar = rebarCatalogProduct({diameter: 16});
 const bottomBar = rebarCatalogProduct({diameter: 13});
 const aggregateMaxSize = .020;
@@ -66,7 +65,7 @@ function columnAt(model, node, regions, embed) {
 
 // Choose near-symmetric D16 grids. Use the same starting edge, count and
 // nominal diameters as the section calculations and drawing generator.
-function topSpacing(width, bars, axis, specified) {
+function topSpacing(width, bars, axis, specified, cover) {
   const diameter = topBar.diameterMm/1000;
   const span = width - 2*cover - diameter;
   let best = null;
@@ -91,7 +90,8 @@ function topSpacing(width, bars, axis, specified) {
 export function applyFootingDetails(model, options = {}) {
   const {footingWidth:width = 3.15, footingThickness:thickness = .6,
     footingBottomSpacing:bottomSpacing = 100, footingTopSpacing,
-    footingEmbedment:embed = .455} = options;
+    footingEmbedment:embed = .455, footingCover:cover = .08,
+    footingMaterialId:materialId = 'concrete@1'} = options;
   if (model.designDetails?.foundations?.length || model.designDetails?.ground?.length)
     throw Error('RC31_FRESH_FOOTING_MODEL_REQUIRED');
   const supports = model.nodes.filter(n => n.support && n.support !== 'free');
@@ -107,7 +107,7 @@ export function applyFootingDetails(model, options = {}) {
     const column = columnAt(model, node, regions, embed);
     stage(draft, {
       type:'foundation-record', id:footingId(node), version:1, name:node.id+' 독립기초',
-      foundationType:'isolated', nodeId:node.id, materialId:'concrete@1', groundId:groundId+'@1',
+      foundationType:'isolated', nodeId:node.id, materialId, groundId:groundId+'@1',
       sourceNote, B:width, L:width, thickness, cover, aggregateMaxSize,
       columnWidth:column.width, columnDepth:column.depth, columnMemberId:column.id,
       columnTransferType:'cast-in-place-continuous-straight-bars',
@@ -121,8 +121,8 @@ export function applyFootingDetails(model, options = {}) {
       barMaterialId:'SD400@1', barCatalogId:REBAR_CATALOG_ID, barProductGrade:'SD400',
       bottomDiameterB:13, bottomDiameterL:13, bottomSpacingB:bottomSpacing, bottomSpacingL:bottomSpacing,
       topDiameterB:16, topDiameterL:16,
-      topSpacingB:topSpacing(width, column.bars, 'B', footingTopSpacing),
-      topSpacingL:topSpacing(width, column.bars, 'L', footingTopSpacing),
+      topSpacingB:topSpacing(width, column.bars, 'B', footingTopSpacing, cover),
+      topSpacingL:topSpacing(width, column.bars, 'L', footingTopSpacing, cover),
       shrinkageRestraint:'ordinary-not-severely-restrained',
       flexureStandard:'KDS-142020-2022', punchingStandard:'KDS-142022-2022',
       punchingMomentMethod:'conservative-perimeter-shear', punchingPerimeterScope:'interior-solid-no-openings',

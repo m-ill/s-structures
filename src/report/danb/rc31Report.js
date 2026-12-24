@@ -4,6 +4,8 @@ import {frameHash} from '../../design/rc31/analysis.js';
 import {finishRc31} from '../../design/rc31/workflow.js';
 import {summarizeRows} from '../../design/rc31/review.js';
 import {stableHash} from '../../core/stableHash.js';
+import {rc34Pages} from './rc34Pages.js';
+import {validateRc34} from '../../design/rc31/rc34Workflow.js';
 import {firstOrderPages} from './firstOrderPages.js';
 
 const fmt=(v,n=3)=>Number.isFinite(v)?Number(v.toFixed(n)):'—';
@@ -81,7 +83,7 @@ function intervalPage(packet,result){
   note('선택안에서 각 부호별 극값 위치의 동일 단면 초과는 '+b.peakCases+'건입니다. 유한한 분모를 가진 조사점에서도 초과한 부재·조합은 '+b.finiteSampleCases+'건이며, 분할점은 물리적 단부와 구분했습니다. 영점 주변 초과도 NG로 남아 있습니다.',true);
 }
 
-export function rc31Report(packet,study){
+export function rc31Report(packet,study,detail){
  const verified=finishRc31(packet.before,packet.trial),result=verified[verified.selected];
  const options=verified.selected==='trial'?verified.proposed:verified.initial;
  const model=createRc31Model(options),source=frameHash(model),s=result.summary,rows=result.rows;
@@ -102,7 +104,7 @@ export function rc31Report(packet,study){
   ['판정 구분','OK '+s.counts.OK+'건 / 해당 없음 '+s.counts.N_A+'건 / NG '+s.counts.NG+'건'],
   ['재검토 부재',s.failedMembers+'개 · 개별 위치와 조합은 뒤쪽 표 및 CSV 참조'],
   ['힘 평형 잔차',audit.maxImbalanceKN.toExponential(3)+' kN · 21개 조합의 최대 절댓값'],
-  ['계산서 기준',source.slice(0,24)],['설계 전달','차단 · 독립 검토 및 적용성 확인 필요']])+
+  ['계산서 기준',source.slice(0,24)+(detail?' · 추가 후보 검산은 17절부터':'')],['설계 전달','차단 · 독립 검토 및 적용성 확인 필요']])+
   header(null,'초기안과 선택안의 NG 비교','부재·조합별 건수')+
   table(['검토','초기안','선택안','해소'],[...new Set([...Object.keys(b.ngByCheck),...Object.keys(s.ngByCheck)])].map(k=>{
    const first=b.ngByCheck[k]??0,final=s.ngByCheck[k]??0;
@@ -219,6 +221,8 @@ export function rc31Report(packet,study){
   note('모든 조합의 검토 행은 CSV, 지반 확인 범위는 기초 검토 요청 JSON, 변경 전후의 해석 결과와 남은 NG는 검토 데이터 JSON에서 확인할 수 있습니다.')+
   note(message));
  if(study)pages.push(...firstOrderPages(verified,study,label));
+ const appendix=detail?{from:pages.length,sourceId:detail.sourceHash}:null;
+ if(detail)pages.push(...rc34Pages(validateRc34(verified,study,detail,{live:true})));
  if(pages.length>400)throw Error('RC31_REPORT_PAGE_LIMIT');
- return {ok:true,title,template:DANB_TEMPLATE,pages:framePages(pages,source),sourceHash:source,designTransferAllowed:false};
+ return {ok:true,title,template:DANB_TEMPLATE,pages:framePages(pages,source,appendix),sourceHash:source,designTransferAllowed:false};
 }

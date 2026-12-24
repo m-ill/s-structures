@@ -1,6 +1,8 @@
 import {detailMargins,marginNotes} from '../design/rc31/detailMargins.js';
 import {standaloneReport} from '../report/danb/reportKit.js';
-import {RC33_REQUEST} from '../design/rc31/workflow.js';
+import {detailLabels} from '../design/rc31/rc34Files.js';
+import {candidatePanel,candidateStyle,showCandidate,reportChapters} from './rc34Desk.js';
+import {RC34_REQUEST} from '../design/rc31/workflow.js';
 import {rc31Book,rc31Files} from '../design/rc31/exports.js';
 import {openItems} from '../design/rc31/openItems.js';
 import {rc31CheckLabel} from '../report/danb/rc31Report.js';
@@ -44,6 +46,7 @@ export function openRc31(target){
    #intro div{margin:4px 0;padding:6px 0 2px}#intro p{margin:4px 0 6px}
   }
   @media(max-width:360px){header strong{flex-basis:100%}header #close{margin-left:auto}}
+  ${candidateStyle}
  </style>
  <section><header><strong>3층 RC 탄성설계</strong><button id="html" disabled>HTML 저장</button><button id="print" disabled>인쇄 · PDF</button><button id="close">닫기</button></header>
  <main><aside>
@@ -52,8 +55,9 @@ export function openRc31(target){
  <button id="book">초기 모델 저장</button>
  <button class="primary" id="run">설계 · 자동보완 · 재해석</button>
  <button id="stop" hidden>계산 중단</button>
- <progress id="bar" aria-label="검토 진행률" max="190" value="0" hidden></progress>
+ <progress id="bar" aria-label="검토 진행률" max="329" value="0" hidden></progress>
  <p id="status" role="status" aria-live="polite">준비됨</p>
+ ${candidatePanel}
  <details id="linear" class="review" hidden><summary>1차 해석 · 층별 안정지수</summary>
  <label>검토안<select id="linearPass"><option value="trial">보완안</option><option value="before">초기안</option></select></label>
  <label>층·방향<select id="floor"></select></label>
@@ -85,6 +89,7 @@ export function openRc31(target){
  <div><b>02　배근과 접합부·기초 검토</b><p>강도·사용성·정착·철근 간섭과 기초의 지반 조건을 구분해 확인합니다.</p></div>
  <div><b>03　보완안 검증과 단비 계산서</b><p>보와 기초 배근, 단부 확대에 따른 기둥 단면을 조정합니다. 새 NG나 검토 누락이 생기면 초기안을 유지합니다.</p></div>
  <div><b>04　1차 해석 적용 조건과 비교</b><p>별도 1차 해석으로 층별 안정지수와 기둥 양축 세장비를 확인하고 두 경로의 보류 원인을 비교합니다.</p></div>
+ <div><b>05　추가 상세 후보와 독립 검산</b><p>수정 후보를 재해석하고 KDS 검토와 사전 OpenSees 기록을 대조합니다. 횡보강·접합부·기초 제안은 별도 검토 대상으로 남깁니다.</p></div>
  <small>부재 확대 한계와 미확인 지반 조건은 별도 검토가 필요합니다. 설계 승인용 자료로 사용할 수 없습니다.</small>
  </div><iframe sandbox="allow-same-origin allow-modals" title="단비 3층 RC 계산서" hidden></iframe></div></main></section>`;
  const get=id=>root.getElementById(id),frame=root.querySelector('iframe');
@@ -196,8 +201,9 @@ export function openRc31(target){
  }
  function clear(){
   report=null;files=[];get('file').replaceChildren();get('files').hidden=true;
-  for(const id of ['zones','linear','causes']){get(id).hidden=true;get(id).open=false;}
-  for(const id of ['phase','kind','member','zone','linearPass','floor','linearCombo','path','cause','entity'])get(id).onchange=null;
+  get('candidate').hidden=true;get('chapter').disabled=true;get('chapter').replaceChildren();
+  for(const id of ['zones','linear','causes','detail']){get(id).hidden=true;get(id).open=false;}
+  for(const id of ['phase','kind','member','zone','linearPass','floor','linearCombo','path','cause','entity','domain','subject','scenario','chapter'])get(id).onchange=null;
   frame.onload=null;frame.hidden=true;frame.removeAttribute('srcdoc');get('intro').hidden=false;
   get('html').disabled=get('print').disabled=true;
  }
@@ -205,7 +211,7 @@ export function openRc31(target){
  get('close').onclick=()=>dialog.close();
  get('stop').onclick=()=>{end();status('계산을 중단했습니다. 진행 중인 결과는 저장되지 않았습니다.');};
  get('book').onclick=()=>{try{save(target,'before-book.json',JSON.stringify(rc31Book()));}catch(e){status(e.message);}};
- get('request').textContent=JSON.stringify(RC33_REQUEST,null,2);
+ get('request').textContent=JSON.stringify(RC34_REQUEST,null,2);
  get('copy').onclick=async()=>{try{await target.navigator.clipboard.writeText(get('request').textContent);get('copy').textContent='복사 완료';}catch{get('copy').textContent='위 요청을 직접 복사하세요';}};
  get('run').onclick=()=>{
   clear();get('run').disabled=true;get('stop').hidden=get('bar').hidden=false;get('bar').value=0;
@@ -220,22 +226,32 @@ export function openRc31(target){
      if(data.error)throw Error(data.error);
      if(data.progress){
       const {pass,stage,done,total,comboId}=data.progress;
-      get('bar').value=(stage.startsWith('linear')?84+(pass==='trial'?53:0)+(stage==='linear'?0:32):
-       (pass==='trial'?42:0)+(stage==='analysis'?0:21))+done;
       const labels={analysis:'2차 해석',geometry:'철근 형상 검토',checks:'2차 상세 검토',linear:'1차 해석',
-       'linear-geometry':'1차 형상 검토','linear-checks':'1차 상세 검토'};
-      status((pass==='trial'?'보완안':'초기안')+' · '+labels[stage]+' '+done+' / '+total+'\n'+(comboId||''));return;
+       'linear-geometry':'1차 형상 검토','linear-checks':'1차 상세 검토',magnification:'기둥 양축 확대와 보 검산',
+       stability:'기하강성 및 횡구속 검토','column-service':'기둥 변형과 균열 검토',eccentricity:'지진 편심 검토',
+       'physical-detail':'교대 횡보강 간격 검토','joint-probable':'접합부와 예상 내력 검토',redistribution:'부재력 재분배',
+       cuts:'초과 위치별 동시 검산',footing:'기초 접지와 공차 검토',contact:'압축 접촉 검토',
+       'base-seismic':'지진 편심 추가 재해석','base-option':'대안 기초 강도 검토','detail-finished':'단비 계산서 준비'};
+      const offsets={analysis:190,geometry:211,checks:211,linear:232,'linear-geometry':264,
+       'linear-checks':264,magnification:285,stability:286,'column-service':287,eccentricity:288,
+       'physical-detail':300,'joint-probable':301,redistribution:302,cuts:303,footing:304,contact:305,'base-seismic':306,'base-option':323,'detail-finished':328};
+      const offset=pass==='detail'?offsets[stage]:stage.startsWith('linear')?
+       84+(pass==='trial'?53:0)+(stage==='linear'?0:32):(pass==='trial'?42:0)+(stage==='analysis'?0:21);
+      get('bar').value=Math.max(get('bar').value,offset+done);
+      const phase=pass==='detail'?'상세 후보':pass==='trial'?'보완안':'초기안';
+      status(phase+' · '+labels[stage]+(total>1?' '+done+' / '+total:'')+'\n'+(comboId||''));return;
      }
      const packet=data.packet,summary=packet[packet.selected].summary;
      const html=await standaloneReport(data.report,{preview:true});
      if(active!==worker)return;
      const study=data.study,first=study[packet.selected];
-     end();report=data.report;files=rc31Files(packet,study);
+     end();report=data.report;files=rc31Files(packet,study,data.detail);
      ['초기 모델','선택 모델','2차 초기 검토표 CSV','2차 선택 검토표 CSV','2차 지반 검토 요청','2차 전체 검토 결과','안정성 초과 구간 CSV',
-      '1차 전체 검토 결과','1차 초기 검토표 CSV','1차 보완 검토표 CSV','층별 안정지수 CSV','1차 지반 검토 요청','종합 보류 원인 CSV'
+      '1차 전체 검토 결과','1차 초기 검토표 CSV','1차 보완 검토표 CSV','층별 안정지수 CSV','1차 지반 검토 요청','종합 보류 원인 CSV',...detailLabels
      ].forEach((label,i)=>get('file').add(new target.Option(label,String(i))));
      showStudy(packet,study);
      showIntervals(packet);
+     showCandidate(target,get,data.detail,rc31CheckLabel);
      get('file').value='1';get('files').hidden=false;
      const st=packet[packet.selected].stability;
      status((packet.selected==='trial'?'보완안 채택':'초기안 유지')+' · 2차 NG '+summary.counts.NG+'건\n미완료 '+summary.incomplete+'건 · 설계 전달 차단\n단부 초과 '+packet.before.stability.ends.length+' → '+st.ends.length+'곳 · 영점 포함 '+st.firstZeroIntervals+'개 구간\n1차 NG '+first.summary.counts.NG+'건 · 미완료 '+first.summary.incomplete+'건\n최대 Q '+first.screen.maxQ.toFixed(6)+' · 세장비 '+first.screen.maxSlenderness.toFixed(2));
@@ -247,13 +263,14 @@ export function openRc31(target){
        if(pages.length!==report.pages.length||pages.some(p=>p.scrollWidth>p.clientWidth+1||p.offsetHeight>1120||
          [...p.children].some(c=>!c.classList.contains('pfoot')&&c.getBoundingClientRect().bottom>p.querySelector('.pfoot').getBoundingClientRect().top-3))||
          [...pdf.fonts].some(f=>f.status==='error'))throw Error('REPORT_LAYOUT_OVERFLOW');
+       reportChapters(target,get,pages);
        get('print').disabled=get('html').disabled=false;
       }catch(e){status('인쇄 전 용지 확인 필요 · '+e.message);}
      };
      get('intro').hidden=true;frame.hidden=false;resize();frame.srcdoc=html;
     }catch(e){failure(e);}
    };
-   worker.postMessage(RC33_REQUEST);
+   worker.postMessage(RC34_REQUEST);
   }catch(e){failure(e);}
  };
  get('print').onclick=()=>frame.contentWindow.print();

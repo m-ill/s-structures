@@ -7,6 +7,7 @@ import {stabilityReview} from './stabilityReview.js';
 export const RC31_VERSION='rc31-elastic-pilot-v2';
 export const RC31_REQUEST=Object.freeze({command:'run_rc31_elastic_pilot',version:1,scenario:'three-storey',maxCorrections:1});
 export const RC33_REQUEST=Object.freeze({...RC31_REQUEST,version:2,firstOrderStudy:true});
+export const RC34_REQUEST=Object.freeze({...RC33_REQUEST,version:3,maxCorrections:2,detailStudy:true});
 const has=(keys,c)=>keys.includes(c.checkId);
 const beamChecks=['rc-section-strength','rc-reinforcement-ratio','rc-serviceability','rc-deflection'];
 const footingChecks=['foundation-flexure','foundation-reinforcement','foundation-spacing','foundation-distribution'];
@@ -178,31 +179,34 @@ export function finishRc31(before,trial=null){
   engineeringQualification:'NOT_ESTABLISHED'};
 }
 
-export async function runRc31({signal,onProgress=()=>{},solve=solveRc31Combo,concurrency=1}={}){
+export async function solveRc31Frame(stage,options,{signal,onProgress=()=>{},solve=solveRc31Combo,concurrency=1}={}){
  if(!Number.isInteger(concurrency)||concurrency<1||concurrency>8)throw Error('RC31_CONCURRENCY');
  const check=()=>{if(signal?.aborted)throw Error('CANCELLED');};
- async function execute(stage,options){
-  const model=createRc31Model(options),source=frameHash(model),byCombo={};
-  const total=model.loadCombinations.length;
-  const queue=model.loadCombinations.map(c=>c.id);
-  let stopped=false;
-  const consume=async()=>{
-   while(queue.length&&!stopped){
-    check();
-    const id=queue.shift();
-    onProgress({pass:stage,stage:'analysis',done:Object.keys(byCombo).length,total,comboId:id});
-    try{byCombo[id]=await solve(model,id,{signal,pass:stage});}
-    catch(error){stopped=true;throw error;}
-    if(stopped)return;
-    if(source!==frameHash(model))throw Error('RC31_MODEL_CHANGED');
-   }
-  };
-  try{await Promise.all(Array.from({length:concurrency},consume));}
-  catch(error){stopped=true;throw error;}
-  check();
-  const ordered=Object.fromEntries(model.loadCombinations.map(c=>[c.id,byCombo[c.id]]));
-  return reviewFrame(model,ordered,{signal,onProgress:s=>onProgress({pass:stage,...s})});
- }
+ const model=createRc31Model(options),source=frameHash(model),byCombo={};
+ const total=model.loadCombinations.length;
+ const queue=model.loadCombinations.map(c=>c.id);
+ let stopped=false;
+ const consume=async()=>{
+  while(queue.length&&!stopped){
+   check();
+   const id=queue.shift();
+   onProgress({pass:stage,stage:'analysis',done:Object.keys(byCombo).length,total,comboId:id});
+   try{byCombo[id]=await solve(model,id,{signal,pass:stage});}
+   catch(error){stopped=true;throw error;}
+   if(stopped)return;
+   if(source!==frameHash(model))throw Error('RC31_MODEL_CHANGED');
+  }
+ };
+ try{await Promise.all(Array.from({length:concurrency},consume));}
+ catch(error){stopped=true;throw error;}
+ check();
+ const ordered=Object.fromEntries(model.loadCombinations.map(c=>[c.id,byCombo[c.id]]));
+ return reviewFrame(model,ordered,{signal,onProgress:s=>onProgress({pass:stage,...s})});
+}
+
+export async function runRc31(options={}){
+ const execute=(pass,settings)=>solveRc31Frame(pass,settings,options);
+ const check=()=>{if(options.signal?.aborted)throw Error('CANCELLED');};
  const before=await execute('before',RC31_PRELIMINARY),changes=proposeCorrections(before.rows);
  check();
  const trial=changes.length?await execute('trial',Object.assign({},...changes.map(c=>c.patch))):null;

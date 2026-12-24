@@ -15,13 +15,22 @@ const frameHash=model=>stableHash(workflowModelInput(model));
 
 // Solve the full linear systems afresh. No force, deformation, scaled value or
 // convergence flag is copied from the second-order run. Fixed RC31 frame only.
-export function linearSolver(model){
+function prepareLinear(model){
  const sourceModelHash=frameHash(model),policy=prepareKdsSecondOrderProfiles(model);
  if(policy.members.length!==39||policy.members.some(m=>m.axialAreaFactor!==1||
     m.inertiaFactor!==(m.memberId.startsWith('C')?.7:.35)))throw Error('RC33_INERTIA_PROFILE');
  const prepared=prepareFlexuralAnalysisModel(model,{sourceModelHash,profiles:policy.profiles});
  usePrismaticProjection(prepared);
  prepared.model.analysisSettings.pDeltaMethod='off';
+ return {prepared,sourceModelHash,policy};
+}
+
+export function linearProfileHash(model){
+ return prepareLinear(model).prepared.profileHash;
+}
+
+export function linearSolver(model){
+ const {prepared,sourceModelHash,policy}=prepareLinear(model);
  const meshes=new Map();
  return combo=>{
   let previous;
