@@ -26,7 +26,9 @@ jobs:
             /tools/elastic/rc31-book.py
             /tools/elastic/rc31-geometry-audit.py
             /tools/elastic/rc31-coverage-audit.py
-            /tools/elastic/rc33-independent.py
+            /tools/elastic/rc33-*.py
+            /tools/elastic/rc33-*.mjs
+            /tests/p25-m5-plan-clearance.mjs
             /tools/elastic/verify-rc31-evidence.mjs
             /verification/evidence/rc31/
             /tests/rc31-*.mjs
@@ -47,6 +49,8 @@ jobs:
       - run: node tests/rc31-stability-intervals.mjs
       - run: node tests/rc31-short-frame.mjs
       - run: node tests/rc31-direct.mjs
+      - run: node tests/rc31-detail-limits.mjs
+      - run: node tests/p25-m5-plan-clearance.mjs
       - name: Check optional RC31 commands and archived example
         run: |
           node --check tools/rc31.mjs
@@ -55,5 +59,10 @@ jobs:
           node --check tools/elastic/rc31-schedules.mjs
           python -B tools/elastic/rc31-geometry-audit.py --help
           python -B tools/elastic/rc31-coverage-audit.py --help
-          python -m py_compile tools/elastic/rc33-independent.py
+          node --check tools/elastic/rc33-compare-runs.mjs
+          node --check tools/elastic/rc33-detail-trial.mjs
+          node --check tools/elastic/rc33-detail-summary.mjs
+          python -B tools/elastic/rc33-confinement.py --help
+          python -B tools/elastic/rc33-footing-margins.py --self-test
+          python -m py_compile tools/elastic/rc33-independent.py tools/elastic/rc33-confinement-tests.py
           node tools/elastic/verify-rc31-evidence.mjs

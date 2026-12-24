@@ -139,6 +139,10 @@ try{
  await q('linearPass').selectOption('before');
  await q('floor').selectOption('1X');
  assert.match(await q('qReading').innerText(),/19\.200/);
+ const margin=await q('detailReading').innerText();
+ assert.match(margin,/0\.870 kPa/);assert.match(margin,/42 \/ 42곳/);
+ assert.match(margin,/-0\.894 mm/);assert.match(margin,/-2\.156 mm/);
+ log.margins=margin;
  await page.screenshot({path:session.file('first-order.png')});
  await q('linear').locator('summary').click();
  await q('causes').locator('summary').click();

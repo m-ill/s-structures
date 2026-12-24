@@ -1,3 +1,4 @@
+import {detailMargins,marginNotes} from '../../design/rc31/detailMargins.js';
 import {header,note,keyValues,table} from './reportKit.js';
 import {validateFirstOrder,requireLiveStudy} from '../../design/rc31/linearWorkflow.js';
 import {openItems} from '../../design/rc31/openItems.js';
@@ -34,7 +35,9 @@ export function firstOrderPages(packet,study,label){
   header(null,'기둥 18개 양축 장주효과','4.4.1 및 4.4.6(5)')+
   table(['모델','최대 Q','최대 포락값','최대 kℓu/r','검토 한계','판정'],[b,t].map((run,i)=>
    [i?'보완안':'초기안',fixed(run.screen.maxQ),fixed(run.screen.maxEnvelope),fixed(run.screen.maxSlenderness,3),22,result(run)]))+
-  note('횡구속 가정 시 k = 1, r = 0.3h를 사용했습니다. 순길이의 상한으로 절점 중심간 거리를 사용하고 양단 모멘트비에 따른 허용 세장비의 하한 22를 적용합니다. 기둥·보 모두 2차 모멘트 검토 결과를 별도로 유지합니다.',true),
+  note('횡구속 가정 시 k = 1, r = 0.3h를 사용했습니다. 순길이의 상한으로 절점 중심간 거리를 사용하고 양단 모멘트비에 따른 허용 세장비의 하한 22를 적용합니다. 기둥·보 모두 2차 모멘트 검토 결과를 별도로 유지합니다.',true)+
+  header(null,'기초 접촉과 보 양단의 여유','추가 확인 · 종합판정 별도')+
+  keyValues(marginNotes(detailMargins(packet,study))),
   header(15,'1차 해석과 2차 해석의 비교','동일 배근·동일 하중')+
   table(['해석','전체','OK','해당 없음','NG','미완료','안정성 NG'],[
    check('초기 2차',packet.before),check('보완 2차',packet.trial),check('초기 1차',b),check('보완 1차',t)])+

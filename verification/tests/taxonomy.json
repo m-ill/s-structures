@@ -6,16 +6,16 @@
     "tests",
     "verification/tests"
   ],
-  "plannedCount": 963,
+  "plannedCount": 964,
   "categoryCounts": {
     "e2e": 17,
     "integration": 55,
     "qualification": 228,
-    "unit": 663
+    "unit": 664
   },
   "executionCounts": {
     "default": 372,
-    "release-long": 591
+    "release-long": 592
   },
   "records": [
     {
@@ -5681,6 +5681,12 @@
       "taxonomy": "qualification",
       "execution": "default",
       "owner": "phase9"
+    },
+    {
+      "file": "tests/rc31-detail-limits.mjs",
+      "taxonomy": "unit",
+      "execution": "release-long",
+      "owner": "release-verification"
     },
     {
       "file": "tests/rc31-direct.mjs",

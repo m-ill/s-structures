@@ -1,3 +1,4 @@
+import {detailMargins,marginNotes} from '../design/rc31/detailMargins.js';
 import {standaloneReport} from '../report/danb/reportKit.js';
 import {RC33_REQUEST} from '../design/rc31/workflow.js';
 import {rc31Book,rc31Files} from '../design/rc31/exports.js';
@@ -58,6 +59,7 @@ export function openRc31(target){
  <label>층·방향<select id="floor"></select></label>
  <label>강도 조합<select id="linearCombo"></select></label>
  <p id="qReading" role="status"></p>
+ <p id="detailReading"></p>
  <small>포락값은 이 예제의 횡하중 패턴에 한합니다. 횡전단이 없는 조합의 Q는 산정할 수 없습니다. 2차 해석 NG는 유지합니다.</small>
  </details>
  <details id="zones" class="review" hidden><summary>2차 모멘트 초과 구간</summary>
@@ -129,6 +131,7 @@ export function openRc31(target){
   get('zones').hidden=false;refresh();
  }
  function showStudy(packet,study){
+  get('detailReading').textContent=marginNotes(detailMargins(packet,study)).map(([k,v])=>k+'  '+v).join('\n');
   const fill=(id,pairs)=>get(id).replaceChildren(...pairs.map(([k,v])=>new target.Option(v,k)));
   const fixed=(v,n=6)=>v==null?'산정 불가':v.toFixed(n);
   const screen=()=>study[get('linearPass').value].screen;
