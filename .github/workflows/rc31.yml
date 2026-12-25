@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-    timeout-minutes: 20
+    timeout-minutes: 30
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -34,6 +34,10 @@ jobs:
             /tools/elastic/rc34-grid/
             /tools/elastic/verify-rc34-evidence.mjs
             /verification/evidence/rc34/
+            /tools/elastic/rc35-*.mjs
+            /tools/elastic/rc35-*.py
+            /tools/elastic/verify-rc35-evidence.mjs
+            /verification/evidence/rc35/
             /reports/rc34/index.html
             /tests/p25-m5-plan-clearance.mjs
             /tools/elastic/verify-rc31-evidence.mjs
@@ -129,3 +133,34 @@ jobs:
         run: |
           node tools/elastic/verify-rc34-evidence.mjs
           node tools/elastic/rc34-check-page.mjs
+      - name: Verify RC35 evidence, input identity and numeric rejection tests
+        run: |
+          node tools/elastic/verify-rc35-evidence.mjs
+          node --no-maglev tools/elastic/rc35-fixtures.mjs --check
+          node --no-maglev tools/elastic/rc35-tests.mjs
+          node --no-maglev tools/elastic/rc35-restraint.mjs
+          node --check tools/elastic/rc35-browser.mjs
+          node --check tools/elastic/rc35-compare-runs.mjs
+          node --check tools/elastic/rc35-length-compare.mjs
+          node --check tools/elastic/rc35-opensees-compare.mjs
+          node --check tools/elastic/rc35-transfer.mjs
+          python -I -B -m py_compile tools/elastic/rc35-length.py tools/elastic/rc35-length-tests.py tools/elastic/rc35-length-peaks.py tools/elastic/rc35-length-response.py
+          python -I -B -m py_compile tools/elastic/rc35-sway.py tools/elastic/rc35-sway-solve.py tools/elastic/rc35-sway-stations.py tools/elastic/rc35-sway-transfer.py tools/elastic/rc35-sway-continuum.py tools/elastic/rc35-sway-tests.py
+      - run: node --no-maglev tools/elastic/rc35-support.mjs verify R35 verification/evidence/rc35/support-R35.json
+      - run: node --no-maglev tools/elastic/rc35-support.mjs test R35
+      - run: node --no-maglev tools/elastic/rc35-footings.mjs verify verification/evidence/rc35/footings-R35.json
+      - run: node --no-maglev tools/elastic/rc35-footings.mjs test verification/evidence/rc35/footings-R35.json
+      - run: node --no-maglev tools/elastic/rc35-footings.mjs --tolerance verify verification/evidence/rc35/tolerance-R35.json
+      - run: node --no-maglev tools/elastic/rc35-footings.mjs --tolerance test verification/evidence/rc35/tolerance-R35.json
+      - run: node --no-maglev tools/elastic/rc35-band.mjs verify verification/evidence/rc35/band-R35.json
+      - run: node --no-maglev tools/elastic/rc35-band.mjs test verification/evidence/rc35/band-R35.json
+      - run: node --no-maglev tools/elastic/rc35-band.mjs --balance verify verification/evidence/rc35/balance-R35.json
+      - run: node --no-maglev tools/elastic/rc35-band.mjs --balance test verification/evidence/rc35/balance-R35.json
+      - run: node --no-maglev tools/elastic/rc35-detail.mjs --check verification/evidence/rc35/detail-R35.json
+      - name: Replay 100 load cases for each of the three previous RC frames
+        run: |
+          node --no-maglev tools/elastic/rc35-replay.mjs --frame detail
+          node --no-maglev tools/elastic/rc35-replay.mjs --frame S40
+          node --no-maglev tools/elastic/rc35-replay.mjs --frame C675
+      - name: Replay R35 including critical stations, joint checks and the DANB annex
+        run: node --no-maglev tools/elastic/rc35-replay.mjs --full R35

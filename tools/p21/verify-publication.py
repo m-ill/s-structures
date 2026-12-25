@@ -43,6 +43,53 @@ def verify_regression(report, platform, source, spec, prefix, index):
     return paths
 
 
+def exclusion_paths(report, blobs):
+    """Decode grouped, indexed or original records without fetching excluded blobs."""
+    indexed = any(k in report for k in ('exclusionReasons', 'exclusionSha256', 'exclusionGroups'))
+    labels = report.get('exclusionReasons')
+    if indexed:
+        require(isinstance(labels, list) and all(isinstance(v, str) and v for v in labels)
+                and labels == sorted(set(labels)), 'Invalid exclusion dictionary')
+    full = []
+    seen = set()
+
+    def add(path, reason):
+        require(isinstance(path, str) and path in blobs and path not in seen, 'Unknown or duplicate exclusion')
+        if indexed:
+            require(type(reason) is int and 0 <= reason < len(labels), 'Invalid exclusion reason')
+            reason = labels[reason]
+        require(isinstance(reason, str) and reason, 'Missing exclusion reason')
+        seen.add(path)
+        full.append({'path': path, 'reason': reason})
+
+    if 'exclusionGroups' in report:
+        groups = report['exclusionGroups']
+        require('excluded' not in report and isinstance(groups, list), 'Ambiguous exclusion index')
+        previous = None
+        for group in groups:
+            require(isinstance(group, list) and len(group) == 3, 'Invalid exclusion group')
+            prefix, reason, names = group
+            require(isinstance(prefix, str) and (not prefix or prefix.endswith('/'))
+                    and isinstance(names, list) and names and type(reason) is int
+                    and (previous is None or previous < (prefix, reason)), 'Invalid exclusion prefix or order')
+            previous = (prefix, reason)
+            for index, name in enumerate(names):
+                require(isinstance(name, str) and name and '/' not in name
+                        and (not index or names[index - 1] < name), 'Invalid exclusion filename or order')
+                add(prefix + name, reason)
+        full.sort(key=lambda row: row['path'])
+    else:
+        require(isinstance(report.get('excluded'), list), 'Missing exclusion records')
+        for entry in report['excluded']:
+            require(isinstance(entry, dict) and set(entry) == {'path', 'reason'}, 'Invalid exclusion record')
+            add(entry['path'], entry['reason'])
+    if indexed:
+        require(sorted({v['reason'] for v in full}) == labels
+                and sha256(json.dumps(full, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+                == report.get('exclusionSha256'), 'Exclusion index mismatch')
+    return seen
+
+
 def verify(folder, preview_only=False):
     def git(*args):
         return subprocess.check_output(['git', *args], text=True, encoding='utf-8').strip()
@@ -61,18 +108,7 @@ def verify(folder, preview_only=False):
             if kind == b'blob' and mode in {b'100644', b'100755'}:
                 blobs[path.decode('utf-8')] = oid.decode('ascii')
     published = json.loads((folder / 'publication.json').read_bytes())
-    labels = published.get('exclusionReasons')
-    if labels is not None or 'exclusionSha256' in published:
-        require(isinstance(labels, list) and all(isinstance(v, str) and v for v in labels)
-                and labels == sorted(set(labels)), 'Invalid exclusion dictionary')
-        full = []
-        for entry in published['excluded']:
-            i = entry['reason']
-            require(type(i) is int and 0 <= i < len(labels), 'Invalid exclusion reason')
-            full.append({'path': entry['path'], 'reason': labels[i]})
-        require(sorted({v['reason'] for v in full}) == labels
-                and sha256(json.dumps(full, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
-                == published.get('exclusionSha256'), 'Exclusion index mismatch')
+    excluded = exclusion_paths(published, blobs)
     require(published['source'] == source and published['historyIncluded'] is False, 'Publication identity')
     require(published['publication'] == 'development-preview-candidate'
             and published['engineeringQualification'] == 'NOT_ESTABLISHED'
@@ -159,10 +195,16 @@ def verify(folder, preview_only=False):
                  'assets/fonts/danb/extra-bold.woff2', 'assets/fonts/danb/OFL.txt',
                  'docs/elastic/README.md', 'docs/elastic/RC31.md', 'tools/rc31.mjs', 'tools/elastic/rc31-schedules.mjs', *agent_files):
         require(name in digests['runtime'], 'Missing runtime file ' + name)
-    # Keep the RC33 and RC34 archives and optional numerical tools out of both small ZIPs.
-    optional_prefixes = tuple(name for n in ('33', '34') for name in (
+    if 'src/ui/rc35/index.html' in blobs:
+        for name in ('src/ui/rc35/index.html', 'src/ui/rc35/worker.js', 'src/ui/rc35/open.js',
+                     'src/design/rc31/rc35Review.js', 'src/design/rc31/rc35Deep.js',
+                     'src/report/danb/rc35Report.js', 'docs/elastic/RC35.md'):
+            require(name in digests['runtime'], 'Missing RC35 runtime file ' + name)
+    # Keep optional archives and numerical tools out of both small ZIPs.
+    optional_prefixes = tuple(name for n in ('33', '34', '35') for name in (
         f'verification/evidence/rc{n}/', f'tools/elastic/rc{n}-', f'tools/elastic/verify-rc{n}-'))
     for key in ('runtime', 'evidence'):
+        require(not excluded.intersection(digests[key]), 'Excluded paths in ' + key)
         require(not any(path.startswith(optional_prefixes) for path in digests[key]),
                 'Optional RC verification files in the lightweight ' + key + ' package')
     result = {'source': source, 'verifiedFiles': counts,
@@ -174,9 +216,8 @@ def verify(folder, preview_only=False):
         for name, digest in digests[key].items():
             if key == 'runtime' or name.startswith('verification/'):
                 require(digests['source'][name] == digest, 'Source mismatch ' + name)
-    excluded = [row['path'] for row in published['excluded']]
     listed = set(digests['source']) - {'SOURCE-IDENTITY.json'}
-    require(len(set(excluded)) == len(excluded) and not listed.intersection(excluded)
+    require(not listed.intersection(excluded)
             and listed.union(excluded) == set(blobs), 'Unaccounted source files')
     required = set(json.loads(spec.with_name('tests.json').read_bytes())['tests'])
     required.update('verification/evidence/rc31/' + name for name in (

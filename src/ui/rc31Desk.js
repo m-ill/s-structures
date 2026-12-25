@@ -52,6 +52,7 @@ export function openRc31(target){
  <main><aside>
  <b>독립 검증 예제</b><p>기둥 18개 · 보 21개<br>접합부 18곳 · 독립기초 6곳</p>
  <small>현재 작업은 그대로 두고 별도 모델을 만듭니다. 토질·재료·하중은 예제의 가정값입니다.</small>
+ <button id="rc35">횡구속 · 2차 해석 비교</button>
  <button id="book">초기 모델 저장</button>
  <button class="primary" id="run">설계 · 자동보완 · 재해석</button>
  <button id="stop" hidden>계산 중단</button>
@@ -210,6 +211,10 @@ export function openRc31(target){
  const failure=error=>{end();clear();status('검토 중단 · '+String(error?.message||error).slice(0,260));};
  get('close').onclick=()=>dialog.close();
  get('stop').onclick=()=>{end();status('계산을 중단했습니다. 진행 중인 결과는 저장되지 않았습니다.');};
+ get('rc35').onclick=async()=>{
+  try{const {openRc35}=await import('./rc35/open.js');if(dialog.open)openRc35(target);}
+  catch(e){status('횡구속 검토를 열 수 없습니다. '+e.message);}
+ };
  get('book').onclick=()=>{try{save(target,'before-book.json',JSON.stringify(rc31Book()));}catch(e){status(e.message);}};
  get('request').textContent=JSON.stringify(RC34_REQUEST,null,2);
  get('copy').onclick=async()=>{try{await target.navigator.clipboard.writeText(get('request').textContent);get('copy').textContent='복사 완료';}catch{get('copy').textContent='위 요청을 직접 복사하세요';}};

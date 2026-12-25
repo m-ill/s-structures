@@ -18,16 +18,23 @@ def metadata(path):
 
 
 def compact_exclusions(report):
-    """Keep every path, index the repeated reason text and bind the full records."""
+    """Store each directory prefix once per reason, binding the original records."""
     original = report['excluded']
     labels = sorted({entry['reason'] for entry in original})
     indexes = {name: i for i, name in enumerate(labels)}
-    packed = [{'path': r['path'], 'reason': indexes[r['reason']]} for r in original]
-    if [{'path': r['path'], 'reason': labels[r['reason']]} for r in packed] != original:
+    groups = {}
+    for entry in original:
+        parent, slash, leaf = entry['path'].rpartition('/')
+        groups.setdefault((parent + slash, indexes[entry['reason']]), []).append(leaf)
+    packed = [[prefix, reason, names] for (prefix, reason), names in sorted(groups.items())]
+    unpacked = [{'path': prefix + name, 'reason': labels[i]}
+                for prefix, i, names in packed for name in names]
+    if sorted(unpacked, key=lambda row: row['path']) != original:
         raise ValueError('Lossy exclusion index')
     report['exclusionReasons'] = labels
     report['exclusionSha256'] = digest(json.dumps(original, sort_keys=True, separators=(',', ':')).encode())
-    report['excluded'] = packed
+    report['exclusionGroups'] = packed
+    del report['excluded']
 
 
 def main(download, output):

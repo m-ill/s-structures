@@ -178,6 +178,14 @@ function stageDetail(model,input,warnings) {
       record.reinforcement.topL={diameter:input.topDiameterL/1000,spacing:input.topSpacingL/1000};
       for(const key of topKeys)delete record[key];
     }
+    for(const face of ['bottom','top'])for(const axis of ['B','L']){
+      const key=face+'MinimumCenterCount'+axis;
+      if(input[key]===undefined)continue;
+      const bar=record.reinforcement?.[face+axis];
+      if(!bar||input.barDistribution!=='kds-centered-band')fail('FOOTING_CENTER_COUNT_INVALID');
+      bar.minimumCenterCount=input[key];
+      delete record[key];
+    }
     if(record.reinforcement)for(const face of ['bottom','top'])for(const axis of ['B','L']){
       const bar=record.reinforcement[`${face}${axis}`];if(!bar)continue;
       if(input.barCatalogId){validateCatalogMaterial(input,'bar',resolveMaterialRecord(model,input.barMaterialId));const p=rebarCatalogProduct({diameter:bar.diameter*1000});Object.assign(bar,{area:p.areaMm2/1e6,designation:p.designation,unitMassKgPerM:p.unitMassKgPerM,areaBasis:'specified-nominal'});}

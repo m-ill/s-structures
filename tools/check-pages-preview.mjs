@@ -25,6 +25,8 @@ const checks = [
   'tests/p19-m3-design-workflow.mjs',
   'tests/p25-m9-attachment-ui.mjs',
   'tests/p25-expanded-capacity.mjs',
+  'tools/elastic/verify-rc35-evidence.mjs',
+  'tools/elastic/rc35-tests.mjs',
   'tests/p21-current-node-evidence.mjs',
   'tests/p21-windows-qualification.mjs',
   'tests/p21-current-gate.mjs',

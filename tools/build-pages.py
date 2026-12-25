@@ -33,14 +33,16 @@ identity = {
 }
 roots = {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'LICENSE.txt', 'docs/releases/DEVELOPMENT_PREVIEW.md',
          'docs/releases/PHASE21_VALIDATION.md', 'docs/elastic/RC31.md',
-         'docs/elastic/RC34.md', 'docs/elastic/RC34-C675.md', 'reports/rc34/index.html'}
+         'docs/elastic/RC34.md', 'docs/elastic/RC34-C675.md', 'reports/rc34/index.html',
+         'docs/elastic/RC35.md'}
 extensions = {'.js', '.mjs', '.json', '.html', '.css', '.wasm', '.svg', '.md', '.txt', '.csv'}
 font_assets = {'assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json'}
 font_assets.update('assets/fonts/danb/' + name for name in
                    ('regular.woff2', 'bold.woff2', 'extra-bold.woff2', 'OFL.txt'))
-# The review page opens these three public synthetic reports only on demand.
+# Public synthetic reports are available on demand. No report is preloaded.
 rc34_pdfs = {'verification/evidence/rc34/' + name for name in ('three-storey-danb.pdf', 's40-danb.pdf', 'c675-danb.pdf')}
-review_assets = rc34_pdfs | {
+review_pdfs = rc34_pdfs | {'verification/evidence/rc35/r35-danb.pdf'}
+review_assets = review_pdfs | {
     'reports/opensees/' + name for name in
     ('index.html', 'report.js', 'report.css', 'report.pdf', 'report.tex', 'cases.json')
 } | {
@@ -52,7 +54,7 @@ files = {}
 # before git archive materializes any of their files.
 with tarfile.open(fileobj=io.BytesIO(git(
         '-c', 'core.autocrlf=false', '-c', 'core.eol=lf',
-        'archive', '--worktree-attributes', '--format=tar', 'HEAD', '--', *sorted(roots | rc34_pdfs), 'src', 'docs/user-manual',
+        'archive', '--worktree-attributes', '--format=tar', 'HEAD', '--', *sorted(roots | review_pdfs), 'src', 'docs/user-manual',
         'assets/fonts/phase24', 'assets/fonts/danb', 'reports/opensees', 'verification/opensees'))) as archive:
     for item in archive.getmembers():
         path = PurePosixPath(item.name)
@@ -69,7 +71,8 @@ required = {
     'src/solver/elastic/stages.js', 'src/nonlinear/runtime/analysisWorker.js',
     'src/ui/rc31Desk.js', 'src/ui/rc31Worker.js', 'src/design/rc31/workflow.js',
     'src/report/danb/rc31Report.js', 'docs/elastic/RC31.md',
-    'src/nonlinear/equilibrium/backends/phase8_solver.wasm',
+    'src/ui/rc35/index.html', 'src/ui/rc35/worker.js', 'src/design/rc31/rc35Review.js',
+    'src/report/danb/rc35Report.js', 'src/nonlinear/equilibrium/backends/phase8_solver.wasm',
 }
 required |= font_assets
 required |= review_assets | roots

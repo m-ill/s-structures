@@ -9,6 +9,8 @@ verification/evidence/phase21/current/*.pdf binary
 # Browser measurements record tool hashes from canonical LF sources.
 tools/p21/*.mjs text eol=lf
 reports/representative-building-calculation-packages/**/calculation-package.json filter=lfs diff=lfs merge=lfs -text export-ignore
-# RC34 snapshots include Windows line endings in their recorded byte hashes.
+# RC34 and RC35 snapshots include Windows line endings in their recorded byte hashes.
 verification/evidence/rc34/*.json whitespace=trailing-space,space-before-tab,cr-at-eol
 verification/evidence/rc34/*.pdf binary
+verification/evidence/rc35/*.json whitespace=trailing-space,space-before-tab,cr-at-eol
+verification/evidence/rc35/*.pdf binary

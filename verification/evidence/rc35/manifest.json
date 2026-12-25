@@ -1,0 +1,142 @@
+{
+ "additional.json": {
+  "bytes": 8438,
+  "sha256": "06c938ef337389b75997104e55a555f239abc48408a1f17a7176a362d77b169d"
+ },
+ "balance-R35.json": {
+  "bytes": 6579,
+  "sha256": "33a1764eac032f01ca58266a2abeea1e8bb85e1e2f9524d8be38cd7182172381"
+ },
+ "band-R35.json": {
+  "bytes": 6556,
+  "sha256": "97912c3d7f81bd299be51b9023fc21fa5cf3207b8ae6ced1a67c8cc8f664abf9"
+ },
+ "continuum-C675.json": {
+  "bytes": 1173,
+  "sha256": "a1a295508b07a3b9dfa360abe528abd68721cae1b7bc97a3c677f371fc1f84f6"
+ },
+ "continuum-R35.json": {
+  "bytes": 1175,
+  "sha256": "8b4571c2ec035a3fd978d9ac518b3f5f05733008a4048e78a3d914e7d79a816b"
+ },
+ "continuum-S40.json": {
+  "bytes": 1174,
+  "sha256": "c233ace6fa0820cfceeb79f8c4c5eba8c9a7ccad55646d2b7189b69eb0661dd6"
+ },
+ "continuum-detail.json": {
+  "bytes": 1178,
+  "sha256": "b28d88544c8cca9913f63ddaf59f632c9c4f6827c5a8f04f6050d97b0a7e8774"
+ },
+ "detail-R35.json": {
+  "bytes": 7569,
+  "sha256": "63f9a517e13aaa99eaa18c8026ccd0979177916705b9cd3a7a81cc82b2a5d623"
+ },
+ "footings-R35.json": {
+  "bytes": 11989,
+  "sha256": "1e2513a962e8de1cc4cbba3bf203b1df1f4f7093f964ee9fb4cf1fa3e4a2555f"
+ },
+ "length-C675.json": {
+  "bytes": 3008,
+  "sha256": "6024e98e0125095bc33b87a910442b8f4370c98517dc53a228c7eea65dcc9e0f"
+ },
+ "length-R35.json": {
+  "bytes": 2999,
+  "sha256": "d6c781136b49c30214bb193b0c05a1680b7ca004473c6e31f8c2b44092f1a2fe"
+ },
+ "length-S40.json": {
+  "bytes": 3024,
+  "sha256": "7af5bbcd6a079315980830d7d1844796bf86e994706d0a3e4fa47fdf3eff07bb"
+ },
+ "length-detail.json": {
+  "bytes": 2976,
+  "sha256": "ce7260eed457d8355bed3bfa52d0f72f4a63673cf45ad1aebe10338ddc388b69"
+ },
+ "opensees-C675.json": {
+  "bytes": 3057,
+  "sha256": "c8c020da3142ad3445038a2456f132c10fa6871eb7269d41088104fe57c2053e"
+ },
+ "opensees-R35.json": {
+  "bytes": 3033,
+  "sha256": "2f68f8585913cacf6a20e9f5306be5a977c713091821f126cffd91a65c708526"
+ },
+ "opensees-S40.json": {
+  "bytes": 3061,
+  "sha256": "c8713b7fc776078bc1683b12dbec41b9648f54c5dd6de533bd5c49fc9b036ed3"
+ },
+ "opensees-detail.json": {
+  "bytes": 3060,
+  "sha256": "bfe39eff0d516bff48d3c4d42513d885aa1ce91632de0b3d286476f3d649986a"
+ },
+ "peaks-C675.json": {
+  "bytes": 2521,
+  "sha256": "7c6d0752fd19a0bce6615abab774d8dacec6e9830ef1a363d7d94c79560fe393"
+ },
+ "peaks-R35.json": {
+  "bytes": 2524,
+  "sha256": "718f7ce1b43420ff4a01f102ba4795f3c798bb1bdbd479f64c22eaf23ca66db2"
+ },
+ "peaks-S40.json": {
+  "bytes": 6329,
+  "sha256": "5186c945f4926700d2c41a721b34ffe1a6fe49e284c8ce84a55c1403f59ebe86"
+ },
+ "peaks-detail.json": {
+  "bytes": 4408,
+  "sha256": "6bd1a3fb898ddd2772b4f46e311000723eb601d885ba5ead8a4e5a7cfc567af8"
+ },
+ "r35-danb.pdf": {
+  "bytes": 270327,
+  "sha256": "3aadd171a57aee68d4d7fc31d796b51d7d4f523d0e56beb6a843f394d6dbc4e1"
+ },
+ "review-C675.json": {
+  "bytes": 10212,
+  "sha256": "0888565520609052dea8418727555a66fb82b694e3bda6fc3f6c98ced5f83c90"
+ },
+ "review-R35.json": {
+  "bytes": 22281,
+  "sha256": "c8f06c7f1041b771f5230418aa94d259aaba0458faa7b010d2d9c826046d7e4e"
+ },
+ "review-S40.json": {
+  "bytes": 10245,
+  "sha256": "85f3a6dd0061ae5e7cc8785cb95b35b138963f8e84ba66e921248dc33dab7889"
+ },
+ "review-detail.json": {
+  "bytes": 10282,
+  "sha256": "8e2f657352f4cca722a9f886bc45a4e7f8d1aeaaf7b4cf86e5658d7eb79ee9fd"
+ },
+ "support-C675.json": {
+  "bytes": 7063,
+  "sha256": "36c2d8d2e313b34a18e356c066df28d2f6386ea727e141f0d74e28761be7a378"
+ },
+ "support-R35.json": {
+  "bytes": 7003,
+  "sha256": "2fafb0133a5b08fd0eb9a88e839609109e77a51048f29bfd4d0a80b564d3ebac"
+ },
+ "support-S40.json": {
+  "bytes": 7014,
+  "sha256": "426e9a92d3e99f741e3bdabbfbf943580ba010caa38f07b639fc4466b901f940"
+ },
+ "support-detail.json": {
+  "bytes": 7019,
+  "sha256": "5eff42e0cb863df96292c9a839f94486da2574d5ed7220f60e04571af74de7c3"
+ },
+ "tolerance-R35.json": {
+  "bytes": 5443,
+  "sha256": "80e38a28843535cd1ab4a90920a1483435a7487391f7c7d10759110b76024d8b"
+ },
+ "transfer-C675.json": {
+  "bytes": 4092,
+  "sha256": "17c1e86afdd38462b2563eb8f42d4c12e6379ed5e38ac361fe0ca0aae11b37d7"
+ },
+ "transfer-R35.json": {
+  "bytes": 4093,
+  "sha256": "ff1082c24f3bcdabec9f0d117074bfb429800ea90e4213001acdf545987a9b91"
+ },
+ "transfer-S40.json": {
+  "bytes": 4097,
+  "sha256": "5583269c1314a1f8ee6c7b2b943cfa58a4f25238acb606499b3cdb6225e0efaa"
+ },
+ "transfer-detail.json": {
+  "bytes": 4097,
+  "sha256": "7ccf2fa7cbc02ee75cbcddba504099c4a07136ba56fc4744c741ee623ca9ebf6"
+ }
+}

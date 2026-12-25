@@ -17,9 +17,18 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('download_regression', ROOT / 'tools/p21/download-regression.py')
-installer = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(installer)
+
+
+def load_tool(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f'tools/p21/{name}.py')
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    return tool
+
+
+installer = load_tool('download-regression')
+packing = load_tool('package-preview')
+checker = load_tool('verify-publication')
 MANIFEST = (ROOT / installer.MANIFEST).read_bytes()
 FILES = installer.allowed_files(json.loads(MANIFEST))
 REPO = 'example/s-structures'
@@ -215,6 +224,7 @@ class RegressionDownloads(unittest.TestCase):
 
         git('init', '-q')
         omitted = ['verification/evidence/phase25/old.json', 'output/old.json',
+                   'verification/evidence/rc35/not-approved.pdf',
                    'reports/representative-building-calculation-packages/example/calculation-package.json']
         # Runtime files must come from the committed tree even when the
         # working copy has no tools, manual or report assets checked out.
@@ -230,7 +240,8 @@ class RegressionDownloads(unittest.TestCase):
             'assets/fonts/danb/regular.woff2': b'wOF2-fixture',
             'assets/fonts/danb/OFL.txt': b'License fixture',
         }
-        source = {**runtime, 'tools/dev-only.mjs': b'export const dev = true;'}
+        source = {**runtime, 'tools/dev-only.mjs': b'export const dev = true;',
+                  'verification/evidence/rc35/r35-danb.pdf': b'%PDF-1.7\r\n\x00binary\r\n%%EOF\n'}
         files = {**source, **dict.fromkeys(omitted, b'{}')}
         for name, data in files.items():
             target = repo / name
@@ -249,14 +260,9 @@ class RegressionDownloads(unittest.TestCase):
         subprocess.check_output([*cmd, '--phase21-preview'], cwd=repo, env=env)
         index = json.loads((self.out / 'publication.json').read_bytes())
         self.assertEqual({r['path'] for r in index['excluded']}, set(omitted))
-        preview = importlib.util.spec_from_file_location('preview', ROOT / 'tools/p21/package-preview.py')
-        packing = importlib.util.module_from_spec(preview)
-        preview.loader.exec_module(packing)
         original = deepcopy(index['excluded'])
         packing.compact_exclusions(index)
-        decoded = [{'path': r['path'], 'reason': index['exclusionReasons'][r['reason']]}
-                   for r in index['excluded']]
-        self.assertEqual(decoded, original)
+        self.assertEqual(checker.exclusion_paths(index, files), set(omitted))
         self.assertEqual(index['exclusionSha256'], hashlib.sha256(
             json.dumps(original, sort_keys=True, separators=(',', ':')).encode()).hexdigest())
         for kind, expected in [('source', source), ('runtime', runtime)]:
@@ -265,6 +271,39 @@ class RegressionDownloads(unittest.TestCase):
                 for name, data in expected.items():
                     self.assertEqual(z.read(name), data, name)
         self.assertTrue(all(not (repo / name).exists() for name in absent))
+
+    def test_exclusion_indexes_and_legacy_formats(self):
+        # Root file, UTF-8 paths, nested directories and two reasons in one folder.
+        names = ['.local', 'docs/a', 'docs/b', 'docs/c/d', 'docs/문서'] + [
+            f'verification/evidence/phase25/audit/audit-{i:03}.json' for i in range(100)]
+        paths = set(names)
+        records = [{'path': n, 'reason': 'b' if n == 'docs/b' else 'a'} for n in names]
+        current = {'excluded': records}
+        self.assertEqual(checker.exclusion_paths(current, paths), paths)
+        packing.compact_exclusions(current)
+        self.assertNotIn('excluded', current)
+        groups = current['exclusionGroups']
+        labels = current['exclusionReasons']
+        restored = [{'path': p + name, 'reason': labels[i]} for p, i, files in groups for name in files]
+        self.assertEqual(sorted(restored, key=lambda r: r['path']), records)
+        self.assertEqual(checker.exclusion_paths(current, paths), paths)
+        legacy = {'excluded': [{'path': r['path'], 'reason': labels.index(r['reason'])} for r in records],
+                  'exclusionReasons': labels, 'exclusionSha256': current['exclusionSha256']}
+        self.assertEqual(checker.exclusion_paths(legacy, paths), paths)
+        self.assertLess(len(json.dumps(current)), len(json.dumps(legacy)))
+        with self.assertRaisesRegex(ValueError, 'Unknown'):
+            checker.exclusion_paths(current, paths - {'docs/b'})
+        for fields in ({'excluded': []}, {'exclusionSha256': '0' * 64}, {'exclusionReasons': labels[::-1]},
+                       {'exclusionGroups': groups[1:]}, {'exclusionGroups': groups[::-1]},
+                       {'exclusionGroups': [groups[0], *groups]},
+                       {'exclusionGroups': [['', 0, ['.local', '.local']], *groups[1:]]},
+                       {'exclusionGroups': [['', 0, ['docs/a']], *groups[1:]]},
+                       {'exclusionGroups': [['', 1, ['.local']], *groups[1:]]},
+                       {'exclusionGroups': [['', False, ['.local']], *groups[1:]]},
+                       {'exclusionGroups': [['', -1, ['.local']], *groups[1:]]},
+                       {'exclusionGroups': [['', 2, ['.local']], *groups[1:]]}):
+            with self.subTest(fields=list(fields)), self.assertRaises(ValueError):
+                checker.exclusion_paths({**current, **fields}, paths)
 
     def test_manifest_binding(self):
         tests = json.loads(MANIFEST)['tests']

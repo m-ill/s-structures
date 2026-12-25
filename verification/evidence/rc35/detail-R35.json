@@ -1,0 +1,292 @@
+{
+  "schema": "rc35-detail-v1",
+  "trial": "R35",
+  "sourceHash": "2398f618080baa8759758a78484564d0c95d5b0ff30d4674f36faedd00847a59",
+  "modelDetailHash": "00d63b13e77da16fb46e073e29c53251b2996ce6059ca735fff9e340f31b7d7c",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "mass": "kg"
+  },
+  "designTransferAllowed": false,
+  "fabricationApproved": false,
+  "qualifiedSeismicCredit": false,
+  "methodReviewRequired": true,
+  "selected": false,
+  "sourceRowsReclassified": 0,
+  "source": {
+    "status": "NOT_CHECKED",
+    "summary": {
+      "quantity": {
+        "levels": 2298,
+        "ties": 10656,
+        "mass": 6481.083180347089,
+        "length": 11573.362822048375,
+        "levelsInPanels": 390
+      },
+      "faceCount": 42,
+      "projectionCrossings": 21,
+      "minimumFaceClearance": -0.004693571428570833,
+      "maxFirstHoop": 0.02392857142857141,
+      "maxHoopExtent": 0.039439881222385356,
+      "verifiedFaces": 0,
+      "columnCount": 18,
+      "verifiedColumns": 0,
+      "columnDirections": 36,
+      "outerOnlyShortfalls": 36,
+      "maxColumnNominalRatio": 0.8246083222754379,
+      "jointCount": 18,
+      "verifiedJoints": 0
+    }
+  },
+  "candidate": {
+    "status": "OK",
+    "scope": "physical clear spans and joint panels with alternating 135/90 ends, zero-based first level 135/90, next 90/135",
+    "placement": {
+      "geometryInputHash": "8a43c9b6b461eb5cb5e9cf452098d9b45d318d20aaf56a20261139d0d6a4731c",
+      "appliedToModel": false,
+      "appliedToAnalysis": false,
+      "longitudinalBars": "source member bar centres and diameters, unchanged",
+      "hoop": "source D10 hoop, cover, bend and closure, redistributed at half pitch from clear faces",
+      "beamPlanes": "source crossTiePlaneOffsets",
+      "columnAndPanel": {
+        "pairs": [
+          "2:7",
+          "3:8",
+          "4:9",
+          "11:12",
+          "13:14",
+          "15:16"
+        ],
+        "sourceOffsets": [
+          -0.019,
+          -0.019,
+          -0.019,
+          0.019,
+          0.019,
+          0.019
+        ],
+        "proposedOffsets": [
+          -0.018,
+          -0.018,
+          -0.019,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "basis": "trial clearance study, signed local x from each hoop station, m"
+      },
+      "criticalChord": {
+        "id": "C100",
+        "mark": "CT3-2",
+        "hoopChordXYZ": [
+          0.292735,
+          0.1441759292812595,
+          0.09284253328208864
+        ],
+        "tieChordXYZ": [
+          0.2919231828113371,
+          0.14398365649410963,
+          0.08084375
+        ],
+        "hoopSegment": 58,
+        "tieSegment": 27,
+        "hoopSagitta": 0,
+        "tieSagitta": 0.00005101115384027143
+      }
+    },
+    "scheduleHash": "9e5e8b3476b2041c9a79abc7e9a8bdd2aeae85e62a665a89cc6bfa34396e5910",
+    "schedule": {
+      "column": {
+        "count": 18,
+        "minEndClearance": 0.00851624999999993,
+        "maxSpacing": 0.06804687499999998,
+        "levels": 672
+      },
+      "beam": {
+        "count": 21,
+        "minEndClearance": 0.0036754761904761865,
+        "maxSpacing": 0.06541666666666665,
+        "levels": 1044
+      },
+      "joint": {
+        "count": 18,
+        "minEndClearance": 0.008984999999999948,
+        "maxSpacing": 0.06999999999999999,
+        "levels": 216
+      }
+    },
+    "summary": {
+      "quantity": {
+        "levels": 1932,
+        "ties": 9000,
+        "mass": 5293.730776971624,
+        "length": 9453.090673163613,
+        "levelsInPanels": 0
+      },
+      "faceCount": 42,
+      "projectionCrossings": 0,
+      "minimumFaceClearance": 0.0036754761904761657,
+      "maxFirstHoop": 0.03270833333333378,
+      "maxHoopExtent": 0.048219643127148284,
+      "verifiedFaces": 42,
+      "columnCount": 18,
+      "verifiedColumns": 18,
+      "columnDirections": 36,
+      "outerOnlyShortfalls": 36,
+      "maxColumnNominalRatio": 0.804272278494322,
+      "jointCount": 18,
+      "verifiedJoints": 18,
+      "criticalClearance": {
+        "id": "N100",
+        "kind": "panel-beam-bar",
+        "bar": "BX10:B1",
+        "mark": "CT2-2",
+        "level": 1,
+        "station": 0.10125,
+        "segment": 32,
+        "lowerBound": 0.0005329787218055215,
+        "upperBound": 0.0005329787218055215
+      },
+      "maxSupportedClear": 0.1495417539539145,
+      "hookContacts": 18000,
+      "massChange": -1187.3524033754647,
+      "panelInterfaces": 30,
+      "maxColumnPanelPitch": 0.06881510416666665
+    },
+    "panels": [
+      {
+        "node": "N100",
+        "paths": 38,
+        "bar": "BX10:B1",
+        "mark": "CT2-2",
+        "lowerBound": 0.0005329787218055215
+      },
+      {
+        "node": "N101",
+        "paths": 38,
+        "bar": "BX11:B1",
+        "mark": "CT2-2",
+        "lowerBound": 0.0005329787218055215
+      },
+      {
+        "node": "N102",
+        "paths": 38,
+        "bar": "BX12:B1",
+        "mark": "CT2-2",
+        "lowerBound": 0.0005329787218055215
+      },
+      {
+        "node": "N110",
+        "paths": 38,
+        "bar": "BX10:B1",
+        "mark": "CT2-2",
+        "lowerBound": 0.0005329787218055215
+      },
+      {
+        "node": "N111",
+        "paths": 38,
+        "bar": "BX11:B1",
+        "mark": "CT2-2",
+        "lowerBound": 0.0005329787218055215
+      },
+      {
+        "node": "N112",
+        "paths": 38,
+        "bar": "BX12:B1",
+        "mark": "CT2-2",
+        "lowerBound": 0.0005329787218055215
+      },
+      {
+        "node": "N200",
+        "paths": 38,
+        "bar": "BY200:B3",
+        "mark": "CT3-1",
+        "lowerBound": 0.0013094856168018726
+      },
+      {
+        "node": "N201",
+        "paths": 38,
+        "bar": "BY201:B3",
+        "mark": "CT3-1",
+        "lowerBound": 0.0013094856168018726
+      },
+      {
+        "node": "N202",
+        "paths": 38,
+        "bar": "BY201:B3",
+        "mark": "CT3-1",
+        "lowerBound": 0.0013094856168018726
+      },
+      {
+        "node": "N210",
+        "paths": 38,
+        "bar": "BY210:B3",
+        "mark": "CT3-1",
+        "lowerBound": 0.0013094856168018726
+      },
+      {
+        "node": "N211",
+        "paths": 38,
+        "bar": "BY211:B3",
+        "mark": "CT3-1",
+        "lowerBound": 0.0013094856168018726
+      },
+      {
+        "node": "N212",
+        "paths": 38,
+        "bar": "BY211:B3",
+        "mark": "CT3-1",
+        "lowerBound": 0.0013094856168018726
+      },
+      {
+        "node": "N300",
+        "paths": 38,
+        "bar": "BY300:B10",
+        "mark": "CT6-2",
+        "lowerBound": 0.0030836635944402196
+      },
+      {
+        "node": "N301",
+        "paths": 38,
+        "bar": "BY301:B10",
+        "mark": "CT6-2",
+        "lowerBound": 0.0030836635944402196
+      },
+      {
+        "node": "N302",
+        "paths": 38,
+        "bar": "BY301:B10",
+        "mark": "CT6-2",
+        "lowerBound": 0.0030836635944402196
+      },
+      {
+        "node": "N310",
+        "paths": 38,
+        "bar": "BY310:B10",
+        "mark": "CT6-2",
+        "lowerBound": 0.0030836635944402196
+      },
+      {
+        "node": "N311",
+        "paths": 38,
+        "bar": "BY311:B10",
+        "mark": "CT6-2",
+        "lowerBound": 0.0030836635944402196
+      },
+      {
+        "node": "N312",
+        "paths": 38,
+        "bar": "BY311:B10",
+        "mark": "CT6-2",
+        "lowerBound": 0.0030836635944402196
+      }
+    ],
+    "outstanding": [
+      "independent detailing method review",
+      "seismic material certificates and capacity design",
+      "construction tolerances and installation",
+      "transfer to fabrication and reanalysis"
+    ]
+  }
+}

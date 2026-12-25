@@ -4,6 +4,7 @@
 
 S-Structures는 브라우저에서 3D 골조와 전단벽·슬래브를 모델링하고 해석 결과를 검토하는 **개발 공개판**입니다. 탄성해석 6종의 입력 조건과 결과를 단비 구조계산도우미 양식으로 출력할 수 있습니다.
 
+- [3층 RC 횡구속 검토 실행](https://m-ill.github.io/s-structures/src/ui/rc35/index.html)에서 모델 4종을 각각 100개 하중 조건으로 비교할 수 있습니다. [검산 범위](docs/elastic/RC35.md)와 [R35 단비 계산서 11쪽](https://m-ill.github.io/s-structures/verification/evidence/rc35/r35-danb.pdf)을 함께 확인하세요.
 - [3층 RC 탄성설계 예제](docs/elastic/RC31.md)에서 배근·접합부·기초 상세, NG 보완, 재해석과 계산서 출력을 확인하세요.
 - [탄성해석과 단비 계산서 사용법](docs/elastic/README.md)에서 하중조합, 결과표, 단위와 AI 조회 예시를 확인하세요.
 - [Phase 21 검증 기록](docs/releases/PHASE21_VALIDATION.md)에서 복원한 3층 모델, 브라우저별 시험, Node.js 24 회귀 검사 범위를 확인하세요. 과거 입력 원본과의 일치 여부는 확인되지 않았습니다.

@@ -96,6 +96,9 @@ function jointChecks(model,sections,lookup) {
  return result;
 }
 
+// Also used on one concurrent RC35 load case at a time.
+export {jointChecks as rc34JointBounds};
+
 function totals(members,joints,anchorage) {
  const beams=members.filter(v=>!v.column),columns=members.filter(v=>v.column);
  const worst=rows=>{

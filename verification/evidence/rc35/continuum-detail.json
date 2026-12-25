@@ -1,0 +1,38 @@
+{
+  "version": "rc35-opensees-continuum-v1",
+  "trial": "detail",
+  "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+  "combinations": 100,
+  "axes": 7800,
+  "ends": 15600,
+  "overLimit": 3872,
+  "intervals": 6568,
+  "errors": {
+    "firstEndKNm": 3.844036200462142e-12,
+    "secondEndKNm": 2.1889024992560735e-07,
+    "startM": 4.666164418853924e-06,
+    "endM": 4.271227875496386e-06,
+    "peakM": 4.720668300706166e-13,
+    "firstKNm": 6.501466032204917e-13,
+    "secondKNm": 0.0001018459774624822,
+    "excessKNm": 0.00010184597748459645
+  },
+  "crossMethodLimits": {
+    "firstEndKNm": 1e-08,
+    "secondEndKNm": 1e-06,
+    "startM": 5e-05,
+    "endM": 5e-05,
+    "peakM": 1e-08,
+    "firstKNm": 1e-08,
+    "secondKNm": 0.001,
+    "excessKNm": 0.001
+  },
+  "designTransferAllowed": false,
+  "methodReviewRequired": true,
+  "engineeringQualification": "NOT_ESTABLISHED",
+  "sha256": {
+    "stations": "7b484512e26aad0f8171718059b8c0a0620413e2a46154dc82875521286c5894",
+    "length": "412ecf500fe8effd173d0cbb1ce7c07eedaf0732ef17c45dcb3b89a4af2d4a0d",
+    "intervals": "2394781eaef76896ccbd2fea8b13bf665e8fb3cf256ace1bbf382b4a3bd71f8c"
+  }
+}

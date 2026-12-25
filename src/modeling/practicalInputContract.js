@@ -127,6 +127,10 @@ detailFields['reinforcement-record'].push(
 detailFields['reinforcement-record'].push(...['start','end'].map(end=>({...number(`${end}Extension`,`${end} joint bar extension`,'m',false,0,5),allowZero:true})));
 detailFields['foundation-record'].push(number('aggregateMaxSize','기초 굵은 골재 최대 공칭치수','m',false,0,0.2));
 detailFields['foundation-record'].push(select('barDistribution','기초 철근 분배 (균등 / KDS 중앙 유효폭)',['uniform','kds-centered-band'],false));
+for(const [face,name]of [['bottom','하부'],['top','상부']])for(const axis of ['B','L']){
+  detailFields['foundation-record'].push({...number(face+'MinimumCenterCount'+axis,
+    '기초 '+name+' '+axis+' 중앙대 최소 철근 수 (단변 방향 KDS 분배 전용)','개',false,1,98),integer:true});
+}
 detailFields['foundation-record'].push(select('columnInterfaceSurface','기둥 접촉면 시공면',['monolithic','roughened-6mm','unroughened'],false),{key:'columnInterfaceClean',label:'접촉면 청소·레이턴스 제거 확인',kind:'boolean',required:false},text('columnInterfacePreparationReference','접촉면 처리 근거',false));
 detailFields['foundation-record'].push(select('columnTransferType','기둥-기초 전달 상세',['cast-in-place-continuous-straight-bars'],false),text('columnMemberId','기초에 연결된 기둥 ID',false),number('columnEmbedmentLength','기둥 연속 주근의 기초 내 매입길이','m',false),number('columnDevelopmentAbove','접촉면 위 기둥 주근 연속길이','m',false));
 detailFields['foundation-record'].push(select('columnTorsionMethod','기둥 비틀림 동시작용 검토',['local-friction-annuli'],false));
@@ -297,6 +301,10 @@ export function practicalCommandFromRecord(type,record) {
     const r=record.reinforcement;Object.assign(values,{barMaterialId:r.materialId,tieDiameter:r.diameter*1000,tieLegs:r.legs,tieSpacing:r.spacing*1000});
   } else if(type==='foundation-record'&&record.reinforcement) {
     const r=record.reinforcement;Object.assign(values,{barMaterialId:r.materialId,bottomDiameterB:r.bottomB?.diameter*1000,bottomDiameterL:r.bottomL?.diameter*1000,bottomSpacingB:r.bottomB?.spacing*1000,bottomSpacingL:r.bottomL?.spacing*1000,topDiameterB:r.topB?r.topB.diameter*1000:undefined,topDiameterL:r.topL?r.topL.diameter*1000:undefined,topSpacingB:r.topB?r.topB.spacing*1000:undefined,topSpacingL:r.topL?r.topL.spacing*1000:undefined});
+    for(const face of ['bottom','top'])for(const axis of ['B','L']){
+      const bar=r[face+axis];
+      if(bar&&Object.hasOwn(bar,'minimumCenterCount'))values[face+'MinimumCenterCount'+axis]=bar.minimumCenterCount;
+    }
   }
   const result={type};
   for(const f of practicalInputFields(type,type==='section-record'?values.shape:values.kind))if(values[f.key]!==undefined)result[f.key]=structuredClone(values[f.key]);
