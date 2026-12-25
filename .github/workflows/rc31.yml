@@ -163,7 +163,18 @@ jobs:
       - run: node --no-maglev tools/elastic/rc35-band.mjs --balance verify verification/evidence/rc35/balance-R35.json
       - run: node --no-maglev tools/elastic/rc35-band.mjs --balance test verification/evidence/rc35/balance-R35.json
       - run: node --no-maglev tools/elastic/rc35-corners.mjs verify verification/evidence/rc35/corners-R35.json
+      - name: Compare service reactions and reconstruct governing interval sections
+        run: |
+          node --no-maglev tools/elastic/rc35-service.mjs test verification/evidence/rc35/service-R35.json
+          python -I -B -m py_compile tools/elastic/rc35-service-opensees.py
+          node --no-maglev tools/elastic/rc35-interval-audit.mjs test
+          node --no-maglev tools/elastic/rc35-interval-audit.mjs verify detail verification/evidence/rc35/sample-detail.json
+          node --no-maglev tools/elastic/rc35-interval-audit.mjs verify R35 verification/evidence/rc35/sample-R35.json
       - run: node --no-maglev tools/elastic/rc35-detail.mjs --check verification/evidence/rc35/detail-R35.json
+      - name: Check all six placement trials and reproduce counterexamples
+        run: |
+          node --no-maglev tools/elastic/rc35-planes.mjs check verification/evidence/rc35/planes-R35.json
+          node --no-maglev tools/elastic/rc35-offset-limits.mjs verification/evidence/rc35/planes-R35.json
       - name: Replay 100 load cases for each of the three previous RC frames
         run: |
           node --no-maglev tools/elastic/rc35-replay.mjs --frame detail

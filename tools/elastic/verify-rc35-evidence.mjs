@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {RC35_FRAMES} from '../../src/design/rc31/rc35Models.js';
 import {footingRecord} from '../../src/design/rc31/rc35FoundationRecord.js';
+import {serviceReactions} from './rc35-service.mjs';
 import {matches35} from '../../src/ui/rc35/overview.js';
 
 const path=new URL('../../verification/evidence/rc35/',import.meta.url);
@@ -14,12 +15,13 @@ const eq=(a,b)=>assert.deepEqual(a,b);
 const near=(a,b,tol=1e-7)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=tol,a+' vs '+b);
 const keys=Object.keys;
 const files=['additional.json','r35-danb.pdf','detail-R35.json','tolerance-R35.json','footings-R35.json',
- 'band-R35.json','balance-R35.json','corners-R35.json'];
+ 'band-R35.json','balance-R35.json','corners-R35.json','service-R35.json','service-opensees-R35.json',
+ 'sample-detail.json','sample-R35.json','planes-R35.json'];
 const series=['review','opensees','length','peaks','transfer','continuum','support','five'];
 for(const t of keys(RC35_FRAMES))for(const name of series)files.push(name+'-'+t+'.json');
 function sealed(){
  const manifest=read('manifest.json');
- assert.equal(sha(manifest),'a6a49b75055b75a978a133a39047735689b09fab9f18a4a044949994e185ccea');
+ assert.equal(sha(manifest),'305c124dfc018adb071d35296354956595a417c0594b158051d6b82e79f9fdb2');
  const data=JSON.parse(manifest);
  eq(readdirSync(path).sort(),[...files,'manifest.json'].sort());
  eq(keys(data).sort(),files.sort());
@@ -250,6 +252,78 @@ function details({frame:r,station:d},j,u,v,band,balance,corners){
  }
 }
 
+
+// The original signed data are regenerated from the model in JS. No external
+// solver or archive is needed to compare every component with the saved run.
+function services(s,o,raw,corners){
+ for(const x of [s,o])common(x,'R35');
+ eq([s.version,o.version,s.status,o.solver],['rc35-service-v1','rc35-service-opensees-v1','NOT_CHECKED','OpenSees 3.8.0']);
+ eq([s.frameBase,s.strengthIncluded,s.rows,s.full,s.servicePairsUnderExampleLayers,
+  s.groundVerified,s.bearingVerified,s.settlementVerified,s.slidingVerified,s.stabilityFactorsVerified,s.selected],
+  ['fixed',false,1224,1224,3060,false,false,false,false,false,false]);
+ eq([o.sourceHash,o.domain,o.units,o.fields,o.reference,o.divisions],
+  [raw.sourceHash,raw.domain,raw.units,raw.fields,raw.reference,8]);
+ eq([s.halfEachKN,s.divisions,s.methods,s.fields,s.units],[19.683,8,['first','direct'],o.fields,o.units]);
+ eq([o.tolerances,o.comparison.counts],[{component:1e-8,equilibrium:1e-7,halfD:1e-10},{first:108,direct:108}]);
+ eq([o.bases.length,o.cases.length,raw.cases.length,s.support.length,s.nodes.length],[6,3,3,3,6]);
+ eq(s.nodes,raw.bases.map(b=>b.node));eq(keys(o.xyzM),s.nodes);
+ for(const [i,z] of o.bases.entries()){
+  eq([z.member,z.node],[raw.bases[i].member,s.nodes[i]]);
+  eq(o.xyzM[z.node],[[0,4.6][Math.floor(i/3)],[0,3.4,6.8][i%3],0]);
+  near(z.halfD,s.halfEachKN,1e-10);near(z.halfD,raw.bases[i].halfD,1e-10);
+ }
+ const vector=(a,b)=>{eq([a.length,b.length],[6,6]);a.forEach((v,i)=>near(v,b[i],1e-8));};
+ let count=0;
+ for(const [i,q] of o.cases.entries()){
+  const a=raw.cases[i],z=s.support[i];
+  eq([q.comboId,q.offset,q.factors,q.iterations],[a.comboId,0,a.factors,{first:2,direct:3}]);
+  eq([z.id,z.type,z.factors,z.iterations],[a.comboId,'service',a.factors,a.iterations]);
+  near(z.totalGravity,-a.applied[2]);vector(q.applied,a.applied);vector(q.secondary,a.secondary);
+  for(const key of s.methods){
+   eq(keys(q[key]),s.nodes);
+   for(const n of s.nodes){vector(q[key][n],a[key][n]);count+=6;}
+   near(s.nodes.reduce((sum,n)=>sum+q[key][n][2],0),z.totalGravity);
+   for(const value of Object.values(q.equilibrium[key]))near(value,0);
+   for(const value of Object.values(o.comparison.maxAbsoluteError[key]))near(value,0,1e-8);
+  }
+ }
+ eq([s.componentCount,count],[216,216]);
+ const {source,balance,corners:c}=s.results;
+ eq([source.count,balance.count,c.count,s.cornerRows.length],[36,36,1152,32]);
+ eq([source.values.slice(0,2),balance.values.slice(0,2),c.values.slice(0,2)],
+  [[36.9110477,58.0323813],[32.9925882,49.4469627],[32.1212121,50.8198036]]);
+ for(const [i,v] of s.cornerRows.entries()){
+  const t=corners.results[i];
+  eq(v.slice(0,6),[t.id,...t.dimensions]);
+  assert.ok(v[6]>0&&v[6]<=v[7]&&v[12]<=v[13]+1e-7);
+ }
+ for(const [i,key]of s.valuesFields.entries()){
+  const best=(i?Math.max:Math.min)(...s.cornerRows.map(r=>r[i+6]));
+  eq(best,c.values[i]);eq(s.cornerRows.find(r=>r[0]===c.governing[key][0])[i+6],best);
+ }
+}
+function sampleEvidence(q,review){
+ const t=review.frame.trial,base=t==='detail',r=review.frame;
+ common(q,t);
+ eq([q.schema,q.combinations,q.mesh,q.pmmMaximumEstablished,q.methodReviewRequired,q.sourceRowsReclassified],
+  ['rc35-interval-section-v1',base?18:100,8,false,true,0]);
+ for(const k of ['direct','sway']){
+  const a=q[k],x=(base?r.groups.base:r.summary)[k];
+  eq([a.zones,a.memberCases,a.firstZero,a.touchingEnd,a.issues],[x.intervals,x.memberCases,x.zeroes,0,0]);
+  assert.ok(a.tests>=9*a.zones&&a.tests<=11*a.zones+a.knots);
+  if(!base){
+   eq(a.intervalIdentitySha256,k==='direct'?r.intervalIdentitySha256:r.swayIdentitySha256);
+   near(a.component.section.value,review.station.summary[k].maxCutSection,1e-8);
+  }
+  for(const key of ['section','shearY','shearZ','torsion']){
+   const m=a.sampled[key],z=a.maxChange[key];
+   assert.ok(a.component[key].value>=0&&m.value>=a.component[key].value&&m.value<=1);
+   assert.ok(m.x>=m.start-1e-9&&m.x<=m.end+1e-9);
+   assert.ok(z.gain>=0&&a.higher[key]<=a.zones&&a.higher[key]>=0);near(z.gain,z.value-z.base,1e-9);
+  }
+ }
+}
+
 sealed();
 let rejected=0;
 for(const t of keys(RC35_FRAMES)){
@@ -278,5 +352,52 @@ for(const mutate of [a=>a[0].frame.foundation.witness.options[1].direct.failed=[
  a=>a[6].results[21].dimensions[4]++,a=>a[6].geometry.fixed.columnMargin--,a=>a[6].external.bearing[0]='OK',
  a=>a[6].results[31].notMet[0]++,a=>a[6].checks--]){
  const x=structuredClone(r35);mutate(x);assert.throws(()=>details(...x));rejected++;
+}
+const group=[load('service-R35'),load('service-opensees-R35'),serviceReactions(),load('corners-R35')];
+services(...group);
+for(const mutate of [
+ a=>a[0].groundVerified=true,a=>a[0].settlementVerified=true,a=>a[0].bearingVerified=true,
+ a=>a[0].strengthIncluded=true,a=>a[0].servicePairsUnderExampleLayers--,a=>a[0].cornerRows[27][1]++,
+ a=>a[1].cases[1].first.N000[2]*=-1,a=>a[1].cases[1].direct.N000[2]+=19.683,
+ a=>a[1].cases[2].factors.L=0,a=>a[1].cases[0].equilibrium.direct.forceKN=.1,
+ a=>a[1].cases[0].direct.N011[3]-=.005,a=>a[1].bases[1].halfD=0]){
+ const x=structuredClone(group);mutate(x);assert.throws(()=>services(...x));rejected++;
+}
+for(const t of ['detail','R35']){
+ const a=load('sample-'+t),b=load('review-'+t);
+ sampleEvidence(a,b);
+ for(const mutate of [q=>q.pmmMaximumEstablished=true,q=>q.direct.issues++,q=>q.sway.memberCases--,
+  q=>q.sway.firstZero--,q=>q.direct.tests=1,q=>q.sway.sampled.section.value=2]){
+  const x=structuredClone(a);mutate(x);assert.throws(()=>sampleEvidence(x,b));rejected++;
+ }
+}
+function planeEvidence(r,g) {
+ common(r,'R35');
+ eq([r.schema,r.status,r.modelDetailHash,r.geometryOnly,r.appliedToAnalysis,r.appliedToModel,
+  r.fabricationApproved,r.selected,r.qualifiedSeismicCredit,r.sourceRowsReclassified,r.faces],
+  ['rc35-plane-sensitivity-v1','REVIEW_REQUIRED',g.modelDetailHash,true,false,false,false,false,false,0,42]);
+ eq(r.pairs,['2:7','3:8','4:9','11:12','13:14','15:16']);
+ eq(r.results.map(v=>v.name),['base','whole','whole2','half','tenth','edge']);
+ eq(r.results.map(v=>v.minMm),[.53297872,1.30948562,1.4493557,1.80948562,1.84825758,1.87882645]);
+ eq(r.results.map(v=>v.planesMm),[[-18,-18,-19,20,20,20],[-18,-17,-19,20,20,20],[-18,-17,-18,20,20,20],
+  [-18,-16.5,-18.5,20,20,20],[-18,-16.5,-18.4,19.9,19.9,19.9],[-18,-16.5,-18.43065,19.9,19.9,19.9]]);
+ eq(r.results[0].scheduleHash,g.candidate.scheduleHash);
+ eq(new Set(r.results.map(x=>x.scheduleHash)).size,6);
+ for(const x of r.results){
+  eq(x.links,30);eq(x.panels.map(p=>p.node),g.candidate.panels.map(p=>p.node));
+  eq(x.floors,[1,2,3].map(i=>Math.min(...x.panels.filter(p=>p.node.startsWith('N'+i)).map(p=>p.minMm))));
+  const groups=['column','beam','joint'].map(k=>x.summary[k]);
+  eq(groups.map(q=>q.count),[18,21,18]);
+  assert.ok(groups.every(q=>q.minEndMm>0&&q.minHoopTieMm>0&&q.maxSupportedClearMm>0&&q.maxSupportedClearMm<150));
+  assert.ok(x.panels.every(p=>p.minMm>0&&p.upperMm>=p.minMm&&p.mark&&p.bar));
+  eq(x.minMm,Math.min(...x.floors,...groups.map(q=>q.minHoopTieMm)));
+ }
+}
+const planes=load('planes-R35'),geometry=load('detail-R35');
+planeEvidence(planes,geometry);
+for(const mutate of [q=>q.appliedToAnalysis=true,q=>q.fabricationApproved=true,q=>q.selected=true,
+ q=>q.results[2].planesMm[2]++,q=>q.results[1].links--,q=>q.results[3].panels.pop(),
+ q=>q.results[4].summary.beam.maxSupportedClearMm=151,q=>q.results[5].minMm=2]){
+ const x=structuredClone(planes);mutate(x);assert.throws(()=>planeEvidence(x,geometry));rejected++;
 }
 console.log('RC35 sealed evidence',files.length,'files, 400 combinations,',rejected,'rejection cases OK');

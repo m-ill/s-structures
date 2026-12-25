@@ -103,6 +103,10 @@
   "bytes": 4408,
   "sha256": "6bd1a3fb898ddd2772b4f46e311000723eb601d885ba5ead8a4e5a7cfc567af8"
  },
+ "planes-R35.json": {
+  "bytes": 16842,
+  "sha256": "aadc632b256c15b74079aef2943d9766305fb78c3516215ffd4ae398bccf7107"
+ },
  "r35-danb.pdf": {
   "bytes": 272159,
   "sha256": "3700b8d71032db1de6d74539945191f4a88ab463b76ddc9cc5cef7680ba9728b"
@@ -122,6 +126,22 @@
  "review-detail.json": {
   "bytes": 10282,
   "sha256": "8e2f657352f4cca722a9f886bc45a4e7f8d1aeaaf7b4cf86e5658d7eb79ee9fd"
+ },
+ "sample-R35.json": {
+  "bytes": 5876,
+  "sha256": "07268ea41f96328e61247b3bddd321eee5779c344e866993d9ea3c6987e17ed8"
+ },
+ "sample-detail.json": {
+  "bytes": 5657,
+  "sha256": "6d7df287076211ecc27875ba3a02f4c177276ff299efb9a1b818b432faa080b4"
+ },
+ "service-R35.json": {
+  "bytes": 15352,
+  "sha256": "26f2dca9ce5b96ff5831bb937cf05fb77a5c50221fd2e46d85283d83fbcb06f7"
+ },
+ "service-opensees-R35.json": {
+  "bytes": 7378,
+  "sha256": "7545be01b89015216139859c0f6607c5679ea7b84155b821b7553579660532db"
  },
  "support-C675.json": {
   "bytes": 7063,
