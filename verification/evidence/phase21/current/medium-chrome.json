@@ -1,8 +1,8 @@
 {
   "schema": "p21-medium-browser-v2",
-  "candidate": "f13313aafc3e5b5a8ed03337024905d9fea720af",
+  "candidate": "ff8054442a1d304472794fa2561f0d90c31830d3",
   "verifiedGitObjects": {
-    "src": "d0c05654599f70ce1bbcafff21a39fdd527a73db",
+    "src": "8da98f0cded7af0295143f6c6c98a28b6f3020c0",
     "server": "f1b5f8de5b3290f1feba0da3b56615104a4124e3",
     "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
     "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
@@ -17,7 +17,7 @@
     "medium-browser-reference.mjs": "d1cfbf73e905d65abbf9278ce922c05b3ffda2a28d3c3248bc79d87e2ab02562",
     "medium-browser-source.mjs": "e51451fa00ea735314fd192606c9ebee1b78e6d8a87845074d2149ea68b2ba05"
   },
-  "startedAt": "2026-12-25T12:54:48.027Z",
+  "startedAt": "2026-12-25T16:08:06.788Z",
   "protocol": {
     "schema": "p21-medium-browser-v2",
     "mode": "long",
@@ -83,7 +83,7 @@
     "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
     "logicalCpus": 32,
     "totalMemoryBytes": 137115975680,
-    "initialFreeBytes": 120668774400,
+    "initialFreeBytes": 119306514432,
     "browserVersion": "159.0.8154.113",
     "version": {
       "protocolVersion": "1.3",
@@ -118,39 +118,39 @@
         ]
       }
     },
-    "systemBusyFraction": 0.10962479337893938
+    "systemBusyFraction": 0.052887637846157576
   },
   "cycles": [
     {
       "label": "cycle-01",
       "warmup": true,
-      "framesP95Ms": 24.90000000037253,
+      "framesP95Ms": 24.899999998509884,
       "worstGap": {
         "caseId": "M-DIRECT",
-        "from": "direct-pdelta-domain",
-        "to": "direct-pdelta-seed",
+        "from": "complete",
+        "to": "analysis-integrity",
         "event": "progress",
-        "ms": 235.39999999850988
+        "ms": 222.69999999925494
       },
-      "maxFrameMs": 520.5,
+      "maxFrameMs": 391.19999999925494,
       "activePeakBytes": 166483206,
-      "disposeMs": 1.1000000014901161,
-      "awaitDetachmentMs": 0.4896999999982654,
+      "disposeMs": 1,
+      "awaitDetachmentMs": 0.46670000000085565,
       "workerIds": [
-        "F181013CEAA491794B65FF6671D0FDC2"
+        "8BACF7C45992E30D7A4C105B6FFE6409"
       ],
-      "preGcPeakBytes": 394161804,
+      "preGcPeakBytes": 481662140,
       "live": {
-        "usedSize": 53800784,
-        "totalSize": 58982400,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6536560
+        "usedSize": 53771404,
+        "totalSize": 58720256,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6537944
       },
       "disposed": {
-        "usedSize": 12981048,
-        "totalSize": 13893632,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3382536
+        "usedSize": 12982900,
+        "totalSize": 14155776,
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3382864
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -172,47 +172,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 8337.599999999627,
-      "planMs": 12.399999998509884,
-      "displayMs": 53.69999999925494,
-      "cloneMs": 21.799999998882413,
-      "prepareMs": 381.2000000011176,
+      "elapsedMs": 8020.39999999851,
+      "planMs": 12.099999997764826,
+      "displayMs": 50.69999999925494,
+      "cloneMs": 21.400000002235174,
+      "prepareMs": 307.9000000022352,
       "ok": true,
       "raw": {
         "file": "cycle-01.json",
-        "sha256": "404e7b163dcef4f3fb975d9132621a507834e8247390999a880c0bbdfb8a0f45"
+        "sha256": "39f36a6b53a1cb920deefb70b9912b4f1592f60b2790476eea6bd65f1c306afd"
       }
     },
     {
       "label": "cycle-02",
       "warmup": true,
-      "framesP95Ms": 17.600000001490116,
+      "framesP95Ms": 17.700000002980232,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 427.59999999962747
+        "ms": 403.0999999977648
       },
-      "maxFrameMs": 524,
+      "maxFrameMs": 507.8999999985099,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.40000000037252903,
-      "awaitDetachmentMs": 0.4871999999959371,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.48149999999441206,
       "workerIds": [
-        "07C586DD5B2895ABB04F2181F00953F3"
+        "6AA3547156B577C1119CFE931B3534D5"
       ],
-      "preGcPeakBytes": 390372412,
+      "preGcPeakBytes": 383376388,
       "live": {
-        "usedSize": 53925200,
-        "totalSize": 58982400,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6545968
+        "usedSize": 53973140,
+        "totalSize": 59768832,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6546376
       },
       "disposed": {
-        "usedSize": 13109956,
-        "totalSize": 13893632,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3312928
+        "usedSize": 13111772,
+        "totalSize": 14155776,
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3391152
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -234,47 +234,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13219.400000000373,
-      "planMs": 18.09999999962747,
-      "displayMs": 52,
-      "cloneMs": 22.399999998509884,
-      "prepareMs": 383.2999999988824,
+      "elapsedMs": 12836.5,
+      "planMs": 17.800000000745058,
+      "displayMs": 50.30000000074506,
+      "cloneMs": 21.100000001490116,
+      "prepareMs": 371.5,
       "ok": true,
       "raw": {
         "file": "cycle-02.json",
-        "sha256": "c13f69f54f7043592b9e4f5114527560c9648da2c768b6c3737abbb1e8a46f68"
+        "sha256": "9ca702aaeb7d62109fc14af32b64e3b8830858328938aebc793f44f67a05dce0"
       }
     },
     {
       "label": "cycle-03",
       "warmup": true,
-      "framesP95Ms": 17.5,
+      "framesP95Ms": 17.699999999254942,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 423.1000000014901
+        "ms": 412.5
       },
-      "maxFrameMs": 520.3999999985099,
+      "maxFrameMs": 532.2000000029802,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.40000000037252903,
-      "awaitDetachmentMs": 0.5970000000015716,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 1.768500000005588,
       "workerIds": [
-        "BA3DCC52FEA3E4DCAFE0D5A53720E338"
+        "DF3441554E18B4D4F715EABCFC702972"
       ],
-      "preGcPeakBytes": 316120480,
+      "preGcPeakBytes": 383897812,
       "live": {
-        "usedSize": 54025716,
-        "totalSize": 59244544,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6554952
+        "usedSize": 54041144,
+        "totalSize": 58720256,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6550888
       },
       "disposed": {
-        "usedSize": 13241400,
-        "totalSize": 15204352,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3321912
+        "usedSize": 13243156,
+        "totalSize": 14417920,
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3399728
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -296,15 +296,15 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13090.299999998882,
-      "planMs": 17.90000000037253,
-      "displayMs": 64.40000000037253,
-      "cloneMs": 21.700000001117587,
-      "prepareMs": 380.40000000037253,
+      "elapsedMs": 12907.89999999851,
+      "planMs": 17.100000001490116,
+      "displayMs": 57.899999998509884,
+      "cloneMs": 21.799999997019768,
+      "prepareMs": 394.70000000298023,
       "ok": true,
       "raw": {
         "file": "cycle-03.json",
-        "sha256": "a307c4704ccc9afe90bf76edf7fc8835b9d72eba09d4a41524fa543e3349fdf3"
+        "sha256": "5222c14b470b40a7cd8187e6a910644fd215d375782817834a31ce602622952f"
       }
     },
     {
@@ -316,27 +316,27 @@
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 426.2000000011176
+        "ms": 416.0999999977648
       },
-      "maxFrameMs": 544,
+      "maxFrameMs": 530.7000000029802,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 1.8047999999980675,
+      "disposeMs": 0.19999999925494194,
+      "awaitDetachmentMs": 0.6416999999928521,
       "workerIds": [
-        "0C04F41FB993303E0C260B1A5BC19DD8"
+        "1AC4699DC2EF99D3529CEDB467307724"
       ],
-      "preGcPeakBytes": 333733668,
+      "preGcPeakBytes": 383713880,
       "live": {
-        "usedSize": 54164748,
-        "totalSize": 58458112,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6559448
+        "usedSize": 54126196,
+        "totalSize": 58982400,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6559416
       },
       "disposed": {
-        "usedSize": 13317860,
-        "totalSize": 14680064,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3409344
+        "usedSize": 13322088,
+        "totalSize": 14417920,
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3329384
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -358,47 +358,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13229.900000000373,
-      "planMs": 18.200000001117587,
-      "displayMs": 59.40000000037253,
-      "cloneMs": 21.700000001117587,
-      "prepareMs": 404,
+      "elapsedMs": 12917.900000002235,
+      "planMs": 17.700000002980232,
+      "displayMs": 57.19999999925494,
+      "cloneMs": 21.599999997764826,
+      "prepareMs": 393.19999999925494,
       "ok": true,
       "raw": {
         "file": "cycle-04.json",
-        "sha256": "749917f55ad9e32749905d8e6f750167a73a0a6dc8c08ce68b3cdf29aa74f88c"
+        "sha256": "6a72f3c6bafa06ff7ab49f38ac49c0d2efbfa99a1e8ae750e768bfdb21092ac6"
       }
     },
     {
       "label": "cycle-05",
       "warmup": true,
-      "framesP95Ms": 17.600000001490116,
+      "framesP95Ms": 17.700000002980232,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 426.90000000037253
+        "ms": 405.5999999977648
       },
-      "maxFrameMs": 521.4000000003725,
+      "maxFrameMs": 530.9000000022352,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.2999999988824129,
-      "awaitDetachmentMs": 0.4481999999989057,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.559399999998277,
       "workerIds": [
-        "C4C39582F69D4F154A919B8D924861FF"
+        "540DF792E2686A3A60AB4AD4573FE282"
       ],
-      "preGcPeakBytes": 379449944,
+      "preGcPeakBytes": 388549608,
       "live": {
-        "usedSize": 54426988,
-        "totalSize": 58720256,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6572064
+        "usedSize": 54380756,
+        "totalSize": 58195968,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6568008
       },
       "disposed": {
-        "usedSize": 13581248,
+        "usedSize": 13582920,
         "totalSize": 14942208,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3541640
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3416840
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -420,47 +420,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13269.199999999255,
-      "planMs": 18.09999999962747,
-      "displayMs": 51.29999999888241,
-      "cloneMs": 21.59999999962747,
-      "prepareMs": 381.69999999925494,
+      "elapsedMs": 12891.099999997765,
+      "planMs": 17.099999997764826,
+      "displayMs": 58,
+      "cloneMs": 22.300000000745058,
+      "prepareMs": 395,
       "ok": true,
       "raw": {
         "file": "cycle-05.json",
-        "sha256": "98d0bd3211f193f943abd02218fec3f4ccb48ab4075c32c39fd541bad82a6d49"
+        "sha256": "94892327648c24c33f66195fca0066be093c82dc7e5910d08b2eccd0644ad689"
       }
     },
     {
       "label": "cycle-06",
       "warmup": true,
-      "framesP95Ms": 17.40000000037253,
+      "framesP95Ms": 17.400000002235174,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 436.09999999962747
+        "ms": 407.5999999977648
       },
-      "maxFrameMs": 548.2999999988824,
+      "maxFrameMs": 512.1999999992549,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.37540000000444707,
+      "disposeMs": 0.4000000022351742,
+      "awaitDetachmentMs": 0.31609999999636784,
       "workerIds": [
-        "29B2B6E5D14A55D27B6C53C043569B8E"
+        "F8B43077E6B540608B56C8976EAD5503"
       ],
-      "preGcPeakBytes": 346009408,
+      "preGcPeakBytes": 367970860,
       "live": {
-        "usedSize": 54400396,
-        "totalSize": 59506688,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6576584
+        "usedSize": 54415408,
+        "totalSize": 59244544,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6580632
       },
       "disposed": {
-        "usedSize": 13634640,
-        "totalSize": 15466496,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3426480
+        "usedSize": 13637084,
+        "totalSize": 14942208,
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3425408
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -482,47 +482,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13421.799999998882,
-      "planMs": 18.299999998882413,
-      "displayMs": 59.100000001490116,
-      "cloneMs": 21.90000000037253,
-      "prepareMs": 406.80000000074506,
+      "elapsedMs": 12923.70000000298,
+      "planMs": 17.600000001490116,
+      "displayMs": 51,
+      "cloneMs": 23.699999999254942,
+      "prepareMs": 372,
       "ok": true,
       "raw": {
         "file": "cycle-06.json",
-        "sha256": "2de05cc614f8a6a8c8da265d3e8ac773f9d96e6bf772f992a40982f769252346"
+        "sha256": "2a4e9894b95c9529594213f51abf493434a64068b31aac30e03d7ef57a1c4c38"
       }
     },
     {
       "label": "cycle-07",
       "warmup": true,
-      "framesP95Ms": 17.899999998509884,
+      "framesP95Ms": 17.699999999254942,
       "worstGap": {
         "caseId": "M-DIRECT",
-        "from": "direct-pdelta-domain",
-        "to": "direct-pdelta-seed",
+        "from": "complete",
+        "to": "analysis-integrity",
         "event": "progress",
-        "ms": 425.90000000037253
+        "ms": 407.5
       },
-      "maxFrameMs": 534.5,
+      "maxFrameMs": 533,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.19999999925494194,
-      "awaitDetachmentMs": 0.45450000000710133,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.34120000000984874,
       "workerIds": [
-        "D95083BB9D1860E585A19D0456074656"
+        "CF4866C02D8255257AE6475210F55F09"
       ],
-      "preGcPeakBytes": 344954592,
+      "preGcPeakBytes": 403856092,
       "live": {
-        "usedSize": 54420676,
-        "totalSize": 59506688,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6585456
+        "usedSize": 54449300,
+        "totalSize": 58982400,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6585576
       },
       "disposed": {
-        "usedSize": 13645384,
-        "totalSize": 15204352,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3435352
+        "usedSize": 13648112,
+        "totalSize": 14680064,
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3434416
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -544,47 +544,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13389.800000000745,
-      "planMs": 17.90000000037253,
-      "displayMs": 57.80000000074506,
+      "elapsedMs": 12793.199999999255,
+      "planMs": 18,
+      "displayMs": 56.399999998509884,
       "cloneMs": 21.800000000745058,
-      "prepareMs": 393.59999999962747,
+      "prepareMs": 395.1000000014901,
       "ok": true,
       "raw": {
         "file": "cycle-07.json",
-        "sha256": "f3ab5b209fce2e3995f7a717222aef02a9fc33be1d11508a122844458f0d21ac"
+        "sha256": "3342396460f84f953072c3cafc15045f0c62e058ca0f0694845b3b1e20dbace6"
       }
     },
     {
       "label": "cycle-08",
       "warmup": true,
-      "framesP95Ms": 18,
+      "framesP95Ms": 17.400000002235174,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 433.19999999925494
+        "ms": 407.3999999985099
       },
-      "maxFrameMs": 542.6999999992549,
+      "maxFrameMs": 524.6999999992549,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.4972999999881722,
+      "disposeMs": 0.3999999985098839,
+      "awaitDetachmentMs": 0.4088000000047032,
       "workerIds": [
-        "169A0CFC60C8E9E9D2CEBA54B9D2B287"
+        "4231F19A977B6317EF27DE487E788B97"
       ],
-      "preGcPeakBytes": 377651400,
+      "preGcPeakBytes": 458238044,
       "live": {
-        "usedSize": 54662496,
-        "totalSize": 62914560,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6597992
+        "usedSize": 54622848,
+        "totalSize": 59768832,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6597928
       },
       "disposed": {
-        "usedSize": 13822968,
-        "totalSize": 15204352,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3443824
+        "usedSize": 13827064,
+        "totalSize": 14680064,
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3442704
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -606,47 +606,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13195.099999999627,
-      "planMs": 17.5,
-      "displayMs": 52.20000000111759,
-      "cloneMs": 22.200000001117587,
-      "prepareMs": 396.5,
+      "elapsedMs": 12797.5,
+      "planMs": 16.900000002235174,
+      "displayMs": 51.69999999925494,
+      "cloneMs": 21.599999997764826,
+      "prepareMs": 381.4000000022352,
       "ok": true,
       "raw": {
         "file": "cycle-08.json",
-        "sha256": "3f6bcc349b45eadbcf45487dd624d851154dca7dac71fa2426a8f2d69817d1ba"
+        "sha256": "699ab8934b5ed4c4636fb759f14bf5b7bb530ec27f6cf863e203bbcd43ff48f0"
       }
     },
     {
       "label": "cycle-09",
       "warmup": true,
-      "framesP95Ms": 17.799999998882413,
+      "framesP95Ms": 17.599999997764826,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 428.09999999962747
+        "ms": 407.5999999977648
       },
-      "maxFrameMs": 551.3999999985099,
+      "maxFrameMs": 509.30000000074506,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.40000000037252903,
-      "awaitDetachmentMs": 0.48370000001159497,
+      "disposeMs": 0.3999999985098839,
+      "awaitDetachmentMs": 0.35899999999674037,
       "workerIds": [
-        "D411E9704051DF47A71B6FEAD1132DCD"
+        "755F9E6142A418012E98FE8DE3B80351"
       ],
-      "preGcPeakBytes": 343493336,
+      "preGcPeakBytes": 396610564,
       "live": {
-        "usedSize": 54753712,
-        "totalSize": 60030976,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6602568
+        "usedSize": 54731044,
+        "totalSize": 59244544,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6606760
       },
       "disposed": {
-        "usedSize": 13940868,
+        "usedSize": 13944640,
         "totalSize": 14942208,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3612184
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3451536
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -668,47 +668,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13288.5,
-      "planMs": 19.199999999254942,
-      "displayMs": 59.600000001490116,
-      "cloneMs": 21.800000000745058,
-      "prepareMs": 402.3999999985099,
+      "elapsedMs": 12985.5,
+      "planMs": 19.300000000745058,
+      "displayMs": 50.69999999925494,
+      "cloneMs": 22.099999997764826,
+      "prepareMs": 374.20000000298023,
       "ok": true,
       "raw": {
         "file": "cycle-09.json",
-        "sha256": "6252097d55afc486c16379862802eaa6f7b3ecb96d7d6c0e26865e24ac7f52d5"
+        "sha256": "4fb945cbffc27aa018f9e6db697ab60893962abaf8a460968dc11dca595ed911"
       }
     },
     {
       "label": "cycle-10",
       "warmup": true,
-      "framesP95Ms": 17.59999999962747,
+      "framesP95Ms": 17.5,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 419.7999999988824
+        "ms": 406.4000000022352
       },
-      "maxFrameMs": 525.4000000003725,
+      "maxFrameMs": 545.6999999992549,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.40000000037252903,
-      "awaitDetachmentMs": 0.5474999999860302,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.4616000000096392,
       "workerIds": [
-        "167988B44C3A56070036B483D82A83A8"
+        "F57F94AB553E5C927EF534E71D19C790"
       ],
-      "preGcPeakBytes": 382082844,
+      "preGcPeakBytes": 371474668,
       "live": {
-        "usedSize": 54791728,
-        "totalSize": 58458112,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6614856
+        "usedSize": 54756896,
+        "totalSize": 59244544,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6612200
       },
       "disposed": {
-        "usedSize": 13956080,
-        "totalSize": 14942208,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3381816
+        "usedSize": 13959436,
+        "totalSize": 15204352,
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3653832
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -730,47 +730,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13217.699999999255,
-      "planMs": 17.5,
-      "displayMs": 50.69999999925494,
-      "cloneMs": 21.90000000037253,
-      "prepareMs": 385.2000000011176,
+      "elapsedMs": 12916,
+      "planMs": 17.399999998509884,
+      "displayMs": 56.399999998509884,
+      "cloneMs": 21,
+      "prepareMs": 396.19999999925494,
       "ok": true,
       "raw": {
         "file": "cycle-10.json",
-        "sha256": "52b77b2686f5eabfa8e94845c32987ffbaba2e7b65e96bc9942f5e6b6e9ad841"
+        "sha256": "ce926bc09ba09d1bbcff68e4732efbe19b0ca9a3e766b03e89e98d0c1ca7fb2f"
       }
     },
     {
       "label": "cycle-11",
       "warmup": false,
-      "framesP95Ms": 17.700000001117587,
+      "framesP95Ms": 17.399999998509884,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 423.09999999962747
+        "ms": 402
       },
-      "maxFrameMs": 557.8000000007451,
+      "maxFrameMs": 518.6000000014901,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.2999999988824129,
-      "awaitDetachmentMs": 0.5126000000163913,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.34619999999995343,
       "workerIds": [
-        "45B6389A4E7D1D5ECCB982FD4724E485"
+        "0EAE64EE67FCEEFF1EA8AE370D2FCEFA"
       ],
-      "preGcPeakBytes": 403886668,
+      "preGcPeakBytes": 453572624,
       "live": {
-        "usedSize": 54733340,
-        "totalSize": 59244544,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6620088
+        "usedSize": 54753052,
+        "totalSize": 59768832,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6624584
       },
       "disposed": {
-        "usedSize": 13964020,
-        "totalSize": 15204352,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3469984
+        "usedSize": 13966000,
+        "totalSize": 15466496,
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3617616
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -794,19 +794,83 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13111.400000000373,
-      "planMs": 18.199999999254942,
-      "displayMs": 59.5,
-      "cloneMs": 22.799999998882413,
-      "prepareMs": 404.19999999925494,
+      "elapsedMs": 12767.699999999255,
+      "planMs": 17.300000000745058,
+      "displayMs": 51.899999998509884,
+      "cloneMs": 21.300000000745058,
+      "prepareMs": 377.6000000014901,
       "ok": true,
       "raw": {
         "file": "cycle-11.json",
-        "sha256": "e948956799b39eb649dc6a62854ff81295030e3de17698951349e9794b5eab49"
+        "sha256": "9d7243b8007d603261fc5f00843129b1de71ccdc5326826da6b0ccc9b5d7e3dd"
       }
     },
     {
       "label": "cycle-12",
+      "warmup": false,
+      "framesP95Ms": 17.600000001490116,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 405.8999999985099
+      },
+      "maxFrameMs": 532.6999999992549,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.19999999925494194,
+      "awaitDetachmentMs": 0.34529999998630956,
+      "workerIds": [
+        "BF1E003D8B769892F6D0929A7B3B9596"
+      ],
+      "preGcPeakBytes": 398010336,
+      "live": {
+        "usedSize": 54779180,
+        "totalSize": 59506688,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6629112
+      },
+      "disposed": {
+        "usedSize": 13972300,
+        "totalSize": 15466496,
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3666784
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12916.10000000149,
+      "planMs": 17.199999999254942,
+      "displayMs": 57.19999999925494,
+      "cloneMs": 21.399999998509884,
+      "prepareMs": 394.5999999977648,
+      "ok": true,
+      "raw": {
+        "file": "cycle-12.json",
+        "sha256": "4ebcbfa662c96470adda9c7ba0cc731f38b68a31c85c42c07b35af9d359af803"
+      }
+    },
+    {
+      "label": "cycle-13",
       "warmup": false,
       "framesP95Ms": 17.5,
       "worstGap": {
@@ -814,91 +878,27 @@
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 425.7999999988824
+        "ms": 411.9000000022352
       },
-      "maxFrameMs": 529.2000000011176,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.19999999925494194,
-      "awaitDetachmentMs": 0.43169999998644926,
-      "workerIds": [
-        "0512CAED58BEECC2DFBA8498D12FB470"
-      ],
-      "preGcPeakBytes": 403831764,
-      "live": {
-        "usedSize": 54791020,
-        "totalSize": 59244544,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6633208
-      },
-      "disposed": {
-        "usedSize": 13968764,
-        "totalSize": 15466496,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3479040
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13013.89999999851,
-      "planMs": 17.5,
-      "displayMs": 51.29999999888241,
-      "cloneMs": 21.90000000037253,
-      "prepareMs": 386,
-      "ok": true,
-      "raw": {
-        "file": "cycle-12.json",
-        "sha256": "59a0bc20e81542b081c1cbc8e8db81e872e513c8d12d36edfddee97008118ff5"
-      }
-    },
-    {
-      "label": "cycle-13",
-      "warmup": false,
-      "framesP95Ms": 17.800000000745058,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 440.7000000011176
-      },
-      "maxFrameMs": 555.4000000003725,
+      "maxFrameMs": 506.3999999985099,
       "activePeakBytes": 166483206,
       "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.44760000001406297,
+      "awaitDetachmentMs": 0.34320000000298023,
       "workerIds": [
-        "1956976BA9AFF12E65BB22FA7DEE8FD0"
+        "53EC980B26F0FD1AB7D4332B5F0D90C6"
       ],
-      "preGcPeakBytes": 341016520,
+      "preGcPeakBytes": 441171252,
       "live": {
-        "usedSize": 54771264,
-        "totalSize": 59768832,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6637608
+        "usedSize": 54767952,
+        "totalSize": 58982400,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6641664
       },
       "disposed": {
-        "usedSize": 13974304,
-        "totalSize": 15728640,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3683672
+        "usedSize": 13978464,
+        "totalSize": 15204352,
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3486440
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -922,47 +922,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13484.700000001118,
-      "planMs": 19.200000001117587,
-      "displayMs": 58.70000000111759,
-      "cloneMs": 21.700000001117587,
-      "prepareMs": 409.09999999962747,
+      "elapsedMs": 12795.20000000298,
+      "planMs": 16.900000002235174,
+      "displayMs": 53,
+      "cloneMs": 25.300000000745058,
+      "prepareMs": 371.69999999925494,
       "ok": true,
       "raw": {
         "file": "cycle-13.json",
-        "sha256": "919f3d64cda8d240378e0e601c59bbadaa01285f35400f02fc17ed1c6dd2ec73"
+        "sha256": "e7862d33cda14d0cc90e8cf734761d5201135baa1ace1787d24f0e27a5743396"
       }
     },
     {
       "label": "cycle-14",
       "warmup": false,
-      "framesP95Ms": 17.799999998882413,
+      "framesP95Ms": 17.400000002235174,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 428.1000000014901
+        "ms": 407.5
       },
-      "maxFrameMs": 535.8000000007451,
+      "maxFrameMs": 528.1000000014901,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.40000000037252903,
-      "awaitDetachmentMs": 0.4953000000095926,
+      "disposeMs": 0.19999999925494194,
+      "awaitDetachmentMs": 0.32959999999729916,
       "workerIds": [
-        "9BDC03C3C746BECF7C42737032DF8339"
+        "B42ED1B15C8B42E33EEF8A4B58AB60BA"
       ],
-      "preGcPeakBytes": 352327172,
+      "preGcPeakBytes": 374967636,
       "live": {
-        "usedSize": 54764452,
-        "totalSize": 59244544,
-        "backingStorageSize": 11725279,
-        "embedderHeapUsedSize": 6650256
+        "usedSize": 54776612,
+        "totalSize": 59506688,
+        "backingStorageSize": 11742051,
+        "embedderHeapUsedSize": 6646176
       },
       "disposed": {
-        "usedSize": 13980816,
+        "usedSize": 13983504,
         "totalSize": 15204352,
-        "backingStorageSize": 9013293,
-        "embedderHeapUsedSize": 3417216
+        "backingStorageSize": 9022785,
+        "embedderHeapUsedSize": 3416144
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -986,47 +986,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13220.39999999851,
-      "planMs": 17.899999998509884,
-      "displayMs": 54.80000000074506,
-      "cloneMs": 22.800000000745058,
-      "prepareMs": 393.1000000014901,
+      "elapsedMs": 12899.5,
+      "planMs": 17.100000001490116,
+      "displayMs": 56.30000000074506,
+      "cloneMs": 21.199999999254942,
+      "prepareMs": 392.30000000074506,
       "ok": true,
       "raw": {
         "file": "cycle-14.json",
-        "sha256": "db6c3030236fa7280dcd7c8d4a5dfd32f9ab1308e1f450fb628456532f266da2"
+        "sha256": "fc7e134d560d687893682bcaa44bd2d95cfc0ed0130ba7c1550b777402b48d0d"
       }
     },
     {
       "label": "cycle-15",
       "warmup": false,
-      "framesP95Ms": 17.800000000745058,
+      "framesP95Ms": 17.5,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 427.59999999962747
+        "ms": 403.0999999977648
       },
-      "maxFrameMs": 562.5,
+      "maxFrameMs": 522.6000000014901,
       "activePeakBytes": 166483206,
       "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.49340000000665896,
+      "awaitDetachmentMs": 0.4714000000094529,
       "workerIds": [
-        "DFA3A3961F6DEAA03924855E5659AEFD"
+        "8605F457A439300F497B2C70BFE5EF32"
       ],
-      "preGcPeakBytes": 419559508,
+      "preGcPeakBytes": 366490528,
       "live": {
-        "usedSize": 54397084,
-        "totalSize": 58458112,
-        "backingStorageSize": 11673301,
-        "embedderHeapUsedSize": 6647736
+        "usedSize": 54414504,
+        "totalSize": 58982400,
+        "backingStorageSize": 11690073,
+        "embedderHeapUsedSize": 6651984
       },
       "disposed": {
-        "usedSize": 13606512,
-        "totalSize": 14680064,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3720536
+        "usedSize": 13609136,
+        "totalSize": 14417920,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3417872
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -1050,15 +1050,15 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13111.799999998882,
-      "planMs": 18,
-      "displayMs": 61.40000000037253,
-      "cloneMs": 22.699999999254942,
-      "prepareMs": 417.59999999962747,
+      "elapsedMs": 12908,
+      "planMs": 17.199999999254942,
+      "displayMs": 49.30000000074506,
+      "cloneMs": 21.699999999254942,
+      "prepareMs": 380.5999999977648,
       "ok": true,
       "raw": {
         "file": "cycle-15.json",
-        "sha256": "ef4df27cace6cac73da024106ef30d3d48013a663efaef713d7d89641810de56"
+        "sha256": "1caa012cba32491b1c841ab5b4da23b901895d28bbce3588c704e46538f0d821"
       }
     },
     {
@@ -1067,30 +1067,30 @@
       "framesP95Ms": 17.5,
       "worstGap": {
         "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
+        "from": "direct-pdelta-domain",
+        "to": "direct-pdelta-seed",
         "event": "progress",
-        "ms": 431.40000000037253
+        "ms": 406.5
       },
-      "maxFrameMs": 576.5999999996275,
+      "maxFrameMs": 531.5,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.2999999988824129,
-      "awaitDetachmentMs": 0.4122999999963213,
+      "disposeMs": 0.20000000298023224,
+      "awaitDetachmentMs": 0.3350999999966007,
       "workerIds": [
-        "F7BEB94579E9F20FDE0530655307B728"
+        "294774F111E6E5D13A360DE4557786FE"
       ],
-      "preGcPeakBytes": 354699040,
+      "preGcPeakBytes": 442588900,
       "live": {
-        "usedSize": 54422640,
-        "totalSize": 58720256,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6656200
+        "usedSize": 54413012,
+        "totalSize": 58195968,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6656392
       },
       "disposed": {
-        "usedSize": 13619492,
+        "usedSize": 13624004,
         "totalSize": 14680064,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3506096
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3505232
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -1114,47 +1114,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13306.699999999255,
-      "planMs": 18.199999999254942,
-      "displayMs": 61,
-      "cloneMs": 23.199999999254942,
-      "prepareMs": 425.6000000014901,
+      "elapsedMs": 12955.5,
+      "planMs": 17.300000000745058,
+      "displayMs": 58.30000000074506,
+      "cloneMs": 21.899999998509884,
+      "prepareMs": 394.30000000074506,
       "ok": true,
       "raw": {
         "file": "cycle-16.json",
-        "sha256": "13027f0d161f67f78007d009f4f924513cb62d52f42004908d20aa1e7d581b83"
+        "sha256": "4c6fe2ae8d3dc4f8a6493361de2c7e25eff928fd5c5334eb43b9129140865d80"
       }
     },
     {
       "label": "cycle-17",
       "warmup": false,
-      "framesP95Ms": 18.5,
+      "framesP95Ms": 17.700000002980232,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 453.5
+        "ms": 403.8999999985099
       },
-      "maxFrameMs": 565.7999999988824,
+      "maxFrameMs": 509,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.2999999988824129,
-      "awaitDetachmentMs": 0.534700000018347,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.3827000000164844,
       "workerIds": [
-        "0341828A5AE5B4340C0C85276B21D0CE"
+        "D9C740E6217BC9E251A42BC324FA906E"
       ],
-      "preGcPeakBytes": 373461028,
+      "preGcPeakBytes": 466631824,
       "live": {
-        "usedSize": 54411816,
-        "totalSize": 59244544,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6664824
+        "usedSize": 54435192,
+        "totalSize": 59768832,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6668664
       },
       "disposed": {
-        "usedSize": 13622728,
-        "totalSize": 15204352,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3514720
+        "usedSize": 13625884,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3652096
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -1178,47 +1178,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13927.39999999851,
-      "planMs": 18.5,
-      "displayMs": 63,
-      "cloneMs": 23.40000000037253,
-      "prepareMs": 421.7000000011176,
+      "elapsedMs": 12813.300000000745,
+      "planMs": 17.5,
+      "displayMs": 49.19999999925494,
+      "cloneMs": 22.100000001490116,
+      "prepareMs": 372.79999999701977,
       "ok": true,
       "raw": {
         "file": "cycle-17.json",
-        "sha256": "08059ba7b0d618ae690e94b87e4fb13f9bca63fcdedf88b4791d40e17c95bd15"
+        "sha256": "e91e290443ad1072c3eb4aff52946b79614646713eaa454f19d4628a50fe9549"
       }
     },
     {
       "label": "cycle-18",
       "warmup": false,
-      "framesP95Ms": 18.300000000745058,
+      "framesP95Ms": 17.400000002235174,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 461.2999999988824
+        "ms": 407.80000000074506
       },
-      "maxFrameMs": 583.5,
+      "maxFrameMs": 532.8999999985099,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.39970000000903383,
+      "disposeMs": 0.29999999701976776,
+      "awaitDetachmentMs": 0.49399999994784594,
       "workerIds": [
-        "E12A7D2434AE7A5232EA43BEF0DE4B86"
+        "2FEF5657D1A47582B864586C758543C4"
       ],
-      "preGcPeakBytes": 427123448,
+      "preGcPeakBytes": 376675128,
       "live": {
-        "usedSize": 54428268,
-        "totalSize": 59244544,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6673904
+        "usedSize": 54418048,
+        "totalSize": 58982400,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6673224
       },
       "disposed": {
-        "usedSize": 13625632,
+        "usedSize": 13630232,
         "totalSize": 15204352,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3523800
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3443192
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -1242,47 +1242,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13754.699999999255,
-      "planMs": 18.5,
-      "displayMs": 58.70000000111759,
-      "cloneMs": 23.600000001490116,
-      "prepareMs": 413.30000000074506,
+      "elapsedMs": 12951.300000000745,
+      "planMs": 17.200000002980232,
+      "displayMs": 51,
+      "cloneMs": 21,
+      "prepareMs": 393.5,
       "ok": true,
       "raw": {
         "file": "cycle-18.json",
-        "sha256": "1ff2b6fe52fea044b801df989e10cfdbbc4e5a29b005995f98b756479edc8eed"
+        "sha256": "487a2c29200207edd0850338dc48d22e055f1b0fa872c4f8ddf39840a4a67bbf"
       }
     },
     {
       "label": "cycle-19",
       "warmup": false,
-      "framesP95Ms": 18.09999999962747,
+      "framesP95Ms": 18,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 457
+        "ms": 407.5
       },
-      "maxFrameMs": 553.5,
+      "maxFrameMs": 516.1999999992549,
       "activePeakBytes": 166483206,
       "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.6332000000402331,
+      "awaitDetachmentMs": 1.8009999999776483,
       "workerIds": [
-        "2F52A46E92C761C16C0AE34037BAE4C7"
+        "9333CB442134C2E747AFFD4DAF4E2CBC"
       ],
-      "preGcPeakBytes": 354868464,
+      "preGcPeakBytes": 374269056,
       "live": {
-        "usedSize": 54448904,
-        "totalSize": 59768832,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6686464
+        "usedSize": 54436892,
+        "totalSize": 58982400,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6685704
       },
       "disposed": {
-        "usedSize": 13627052,
-        "totalSize": 14680064,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3453424
+        "usedSize": 13630824,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3451608
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -1306,47 +1306,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13838.900000000373,
-      "planMs": 18.59999999962747,
-      "displayMs": 53.399999998509884,
-      "cloneMs": 22.299999998882413,
-      "prepareMs": 406.19999999925494,
+      "elapsedMs": 12946.60000000149,
+      "planMs": 17.700000002980232,
+      "displayMs": 49.599999997764826,
+      "cloneMs": 21.199999999254942,
+      "prepareMs": 376.69999999925494,
       "ok": true,
       "raw": {
         "file": "cycle-19.json",
-        "sha256": "1ce57c1a0c11921c43c45285bea2346459d8afca41d541be837f81b962527f77"
+        "sha256": "de3d68ff95cfc0256cc79e2537b8a62daa84efe4c3b0276b6de0ab4072d7cdc6"
       }
     },
     {
       "label": "cycle-20",
       "warmup": false,
-      "framesP95Ms": 18.09999999962747,
+      "framesP95Ms": 17.300000000745058,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 440.19999999925494
+        "ms": 407.4000000022352
       },
-      "maxFrameMs": 570.5999999996275,
+      "maxFrameMs": 522.5,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.2999999988824129,
-      "awaitDetachmentMs": 1.733399999968242,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.34609999996609986,
       "workerIds": [
-        "7C3513D2AA9E24DE549CB53AEEE43BFF"
+        "CB1367AEDE3635C521938BF1E1482F5D"
       ],
-      "preGcPeakBytes": 388600016,
+      "preGcPeakBytes": 358694812,
       "live": {
-        "usedSize": 54431232,
-        "totalSize": 58720256,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6690888
+        "usedSize": 54464336,
+        "totalSize": 62652416,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6690112
       },
       "disposed": {
-        "usedSize": 13630892,
-        "totalSize": 14680064,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3540784
+        "usedSize": 13634820,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3761528
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -1370,47 +1370,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13866.900000000373,
-      "planMs": 19.300000000745058,
-      "displayMs": 61.600000001490116,
-      "cloneMs": 23.100000001490116,
-      "prepareMs": 422.69999999925494,
+      "elapsedMs": 13008.300000000745,
+      "planMs": 17.100000001490116,
+      "displayMs": 68.60000000149012,
+      "cloneMs": 28.699999999254942,
+      "prepareMs": 380.5999999977648,
       "ok": true,
       "raw": {
         "file": "cycle-20.json",
-        "sha256": "91a3b7d9e8691dc8a1ba05ec12f7f56c4910ea5554ce83d2a5684e5140ead804"
+        "sha256": "9f2c5b9f864681a9e328b67111ba7d782cc6851c7d913998c89d00fce3c7e687"
       }
     },
     {
       "label": "cycle-21",
       "warmup": false,
-      "framesP95Ms": 18,
+      "framesP95Ms": 17.400000002235174,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 451.2999999988824
+        "ms": 420.5
       },
-      "maxFrameMs": 564.1999999992549,
+      "maxFrameMs": 532,
       "activePeakBytes": 166483206,
       "disposeMs": 0.19999999925494194,
-      "awaitDetachmentMs": 0.45000000001164153,
+      "awaitDetachmentMs": 0.3353999999817461,
       "workerIds": [
-        "46511EA4C06E2360D4632239195078E4"
+        "501037AF70B80A1077D1AC1916465737"
       ],
-      "preGcPeakBytes": 372845096,
+      "preGcPeakBytes": 410384420,
       "live": {
-        "usedSize": 54429492,
-        "totalSize": 58982400,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6699344
+        "usedSize": 54435584,
+        "totalSize": 60293120,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6698584
       },
       "disposed": {
-        "usedSize": 13633616,
-        "totalSize": 14680064,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3676392
+        "usedSize": 13637348,
+        "totalSize": 15204352,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3674192
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -1434,47 +1434,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13772.299999998882,
-      "planMs": 18.699999999254942,
-      "displayMs": 62.600000001490116,
-      "cloneMs": 23.800000000745058,
-      "prepareMs": 420.80000000074506,
+      "elapsedMs": 12863.5,
+      "planMs": 18,
+      "displayMs": 55,
+      "cloneMs": 21.299999997019768,
+      "prepareMs": 395.5999999977648,
       "ok": true,
       "raw": {
         "file": "cycle-21.json",
-        "sha256": "10f604b481991fa24ed22ef2b3bc1011a8bfbdb8d8559ee28c4c39b2a002120c"
+        "sha256": "9d86303be3d8215df184b1377d1a470c08ee16dbffbd0f61eb6a85fc3c39134a"
       }
     },
     {
       "label": "cycle-22",
       "warmup": false,
-      "framesP95Ms": 18.199999999254942,
+      "framesP95Ms": 17.599999997764826,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 456.90000000037253
+        "ms": 407.6000000014901
       },
-      "maxFrameMs": 545.5,
+      "maxFrameMs": 513.6999999992549,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.4303000000072643,
+      "disposeMs": 0.19999999925494194,
+      "awaitDetachmentMs": 0.43730000004870817,
       "workerIds": [
-        "39510F5F4284F63428DB5800B3578FE1"
+        "50B8325F458D6CDB5E6BAFF620CFD20E"
       ],
-      "preGcPeakBytes": 346912064,
+      "preGcPeakBytes": 394463364,
       "live": {
-        "usedSize": 54421820,
-        "totalSize": 64225280,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6712072
+        "usedSize": 54444948,
+        "totalSize": 62652416,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6711080
       },
       "disposed": {
-        "usedSize": 13634996,
+        "usedSize": 13638732,
         "totalSize": 14942208,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3479032
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3555856
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -1498,47 +1498,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13675.199999999255,
-      "planMs": 18.5,
-      "displayMs": 54.90000000037253,
-      "cloneMs": 22.5,
-      "prepareMs": 402.30000000074506,
+      "elapsedMs": 12929.599999997765,
+      "planMs": 17.799999997019768,
+      "displayMs": 51,
+      "cloneMs": 21.699999999254942,
+      "prepareMs": 377.69999999925494,
       "ok": true,
       "raw": {
         "file": "cycle-22.json",
-        "sha256": "ce2bab5a25d955812719950c2063601e6326cadf59ec0a3d7d54c249bb3e4f0c"
+        "sha256": "e0538a08b52eb3e0e909d58d82167c47ca7d5b4b68b99adb99a83e1cb7479e04"
       }
     },
     {
       "label": "cycle-23",
       "warmup": false,
-      "framesP95Ms": 17.799999998882413,
+      "framesP95Ms": 17.599999997764826,
       "worstGap": {
         "caseId": "M-DIRECT",
-        "from": "direct-pdelta-domain",
-        "to": "direct-pdelta-seed",
+        "from": "complete",
+        "to": "analysis-integrity",
         "event": "progress",
-        "ms": 427.90000000037253
+        "ms": 407.1000000014901
       },
-      "maxFrameMs": 542.6999999992549,
+      "maxFrameMs": 526.6999999992549,
       "activePeakBytes": 166483206,
       "disposeMs": 0.19999999925494194,
-      "awaitDetachmentMs": 0.4233999999705702,
+      "awaitDetachmentMs": 0.3635000000358559,
       "workerIds": [
-        "BC2572AAEF0EB0A3AE65C8C391B0DFBC"
+        "FEAAB282C0FD5DAC6385A8ABAF98BDDF"
       ],
-      "preGcPeakBytes": 375768404,
+      "preGcPeakBytes": 384991580,
       "live": {
-        "usedSize": 54485860,
-        "totalSize": 60293120,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6715680
+        "usedSize": 54475312,
+        "totalSize": 59244544,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6715664
       },
       "disposed": {
-        "usedSize": 13636200,
-        "totalSize": 15204352,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3689592
+        "usedSize": 13639112,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3485632
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -1562,47 +1562,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13436.700000001118,
-      "planMs": 19.09999999962747,
-      "displayMs": 60.09999999962747,
-      "cloneMs": 23,
-      "prepareMs": 404.09999999962747,
+      "elapsedMs": 12928,
+      "planMs": 17.599999997764826,
+      "displayMs": 57.100000001490116,
+      "cloneMs": 21.600000001490116,
+      "prepareMs": 391.1000000014901,
       "ok": true,
       "raw": {
         "file": "cycle-23.json",
-        "sha256": "bb274f0768c77321bdb77faec658a80f025a9ef0a2309e41ce609c96fff016e5"
+        "sha256": "be7b265cb5f4c1fa9c1522933d9d2891a20a1b8aaa12f8ec0b4915b535cad1fb"
       }
     },
     {
       "label": "cycle-24",
       "warmup": false,
-      "framesP95Ms": 17.59999999962747,
+      "framesP95Ms": 17.599999997764826,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 446
+        "ms": 406.70000000298023
       },
-      "maxFrameMs": 556.5999999996275,
+      "maxFrameMs": 541.5999999977648,
       "activePeakBytes": 166483206,
       "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.3792000000248663,
+      "awaitDetachmentMs": 0.41550000000279397,
       "workerIds": [
-        "EB9BAA4B393ABB588B56DFA3EC3993A4"
+        "E7839440D3DD90771E7A6DF4CF37C067"
       ],
-      "preGcPeakBytes": 389499380,
+      "preGcPeakBytes": 413629260,
       "live": {
-        "usedSize": 54447044,
-        "totalSize": 57671680,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6726048
+        "usedSize": 54436156,
+        "totalSize": 59244544,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6722200
       },
       "disposed": {
-        "usedSize": 13642148,
+        "usedSize": 13645796,
         "totalSize": 14942208,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3571880
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3492168
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -1626,787 +1626,19 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13333.699999999255,
-      "planMs": 18.09999999962747,
-      "displayMs": 53.90000000037253,
-      "cloneMs": 22.800000000745058,
-      "prepareMs": 400.30000000074506,
+      "elapsedMs": 12784.300000000745,
+      "planMs": 17.5,
+      "displayMs": 56.5,
+      "cloneMs": 21.900000002235174,
+      "prepareMs": 400.80000000074506,
       "ok": true,
       "raw": {
         "file": "cycle-24.json",
-        "sha256": "041c263fe1fef9484be93e59f480378ace7fc893660d64decaf3f0b59f0d9e64"
+        "sha256": "07ae3baec31c8af8ddd7517ddffe82c2ae2d592a7b079a1cbd7152a205b7dd28"
       }
     },
     {
       "label": "cycle-25",
-      "warmup": false,
-      "framesP95Ms": 17.5,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 426.90000000037253
-      },
-      "maxFrameMs": 550.5,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.5099000000045635,
-      "workerIds": [
-        "B7005A3C6360471B8A0B8006954F3C4E"
-      ],
-      "preGcPeakBytes": 353061396,
-      "live": {
-        "usedSize": 54448388,
-        "totalSize": 59244544,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6724976
-      },
-      "disposed": {
-        "usedSize": 13642964,
-        "totalSize": 14942208,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3574872
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13363.300000000745,
-      "planMs": 18.800000000745058,
-      "displayMs": 60.09999999962747,
-      "cloneMs": 23.09999999962747,
-      "prepareMs": 410.09999999962747,
-      "ok": true,
-      "raw": {
-        "file": "cycle-25.json",
-        "sha256": "50d44be9b2936593e3a10570e48be85e8e5d1843112bdc8de8082a3869e753cf"
-      }
-    },
-    {
-      "label": "cycle-26",
-      "warmup": false,
-      "framesP95Ms": 18,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 445.7000000011176
-      },
-      "maxFrameMs": 582,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.40000000037252903,
-      "awaitDetachmentMs": 0.4212999999872409,
-      "workerIds": [
-        "CB88675CF955F3E8460E9F1CE6757C74"
-      ],
-      "preGcPeakBytes": 344015384,
-      "live": {
-        "usedSize": 54447156,
-        "totalSize": 58458112,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6726800
-      },
-      "disposed": {
-        "usedSize": 13642964,
-        "totalSize": 14942208,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3576696
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13571.599999999627,
-      "planMs": 18.199999999254942,
-      "displayMs": 60,
-      "cloneMs": 22.699999999254942,
-      "prepareMs": 423.90000000037253,
-      "ok": true,
-      "raw": {
-        "file": "cycle-26.json",
-        "sha256": "8a7e575055a3c3e0d5bba5594fd0e61304adc2c2972b3fe84c06aa440b0c5d0d"
-      }
-    },
-    {
-      "label": "cycle-27",
-      "warmup": false,
-      "framesP95Ms": 18.300000000745058,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 452.09999999962747
-      },
-      "maxFrameMs": 605.8000000007451,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.19999999925494194,
-      "awaitDetachmentMs": 0.5256999999983236,
-      "workerIds": [
-        "A983123E8DAF1494267BD59171D90A26"
-      ],
-      "preGcPeakBytes": 375523860,
-      "live": {
-        "usedSize": 54419788,
-        "totalSize": 59506688,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6728608
-      },
-      "disposed": {
-        "usedSize": 13643800,
-        "totalSize": 14942208,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3499632
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13872.89999999851,
-      "planMs": 18.5,
-      "displayMs": 58.09999999962747,
-      "cloneMs": 22.5,
-      "prepareMs": 441.6000000014901,
-      "ok": true,
-      "raw": {
-        "file": "cycle-27.json",
-        "sha256": "17464931818e7af80a759aa9e9e5855974357d66451b9100d8274eb48c3ff187"
-      }
-    },
-    {
-      "label": "cycle-28",
-      "warmup": false,
-      "framesP95Ms": 17.90000000037253,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 459.69999999925494
-      },
-      "maxFrameMs": 581.2999999988824,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.2000000011175871,
-      "awaitDetachmentMs": 0.49330000003101304,
-      "workerIds": [
-        "97CD858D956FE1FA194BE362D26FF149"
-      ],
-      "preGcPeakBytes": 346317236,
-      "live": {
-        "usedSize": 54414996,
-        "totalSize": 59506688,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6730432
-      },
-      "disposed": {
-        "usedSize": 13643872,
-        "totalSize": 14942208,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3501456
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13857.5,
-      "planMs": 18.59999999962747,
-      "displayMs": 59,
-      "cloneMs": 23,
-      "prepareMs": 437.69999999925494,
-      "ok": true,
-      "raw": {
-        "file": "cycle-28.json",
-        "sha256": "674bc546cc991b607ead00b28b96438b2ac1b4064d047cf0cfa530246431e038"
-      }
-    },
-    {
-      "label": "cycle-29",
-      "warmup": false,
-      "framesP95Ms": 18.59999999962747,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 453.09999999962747
-      },
-      "maxFrameMs": 596.4000000003725,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.3928000000305474,
-      "workerIds": [
-        "1F9DD78B00BDDE6FFE3D0D46BB725EE4"
-      ],
-      "preGcPeakBytes": 357572444,
-      "live": {
-        "usedSize": 54417004,
-        "totalSize": 58982400,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6732256
-      },
-      "disposed": {
-        "usedSize": 13645960,
-        "totalSize": 15204352,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3737320
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 14031.5,
-      "planMs": 19.399999998509884,
-      "displayMs": 56.80000000074506,
-      "cloneMs": 23.40000000037253,
-      "prepareMs": 430,
-      "ok": true,
-      "raw": {
-        "file": "cycle-29.json",
-        "sha256": "74d28652ec0cf071ee5c5367cc71fa8a64676b86ef13d8de5e84756db782db80"
-      }
-    },
-    {
-      "label": "cycle-30",
-      "warmup": false,
-      "framesP95Ms": 18.299999998882413,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 445.90000000037253
-      },
-      "maxFrameMs": 591.5,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 1.7864999999874271,
-      "workerIds": [
-        "7867FE9DAA78468F3B47444DCDA7AF72"
-      ],
-      "preGcPeakBytes": 416674744,
-      "live": {
-        "usedSize": 54446268,
-        "totalSize": 58458112,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6734144
-      },
-      "disposed": {
-        "usedSize": 13645816,
-        "totalSize": 14942208,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3807832
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13842.599999999627,
-      "planMs": 19.199999999254942,
-      "displayMs": 56.69999999925494,
-      "cloneMs": 22.90000000037253,
-      "prepareMs": 427.90000000037253,
-      "ok": true,
-      "raw": {
-        "file": "cycle-30.json",
-        "sha256": "279f3cc00278a9d0af8b9181dccf557c0fc01e98a8171edc2c7f7c2c65986beb"
-      }
-    },
-    {
-      "label": "cycle-31",
-      "warmup": false,
-      "framesP95Ms": 18.100000001490116,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 461
-      },
-      "maxFrameMs": 580.4000000003725,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.44459999998798594,
-      "workerIds": [
-        "9308B7545583E83989DFE72155B57E05"
-      ],
-      "preGcPeakBytes": 366568780,
-      "live": {
-        "usedSize": 54451360,
-        "totalSize": 60817408,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6735984
-      },
-      "disposed": {
-        "usedSize": 13643912,
-        "totalSize": 15204352,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3585880
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13901.900000000373,
-      "planMs": 19,
-      "displayMs": 60.19999999925494,
-      "cloneMs": 23.09999999962747,
-      "prepareMs": 433.30000000074506,
-      "ok": true,
-      "raw": {
-        "file": "cycle-31.json",
-        "sha256": "9c799bf998acc564c6f29e43ff5be43efa72effa7e62b9af8a7b1a1736409f1b"
-      }
-    },
-    {
-      "label": "cycle-32",
-      "warmup": false,
-      "framesP95Ms": 18.09999999962747,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 445
-      },
-      "maxFrameMs": 563.0999999996275,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.5828999999794178,
-      "workerIds": [
-        "641A17798E63E5EBCBA89FBBF91470FF"
-      ],
-      "preGcPeakBytes": 324750276,
-      "live": {
-        "usedSize": 54480596,
-        "totalSize": 59506688,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6741872
-      },
-      "disposed": {
-        "usedSize": 13655036,
-        "totalSize": 14680064,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3587704
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13623.599999999627,
-      "planMs": 18.59999999962747,
-      "displayMs": 53.5,
-      "cloneMs": 23.09999999962747,
-      "prepareMs": 402.09999999962747,
-      "ok": true,
-      "raw": {
-        "file": "cycle-32.json",
-        "sha256": "7f0cc961b0e61fc47f2163eb39883ca5e213a6f9cae4d9f5c79cc5a15e94ca12"
-      }
-    },
-    {
-      "label": "cycle-33",
-      "warmup": false,
-      "framesP95Ms": 18.09999999962747,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 435.40000000037253
-      },
-      "maxFrameMs": 563.9000000003725,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.40000000037252903,
-      "awaitDetachmentMs": 0.4701999999815598,
-      "workerIds": [
-        "1D2B293A6855E72C8FBFC99830CCBD07"
-      ],
-      "preGcPeakBytes": 389933812,
-      "live": {
-        "usedSize": 54463464,
-        "totalSize": 59506688,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6739632
-      },
-      "disposed": {
-        "usedSize": 13656000,
-        "totalSize": 14680064,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3589528
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13614.200000001118,
-      "planMs": 18.300000000745058,
-      "displayMs": 58.59999999962747,
-      "cloneMs": 22.59999999962747,
-      "prepareMs": 421.2999999988824,
-      "ok": true,
-      "raw": {
-        "file": "cycle-33.json",
-        "sha256": "6b0b8e5b428213f8aad5b0e24cf8895fc3d737143d400b0af713de114a2e6ded"
-      }
-    },
-    {
-      "label": "cycle-34",
-      "warmup": false,
-      "framesP95Ms": 17.90000000037253,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 440.59999999962747
-      },
-      "maxFrameMs": 550.6000000014901,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.4796000000787899,
-      "workerIds": [
-        "897F486FA64B86D3A1A89B7D8BCAAE0C"
-      ],
-      "preGcPeakBytes": 375870736,
-      "live": {
-        "usedSize": 54464516,
-        "totalSize": 63963136,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6745504
-      },
-      "disposed": {
-        "usedSize": 13656896,
-        "totalSize": 14417920,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3512464
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13588.200000001118,
-      "planMs": 18.800000000745058,
-      "displayMs": 52.29999999888241,
-      "cloneMs": 22.299999998882413,
-      "prepareMs": 409.2999999988824,
-      "ok": true,
-      "raw": {
-        "file": "cycle-34.json",
-        "sha256": "605f0ba73942c83641cfa08bfb6417584c78486fe79d51025c081cd7c0574085"
-      }
-    },
-    {
-      "label": "cycle-35",
-      "warmup": false,
-      "framesP95Ms": 18,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 454.69999999925494
-      },
-      "maxFrameMs": 571.6999999992549,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.2999999988824129,
-      "awaitDetachmentMs": 0.3752000000094995,
-      "workerIds": [
-        "5A8E890758957BD0A8EE4307890EC242"
-      ],
-      "preGcPeakBytes": 493006804,
-      "live": {
-        "usedSize": 54482296,
-        "totalSize": 59506688,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6747328
-      },
-      "disposed": {
-        "usedSize": 13658104,
-        "totalSize": 14680064,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3795712
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13498.900000000373,
-      "planMs": 19.09999999962747,
-      "displayMs": 52.30000000074506,
-      "cloneMs": 22.5,
-      "prepareMs": 404.5,
-      "ok": true,
-      "raw": {
-        "file": "cycle-35.json",
-        "sha256": "80afdba6a6e256b8bc361bcf28a3b6f321e0782bc2f7420db37181951e2e12c9"
-      }
-    },
-    {
-      "label": "cycle-36",
-      "warmup": false,
-      "framesP95Ms": 18.09999999962747,
-      "worstGap": {
-        "caseId": "M-DIRECT",
-        "from": "complete",
-        "to": "analysis-integrity",
-        "event": "progress",
-        "ms": 437.2999999988824
-      },
-      "maxFrameMs": 547.0999999996275,
-      "activePeakBytes": 166483206,
-      "disposeMs": 0.2999999988824129,
-      "awaitDetachmentMs": 0.47340000001713634,
-      "workerIds": [
-        "06A1A8D6ABF3B441DE367850AB5A2399"
-      ],
-      "preGcPeakBytes": 334751580,
-      "live": {
-        "usedSize": 54433220,
-        "totalSize": 59506688,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6745088
-      },
-      "disposed": {
-        "usedSize": 13656580,
-        "totalSize": 14680064,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3516112
-      },
-      "firstProfile": "cold",
-      "wasmFactorCount": 2,
-      "checks": {
-        "workers": true,
-        "forcedGc": true,
-        "samples": true,
-        "wasm": true,
-        "managed": true,
-        "disposed": true,
-        "events": true,
-        "visible": true,
-        "progress": true,
-        "frames": true,
-        "reference": true,
-        "workerResults": true,
-        "static": true,
-        "prepared": true
-      },
-      "parityHashes": {
-        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
-        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
-      },
-      "elapsedMs": 13549,
-      "planMs": 18.90000000037253,
-      "displayMs": 61,
-      "cloneMs": 22.40000000037253,
-      "prepareMs": 406.30000000074506,
-      "ok": true,
-      "raw": {
-        "file": "cycle-36.json",
-        "sha256": "1a1c4cd37802064f1232efd23e83ea951b47a9e1a028e4a6442a106b6d6259f7"
-      }
-    },
-    {
-      "label": "cycle-37",
       "warmup": false,
       "framesP95Ms": 17.699999999254942,
       "worstGap": {
@@ -2414,27 +1646,27 @@
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 442.59999999962747
+        "ms": 408.5999999977648
       },
-      "maxFrameMs": 551.4000000003725,
+      "maxFrameMs": 532.8000000007451,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 1.793999999994412,
+      "disposeMs": 0.19999999925494194,
+      "awaitDetachmentMs": 1.7342000000062399,
       "workerIds": [
-        "E3A02996269083F09D526643EB53321B"
+        "C349B88962B135CBBA1E7D02963F5645"
       ],
-      "preGcPeakBytes": 366206700,
+      "preGcPeakBytes": 362640340,
       "live": {
-        "usedSize": 54512080,
-        "totalSize": 59506688,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6750976
+        "usedSize": 54493956,
+        "totalSize": 59768832,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6726832
       },
       "disposed": {
-        "usedSize": 13688464,
-        "totalSize": 15204352,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3799360
+        "usedSize": 13645880,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3575672
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -2458,47 +1690,815 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13510.799999998882,
-      "planMs": 18.09999999962747,
-      "displayMs": 57.70000000111759,
-      "cloneMs": 27.700000001117587,
-      "prepareMs": 397.90000000037253,
+      "elapsedMs": 12978.10000000149,
+      "planMs": 17.600000001490116,
+      "displayMs": 56.80000000074506,
+      "cloneMs": 22.199999999254942,
+      "prepareMs": 393.80000000074506,
+      "ok": true,
+      "raw": {
+        "file": "cycle-25.json",
+        "sha256": "46664f4936046e76d4c7e54a95ba2ebc895c4fa00487293337776475ef331ae7"
+      }
+    },
+    {
+      "label": "cycle-26",
+      "warmup": false,
+      "framesP95Ms": 17.699999999254942,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 405.9000000022352
+      },
+      "maxFrameMs": 518.1999999992549,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.3506000000052154,
+      "workerIds": [
+        "9E1BC0D55968CCC9B66A3EC29026AED0"
+      ],
+      "preGcPeakBytes": 451695380,
+      "live": {
+        "usedSize": 54434944,
+        "totalSize": 59244544,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6732704
+      },
+      "disposed": {
+        "usedSize": 13645824,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3735016
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12778.5,
+      "planMs": 17.599999997764826,
+      "displayMs": 49.400000002235174,
+      "cloneMs": 21.600000001490116,
+      "prepareMs": 377.30000000074506,
+      "ok": true,
+      "raw": {
+        "file": "cycle-26.json",
+        "sha256": "e39637ae6bad881a0947f4c34bd1b9c5f9b056cdedbbf244ab7c91d0a02ed67b"
+      }
+    },
+    {
+      "label": "cycle-27",
+      "warmup": false,
+      "framesP95Ms": 17.700000002980232,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 408.3999999985099
+      },
+      "maxFrameMs": 529.3000000007451,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.3678000000072643,
+      "workerIds": [
+        "59001FE31590F04CFEC7A90E67F682C3"
+      ],
+      "preGcPeakBytes": 376031440,
+      "live": {
+        "usedSize": 54452340,
+        "totalSize": 59506688,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6730464
+      },
+      "disposed": {
+        "usedSize": 13646716,
+        "totalSize": 15204352,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3735952
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 13000.29999999702,
+      "planMs": 17.5,
+      "displayMs": 55.600000001490116,
+      "cloneMs": 21.300000000745058,
+      "prepareMs": 392,
+      "ok": true,
+      "raw": {
+        "file": "cycle-27.json",
+        "sha256": "34b036cbbfac86b37931485cb9366efb9a7041ab40f7ca3001e5f189b4c5a2b7"
+      }
+    },
+    {
+      "label": "cycle-28",
+      "warmup": false,
+      "framesP95Ms": 17.899999998509884,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "direct-pdelta-domain",
+        "to": "direct-pdelta-seed",
+        "event": "progress",
+        "ms": 405
+      },
+      "maxFrameMs": 504.19999999925494,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.34760000003734604,
+      "workerIds": [
+        "2B53D9CF77658A3CA0324AE68030A61B"
+      ],
+      "preGcPeakBytes": 392146500,
+      "live": {
+        "usedSize": 54455044,
+        "totalSize": 58720256,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6736352
+      },
+      "disposed": {
+        "usedSize": 13647656,
+        "totalSize": 15204352,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3502256
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12941,
+      "planMs": 17.600000001490116,
+      "displayMs": 49,
+      "cloneMs": 21.100000001490116,
+      "prepareMs": 373,
+      "ok": true,
+      "raw": {
+        "file": "cycle-28.json",
+        "sha256": "0749cba44181f70cda88187cc4ad63563257fbebb23f8a63f0cfb399d0593dd5"
+      }
+    },
+    {
+      "label": "cycle-29",
+      "warmup": false,
+      "framesP95Ms": 17.299999997019768,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 403.5999999977648
+      },
+      "maxFrameMs": 515.2000000029802,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.29999999701976776,
+      "awaitDetachmentMs": 0.39520000002812594,
+      "workerIds": [
+        "D21B9EB704F54936C735DDEDA4596FEB"
+      ],
+      "preGcPeakBytes": 397184804,
+      "live": {
+        "usedSize": 54473780,
+        "totalSize": 59244544,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6738176
+      },
+      "disposed": {
+        "usedSize": 13648828,
+        "totalSize": 15204352,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3730104
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12930,
+      "planMs": 17.199999999254942,
+      "displayMs": 49.69999999925494,
+      "cloneMs": 21.199999999254942,
+      "prepareMs": 376.30000000074506,
+      "ok": true,
+      "raw": {
+        "file": "cycle-29.json",
+        "sha256": "a3995c73e95dc46580732d7de9085815bce55cb868b5db8fe380bdaea34e6341"
+      }
+    },
+    {
+      "label": "cycle-30",
+      "warmup": false,
+      "framesP95Ms": 17.5,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 417.9000000022352
+      },
+      "maxFrameMs": 534.8999999985099,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.29999999701976776,
+      "awaitDetachmentMs": 0.31939999997848645,
+      "workerIds": [
+        "DE44DBA4099CE507E3D16F0344A6EB3A"
+      ],
+      "preGcPeakBytes": 367595384,
+      "live": {
+        "usedSize": 54454984,
+        "totalSize": 60030976,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6736016
+      },
+      "disposed": {
+        "usedSize": 13648824,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3584856
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12985.10000000149,
+      "planMs": 17.5,
+      "displayMs": 54.400000002235174,
+      "cloneMs": 21.100000001490116,
+      "prepareMs": 398.19999999925494,
+      "ok": true,
+      "raw": {
+        "file": "cycle-30.json",
+        "sha256": "8237aef1a4840fc4d43476cb8d17efbec33b55bb21a873335f74878683fe1816"
+      }
+    },
+    {
+      "label": "cycle-31",
+      "warmup": false,
+      "framesP95Ms": 17.5,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "direct-pdelta-domain",
+        "to": "direct-pdelta-seed",
+        "event": "progress",
+        "ms": 405.4000000022352
+      },
+      "maxFrameMs": 508.3999999985099,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.19999999925494194,
+      "awaitDetachmentMs": 0.41379999998025596,
+      "workerIds": [
+        "A198C91CC2079A4F63DFF6829B84665E"
+      ],
+      "preGcPeakBytes": 367090860,
+      "live": {
+        "usedSize": 54457132,
+        "totalSize": 58982400,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6741904
+      },
+      "disposed": {
+        "usedSize": 13646580,
+        "totalSize": 15204352,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3586680
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12894.300000000745,
+      "planMs": 17.199999999254942,
+      "displayMs": 52.30000000074506,
+      "cloneMs": 24.300000000745058,
+      "prepareMs": 369.5,
+      "ok": true,
+      "raw": {
+        "file": "cycle-31.json",
+        "sha256": "e59e0d2b405eaaf81458ecf1af7289b9438da5185b645a2d1c0d2d53543b8246"
+      }
+    },
+    {
+      "label": "cycle-32",
+      "warmup": false,
+      "framesP95Ms": 17.5,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 411.9000000022352
+      },
+      "maxFrameMs": 503.69999999925494,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.19999999925494194,
+      "awaitDetachmentMs": 0.4494999999878928,
+      "workerIds": [
+        "5142193B95D2603EFC11A413BE6F17B7"
+      ],
+      "preGcPeakBytes": 373855228,
+      "live": {
+        "usedSize": 54488808,
+        "totalSize": 59768832,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6743728
+      },
+      "disposed": {
+        "usedSize": 13658104,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3588504
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12862.599999997765,
+      "planMs": 17.399999998509884,
+      "displayMs": 49.69999999925494,
+      "cloneMs": 21.300000000745058,
+      "prepareMs": 369,
+      "ok": true,
+      "raw": {
+        "file": "cycle-32.json",
+        "sha256": "a97e28cd88aaed3c6eef8d62b8bce013f6e07164f690d46efce88943ff3c745b"
+      }
+    },
+    {
+      "label": "cycle-33",
+      "warmup": false,
+      "framesP95Ms": 17.400000002235174,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 406.19999999925494
+      },
+      "maxFrameMs": 535,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.29999999701976776,
+      "awaitDetachmentMs": 0.4220000000204891,
+      "workerIds": [
+        "7602B62D40F370A92700D4D29E578BD9"
+      ],
+      "preGcPeakBytes": 411863956,
+      "live": {
+        "usedSize": 54454392,
+        "totalSize": 58982400,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6741488
+      },
+      "disposed": {
+        "usedSize": 13658868,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3590328
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12754.89999999851,
+      "planMs": 17.5,
+      "displayMs": 54.900000002235174,
+      "cloneMs": 21.100000001490116,
+      "prepareMs": 398.5,
+      "ok": true,
+      "raw": {
+        "file": "cycle-33.json",
+        "sha256": "3b8f00b786c6d30eae6d40c96ecb8e93551fe792cb65a9a234d4b1963587539d"
+      }
+    },
+    {
+      "label": "cycle-34",
+      "warmup": false,
+      "framesP95Ms": 17.599999997764826,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 402.80000000074506
+      },
+      "maxFrameMs": 515.3999999985099,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.41029999998863786,
+      "workerIds": [
+        "A9C843FFF961307464DF0019E9ADC516"
+      ],
+      "preGcPeakBytes": 357608392,
+      "live": {
+        "usedSize": 54472956,
+        "totalSize": 57933824,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6747376
+      },
+      "disposed": {
+        "usedSize": 13659564,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3592152
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12843.199999999255,
+      "planMs": 17.400000002235174,
+      "displayMs": 51,
+      "cloneMs": 21.100000001490116,
+      "prepareMs": 374.4000000022352,
+      "ok": true,
+      "raw": {
+        "file": "cycle-34.json",
+        "sha256": "81403d08f17862a9982f06bb01569cba218a6e34d3e3598f5d996be7dfaedb34"
+      }
+    },
+    {
+      "label": "cycle-35",
+      "warmup": false,
+      "framesP95Ms": 17.600000001490116,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 418.80000000074506
+      },
+      "maxFrameMs": 531.5,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.46140000002924353,
+      "workerIds": [
+        "B50EAA4D4BDD150B65ED7BC6D43144D5"
+      ],
+      "preGcPeakBytes": 425172912,
+      "live": {
+        "usedSize": 54468528,
+        "totalSize": 58720256,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6745120
+      },
+      "disposed": {
+        "usedSize": 13660828,
+        "totalSize": 14680064,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3515088
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12776.800000000745,
+      "planMs": 17.800000000745058,
+      "displayMs": 54.29999999701977,
+      "cloneMs": 21.399999998509884,
+      "prepareMs": 395.19999999925494,
+      "ok": true,
+      "raw": {
+        "file": "cycle-35.json",
+        "sha256": "a9429513466c007910bf9921808d21810ba1d881113a0ef9894297b41a7424bf"
+      }
+    },
+    {
+      "label": "cycle-36",
+      "warmup": false,
+      "framesP95Ms": 17.399999998509884,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 401.8999999985099
+      },
+      "maxFrameMs": 518.2000000029802,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.19999999925494194,
+      "awaitDetachmentMs": 0.3418999999994412,
+      "workerIds": [
+        "8806912FC5F42952AC7BC93657AB04A2"
+      ],
+      "preGcPeakBytes": 385585144,
+      "live": {
+        "usedSize": 54500108,
+        "totalSize": 59244544,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6751008
+      },
+      "disposed": {
+        "usedSize": 13659252,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3742936
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12846.699999999255,
+      "planMs": 17.199999999254942,
+      "displayMs": 52.600000001490116,
+      "cloneMs": 22.5,
+      "prepareMs": 378.6000000014901,
+      "ok": true,
+      "raw": {
+        "file": "cycle-36.json",
+        "sha256": "fdd566c2a8c32efe7323adef755552a50efcd1a783caf67c7130c536eb267312"
+      }
+    },
+    {
+      "label": "cycle-37",
+      "warmup": false,
+      "framesP95Ms": 17.800000000745058,
+      "worstGap": {
+        "caseId": "M-DIRECT",
+        "from": "complete",
+        "to": "analysis-integrity",
+        "event": "progress",
+        "ms": 407.69999999925494
+      },
+      "maxFrameMs": 503.19999999925494,
+      "activePeakBytes": 166483206,
+      "disposeMs": 0.20000000298023224,
+      "awaitDetachmentMs": 0.37230000004637986,
+      "workerIds": [
+        "363075AC91AA77E1FBDEB671805AAF76"
+      ],
+      "preGcPeakBytes": 393191936,
+      "live": {
+        "usedSize": 54567664,
+        "totalSize": 63963136,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6752832
+      },
+      "disposed": {
+        "usedSize": 13692376,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3518736
+      },
+      "firstProfile": "cold",
+      "wasmFactorCount": 2,
+      "checks": {
+        "workers": true,
+        "forcedGc": true,
+        "samples": true,
+        "wasm": true,
+        "managed": true,
+        "disposed": true,
+        "events": true,
+        "visible": true,
+        "progress": true,
+        "frames": true,
+        "reference": true,
+        "workerResults": true,
+        "static": true,
+        "prepared": true
+      },
+      "parityHashes": {
+        "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
+        "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
+      },
+      "elapsedMs": 12852.60000000149,
+      "planMs": 16.900000002235174,
+      "displayMs": 48.599999997764826,
+      "cloneMs": 21.099999997764826,
+      "prepareMs": 368.19999999925494,
       "ok": true,
       "raw": {
         "file": "cycle-37.json",
-        "sha256": "8136015792e5a4a93c5516ac61fdbf8f41cbe437b1edd08edb3f9b455099c875"
+        "sha256": "77e1b04e3ce84228a8673b2773b6263b2397866c4ea5b654cb24ddfaff49263e"
       }
     },
     {
       "label": "cycle-38",
       "warmup": false,
-      "framesP95Ms": 17.90000000037253,
+      "framesP95Ms": 17.5,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 452.7000000011176
+        "ms": 405.69999999925494
       },
-      "maxFrameMs": 567.2999999988824,
+      "maxFrameMs": 506.3999999985099,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.40000000037252903,
-      "awaitDetachmentMs": 0.46580000000540167,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.38280000002123415,
       "workerIds": [
-        "2F5763FE2294849618FE1EEF5C0FE4B1"
+        "6716766EE54FE236F9A223C424BCA936"
       ],
-      "preGcPeakBytes": 366678764,
+      "preGcPeakBytes": 474927360,
       "live": {
-        "usedSize": 54542116,
-        "totalSize": 60555264,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6748832
+        "usedSize": 54520744,
+        "totalSize": 60030976,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6754736
       },
       "disposed": {
-        "usedSize": 13688504,
-        "totalSize": 15204352,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3598728
+        "usedSize": 13692416,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3520640
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -2522,47 +2522,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13725.099999999627,
-      "planMs": 18.40000000037253,
-      "displayMs": 65.40000000037253,
-      "cloneMs": 24.100000001490116,
-      "prepareMs": 422.09999999962747,
+      "elapsedMs": 12738.900000002235,
+      "planMs": 18.200000002980232,
+      "displayMs": 48.80000000074506,
+      "cloneMs": 21.300000000745058,
+      "prepareMs": 370.3999999985099,
       "ok": true,
       "raw": {
         "file": "cycle-38.json",
-        "sha256": "92ab365724abea92705f075c7eb591ac3a3c9fdc3c14a4e92b332aeae68f139c"
+        "sha256": "d0f765322ed7b79b294e07b19cd2db5d18255f87123120deeed458b50ccc8826"
       }
     },
     {
       "label": "cycle-39",
       "warmup": false,
-      "framesP95Ms": 17.90000000037253,
+      "framesP95Ms": 17.400000002235174,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 446.09999999962747
+        "ms": 411.29999999701977
       },
-      "maxFrameMs": 563.5999999996275,
+      "maxFrameMs": 537.3000000007451,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.3999999985098839,
-      "awaitDetachmentMs": 0.41739999991841614,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.28890000004321337,
       "workerIds": [
-        "C30A5203B04C32D32E57881C608AF6F2"
+        "B57536DAA6DE9F269436D3A93AAED941"
       ],
-      "preGcPeakBytes": 503585264,
+      "preGcPeakBytes": 419938588,
       "live": {
-        "usedSize": 54491568,
-        "totalSize": 57933824,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6754704
+        "usedSize": 54504656,
+        "totalSize": 58982400,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6752512
       },
       "disposed": {
-        "usedSize": 13688504,
-        "totalSize": 14680064,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3739824
+        "usedSize": 13692272,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3601352
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -2586,47 +2586,47 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13684.799999998882,
-      "planMs": 19.5,
-      "displayMs": 55,
-      "cloneMs": 22.699999999254942,
-      "prepareMs": 408.30000000074506,
+      "elapsedMs": 12874,
+      "planMs": 17.300000000745058,
+      "displayMs": 54.69999999925494,
+      "cloneMs": 21.199999999254942,
+      "prepareMs": 400.80000000074506,
       "ok": true,
       "raw": {
         "file": "cycle-39.json",
-        "sha256": "687d04f72453e209f5f471a79ab0d330a3ba55af55597aaaccb749f77d945e5e"
+        "sha256": "901717450589516f880b6f1b8b30c40b94edc1cfdb53c7aa3178baedd8bf688c"
       }
     },
     {
       "label": "cycle-40",
       "warmup": false,
-      "framesP95Ms": 18,
+      "framesP95Ms": 17.5,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "complete",
         "to": "analysis-integrity",
         "event": "progress",
-        "ms": 440.80000000074506
+        "ms": 404.4000000022352
       },
-      "maxFrameMs": 588.9000000003725,
+      "maxFrameMs": 516.0999999977648,
       "activePeakBytes": 166483206,
-      "disposeMs": 0.40000000037252903,
-      "awaitDetachmentMs": 0.4996999999275431,
+      "disposeMs": 0.30000000074505806,
+      "awaitDetachmentMs": 0.47140000003855675,
       "workerIds": [
-        "8EF717BE699D4F81B365DCDAF97B2F54"
+        "03E1A2840F47FFAB8996BE2BFB2496CA"
       ],
-      "preGcPeakBytes": 355430812,
+      "preGcPeakBytes": 471923028,
       "live": {
-        "usedSize": 54480432,
-        "totalSize": 58720256,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 6752480
+        "usedSize": 54482580,
+        "totalSize": 59506688,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 6758384
       },
       "disposed": {
-        "usedSize": 13688312,
-        "totalSize": 14680064,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3602376
+        "usedSize": 13692216,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3524288
       },
       "firstProfile": "cold",
       "wasmFactorCount": 2,
@@ -2650,15 +2650,15 @@
         "M-FIRST": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
         "M-DIRECT": "559a0d49f388fd79469ede15aa7bdb1678ed7ff41dbf0583ce74423f77c31dac"
       },
-      "elapsedMs": 13606.199999999255,
-      "planMs": 18.899999998509884,
-      "displayMs": 61.5,
-      "cloneMs": 23.59999999962747,
-      "prepareMs": 427.19999999925494,
+      "elapsedMs": 12778.800000000745,
+      "planMs": 17.300000000745058,
+      "displayMs": 48.5,
+      "cloneMs": 21.199999999254942,
+      "prepareMs": 377,
       "ok": true,
       "raw": {
         "file": "cycle-40.json",
-        "sha256": "4d918a6eba6673c6e32711c1ff0399350a26f3c664697c3117ff68e4192fd95c"
+        "sha256": "4d8166901c75ab54b3f81db80c372828b95bcd57a41ba8f474e3825d18c7e7fe"
       }
     }
   ],
@@ -2666,33 +2666,33 @@
     {
       "label": "cancel-contract-ready",
       "warmup": false,
-      "framesP95Ms": 26.699999999254942,
+      "framesP95Ms": 18.300000000745058,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "elastic-input-received",
         "to": "contract-ready",
         "event": "progress",
-        "ms": 387.7000000011176
+        "ms": 366.5
       },
-      "maxFrameMs": 217.59999999962747,
+      "maxFrameMs": 209.80000000074506,
       "activePeakBytes": 66861362,
-      "disposeMs": 0.2999999988824129,
-      "awaitDetachmentMs": 0.5707999999867752,
+      "disposeMs": 0.19999999925494194,
+      "awaitDetachmentMs": 0.3941999999806285,
       "workerIds": [
-        "A97443FAE0FEA37B4C1ED6802132916B"
+        "A9202A8EB71E0A2510412F946EE96209"
       ],
-      "preGcPeakBytes": 128680284,
+      "preGcPeakBytes": 127397404,
       "live": {
-        "usedSize": 30421444,
-        "totalSize": 34603008,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 4188624
+        "usedSize": 30428784,
+        "totalSize": 34340864,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 4190480
       },
       "disposed": {
-        "usedSize": 13697012,
+        "usedSize": 13700924,
         "totalSize": 14942208,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3523624
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3524424
       },
       "firstProfile": "cold",
       "wasmFactorCount": 0,
@@ -2715,50 +2715,50 @@
         "recovery": true
       },
       "targetStage": "contract-ready",
-      "delayMs": 108.69999999925494,
-      "ackMs": 0.599999999627471,
-      "settleMs": 218.69999999925494,
-      "workerAckMs": 217,
-      "workerStoppedMs": 217.90000000037253,
+      "delayMs": 112.30000000074506,
+      "ackMs": 0.5999999977648258,
+      "settleMs": 194,
+      "workerAckMs": 192.5,
+      "workerStoppedMs": 193.30000000074506,
       "stageAtCancel": "contract-ready",
       "mode": "cooperative-worker-reused",
       "recoveryHash": "9ab5b8c5d2eb713cc6a2b118ceca7fcac2428cff034b5da5a8b94368a968e5b0",
       "ok": true,
       "raw": {
         "file": "cancel-contract-ready.json",
-        "sha256": "f26f2a4eb581282545e7939605c077b83b285173c6eac22fb54c87d4d32bdae3"
+        "sha256": "c503eb38148de66f79fae7ce2303feb92c87bafa14771b4f51bf37dc2b05a730"
       }
     },
     {
       "label": "cancel-recovery-envelope-design-audit",
       "warmup": false,
-      "framesP95Ms": 19.40000000037253,
+      "framesP95Ms": 26.199999999254942,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "elastic-input-received",
         "to": "contract-ready",
         "event": "progress",
-        "ms": 389.59999999962747
+        "ms": 365.5
       },
-      "maxFrameMs": 207.39999999850988,
+      "maxFrameMs": 178.80000000074506,
       "activePeakBytes": 66862656,
       "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 1.5916999999899417,
+      "awaitDetachmentMs": 0.32739999995101243,
       "workerIds": [
-        "6D42E6B30E5E16AB53FFE0F11E9B782D"
+        "F9930D9581B5FDFED1D03227BB503C24"
       ],
-      "preGcPeakBytes": 126944488,
+      "preGcPeakBytes": 125636832,
       "live": {
-        "usedSize": 30617600,
+        "usedSize": 30627024,
         "totalSize": 33816576,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 4196816
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 4198672
       },
       "disposed": {
-        "usedSize": 13709860,
-        "totalSize": 14417920,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3523624
+        "usedSize": 13713772,
+        "totalSize": 14942208,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3524424
       },
       "firstProfile": "warm",
       "wasmFactorCount": 1,
@@ -2781,50 +2781,50 @@
         "recovery": true
       },
       "targetStage": "recovery-envelope-design-audit",
-      "delayMs": 101.09999999962747,
-      "ackMs": 0.19999999925494194,
-      "settleMs": 184.2999999988824,
-      "workerAckMs": 183.19999999925494,
-      "workerStoppedMs": 183.7999999988824,
+      "delayMs": 101.80000000074506,
+      "ackMs": 0.09999999776482582,
+      "settleMs": 172.09999999776483,
+      "workerAckMs": 170.89999999850988,
+      "workerStoppedMs": 171.59999999776483,
       "stageAtCancel": "recovery-envelope-design-audit",
       "mode": "cooperative-worker-reused",
       "recoveryHash": "b654784dac30d76be15667771a64591dc97f0896dd733c47a1947858c8e5fe3b",
       "ok": true,
       "raw": {
         "file": "cancel-recovery-envelope-design-audit.json",
-        "sha256": "2d8502634781b58f52b7cb661350ad6fff836f17fd59250ef54005c1010e0510"
+        "sha256": "0325567a0954f73c80628ca77088bff2df4d6a27c7eccfa40c6c4f618bdd9397"
       }
     },
     {
       "label": "cancel-elastic-result-hash",
       "warmup": false,
-      "framesP95Ms": 18.699999999254942,
+      "framesP95Ms": 18.399999998509884,
       "worstGap": {
         "caseId": "M-DIRECT",
         "from": "direct-pdelta-domain",
         "to": "direct-pdelta-seed",
         "event": "progress",
-        "ms": 527.9000000003725
+        "ms": 494.69999999925494
       },
-      "maxFrameMs": 195.7999999988824,
+      "maxFrameMs": 180.19999999925494,
       "activePeakBytes": 66897890,
-      "disposeMs": 0.30000000074505806,
-      "awaitDetachmentMs": 0.5303000001003966,
+      "disposeMs": 0.09999999776482582,
+      "awaitDetachmentMs": 1.860300000058487,
       "workerIds": [
-        "7D5AC90C49D790BFC71A10A2E11A1D11"
+        "2F7D72C29D8208B293FF36FE25EA648A"
       ],
-      "preGcPeakBytes": 357412168,
+      "preGcPeakBytes": 367044780,
       "live": {
-        "usedSize": 31700676,
-        "totalSize": 34603008,
-        "backingStorageSize": 11673295,
-        "embedderHeapUsedSize": 4196816
+        "usedSize": 31707824,
+        "totalSize": 34340864,
+        "backingStorageSize": 11690067,
+        "embedderHeapUsedSize": 4198672
       },
       "disposed": {
-        "usedSize": 13715216,
-        "totalSize": 14417920,
-        "backingStorageSize": 8961309,
-        "embedderHeapUsedSize": 3523624
+        "usedSize": 13719128,
+        "totalSize": 14680064,
+        "backingStorageSize": 8970801,
+        "embedderHeapUsedSize": 3524424
       },
       "firstProfile": "warm",
       "wasmFactorCount": 1,
@@ -2847,18 +2847,18 @@
         "recovery": true
       },
       "targetStage": "elastic-result-hash",
-      "delayMs": 100.30000000074506,
-      "ackMs": 0.19999999925494194,
-      "settleMs": 9.799999998882413,
-      "workerAckMs": 3.799999998882413,
-      "workerStoppedMs": 9.199999999254942,
+      "delayMs": 101.39999999850988,
+      "ackMs": 0.30000000074505806,
+      "settleMs": 15,
+      "workerAckMs": 8.900000002235174,
+      "workerStoppedMs": 14.400000002235174,
       "stageAtCancel": "elastic-result-hash",
       "mode": "cooperative-worker-reused",
       "recoveryHash": "b654784dac30d76be15667771a64591dc97f0896dd733c47a1947858c8e5fe3b",
       "ok": true,
       "raw": {
         "file": "cancel-elastic-result-hash.json",
-        "sha256": "91155dde722c9e5b6b2b3f5d242dd4731053871b5c68212887490597dbdbba5d"
+        "sha256": "a91cb12ecb46897606c6c8f29e1faadc3571efa0fb242cf50aff076358a56a5a"
       }
     }
   ],
@@ -2887,7 +2887,7 @@
       "cold": {
         "step": {
           "caseId": "M-FIRST",
-          "runId": "M-FIRST:2026-12-25T12:55:04.540Z:1",
+          "runId": "M-FIRST:2026-12-25T16:08:22.687Z:1",
           "status": "ok",
           "ok": true,
           "current": true,
@@ -2917,14 +2917,14 @@
         },
         "messages": [
           {
-            "at": 1540.4000000003725,
+            "at": 1482.6000000014901,
             "type": "ACCEPTED",
-            "runId": "analysis-1798203303360-1"
+            "runId": "analysis-1798214901543-1"
           },
           {
-            "at": 2628,
+            "at": 2538.699999999255,
             "type": "RESULT",
-            "runId": "analysis-1798203303360-1",
+            "runId": "analysis-1798214901543-1",
             "target": "cpu",
             "precision": "f64",
             "balanced": true,
@@ -2945,7 +2945,7 @@
       "warm": {
         "step": {
           "caseId": "M-FIRST",
-          "runId": "M-FIRST:2026-12-25T12:55:06.932Z:2",
+          "runId": "M-FIRST:2026-12-25T16:08:24.940Z:2",
           "status": "ok",
           "ok": true,
           "current": true,
@@ -2980,14 +2980,14 @@
         },
         "messages": [
           {
-            "at": 4235.4000000003725,
+            "at": 4057.10000000149,
             "type": "ACCEPTED",
-            "runId": "analysis-1798203306079-2"
+            "runId": "analysis-1798214904140-2"
           },
           {
-            "at": 5020,
+            "at": 4791.39999999851,
             "type": "RESULT",
-            "runId": "analysis-1798203306079-2",
+            "runId": "analysis-1798214904140-2",
             "target": "cpu",
             "precision": "f64",
             "balanced": true,
@@ -3030,7 +3030,7 @@
         "cold": {
           "step": {
             "caseId": "M-FIRST",
-            "runId": "M-FIRST:2026-12-25T12:54:53.685Z:1",
+            "runId": "M-FIRST:2026-12-25T16:08:12.180Z:1",
             "status": "ok",
             "ok": true,
             "current": true,
@@ -3060,14 +3060,14 @@
           },
           "messages": [
             {
-              "at": 3517.300000000745,
+              "at": 3314.5,
               "type": "ACCEPTED",
-              "runId": "analysis-1798203291788-1"
+              "runId": "analysis-1798214890348-1"
             },
             {
-              "at": 5083.199999999255,
+              "at": 4831.199999999255,
               "type": "RESULT",
-              "runId": "analysis-1798203291788-1",
+              "runId": "analysis-1798214890348-1",
               "target": "cpu",
               "precision": "f64",
               "balanced": true,
@@ -3088,7 +3088,7 @@
         "warm": {
           "step": {
             "caseId": "M-FIRST",
-            "runId": "M-FIRST:2026-12-25T12:54:58.219Z:2",
+            "runId": "M-FIRST:2026-12-25T16:08:16.602Z:2",
             "status": "ok",
             "ok": true,
             "current": true,
@@ -3123,14 +3123,14 @@
           },
           "messages": [
             {
-              "at": 8262.599999999627,
+              "at": 7951.699999999255,
               "type": "ACCEPTED",
-              "runId": "analysis-1798203296733-2"
+              "runId": "analysis-1798214895173-2"
             },
             {
-              "at": 9617.800000000745,
+              "at": 9254,
               "type": "RESULT",
-              "runId": "analysis-1798203296733-2",
+              "runId": "analysis-1798214895173-2",
               "target": "cpu",
               "precision": "f64",
               "balanced": true,
@@ -3189,7 +3189,7 @@
       }
     }
   },
-  "measurementStartedAt": "2026-12-25T12:55:08.526Z",
+  "measurementStartedAt": "2026-12-25T16:08:26.453Z",
   "startup": {
     "phase": "baseline",
     "before": {
@@ -3206,208 +3206,208 @@
       "isolates": [
         {
           "type": "page",
-          "targetId": "FC4CE7D6A70FCF263BF1E0B706808FF3",
-          "isolateId": "fe6f29ad1833fd00",
+          "targetId": "C773FE291B528B2031E87AEA057CD01A",
+          "isolateId": "73d783dd0925dba7",
           "heap": {
-            "usedSize": 47251392,
-            "totalSize": 107216896,
-            "embedderHeapUsedSize": 16343136,
-            "backingStorageSize": 17121455
+            "usedSize": 47132916,
+            "totalSize": 107741184,
+            "embedderHeapUsedSize": 16557912,
+            "backingStorageSize": 17130947
           }
         }
       ],
       "aggregate": {
-        "usedSize": 47251392,
-        "totalSize": 107216896,
-        "backingStorageSize": 17121455,
-        "embedderHeapUsedSize": 16343136
+        "usedSize": 47132916,
+        "totalSize": 107741184,
+        "backingStorageSize": 17130947,
+        "embedderHeapUsedSize": 16557912
       }
     },
     "forced": {
       "isolates": [
         {
           "type": "page",
-          "targetId": "FC4CE7D6A70FCF263BF1E0B706808FF3",
-          "isolateId": "fe6f29ad1833fd00",
+          "targetId": "C773FE291B528B2031E87AEA057CD01A",
+          "isolateId": "73d783dd0925dba7",
           "heap": {
-            "usedSize": 12338820,
-            "totalSize": 13893632,
-            "embedderHeapUsedSize": 3188088,
-            "backingStorageSize": 9011390
+            "usedSize": 12340504,
+            "totalSize": 14417920,
+            "embedderHeapUsedSize": 3189144,
+            "backingStorageSize": 9020882
           }
         }
       ],
       "aggregate": {
-        "usedSize": 12338820,
-        "totalSize": 13893632,
-        "backingStorageSize": 9011390,
-        "embedderHeapUsedSize": 3188088
+        "usedSize": 12340504,
+        "totalSize": 14417920,
+        "backingStorageSize": 9020882,
+        "embedderHeapUsedSize": 3189144
       }
     }
   },
   "coverage": {
     "observed": [
-      "F181013CEAA491794B65FF6671D0FDC2",
-      "07C586DD5B2895ABB04F2181F00953F3",
-      "BA3DCC52FEA3E4DCAFE0D5A53720E338",
-      "0C04F41FB993303E0C260B1A5BC19DD8",
-      "C4C39582F69D4F154A919B8D924861FF",
-      "29B2B6E5D14A55D27B6C53C043569B8E",
-      "D95083BB9D1860E585A19D0456074656",
-      "169A0CFC60C8E9E9D2CEBA54B9D2B287",
-      "D411E9704051DF47A71B6FEAD1132DCD",
-      "167988B44C3A56070036B483D82A83A8",
-      "45B6389A4E7D1D5ECCB982FD4724E485",
-      "0512CAED58BEECC2DFBA8498D12FB470",
-      "1956976BA9AFF12E65BB22FA7DEE8FD0",
-      "9BDC03C3C746BECF7C42737032DF8339",
-      "DFA3A3961F6DEAA03924855E5659AEFD",
-      "F7BEB94579E9F20FDE0530655307B728",
-      "0341828A5AE5B4340C0C85276B21D0CE",
-      "E12A7D2434AE7A5232EA43BEF0DE4B86",
-      "2F52A46E92C761C16C0AE34037BAE4C7",
-      "7C3513D2AA9E24DE549CB53AEEE43BFF",
-      "46511EA4C06E2360D4632239195078E4",
-      "39510F5F4284F63428DB5800B3578FE1",
-      "BC2572AAEF0EB0A3AE65C8C391B0DFBC",
-      "EB9BAA4B393ABB588B56DFA3EC3993A4",
-      "B7005A3C6360471B8A0B8006954F3C4E",
-      "CB88675CF955F3E8460E9F1CE6757C74",
-      "A983123E8DAF1494267BD59171D90A26",
-      "97CD858D956FE1FA194BE362D26FF149",
-      "1F9DD78B00BDDE6FFE3D0D46BB725EE4",
-      "7867FE9DAA78468F3B47444DCDA7AF72",
-      "9308B7545583E83989DFE72155B57E05",
-      "641A17798E63E5EBCBA89FBBF91470FF",
-      "1D2B293A6855E72C8FBFC99830CCBD07",
-      "897F486FA64B86D3A1A89B7D8BCAAE0C",
-      "5A8E890758957BD0A8EE4307890EC242",
-      "06A1A8D6ABF3B441DE367850AB5A2399",
-      "E3A02996269083F09D526643EB53321B",
-      "2F5763FE2294849618FE1EEF5C0FE4B1",
-      "C30A5203B04C32D32E57881C608AF6F2",
-      "8EF717BE699D4F81B365DCDAF97B2F54",
-      "A97443FAE0FEA37B4C1ED6802132916B",
-      "6D42E6B30E5E16AB53FFE0F11E9B782D",
-      "7D5AC90C49D790BFC71A10A2E11A1D11"
+      "8BACF7C45992E30D7A4C105B6FFE6409",
+      "6AA3547156B577C1119CFE931B3534D5",
+      "DF3441554E18B4D4F715EABCFC702972",
+      "1AC4699DC2EF99D3529CEDB467307724",
+      "540DF792E2686A3A60AB4AD4573FE282",
+      "F8B43077E6B540608B56C8976EAD5503",
+      "CF4866C02D8255257AE6475210F55F09",
+      "4231F19A977B6317EF27DE487E788B97",
+      "755F9E6142A418012E98FE8DE3B80351",
+      "F57F94AB553E5C927EF534E71D19C790",
+      "0EAE64EE67FCEEFF1EA8AE370D2FCEFA",
+      "BF1E003D8B769892F6D0929A7B3B9596",
+      "53EC980B26F0FD1AB7D4332B5F0D90C6",
+      "B42ED1B15C8B42E33EEF8A4B58AB60BA",
+      "8605F457A439300F497B2C70BFE5EF32",
+      "294774F111E6E5D13A360DE4557786FE",
+      "D9C740E6217BC9E251A42BC324FA906E",
+      "2FEF5657D1A47582B864586C758543C4",
+      "9333CB442134C2E747AFFD4DAF4E2CBC",
+      "CB1367AEDE3635C521938BF1E1482F5D",
+      "501037AF70B80A1077D1AC1916465737",
+      "50B8325F458D6CDB5E6BAFF620CFD20E",
+      "FEAAB282C0FD5DAC6385A8ABAF98BDDF",
+      "E7839440D3DD90771E7A6DF4CF37C067",
+      "C349B88962B135CBBA1E7D02963F5645",
+      "9E1BC0D55968CCC9B66A3EC29026AED0",
+      "59001FE31590F04CFEC7A90E67F682C3",
+      "2B53D9CF77658A3CA0324AE68030A61B",
+      "D21B9EB704F54936C735DDEDA4596FEB",
+      "DE44DBA4099CE507E3D16F0344A6EB3A",
+      "A198C91CC2079A4F63DFF6829B84665E",
+      "5142193B95D2603EFC11A413BE6F17B7",
+      "7602B62D40F370A92700D4D29E578BD9",
+      "A9C843FFF961307464DF0019E9ADC516",
+      "B50EAA4D4BDD150B65ED7BC6D43144D5",
+      "8806912FC5F42952AC7BC93657AB04A2",
+      "363075AC91AA77E1FBDEB671805AAF76",
+      "6716766EE54FE236F9A223C424BCA936",
+      "B57536DAA6DE9F269436D3A93AAED941",
+      "03E1A2840F47FFAB8996BE2BFB2496CA",
+      "A9202A8EB71E0A2510412F946EE96209",
+      "F9930D9581B5FDFED1D03227BB503C24",
+      "2F7D72C29D8208B293FF36FE25EA648A"
     ],
     "destroyed": [
-      "F181013CEAA491794B65FF6671D0FDC2",
-      "07C586DD5B2895ABB04F2181F00953F3",
-      "BA3DCC52FEA3E4DCAFE0D5A53720E338",
-      "0C04F41FB993303E0C260B1A5BC19DD8",
-      "C4C39582F69D4F154A919B8D924861FF",
-      "29B2B6E5D14A55D27B6C53C043569B8E",
-      "D95083BB9D1860E585A19D0456074656",
-      "169A0CFC60C8E9E9D2CEBA54B9D2B287",
-      "D411E9704051DF47A71B6FEAD1132DCD",
-      "167988B44C3A56070036B483D82A83A8",
-      "45B6389A4E7D1D5ECCB982FD4724E485",
-      "0512CAED58BEECC2DFBA8498D12FB470",
-      "1956976BA9AFF12E65BB22FA7DEE8FD0",
-      "9BDC03C3C746BECF7C42737032DF8339",
-      "DFA3A3961F6DEAA03924855E5659AEFD",
-      "F7BEB94579E9F20FDE0530655307B728",
-      "0341828A5AE5B4340C0C85276B21D0CE",
-      "E12A7D2434AE7A5232EA43BEF0DE4B86",
-      "2F52A46E92C761C16C0AE34037BAE4C7",
-      "7C3513D2AA9E24DE549CB53AEEE43BFF",
-      "46511EA4C06E2360D4632239195078E4",
-      "39510F5F4284F63428DB5800B3578FE1",
-      "BC2572AAEF0EB0A3AE65C8C391B0DFBC",
-      "EB9BAA4B393ABB588B56DFA3EC3993A4",
-      "B7005A3C6360471B8A0B8006954F3C4E",
-      "CB88675CF955F3E8460E9F1CE6757C74",
-      "A983123E8DAF1494267BD59171D90A26",
-      "97CD858D956FE1FA194BE362D26FF149",
-      "1F9DD78B00BDDE6FFE3D0D46BB725EE4",
-      "7867FE9DAA78468F3B47444DCDA7AF72",
-      "9308B7545583E83989DFE72155B57E05",
-      "641A17798E63E5EBCBA89FBBF91470FF",
-      "1D2B293A6855E72C8FBFC99830CCBD07",
-      "897F486FA64B86D3A1A89B7D8BCAAE0C",
-      "5A8E890758957BD0A8EE4307890EC242",
-      "06A1A8D6ABF3B441DE367850AB5A2399",
-      "E3A02996269083F09D526643EB53321B",
-      "2F5763FE2294849618FE1EEF5C0FE4B1",
-      "C30A5203B04C32D32E57881C608AF6F2",
-      "8EF717BE699D4F81B365DCDAF97B2F54",
-      "A97443FAE0FEA37B4C1ED6802132916B",
-      "6D42E6B30E5E16AB53FFE0F11E9B782D",
-      "7D5AC90C49D790BFC71A10A2E11A1D11"
+      "8BACF7C45992E30D7A4C105B6FFE6409",
+      "6AA3547156B577C1119CFE931B3534D5",
+      "DF3441554E18B4D4F715EABCFC702972",
+      "1AC4699DC2EF99D3529CEDB467307724",
+      "540DF792E2686A3A60AB4AD4573FE282",
+      "F8B43077E6B540608B56C8976EAD5503",
+      "CF4866C02D8255257AE6475210F55F09",
+      "4231F19A977B6317EF27DE487E788B97",
+      "755F9E6142A418012E98FE8DE3B80351",
+      "F57F94AB553E5C927EF534E71D19C790",
+      "0EAE64EE67FCEEFF1EA8AE370D2FCEFA",
+      "BF1E003D8B769892F6D0929A7B3B9596",
+      "53EC980B26F0FD1AB7D4332B5F0D90C6",
+      "B42ED1B15C8B42E33EEF8A4B58AB60BA",
+      "8605F457A439300F497B2C70BFE5EF32",
+      "294774F111E6E5D13A360DE4557786FE",
+      "D9C740E6217BC9E251A42BC324FA906E",
+      "2FEF5657D1A47582B864586C758543C4",
+      "9333CB442134C2E747AFFD4DAF4E2CBC",
+      "CB1367AEDE3635C521938BF1E1482F5D",
+      "501037AF70B80A1077D1AC1916465737",
+      "50B8325F458D6CDB5E6BAFF620CFD20E",
+      "FEAAB282C0FD5DAC6385A8ABAF98BDDF",
+      "E7839440D3DD90771E7A6DF4CF37C067",
+      "C349B88962B135CBBA1E7D02963F5645",
+      "9E1BC0D55968CCC9B66A3EC29026AED0",
+      "59001FE31590F04CFEC7A90E67F682C3",
+      "2B53D9CF77658A3CA0324AE68030A61B",
+      "D21B9EB704F54936C735DDEDA4596FEB",
+      "DE44DBA4099CE507E3D16F0344A6EB3A",
+      "A198C91CC2079A4F63DFF6829B84665E",
+      "5142193B95D2603EFC11A413BE6F17B7",
+      "7602B62D40F370A92700D4D29E578BD9",
+      "A9C843FFF961307464DF0019E9ADC516",
+      "B50EAA4D4BDD150B65ED7BC6D43144D5",
+      "8806912FC5F42952AC7BC93657AB04A2",
+      "363075AC91AA77E1FBDEB671805AAF76",
+      "6716766EE54FE236F9A223C424BCA936",
+      "B57536DAA6DE9F269436D3A93AAED941",
+      "03E1A2840F47FFAB8996BE2BFB2496CA",
+      "A9202A8EB71E0A2510412F946EE96209",
+      "F9930D9581B5FDFED1D03227BB503C24",
+      "2F7D72C29D8208B293FF36FE25EA648A"
     ],
     "attached": [
-      "F181013CEAA491794B65FF6671D0FDC2",
-      "07C586DD5B2895ABB04F2181F00953F3",
-      "BA3DCC52FEA3E4DCAFE0D5A53720E338",
-      "0C04F41FB993303E0C260B1A5BC19DD8",
-      "C4C39582F69D4F154A919B8D924861FF",
-      "29B2B6E5D14A55D27B6C53C043569B8E",
-      "D95083BB9D1860E585A19D0456074656",
-      "169A0CFC60C8E9E9D2CEBA54B9D2B287",
-      "D411E9704051DF47A71B6FEAD1132DCD",
-      "167988B44C3A56070036B483D82A83A8",
-      "45B6389A4E7D1D5ECCB982FD4724E485",
-      "0512CAED58BEECC2DFBA8498D12FB470",
-      "1956976BA9AFF12E65BB22FA7DEE8FD0",
-      "9BDC03C3C746BECF7C42737032DF8339",
-      "DFA3A3961F6DEAA03924855E5659AEFD",
-      "F7BEB94579E9F20FDE0530655307B728",
-      "0341828A5AE5B4340C0C85276B21D0CE",
-      "E12A7D2434AE7A5232EA43BEF0DE4B86",
-      "2F52A46E92C761C16C0AE34037BAE4C7",
-      "7C3513D2AA9E24DE549CB53AEEE43BFF",
-      "46511EA4C06E2360D4632239195078E4",
-      "39510F5F4284F63428DB5800B3578FE1",
-      "BC2572AAEF0EB0A3AE65C8C391B0DFBC",
-      "EB9BAA4B393ABB588B56DFA3EC3993A4",
-      "B7005A3C6360471B8A0B8006954F3C4E",
-      "CB88675CF955F3E8460E9F1CE6757C74",
-      "A983123E8DAF1494267BD59171D90A26",
-      "97CD858D956FE1FA194BE362D26FF149",
-      "1F9DD78B00BDDE6FFE3D0D46BB725EE4",
-      "7867FE9DAA78468F3B47444DCDA7AF72",
-      "9308B7545583E83989DFE72155B57E05",
-      "641A17798E63E5EBCBA89FBBF91470FF",
-      "1D2B293A6855E72C8FBFC99830CCBD07",
-      "897F486FA64B86D3A1A89B7D8BCAAE0C",
-      "5A8E890758957BD0A8EE4307890EC242",
-      "06A1A8D6ABF3B441DE367850AB5A2399",
-      "E3A02996269083F09D526643EB53321B",
-      "2F5763FE2294849618FE1EEF5C0FE4B1",
-      "C30A5203B04C32D32E57881C608AF6F2",
-      "8EF717BE699D4F81B365DCDAF97B2F54",
-      "A97443FAE0FEA37B4C1ED6802132916B",
-      "6D42E6B30E5E16AB53FFE0F11E9B782D",
-      "7D5AC90C49D790BFC71A10A2E11A1D11"
+      "8BACF7C45992E30D7A4C105B6FFE6409",
+      "6AA3547156B577C1119CFE931B3534D5",
+      "DF3441554E18B4D4F715EABCFC702972",
+      "1AC4699DC2EF99D3529CEDB467307724",
+      "540DF792E2686A3A60AB4AD4573FE282",
+      "F8B43077E6B540608B56C8976EAD5503",
+      "CF4866C02D8255257AE6475210F55F09",
+      "4231F19A977B6317EF27DE487E788B97",
+      "755F9E6142A418012E98FE8DE3B80351",
+      "F57F94AB553E5C927EF534E71D19C790",
+      "0EAE64EE67FCEEFF1EA8AE370D2FCEFA",
+      "BF1E003D8B769892F6D0929A7B3B9596",
+      "53EC980B26F0FD1AB7D4332B5F0D90C6",
+      "B42ED1B15C8B42E33EEF8A4B58AB60BA",
+      "8605F457A439300F497B2C70BFE5EF32",
+      "294774F111E6E5D13A360DE4557786FE",
+      "D9C740E6217BC9E251A42BC324FA906E",
+      "2FEF5657D1A47582B864586C758543C4",
+      "9333CB442134C2E747AFFD4DAF4E2CBC",
+      "CB1367AEDE3635C521938BF1E1482F5D",
+      "501037AF70B80A1077D1AC1916465737",
+      "50B8325F458D6CDB5E6BAFF620CFD20E",
+      "FEAAB282C0FD5DAC6385A8ABAF98BDDF",
+      "E7839440D3DD90771E7A6DF4CF37C067",
+      "C349B88962B135CBBA1E7D02963F5645",
+      "9E1BC0D55968CCC9B66A3EC29026AED0",
+      "59001FE31590F04CFEC7A90E67F682C3",
+      "2B53D9CF77658A3CA0324AE68030A61B",
+      "D21B9EB704F54936C735DDEDA4596FEB",
+      "DE44DBA4099CE507E3D16F0344A6EB3A",
+      "A198C91CC2079A4F63DFF6829B84665E",
+      "5142193B95D2603EFC11A413BE6F17B7",
+      "7602B62D40F370A92700D4D29E578BD9",
+      "A9C843FFF961307464DF0019E9ADC516",
+      "B50EAA4D4BDD150B65ED7BC6D43144D5",
+      "8806912FC5F42952AC7BC93657AB04A2",
+      "363075AC91AA77E1FBDEB671805AAF76",
+      "6716766EE54FE236F9A223C424BCA936",
+      "B57536DAA6DE9F269436D3A93AAED941",
+      "03E1A2840F47FFAB8996BE2BFB2496CA",
+      "A9202A8EB71E0A2510412F946EE96209",
+      "F9930D9581B5FDFED1D03227BB503C24",
+      "2F7D72C29D8208B293FF36FE25EA648A"
     ],
     "errors": [],
     "active": 0,
     "pending": 0,
     "renderer": {
       "type": "page",
-      "targetId": "FC4CE7D6A70FCF263BF1E0B706808FF3",
-      "isolateId": "fe6f29ad1833fd00"
+      "targetId": "C773FE291B528B2031E87AEA057CD01A",
+      "isolateId": "73d783dd0925dba7"
     }
   },
   "processes": {
     "periodMs": 200,
-    "samples": 3034,
-    "minFreeBytes": 119175196672,
-    "maxGapMs": 216.65339999995194,
+    "samples": 2887,
+    "minFreeBytes": 118206353408,
+    "maxGapMs": 227.19899999996414,
     "transientExits": 1,
-    "peakWorkingSetBytes": 1295069184,
-    "peakPrivateBytes": 1119260672,
-    "peakRendererBytes": 1000734720,
-    "rendererHighWaterBytes": 1006399488,
+    "peakWorkingSetBytes": 1308336128,
+    "peakPrivateBytes": 1150357504,
+    "peakRendererBytes": 1018425344,
+    "rendererHighWaterBytes": 1022996480,
     "browserPids": [
-      17504
+      34044
     ],
     "errors": []
   },
   "samples": {
     "file": "samples.ndjson",
-    "sha256": "77918025fff3568fdd21c722796392c626085cf60bd3d88660bc6fcfc23b7c91"
+    "sha256": "a4f4884b8b8312ad579832ee4f1ac15f96f9a6f013411b76d5d85a94310f98c3"
   },
   "source": {
     "workingTree": false,
@@ -3849,6 +3849,7 @@
       "/src/design/rc/resizeSpatialHoopCoordinates.js",
       "/src/design/rc/resizeSpliceOffset.js",
       "/src/design/rc/roundedHoopPerimeterLayout.js",
+      "/src/design/rc/sectionRay.js",
       "/src/design/rc/segmentedStrength.js",
       "/src/design/rc/shortFrameProof.js",
       "/src/design/rc/slab.js",
@@ -4451,43 +4452,43 @@
     ],
     "missing": []
   },
-  "endedAt": "2026-12-25T13:05:45.070Z",
+  "endedAt": "2026-12-25T16:18:32.359Z",
   "metrics": {
     "warmupCycles": 10,
     "measuredCycles": 30,
     "workerCount": 43,
-    "maxProgressGapMs": 527.9000000003725,
-    "warmupMaxProgressGapMs": 436.09999999962747,
-    "worstFrameP95Ms": 26.699999999254942,
-    "maxFrameMs": 605.8000000007451,
-    "preparationP95Ms": 437.69999999925494,
-    "cloneP95Ms": 24.100000001490116,
-    "displayP95Ms": 63,
-    "maxAckMs": 0.599999999627471,
-    "maxWorkerAckMs": 217,
-    "maxWorkerStoppedMs": 217.90000000037253,
-    "workflowP95Ms": 13927.39999999851,
-    "maxSettleMs": 218.69999999925494,
+    "maxProgressGapMs": 494.69999999925494,
+    "warmupMaxProgressGapMs": 416.0999999977648,
+    "worstFrameP95Ms": 26.199999999254942,
+    "maxFrameMs": 541.5999999977648,
+    "preparationP95Ms": 400.80000000074506,
+    "cloneP95Ms": 25.300000000745058,
+    "displayP95Ms": 58.30000000074506,
+    "maxAckMs": 0.5999999977648258,
+    "maxWorkerAckMs": 192.5,
+    "maxWorkerStoppedMs": 193.30000000074506,
+    "workflowP95Ms": 13000.29999999702,
+    "maxSettleMs": 194,
     "peakManagedBytes": 166483206,
     "peakLimitBytes": 1610612736,
-    "peakWorkingSetBytes": 1295069184,
-    "rendererHighWaterBytes": 1006399488,
-    "preGcSampledPeakUsedBytes": 503585264,
+    "peakWorkingSetBytes": 1308336128,
+    "rendererHighWaterBytes": 1022996480,
+    "preGcSampledPeakUsedBytes": 481662140,
     "forcedGcRetained": {
       "live": {
-        "first": 54691432,
-        "last": 54491883.2,
-        "increase": -199548.79999999702,
+        "first": 54698260,
+        "last": 54515150.4,
+        "increase": -183109.6000000015,
         "increaseLimit": 16777216,
-        "slopeBytesPerCycle": -5188.715461624027,
+        "slopeBytesPerCycle": -4747.923470522803,
         "ok": true
       },
       "disposed": {
-        "first": 13898883.2,
-        "last": 13682072.8,
-        "increase": -216810.3999999985,
+        "first": 13901880.8,
+        "last": 13685706.4,
+        "increase": -216174.40000000037,
         "increaseLimit": 16777216,
-        "slopeBytesPerCycle": -5756.026696329255,
+        "slopeBytesPerCycle": -5759.747274749722,
         "ok": true
       }
     },

@@ -186,6 +186,10 @@ jobs:
           node --no-maglev tools/elastic/rc35-offset-limits.mjs verification/evidence/rc35/planes-R35.json
       - name: Check 216 stirrup levels at their actual elevations and all 30 interfaces
         run: node --no-maglev --single-threaded-gc tools/elastic/rc35-panel-spacing.mjs --check
+      - name: Recompute column shear and torsion for both spacings and three effective leg counts
+        run: |
+          node --check tools/elastic/rc35-table-browser.mjs
+          node --no-maglev --single-threaded-gc tools/elastic/rc35-pitch.mjs --check
       - name: Replay 100 load cases for each of the three previous RC frames
         run: |
           node --no-maglev tools/elastic/rc35-replay.mjs --frame detail

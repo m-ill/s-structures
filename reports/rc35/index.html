@@ -13,7 +13,7 @@ h1{font-size:clamp(22px,2vw,30px);margin:0;letter-spacing:-.04em}h2{font-size:19
 nav{display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--nl);padding-bottom:10px}nav button{background:transparent;border-color:transparent;border-radius:6px;font-size:14px;padding:8px 12px}nav button[aria-pressed=true],nav button[aria-pressed=true]:hover{background:var(--ac);color:#fff}
 .panel{background:white;border:1px solid #d5dfe4;border-radius:10px;min-width:0;overflow:hidden}.section{padding:18px 18px 2px}.section p{font-size:14px;color:var(--muted)}.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px 14px}.tools input{min-width:125px;width:210px;flex:1}.tools button{padding-inline:11px}#count{font-size:13px;margin-left:auto;color:var(--ac);font-weight:700}#csv{background:#eff7f6;color:var(--ac);border-color:#83b8b7}#csv:hover{background:#d8ece9}.layout{display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:14px;margin-top:15px;align-items:start}
 .scroll{overflow:auto;max-height:min(59vh,694px);min-height:170px;border-block:1px solid #dbe3e8}table{width:100%;border-spacing:0;font-size:13px;font-family:inherit;white-space:nowrap}th{position:sticky;top:0;z-index:1;background:#eaf0f4;text-align:left;border-bottom:1px solid #c3d1d9}th button{font:inherit;font-weight:bold;color:#334e60;background:none;padding:11px 10px;border:none;border-radius:0;display:block;width:100%;text-align:inherit}th.num,td.num{text-align:right}td{padding:10px 11px;border-bottom:1px solid #e4ebef}tbody tr{cursor:pointer}tr.sel{background:#e6f4f1;box-shadow:inset 4px 0 0 #0c7172}tbody tr:hover{background:#f0f7f7}tr.sel:hover{background:#dfeeea}td button{padding:0 1px;background:none;border:0;color:#055b67;text-decoration:underline;text-underline-offset:3px;font-size:inherit}.pager{padding:10px 18px;display:flex;align-items:center;gap:10px}.pager small{margin-right:auto;color:var(--muted);font-size:13px}#folio{font-size:13px}
-aside{padding:17px}aside h2{color:var(--ac);font-size:18px}aside p{font-size:13px;overflow-wrap:anywhere;color:var(--muted)}aside .info{padding-top:10px;margin-top:13px;border-top:1px solid var(--nl);color:#70401a}.graph{margin:14px 0 0}.chartrow{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;gap:6px}.chartrow strong{font-size:13px}.track{height:7px;background:#f0f4f7;position:relative;margin:6px 0 12px}.track span{height:7px;display:block;position:absolute}.track i{position:absolute;top:-3px;width:1px;height:13px;background:#486377;z-index:1}.key{font-size:12px;color:var(--muted)}
+aside{padding:17px}.pitch{border:1px solid var(--nl);background:#f5f8f9;border-radius:9px;margin-top:12px;padding:12px}.pitch h3{font-size:14px}.pitch label{display:inline-block;font-size:13px;margin-right:10px}.pitch label:first-of-type{display:block}.pitch select{margin:8px 0 0;padding:6px 4px}.pitch strong{color:#874014;font-size:14px}.pitch p{margin:4px 0}.pitch .key{border-top:1px solid var(--nl);padding-top:6px}aside h2{color:var(--ac);font-size:18px}aside p{font-size:13px;overflow-wrap:anywhere;color:var(--muted)}aside .info{padding-top:10px;margin-top:13px;border-top:1px solid var(--nl);color:#70401a}.graph{margin:14px 0 0}.chartrow{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;gap:6px}.chartrow strong{font-size:13px}.track{height:7px;background:#f0f4f7;position:relative;margin:6px 0 12px}.track span{height:7px;display:block;position:absolute}.track i{position:absolute;top:-3px;width:1px;height:13px;background:#486377;z-index:1}.key{font-size:12px;color:var(--muted)}
 dl{margin:8px 0 0}dl div{display:flex;gap:10px;align-items:baseline;justify-content:space-between;padding:6px 0;border-top:1px solid #e5ebee;font-size:12px}dt{color:#465e71;max-width:60%}dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere;max-width:60%}details{margin-top:14px;font-size:13px}details p{margin:12px 0}summary{cursor:pointer;color:var(--ac);font-weight:700}.foot{font-size:13px;color:#4b6275;margin:16px 2px;line-height:1.8}.foot a{margin-right:16px}.mono{font-family:Consolas,monospace;overflow-wrap:anywhere}#empty{color:#506577;padding:20px}.mobile{display:none}
 .heights{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px}.heights button{border:0;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:5px 0;font-size:12px;min-width:0;color:#355462}.heights button i{width:59%;background:#96b8c6;border-radius:2px 2px 0 0}.heights button:is(:hover,[aria-pressed=true]){background:#e6f3f1;color:var(--ac);font-weight:700}.heights button[aria-pressed=true] i{background:#095e62}
 @media(max-width:1130px){.layout{grid-template-columns:minmax(0,1fr) 290px}main,.band{padding-inline:18px}.cards button{padding:12px}.cards b{font-size:21px}.tools input{width:165px}}
@@ -148,6 +148,32 @@ function panelBars(container,row){
  }
  container.append(el('p',row[0]+' 보 주근 이격 · 최솟값 '+low[1]+'단 '+fmt(low[6],4)+' mm','key'),bars,el('p','막대를 누르면 이 절점의 12단을 모두 표시합니다.'))
 }
+const shearOnly={"direct":[[0.794244,0],[0.992805,0],[1.985611,3600],[0.816937,0],[1.021171,184],[2.042342,3600]],"sway":[[0.794252,0],[0.992815,0],[1.98563,3600],[0.816945,0],[1.021181,184],[2.042363,3600]]};
+const pitchResults={"direct":[[0.800303,0],[1.000381,8],[2.016147,3600],[0.823168,0],[1.029188,216],[2.074663,3600]],"sway":[[0.800295,0],[1.000372,8],[2.016088,3600],[0.823161,0],[1.029177,216],[2.0746,3600]]};
+function tieSensitivity(div){
+ const box=el('section',null,'pitch'),result=el('div'),gap=[70,72],legsList=[5,4,2];
+ box.append(el('h3','D10 한 방향 · 인정 가닥 수 가정'));
+ function pick(id,title,items,unit){
+  const s=el('select');s.id=id;s.setAttribute('aria-label',title);
+  for(const n of items)s.add(new Option(n+unit,n));
+  const label=el('label',title+' ');label.append(s);box.append(label);s.onchange=paintPitch;return s
+ }
+ const spacing=pick('pitch','간격',gap,' mm'),credit=pick('legs','횡구속',legsList,'가닥'),shear=pick('shearLegs','전단',legsList,'가닥');
+ spacing.value='72';shear.value='2';result.setAttribute('aria-live','polite');box.append(result);
+ function paintPitch(){
+  const mm=+spacing.value,legs=+credit.value,i=gap.indexOf(mm)*3+legsList.indexOf(+shear.value);
+  const need=.09*mm*585.47*40/500,steel=71.33*legs;
+  result.replaceChildren(el('p','횡구속 필요 '+need.toFixed(2)+' / 가정 '+steel.toFixed(2)+' mm²'),el('strong','횡보강량 비 '+(need/steel).toFixed(4)+(need>steel?' · 부족':' · 공칭량 이내')));
+  for(const [t,rows] of [['기둥 전단 단독',shearOnly],['비틀림 여유 추가 차감',pitchResults]]){
+   result.append(el('p',t+' · 최대비와 초과 수','key'));
+   for(const [k,label] of [['direct','직접'],['sway','확대']]){
+    const [v,n]=rows[k][i];result.append(el('p',label+' '+v.toFixed(6)+' · 초과 '+n+' / 3,600'))
+   }
+  }
+ }
+ paintPitch();
+ box.append(el('p','외곽 후프는 2가닥입니다. 연결철근의 횡구속과 전단 기여는 별개입니다. 후크와 연결철근 정착은 미확인입니다. 가닥 수는 면적 가정입니다. 철근 제거에 쓸 수 없습니다. 설계 미반영.','key'),el('p','행 선택과 무관한 전체 18개 기둥 × 2축 × 100조건입니다. 무시 한도 이내의 비틀림에도 여유를 뺐습니다. 70 mm·전단 4가닥의 초과는 이 추가 여유 때문입니다.','key'));div.append(box)
+}
 function inspect(row,tr){
  const div=$('inspector');div.replaceChildren();
  for(const t of document.querySelectorAll('tbody tr')){t.classList.toggle('sel',t===tr);t.querySelector('button').setAttribute('aria-pressed',String(t===tr))}
@@ -174,6 +200,7 @@ function inspect(row,tr){
   zero.style.left=(ratio?100:orig)+'%';track.append(zero,bar);group.append(box,track)
  });
  div.append(group,el('p',c[8],'info'));
+ if(key==='levels')tieSensitivity(div);
  const dl=el('dl');
  for(let i=0;i<head.length;i++){
   const pair=el('div'),name=el('dt',head[i].replaceAll('_',' ')),v=el('dd',fmt(row[i],8));

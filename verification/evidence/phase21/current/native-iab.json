@@ -1,6 +1,6 @@
 {
   "schema": "p21-native-checkpoint-v1",
-  "candidate": "f13313aafc3e5b5a8ed03337024905d9fea720af",
+  "candidate": "ff8054442a1d304472794fa2561f0d90c31830d3",
   "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
   "model": {
     "nodes": 24,
@@ -45,38 +45,38 @@
   },
   "checkpoint": {
     "save": {
-      "ackMs": 5918,
+      "ackMs": 5976,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "6b93dbd5c59bfa4e2fc72028cdf5db5bae790e4e26f60d3f91fa91a4922d14f4",
-      "byteLength": 337136326,
+      "sha256": "329ab0b234c77b849c34631a916ae6d3db63d25ec45325758fd4cf07e5c2296d",
+      "byteLength": 337136308,
       "durable": true,
-      "savedAt": "2026-12-25T12:31:33.200Z"
+      "savedAt": "2026-12-25T16:31:36.752Z"
     },
     "inspected": {
       "afterReload": true,
       "emptyRecords": true,
-      "sha256": "6b93dbd5c59bfa4e2fc72028cdf5db5bae790e4e26f60d3f91fa91a4922d14f4",
-      "byteLength": 337136326,
+      "sha256": "329ab0b234c77b849c34631a916ae6d3db63d25ec45325758fd4cf07e5c2296d",
+      "byteLength": 337136308,
       "durable": true
     },
     "restore": {
-      "ackMs": 27,
+      "ackMs": 38,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "6b93dbd5c59bfa4e2fc72028cdf5db5bae790e4e26f60d3f91fa91a4922d14f4",
+      "sha256": "329ab0b234c77b849c34631a916ae6d3db63d25ec45325758fd4cf07e5c2296d",
       "interruptedJobs": [],
       "designTransferAllowed": false,
       "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330"
     }
   },
-  "reportSnapshotHash": "8d43ed649162cb1edebff79bcb9265690b0e0dd50fa639440061e08ea5bc5a47",
+  "reportSnapshotHash": "253779e4847939355d53ba403772e37bfb699a2887f0a328980c0119e8e216ed",
   "reopened": {
     "freshHandle": true,
     "snapshotMatched": true,
@@ -89,25 +89,25 @@
     "html": {
       "totalCharacters": 10764301,
       "byteLength": 11921540,
-      "sha256": "e6f63c793544f51419496c50b4117cee87ad8e00e5245338bdf5f0b856477d16",
-      "headSha256": "3fc04f64652cd5e0f5c49de135a3ca3512a8b6d19bba4f2496f5e2a7858c5263",
-      "tailSha256": "fdde34a4c76b4fc2ed42e3c15dd0d729da7f2c6b0c0c48865c28cbc5fc4d25fe",
+      "sha256": "5e33864f41a5fc1548b2f2128e956653315a0196045afe23dc1fa5f404f88ec0",
+      "headSha256": "58c5672a730ec5f0a754597cdeb85ac99d6d814816ebaf5cd3519e8ecfa49cc0",
+      "tailSha256": "6b85e9d95e04bd3b28d252b332987a1da8d4e6a360d7663cce20a495e42ae2a1",
       "completeness": "complete"
     },
     "json": {
       "totalCharacters": 68051275,
       "byteLength": 68947895,
-      "sha256": "eadef4d19b1537e07349f6f76ffa526bf4fbbfb6fe9f1822dbd7143aa57a85ca",
-      "headSha256": "43aa49c0455a0a5fa9d6d35d827ab167f589eb035ddeabe3ece81c5fa0f81eae",
-      "tailSha256": "86a50c3f2d01775521fc71a31b7d2caf3235162608993ece730613a1d3251fc4",
+      "sha256": "1be515552146d00b83fdbc55c774e884698d4ec836ec41e493910ceaefc781ce",
+      "headSha256": "7c545e8497184da0bcb63de8aec1931976eb927278285c035a12f5cc3863c3c6",
+      "tailSha256": "9ef27ac3088385bf0a2095f6cca13ec33de8fcabef4817b260eb5e612a410bea",
       "completeness": "complete"
     },
     "csv": {
       "totalCharacters": 43238637,
       "byteLength": 44043645,
-      "sha256": "c6edd3145d6cc14b3b8a20a0ba8dde80de299b57a6176d17696835030b642386",
-      "headSha256": "0e0ccd4f41f3c86fc94efcdcd69db0e7ca5209d51ec5bf54a51533df452da008",
-      "tailSha256": "e2e51dde94c77f0bc85945dd38a167be77ee4017c042b70db61b94b5af659711",
+      "sha256": "04a94719bb6a137c5db70da0a51392c8bd19751dde32bdf6abeef2a7fbdf1eee",
+      "headSha256": "0f7fb573f421ccaaf6decc56738bccb6256286630fcde3b42a422e2d8eba8234",
+      "tailSha256": "62f2ba6c9269939a4cb6f1268035b58deb899c30490ea5a0da050246e4150f9a",
       "completeness": "complete"
     }
   },
@@ -146,7 +146,7 @@
       "tampered chunk rejected",
       "all temporary owners released"
     ],
-    "peakBytes": 5131880,
+    "peakBytes": 4891856,
     "totalBytes": 0
   },
   "matchedRecords": 22,
@@ -156,7 +156,7 @@
   "consoleWarnings": 0,
   "inputFileSha256": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a",
   "verifiedGitObjects": {
-    "src": "d0c05654599f70ce1bbcafff21a39fdd527a73db",
+    "src": "8da98f0cded7af0295143f6c6c98a28b6f3020c0",
     "server": "f1b5f8de5b3290f1feba0da3b56615104a4124e3",
     "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
     "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
