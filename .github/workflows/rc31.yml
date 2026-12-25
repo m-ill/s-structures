@@ -171,6 +171,7 @@ jobs:
           node --no-maglev tools/elastic/rc35-service.mjs test verification/evidence/rc35/service-R35.json
           python -I -B -m py_compile tools/elastic/rc35-service-opensees.py
           node --no-maglev tools/elastic/rc35-interval-audit.mjs test
+          node --no-maglev tools/elastic/rc35-overlap.mjs --check
           node --no-maglev tools/elastic/rc35-interval-audit.mjs verify detail verification/evidence/rc35/sample-detail.json
           node --no-maglev tools/elastic/rc35-interval-audit.mjs verify R35 verification/evidence/rc35/sample-R35.json
       - name: Recheck biaxial equilibrium and displaced-bar transitions
