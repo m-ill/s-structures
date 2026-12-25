@@ -1,0 +1,69 @@
+{
+  "schema": "p21-native-exit-receipt-v1",
+  "scope": "Intermediate Windows candidate. Not part of current release evidence.",
+  "commit": "b6a4fe470907a5ffc9f7885b8744ab790b2c3f5d",
+  "platform": "win32",
+  "arch": "x64",
+  "runtime": "v24.16.0",
+  "nodeExeSha256": "b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3",
+  "cause": "NOT_ESTABLISHED",
+  "affinityScope": "Null means no pinning by this test. Mask 0xff0000 selects logical processors 16 through 23 for the measurement process and its children only.",
+  "comparison": {
+    "runner": "node --no-maglev tools/p21/medium-node-compare.mjs <output> --head",
+    "attempts": [
+      {
+        "affinity": null,
+        "exit": "0xC0000005",
+        "elapsedSeconds": 44.84,
+        "finished": "2026-12-25T11:40:53+00:00",
+        "logSha256": "926fba8c8245b090c7120a5b9e6499110758739226f23ad2fa24ca8bb3acec0f"
+      },
+      {
+        "affinity": "0xff0000",
+        "exit": "0x00000000",
+        "elapsedSeconds": 342.64,
+        "finished": "2026-12-25T11:47:37+00:00",
+        "logSha256": "194719344a71e09a572ae19fd07a7401655241bc4831f16173d42c7bd0c14bb3"
+      }
+    ]
+  },
+  "worker": {
+    "runner": "node tools/run-p21-pilot.mjs <input-book.json> <output>",
+    "inputFileSha256": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a",
+    "attempts": [
+      {
+        "affinity": null,
+        "exit": "0xC0000005",
+        "elapsedSeconds": 1.92,
+        "finished": "2026-12-25T12:35:01+00:00",
+        "logSha256": "2a8d7f1d9d6af23ed1fa273c069e0e1dcba134bd6b4fbde417f4f1f2acc3681c",
+        "completedAnalyses": 2
+      },
+      {
+        "affinity": "0xff0000",
+        "exit": "0x00000000",
+        "completedAnalyses": 22,
+        "restoredRecords": 22,
+        "logSha256": "fe44b98445e7a71b6ea14ddc7dd417f95da3704db02237051138923111a8ec19",
+        "summarySha256": "6f7545f99e543cb076a891ae137510b87dad95a1de256dacccea37a526a4ac1c",
+        "reportArtifacts": [
+          {
+            "format": "html",
+            "byteLength": 11921504,
+            "sha256": "b8860e7c53a0ff3be735df70deecd07bb140ad816eb700e7dbbfcd7a0c7b49c3"
+          },
+          {
+            "format": "json",
+            "byteLength": 68947942,
+            "sha256": "25ea3e9db781ce03a74d67970ce9e9e1c836a19b2c84015d6aa504ab0cdf95ef"
+          },
+          {
+            "format": "csv",
+            "byteLength": 44043645,
+            "sha256": "bfb1a71dedcb52d63684a22006ecdd610526532332429510d9c68fe218721ac8"
+          }
+        ]
+      }
+    ]
+  }
+}
