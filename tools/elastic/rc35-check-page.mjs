@@ -24,7 +24,7 @@ const scripts=Array.from(page.matchAll(/<script>([\s\S]*?)<\/script>/g));
 eq(scripts.length,1);
 new Script(scripts[0][1]); // Parse the script without running document code.
 const raw=scripts[0][1].split('const data=')[1].split(';\nconst db=')[0];
-eq(sha(raw),'f92658546e2d5e07ac726c137e3af84bb98b065f6f035651fca9ad29b685db09');
+eq(sha(raw),'26a51327846a91d122154d65a34c1259f6b76a58405fa421e8b3f7b8225d1ce1');
 const rows={};
 for(const [id,s]of Object.entries(JSON.parse(raw))){
  assert.doesNotMatch(s,/[\r"<>]/);
@@ -35,8 +35,8 @@ for(const [id,s]of Object.entries(JSON.parse(raw))){
  }
  rows[id]=items.map(r=>r.map(v=>v===''?null:Number.isFinite(Number(v))?Number(v):v));
 }
-eq(Object.values(rows).map(a=>a.length),[58,692,1166,6,108,32,36,1224]);
-const {ends,old,comp,ties,panel,base,service,press}=rows;
+eq(Object.values(rows).map(a=>a.length),[58,692,1166,6,108,216,32,36,1224]);
+const {ends,old,comp,ties,panel,levels,base,service,press}=rows;
 const origins=data('sample-detail'),trial=data('sample-R35'),five=data('five-R35');
 assert.ok(page.includes(origins.sourceHash)&&page.includes(trial.sourceHash));
 const unique=(items,keys)=>{const set=new Set(items.map(r=>keys.map(i=>r[i]).join('|')));eq(set.size,items.length);return set;};
@@ -101,6 +101,30 @@ for(const [i,v]of planes.results.entries()){
  eq(panel.filter(r=>r[0]===v.name),v.panels.map(p=>[v.name,p.node,p.bar,p.mark,p.stationIndex+1,
   p.hoopMm,p.minMm,p.upperMm,'미채택']));
 }
+// Independent of the cage generator, confirm the visible heights, gaps,
+// virtual translations and critical beam-bar pairs at all 18 panels.
+{
+ unique(levels,[0,1]);
+ const panels=planes.results[0].panels.map(x=>x.node);
+ const elevations=[
+  [32,102,170,237,304,371,438,505,573,641,709,778],
+  [34,104,174,244,314,383,453,523,593,663,732,801],
+  [35,105,175,245,315,385,455,525,595,665,735,805]
+ ];
+ for(const node of panels){
+  const story=Number(node[1])-1,v=levels.filter(r=>r[0]===node);
+  const h=elevations[story];
+  eq(v.map(r=>r[2]),h);eq(v.length,12);
+  for(const [i,r] of v.entries()){
+   eq(r[1],i+1);eq(r[3],i?h[i]-h[i-1]:null);
+   assert.ok((i===0||r[3]>0&&r[3]<=70)&&r[6]>2);
+   near(r[6]-2,r[7]);eq(r.slice(8),[2.152903,.152903,'미채택']);
+  }
+  eq(min(...v.map(r=>r[6])),[2.220079,2.684485,3.189862][story]);
+  eq(v[10][5],'CT3-1');eq(v[10][6],min(...v.map(r=>r[6])));
+ }
+ assert.ok(page.includes('0.533 → 2.153 mm')&&page.includes('72 mm')&&page.includes('계산서와 설계에는 적용하지 않았습니다.'));
+}
 const corners=data('corners-R35');
 eq(base,corners.results.map(v=>[v.id,...v.dimensions,v.planClearance,v.minQ,v.maxQ,...v.peak,
  v.fixed[1],v.regenerated[1],'미확인','미채택']));
@@ -135,4 +159,4 @@ for(const [id,dims,lo,hi]of [
   near(r[20],r[15]/r[11]);assert.ok(r[21]+1e-12>=r[20]&&r[22]>0&&r[16]>0);
  }
 }
-console.log('RC35 page verified against signed actions, samples, placements and reactions. 3322 rows.');
+console.log('RC35 page verified against signed actions, samples, placements and reactions. 3538 rows.');
