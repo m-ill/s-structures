@@ -30,6 +30,38 @@ const create=detailCages();
 const grid=(r,off)=>create(r.d,{B:r.B,H:r.H,length:r.length,count:r.count,offsets:off.map(x=>x/1000)});
 const mm=x=>Math.round(1e9*x)/1e6;
 
+// Recover the sagitta from the exported chord length. This independently
+// checks both bend directions and all bounds used in the envelope.
+let maxDiff=0,maxSag=0,segments=0,arcs=0,lines=0;
+const checkChords=(v,p,errors,primitives)=>{
+ let i=0;
+ for(const z of primitives)for(let j=0;j<z.steps;j++,i++){
+  const [s,e]=[p[i],p[i+1]],chord=Math.hypot(...s.map((n,idx)=>n-e[idx]));
+  assert.ok(chord>0);
+  const err=errors[i];
+  assert.ok(Number.isFinite(err)&&err>=0);
+  if(z.kind==='arc'){
+   const r=z.radius;
+   assert.ok(Math.abs(z.sweep)>0&&Math.abs(z.sweep)/z.steps<Math.PI&&chord<=2*r);
+   const sag=r-Math.sqrt(r*r-chord*chord/4);
+   assert.ok(Math.abs(sag-err)<1e-12,v+' error '+(err-sag));
+   maxDiff=Math.max(maxDiff,Math.abs(sag-err));maxSag=Math.max(maxSag,sag);arcs++;
+  }else{
+   assert.equal(z.kind,'line');assert.equal(err,0);lines++;
+  }
+  segments++;
+ }
+ assert.equal(i,errors.length);assert.equal(i+1,p.length);
+};
+for(const r of rows){
+ assert.equal(r.count,12);
+ const {p}=grid(r,base),h=p.outerHoop.closureGeometry.path;
+ checkChords(r.node,h.points,h.segmentErrors,h.primitives);
+ for(const t of p.crossTies.pieces)checkChords(r.node+t.mark,t.points,t.segmentErrors,t.path.primitives);
+}
+assert.deepEqual([segments,arcs,lines],[8532,7776,756]);
+const chordReview={segments,arcs,lines,maxDiffM:maxDiff,maxSagMm:maxSag*1000};
+
 // R35, two non-contact witnesses. All input coordinates are generated
 // from the unmodified model. Only plane offsets vary, in millimetres.
 const precise=x=>Math.round(x*1e9)/1e9;
@@ -189,4 +221,4 @@ for(const r of planes.results){
  opposed.push({name:r.name,...worst});
 }
 assert.equal(opposed.length,6);
-console.log(JSON.stringify({...out,uniformCT3,countChanges,opposed,hypothetical:{beamMm:1,tieMm:-1,codeTolerance:false}}));
+console.log(JSON.stringify({...out,uniformCT3,chordReview,countChanges,opposed,hypothetical:{beamMm:1,tieMm:-1,codeTolerance:false}}));
