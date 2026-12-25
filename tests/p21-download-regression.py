@@ -211,6 +211,19 @@ class RegressionDownloads(unittest.TestCase):
                 self.download(**kwargs)
         self.assertFalse(self.out.exists())
 
+    def test_only_source_includes_both_review_pages(self):
+        pages = {'reports/rc34/index.html', 'reports/rc35/index.html'}
+        checker.verify_review_pages('source', pages | {'src/main.js'})
+        for name in pages:
+            with self.assertRaisesRegex(ValueError, 'review pages'):
+                checker.verify_review_pages('source', pages - {name})
+        with self.assertRaisesRegex(ValueError, 'review pages'):
+            checker.verify_review_pages('source', pages | {'reports/rc35/private.html'})
+        for profile in ('runtime', 'evidence'):
+            checker.verify_review_pages(profile, {'src/main.js'})
+            with self.assertRaisesRegex(ValueError, 'review pages'):
+                checker.verify_review_pages(profile, pages)
+
     def test_sparse_packaging_omits_history(self):
         # A tiny local Git repository, with no remote and no large fixtures.
         repo = self.out.parent / 'fixture'
@@ -225,6 +238,8 @@ class RegressionDownloads(unittest.TestCase):
         git('init', '-q')
         omitted = ['verification/evidence/phase25/old.json', 'output/old.json',
                    'verification/evidence/rc35/not-approved.pdf',
+                   'reports/rc35/private.html', 'reports/rc34/index.html.old',
+                   'reports/rc350/index.html', 'reports/rc35/nested/index.html',
                    'reports/representative-building-calculation-packages/example/calculation-package.json']
         # Runtime files must come from the committed tree even when the
         # working copy has no tools, manual or report assets checked out.
@@ -241,6 +256,10 @@ class RegressionDownloads(unittest.TestCase):
             'assets/fonts/danb/OFL.txt': b'License fixture',
         }
         source = {**runtime, 'tools/dev-only.mjs': b'export const dev = true;',
+                  'tools/elastic/rc34-check-page.mjs': b'// Check 34',
+                  'tools/elastic/rc35-check-page.mjs': b'// Check 35',
+                  'reports/rc34/index.html': b'<!doctype html><title>34</title>',
+                  'reports/rc35/index.html': b'<!doctype html><title>35</title>',
                   'verification/evidence/rc35/r35-danb.pdf': b'%PDF-1.7\r\n\x00binary\r\n%%EOF\n'}
         files = {**source, **dict.fromkeys(omitted, b'{}')}
         for name, data in files.items():
@@ -271,6 +290,18 @@ class RegressionDownloads(unittest.TestCase):
                 for name, data in expected.items():
                     self.assertEqual(z.read(name), data, name)
         self.assertTrue(all(not (repo / name).exists() for name in absent))
+
+        # Even an allowed path must contain real HTML. An LFS pointer is
+        # neither a usable offline fixture nor a reason to fetch a document.
+        page = 'reports/rc35/index.html'
+        git('sparse-checkout', 'add', 'reports/rc35')
+        (repo / page).write_bytes(b'version https://git-lfs.github.com/spec/v1\noid sha256:' + b'0' * 64 + b'\nsize 42\n')
+        git('add', '--', page)
+        git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'Bad fixture')
+        bad = [*cmd[:-1], str(self.out.parent / 'bad-page'), '--phase21-preview']
+        result = subprocess.run(bad, cwd=repo, env=env, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b'Expected HTML in reports/rc35/index.html', result.stderr)
 
     def test_exclusion_indexes_and_legacy_formats(self):
         # Root file, UTF-8 paths, nested directories and two reasons in one folder.

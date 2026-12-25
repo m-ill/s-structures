@@ -34,6 +34,7 @@ python tools/p21/verify-publication.py PREVIEW_DIRECTORY
 
 - Git LFS에 보관한 대표 건물 계산서 원본 10개는 `.lfsconfig`와 `.gitattributes`에서 기본 내려받기와 내보내기 대상에서 제외한다. 원본은 저장소에 보존한다. 개발자가 직접 설정한 로컬 Git 옵션이 저장소 설정에 우선할 수 있다.
 - GitHub 검증과 배포에서는 Git LFS를 끄고 부분 복제를 사용한다. 기존 `output/`, 대형 계산서 폴더, 과거 `verification/evidence/phase25/`는 받지 않는다. Phase 25의 코드와 시험 및 공개 OpenSees 검토 자료는 계속 포함한다. Phase 21 소스 ZIP에서 제외한 경로는 `publication.json`에 기록한다.
+- 선택 소스 ZIP에는 오프라인 검산에 쓰는 공개 표 `reports/rc34/index.html`과 `reports/rc35/index.html`만 `reports/`에서 포함한다. 두 표 모두 Git 원본과 대조한다. 실행본과 검증 자료 ZIP에는 이 표를 넣지 않는다.
 - 배포 검증은 같은 커밋에서 성공한 Windows·Ubuntu Phase 21 로그 ZIP 두 개만 받는다. 둘 중 하나라도 압축 크기가 1 MiB를 넘으면 다운로드를 시작하지 않는다. 각 ZIP의 압축 해제 한도는 8 MiB다. 서버에 게시된 SHA-256, 파일 목록, 실행 결과와 개별 로그를 대조한다.
 
 ## 기존 버전 기준선
@@ -49,11 +50,11 @@ node tools/run-public-validation.mjs ../validation-new-run
 python tools/package-publication.py ../publication-new-run ../validation-new-run --phase21-preview
 ```
 
-검증은 별도 checkout에서 실행한다. 첫 명령은 공개 시험 57개를 실행한다. 이 중 42개는 탄성해석, AI 질의, UI 및 단비 계산서를 다룬다. `node tools/run-public-validation.mjs --list`로 실제 시험 목록을 확인할 수 있다. 전체 역사적 회귀는 추가로 `npm test`를 실행해 별도 로그와 종료코드를 보관한다. 공인 벤치마크 합격 여부는 별도로 판정한다. 과거 고정 경로 증거를 생성하는 명령은 원본 저장소에서 실행하지 않는다.
+검증은 별도 checkout에서 실행한다. 첫 명령은 공개 시험 58개를 실행한다. 이 중 43개는 탄성해석, AI 질의, UI 및 단비 계산서를 다룬다. `node tools/run-public-validation.mjs --list`로 실제 시험 목록을 확인할 수 있다. 전체 역사적 회귀는 추가로 `npm test`를 실행해 별도 로그와 종료코드를 보관한다. 공인 벤치마크 합격 여부는 별도로 판정한다. 과거 고정 경로 증거를 생성하는 명령은 원본 저장소에서 실행하지 않는다.
 
-위 명령의 `--phase21-preview` 옵션은 과거 Phase 25 검증 보관 자료를 제외한다. 부분 복제본에서 이 자료가 빠져 있고 옵션을 생략하면 추가 다운로드 없이 중단한다. 이 절차는 기본 57개 시험의 로컬 패키지를 재현한다. 현재 개발판의 전체 근거는 위의 GitHub 배포 실행에서 확인한다.
+위 명령의 `--phase21-preview` 옵션은 과거 Phase 25 검증 보관 자료를 제외한다. 부분 복제본에서 이 자료가 빠져 있고 옵션을 생략하면 추가 다운로드 없이 중단한다. 이 절차는 기본 58개 시험의 로컬 패키지를 재현한다. 현재 개발판의 전체 근거는 위의 GitHub 배포 실행에서 확인한다.
 
-두 번째 명령은 추적 파일 변경이 없는 커밋만 허용하고 기존 출력 폴더를 덮어쓰지 않는다. 세 ZIP은 각각 소스, Node 실행용 웹앱, 해당 커밋의 검증 증거다. 각 ZIP 내부 `PACKAGE-MANIFEST.json`과 외부 `SHA256SUMS.txt`로 바이트를 확인한다. 원본 STRIX 문서, 사용자 데이터, 비밀키, 기존 output/reports 및 전체 Git 이력을 제외한다. `publication.json`에 제외 경로를 기록한다.
+두 번째 명령은 추적 파일 변경이 없는 커밋만 허용하고 기존 출력 폴더를 덮어쓰지 않는다. 세 ZIP은 각각 소스, Node 실행용 웹앱, 해당 커밋의 검증 증거다. 각 ZIP 내부 `PACKAGE-MANIFEST.json`과 외부 `SHA256SUMS.txt`로 바이트를 확인한다. 원본 STRIX 문서, 사용자 데이터, 비밀키, 기존 `output/`, 위 두 표 외의 `reports/` 파일과 전체 Git 이력을 제외한다. `publication.json`에 제외 경로를 기록한다.
 
 ## GitHub 배치
 

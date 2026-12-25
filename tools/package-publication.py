@@ -42,6 +42,25 @@ with tarfile.open(fileobj=io.BytesIO(git(
         '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--worktree-attributes',
         '--format=tar', 'HEAD', '--', *pathspec))) as tree:
     committed = {p.name: tree.extractfile(p).read() for p in tree.getmembers() if p.isfile()}
+# The public RC page checks read these two fixtures directly. Keep reports
+# excluded from git archive, including when a sparse checkout omits them.
+# Read only the reviewed small HTML blobs, without filters or LFS smudging.
+review_pages = {f'reports/rc{n}/index.html': f'tools/elastic/rc{n}-check-page.mjs' for n in (34, 35)}
+for name, checker in review_pages.items():
+    if name not in files:
+        if checker in files:
+            raise SystemExit('Missing review page: ' + name)
+        continue
+    meta, path = git('ls-tree', '-z', 'HEAD', '--', name).rstrip(b'\0').split(b'\t', 1)
+    mode, kind, oid = meta.split()
+    if mode != b'100644' or kind != b'blob' or path.decode('utf-8') != name:
+        raise SystemExit('Expected regular review page: ' + name)
+    if not 0 < int(git('cat-file', '-s', oid.decode('ascii'))) <= 1_200_000:
+        raise SystemExit('Unexpected review page size: ' + name)
+    page = git('cat-file', 'blob', oid.decode('ascii'))
+    if not page.decode('utf-8').lstrip().lower().startswith('<!doctype html>'):
+        raise SystemExit('Expected HTML in ' + name)
+    committed[name] = page
 allowed = {'src', 'server', 'desktop', 'native', 'tests', 'tools', 'docs', 'verification', 'samples', '.github', 'assets'}
 extensions = {'.js', '.mjs', '.cjs', '.json', '.md', '.txt', '.html', '.css', '.wasm', '.csv', '.yml', '.yaml', '.py', '.ps1', '.bat', '.svg', '.toml', '.rs', '.c', '.h', '.cpp'}
 excluded = []
@@ -50,7 +69,7 @@ for name in sorted(filter(None, files)):
     p = pathlib.PurePosixPath(name)
     reason = None
     if preview and name.startswith('verification/evidence/phase25/'): reason = 'other-phase-archive'
-    elif len(p.parts) > 1 and p.parts[0] not in allowed: reason = 'not-in-source-allowlist'
+    elif len(p.parts) > 1 and p.parts[0] not in allowed and name not in review_pages: reason = 'not-in-source-allowlist'
     elif any(x in p.parts for x in ('.git', 'node_modules', '__pycache__', 'data', 'secrets', 'tmp')): reason = 'runtime-or-private'
     elif '/references/' in name and p.suffix not in {'.json', '.md'}: reason = 'third-party-source'
     elif p.suffix.lower() not in extensions and name not in {
@@ -76,6 +95,8 @@ if not agent_files or not agent_files.issubset(source):
     raise SystemExit('Missing local agent runtime tools')
 runtime = {k: v for k, v in source.items() if k in agent_files or k.startswith(('src/', 'server/', 'docs/user-manual/', 'docs/elastic/', 'assets/fonts/phase24/', 'assets/fonts/danb/')) or k in {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'package.json', 'README.md', 'LICENSE.txt', 'config.sample.json', 'SOURCE-IDENTITY.json', 'docs/WEBMCP.md', 'docs/PUBLICATION.md', 'docs/releases/PHASE21_VALIDATION.md', 'docs/releases/DEVELOPMENT_PREVIEW.md', 'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs', 'tools/rc31.mjs', 'tools/elastic/rc31-schedules.mjs'}}
 def archive(label, content):
+    if label != 'source' and any(name.startswith('reports/') for name in content):
+        raise SystemExit('Report in lightweight ' + label + ' package')
     manifest = {'schema': 'sstructures-package-v1', 'source': identity, 'profile': label, 'files': [{'path': p, 'bytes': len(b), 'sha256': digest(b)} for p, b in sorted(content.items())]}
     content = dict(content)
     content['PACKAGE-MANIFEST.json'] = (json.dumps(manifest, indent=2) + '\n').encode()

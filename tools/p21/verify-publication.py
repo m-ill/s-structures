@@ -90,6 +90,12 @@ def exclusion_paths(report, blobs):
     return seen
 
 
+def verify_review_pages(profile, paths):
+    reports = {name for name in paths if name.startswith('reports/')}
+    expected = {'reports/rc34/index.html', 'reports/rc35/index.html'} if profile == 'source' else set()
+    require(reports == expected, 'Unexpected or missing review pages in ' + profile)
+
+
 def verify(folder, preview_only=False):
     def git(*args):
         return subprocess.check_output(['git', *args], text=True, encoding='utf-8').strip()
@@ -204,6 +210,7 @@ def verify(folder, preview_only=False):
     optional_prefixes = tuple(name for n in ('33', '34', '35') for name in (
         f'verification/evidence/rc{n}/', f'tools/elastic/rc{n}-', f'tools/elastic/verify-rc{n}-'))
     for key in ('runtime', 'evidence'):
+        verify_review_pages(key, digests[key])
         require(not excluded.intersection(digests[key]), 'Excluded paths in ' + key)
         require(not any(path.startswith(optional_prefixes) for path in digests[key]),
                 'Optional RC verification files in the lightweight ' + key + ' package')
@@ -245,7 +252,8 @@ def verify(folder, preview_only=False):
                      'docs/releases/PHASE21_VALIDATION.md', '.github/workflows/pages.yml'})
     required.update({'.lfsconfig', 'tests/p21-download-regression.py', 'tests/p21-pages-deployment.py',
                      'tests/p21-windows-qualification.mjs'})
-    require(not any(name.startswith(('verification/evidence/phase25/', 'reports/', 'output/'))
+    verify_review_pages('source', listed)
+    require(not any(name.startswith(('verification/evidence/phase25/', 'output/'))
                     for name in listed), 'Unrelated archive in preview source')
     for name in blobs:
         if name.startswith('tools/p21/') and name.endswith(('.mjs', '.py')):
