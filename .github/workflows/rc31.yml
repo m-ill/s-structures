@@ -10,6 +10,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+    # Bash with -e and pipefail also surfaces an earlier native command failure on Windows.
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 30
     runs-on: ${{ matrix.os }}
     steps:
@@ -38,6 +42,7 @@ jobs:
             /tools/elastic/rc35-*.py
             /tools/elastic/verify-rc35-evidence.mjs
             /verification/evidence/rc35/
+            /docs/elastic/RC35-restraint.md
             /reports/rc34/index.html
             /tests/p25-m5-plan-clearance.mjs
             /tools/elastic/verify-rc31-evidence.mjs
