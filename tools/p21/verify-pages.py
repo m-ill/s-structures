@@ -16,7 +16,7 @@ BASE = 'https://m-ill.github.io/s-structures/'
 CRITICAL = [
     'SOURCE-IDENTITY.json', 'RELEASE-STATUS.json', 'index.html',
     'docs/releases/DEVELOPMENT_PREVIEW.md', 'docs/releases/PHASE21_VALIDATION.md',
-    'docs/elastic/RC34.md', 'docs/elastic/RC34-C675.md', 'reports/rc34/index.html',
+    'docs/elastic/RC34.md', 'docs/elastic/RC34-C675.md', 'reports/rc34/index.html', 'reports/rc35/index.html',
     'verification/evidence/rc34/three-storey-danb.pdf', 'verification/evidence/rc34/s40-danb.pdf',
     'verification/evidence/rc34/c675-danb.pdf',
     'docs/elastic/RC35.md', 'verification/evidence/rc35/r35-danb.pdf',

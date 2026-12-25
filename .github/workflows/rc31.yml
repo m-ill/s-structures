@@ -44,6 +44,7 @@ jobs:
             /verification/evidence/rc35/
             /docs/elastic/RC35-restraint.md
             /reports/rc34/index.html
+            /reports/rc35/index.html
             /tests/p25-m5-plan-clearance.mjs
             /tools/elastic/verify-rc31-evidence.mjs
             /tools/elastic/verify-rc33-evidence.mjs
@@ -141,6 +142,7 @@ jobs:
       - name: Verify RC35 evidence, input identity and numeric rejection tests
         run: |
           node tools/elastic/verify-rc35-evidence.mjs
+          node tools/elastic/rc35-check-page.mjs
           node --no-maglev tools/elastic/rc35-fixtures.mjs --check
           node --no-maglev tools/elastic/rc35-tests.mjs
           node --no-maglev tools/elastic/rc35-restraint.mjs
