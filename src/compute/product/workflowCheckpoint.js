@@ -73,6 +73,44 @@ export function checkpointJsonLength(value, stack = new Set(), arrayItem = false
   }
   stack.delete(value);return n;
 }
+// Upper bound on retainedBytes(JSON.parse(text)) for a valid JSON segment.
+// Older checkpoints may count aliases once. Charge each serialized occurrence
+// while the I/O buffers are still reserved, before expanding the tree. This
+// is a size pass only: JSON.parse still validates syntax and supplies values.
+// Repeated object keys overestimate. The stack stores only array indices
+// and object sentinels, and no string tokens are copied.
+function decodedFootprint(text) {
+  const stack = [];
+  const objectBytes = retainedBytes({}), stringBytes = retainedBytes(''), scalarBytes = retainedBytes(null);
+  let size = 0, i = 0;
+  while (i < text.length) {
+    const c = text[i++];
+    if (c <= ' ' || c === ',' || c === ':') continue;
+    if (c === '}' || c === ']') { stack.pop(); continue; }
+    const parent = stack.length - 1;
+    if (stack[parent] >= 0) size += stringBytes + 2 * String(stack[parent]++).length;
+    if (c === '[' || c === '{') {
+      size += objectBytes;
+      stack.push(c === '[' ? 0 : -1);
+    } else if (c === '"') {
+      size += stringBytes;
+      while (i < text.length) {
+        const ch = text[i++];
+        if (ch === '"') break;
+        // One JSON escape decodes to one UTF-16 unit, including each half
+        // of a surrogate pair. Raw strings are already indexed by unit.
+        if (ch === '\\' && text[i++] === 'u') i += 4;
+        size += 2;
+      }
+    } else {
+      size += scalarBytes;
+      // Only numbers, null, true and false can start here in valid JSON.
+      while (i < text.length && text[i] !== ',' && text[i] !== ']' && text[i] !== '}') i++;
+    }
+  }
+  return size;
+}
+
 function segmentsFor(bundle) {
   const rows=[{path:['modelBook'],value:bundle.modelBook},{path:['inputIdentity'],value:bundle.inputIdentity},{path:['interruptedJobs'],value:bundle.interruptedJobs||[]}];
   if(bundle.inputModel)rows.push({path:['inputModel'],value:bundle.inputModel});
@@ -246,12 +284,21 @@ export function createWorkflowCheckpointRepository({indexedDB=globalThis.indexed
     validateSegments(manifest);
     return manifest.segments;
   }
-  async function segment(s,parse=false){
-    reserve(s.characters*12+s.retainedBytes+4096);
+  async function segment(s,retained=null){
+    // A read owns one decoded tree. Reserve it before fetching, separately
+    // from the transient string/hash buffers. Inspection has no read owner.
+    if(retained!==null)budget?.reserve(readOwner,retained+s.retainedBytes);
+    reserve(s.characters*12+4096+(retained===null?s.retainedBytes:0));
     try{
       const row=await get(s.key);
       if(typeof row?.content!=='string'||row.content.length!==s.characters||sha256(row.content)!==s.sha256)throw failure('CHECKPOINT_HASH_MISMATCH');
-      return parse?JSON.parse(row.content):undefined;
+      if(retained===null)return;
+      const decoded=budget?Math.max(s.retainedBytes,decodedFootprint(row.content)):s.retainedBytes;
+      if(decoded>s.retainedBytes)budget.reserve(readOwner,retained+decoded);
+      const value=JSON.parse(row.content);
+      retained+=Math.max(decoded,retainedBytes(value));
+      budget?.reserve(readOwner,retained);
+      return {value,retained};
     }finally{release();}
   }
   async function inspect(projectId){
@@ -265,13 +312,9 @@ export function createWorkflowCheckpointRepository({indexedDB=globalThis.indexed
     const bundle={version:WORKFLOW_CHECKPOINT_VERSION,projectId,catalog:{version:manifest.catalogVersion,analyses:[],designs:[]},reports:[]};let retained=4096;
     try{
       for(const s of manifest.segments){
-        budget?.reserve(readOwner, retained + s.retainedBytes);
-        const value = await segment(s, true);
-        // Older v2 writers counted shared objects just once. Reconcile each
-        // parsed segment before loading the next, and count the final wrappers.
-        retained += Math.max(s.retainedBytes, retainedBytes(value));
-        budget?.reserve(readOwner, retained);
-        attachSegment(bundle, s, value);
+        const decoded=await segment(s,retained);
+        retained=decoded.retained;
+        attachSegment(bundle,s,decoded.value);
       }
       budget?.reserve(readOwner, Math.max(retained, retainedBytes(bundle)));
       return {bundle,sha256:saved.sha256,byteLength:manifest.byteLength,savedAt:saved.savedAt};

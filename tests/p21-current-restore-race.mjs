@@ -166,4 +166,27 @@ await duringRead(async({bridge})=>{
     released(bridge);
   } finally { resume.resolve();await bridge.disposeRuntime(); }
 }
+// A compatibility solve is allowed before restore. A late rendering error
+// must return it to the caller with its reservation, not just its data.
+{
+  const {bridge,model,target} = fixture('live');
+  try {
+    bridge.analyzeModel(model);
+    const existing = bridge.getLastResult();
+    const held = bridge.getResourceState().owners['native-last-analysis'];
+    assert.ok(existing && held > 0);
+    const center = target.SStructuresAnalysisCenter;
+    target.SStructuresAnalysisCenter = {refresh() { throw new Error('render failed after restore'); }};
+    await assert.rejects(bridge.restoreWorkflowCheckpoint({projectId}), /render failed after restore/);
+    assert.equal(model.meta.label,'live');
+    assert.deepEqual(bridge.getLastResult(),existing);
+    assert.equal(bridge.getResourceState().owners['native-last-analysis'],held);
+    released(bridge);
+    target.SStructuresAnalysisCenter = center;
+    assert.equal((await bridge.restoreWorkflowCheckpoint({projectId})).ok,true);
+    assert.equal(bridge.getLastResult(),null);
+    assert.equal(bridge.getResourceState().owners['native-last-analysis'],undefined);
+    released(bridge);
+  } finally { await bridge.disposeRuntime(); }
+}
 console.log('PASS checkpoint restore and release guards for edited input, live results, session changes, disposal and failed reads');

@@ -1168,7 +1168,8 @@ export function installIndexEngineBridge(target = globalThis) {
           target.__SStructuresAnalysisResults[row.caseId]=published;
         }
         for(const interrupted of bundle.interruptedJobs||[]){const row=current.analysisCases?.find(c=>c.id===interrupted.caseId);if(row)row.status='interrupted';}
-        lastResult=null;lastResultIdentity=null;designInputResultsStale=true;nativeCanvasResult.clear();resourceBudget.release('native-last-analysis');
+        // Keep the legacy solve charged while rollback still references it.
+        lastResult=null;lastResultIdentity=null;designInputResultsStale=true;nativeCanvasResult.clear();
         bridge.clearResultViews();target.SStructuresAgent?.clearResultViews?.();target.SStructuresResultSelection?.reset?.();
         const comboSelect=target.document?.getElementById?.('comboSel');
         if(comboSelect&&target.document?.createElement){
@@ -1179,7 +1180,11 @@ export function installIndexEngineBridge(target = globalThis) {
         target.SStructuresAnalysisCenter?.refresh?.();target.draw?.();
         const status=target.document?.getElementById?.('statusTxt');
         if(status){status.textContent='저장 결과 복원 완료 · 해석 케이스에서 결과를 선택하세요.';status.removeAttribute?.('title');status.removeAttribute?.('aria-label');}
-        return {ok:true,projectId,sha256:saved.sha256,designRunIds:bundle.reports.map(([id])=>id),inputIdentity:bridge.getWorkflowInputIdentity(),interruptedJobs:bundle.interruptedJobs||[],designTransferAllowed:false};
+        const restoredState={ok:true,projectId,sha256:saved.sha256,designRunIds:bundle.reports.map(([id])=>id),inputIdentity:bridge.getWorkflowInputIdentity(),interruptedJobs:bundle.interruptedJobs||[],designTransferAllowed:false};
+        // Only retire the old reservation after rendering and identity checks
+        // succeed. A reentrant solve would have replaced the same owner.
+        if(!lastResult)resourceBudget.release('native-last-analysis');
+        return restoredState;
       } catch(error){
         if (!rollback) throw error;
         for (const key of Object.keys(rollback.current)) delete rollback.current[key];

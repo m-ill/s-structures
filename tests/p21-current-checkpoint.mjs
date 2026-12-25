@@ -91,7 +91,8 @@ assert.equal(budget.snapshot().totalBytes, 0);
 // Equal references on the write side become independent objects after JSON
 // decoding. Check both the new reservation and compatibility with an older
 // v2 manifest recording only the size of the original, shared object.
-const shared = {message:'결과'.repeat(8000)};
+const shared = {message:'결과'.repeat(8000), note:'😀"\\\t\n\u0001\ud800',
+  values:[true,false,null,-1.37e-9,Array.from({length:11},(_,i)=>({[i]:i}))]};
 const aliases = {...small, reports:[['D', {items:Array(8).fill(shared)}]]};
 await repo.save('case', aliases);
 const stored = rows.get('case'), old = JSON.parse(stored.content);
@@ -104,8 +105,72 @@ const replaceHeader = manifest => {
   const content = JSON.stringify(manifest);
   rows.set('case', {...stored, content, sha256:sha256(content)});
 };
+// Hold a previous analysis while loading the saved result. The retained
+// reservation includes the incoming segment. The I/O owner must still cover
+// all transient bytes, even at the exact admission boundary.
+const previousSolve = 18000;
+async function exerciseBoundary(header, decodedRetained, legacy = false) {
+  let retained = 4096;
+  const trace = header.segments.map(s => {
+    retained += decodedRetained.get(s.key);
+    const io = s.characters * 12 + 4096;
+    return {key:s.key, retained, io, total:previousSolve+retained+io};
+  });
+  const end = trace.at(-1);
+  assert.equal(end.total, Math.max(...trace.map(t => t.total)));
+  for (const deficit of [1, 0]) {
+    const tracker = createResourceBudget({maxBytes:end.total-deficit});
+    tracker.reserve('prior',previousSolve);
+    const observed = [];
+    const reader = createWorkflowCheckpointRepository({budget:tracker,storage:{
+      ...storage, async get(key) {
+        if (key !== 'case') {
+          const {owners} = tracker.snapshot();
+          const owned = name => Object.entries(owners).find(([k]) => k.startsWith(name+':'))?.[1];
+          observed.push({key, retained:owned('checkpoint-read'), io:owned('checkpoint-io')});
+        }
+        return storage.get(key);
+      },
+    }});
+    if (deficit) {
+      const parse = JSON.parse, body = rows.get(end.key).content;
+      let expanded = false;
+      try {
+        JSON.parse = (value,...args) => {
+          if (value === body) expanded = true;
+          return parse(value,...args);
+        };
+        await assert.rejects(reader.read('case'), error => {
+          assert.equal(error.code,'MANAGED_MEMORY_BUDGET_EXCEEDED');
+          assert.match(error.details.owner, legacy ? /^checkpoint-read:/ : /^checkpoint-io:/);
+          return true;
+        });
+      } finally {
+        JSON.parse = parse;
+      }
+      assert.equal(expanded,false,'reject before expanding the last segment');
+      // A current header blocks before fetching. An underestimated legacy
+      // header is corrected after fetching and before parsing.
+      assert.equal(observed.length, trace.length-(legacy?0:1));
+    } else {
+      const r = await reader.read('case');
+      assert.deepEqual(r.bundle.reports,aliases.reports);
+      assert.notEqual(r.bundle.reports[0][1].items[0],r.bundle.reports[0][1].items[1]);
+      if (!legacy) assert.deepEqual(observed,trace.map(({key,retained,io})=>({key,retained,io})));
+      assert.equal(tracker.snapshot().peakBytes,end.total);
+      assert.equal(tracker.snapshot().totalBytes,previousSolve+end.retained);
+      reader.releaseRead();
+    }
+    assert.deepEqual(tracker.snapshot().owners,{prior:previousSolve});
+  }
+}
+const decodedRetained = new Map(old.segments.map(s=>[s.key,retainedBytes(JSON.parse(rows.get(s.key).content))]));
+assert.equal(old.segments.at(-1).key,list.key);
+await exerciseBoundary(old,decodedRetained);
+assert.deepEqual(rows.get('case'),stored);
 list.retainedBytes = retainedBytes(aliases.reports[0][1].items);
 replaceHeader(old);
+await exerciseBoundary(old,decodedRetained,true);
 const legacyDecoded = await repo.read('case');
 assert.ok(budget.snapshot().totalBytes >= retainedBytes(legacyDecoded.bundle));
 assert.notEqual(legacyDecoded.bundle.reports[0][1].items[0], legacyDecoded.bundle.reports[0][1].items[1]);
