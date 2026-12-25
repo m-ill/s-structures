@@ -27,9 +27,29 @@
   "bytes": 1178,
   "sha256": "b28d88544c8cca9913f63ddaf59f632c9c4f6827c5a8f04f6050d97b0a7e8774"
  },
+ "corners-R35.json": {
+  "bytes": 20673,
+  "sha256": "44b8e6fe886b32b5cce4fc9dad821a12bd427f0bda0840557dc0ed9bcaa7f02f"
+ },
  "detail-R35.json": {
   "bytes": 7569,
   "sha256": "63f9a517e13aaa99eaa18c8026ccd0979177916705b9cd3a7a81cc82b2a5d623"
+ },
+ "five-C675.json": {
+  "bytes": 3341,
+  "sha256": "0510468f1c3a669f757b64441fe29a0e54eac6b196b33c3c3da7387fd20365ed"
+ },
+ "five-R35.json": {
+  "bytes": 3335,
+  "sha256": "5aa17a1fa71b51a3b595afec080cb5fb039b9074ac7261bf5de5214cf9cabf48"
+ },
+ "five-S40.json": {
+  "bytes": 3355,
+  "sha256": "53917acdf83f61d2f90149ec617ec1b77f3be3efe5a50f00020d8e094e9a5637"
+ },
+ "five-detail.json": {
+  "bytes": 3372,
+  "sha256": "34e8bb956ebefb55c08b38acb6b97ae4ac9b4e35aff59a0dee7b099fe9f97796"
  },
  "footings-R35.json": {
   "bytes": 11989,
@@ -84,8 +104,8 @@
   "sha256": "6bd1a3fb898ddd2772b4f46e311000723eb601d885ba5ead8a4e5a7cfc567af8"
  },
  "r35-danb.pdf": {
-  "bytes": 270327,
-  "sha256": "3aadd171a57aee68d4d7fc31d796b51d7d4f523d0e56beb6a843f394d6dbc4e1"
+  "bytes": 272159,
+  "sha256": "3700b8d71032db1de6d74539945191f4a88ab463b76ddc9cc5cef7680ba9728b"
  },
  "review-C675.json": {
   "bytes": 10212,

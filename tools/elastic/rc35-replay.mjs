@@ -89,10 +89,37 @@ export function compare(a,b,path='replay'){
  }else assert.equal(a,b,path);
 }
 
+export function checkFive(r,stat){
+ const ref=JSON.parse(readFileSync(new URL('../../verification/evidence/rc35/five-'+r.trial+'.json',import.meta.url)));
+ const {ends:e,drifts:{zero:z}}=ref;
+ assert.equal(ref.sourceHash,r.sourceHash);
+ assert.equal(stat.pairs,e.tested);
+ assert.equal(stat.restraintBasis,'direct');
+ assert.equal(stat.uniquePrimary,e.either);
+ assert.equal(stat.events.length,e.anyFour);
+ const fields={direct:'direct',sway:'deltaS',ei7:'deltaS7',center:'deltaCenter'};
+ for(const [key,target]of Object.entries(fields)){
+  const hits=stat.events.filter(v=>v[key]);
+  const expected=e.over[target];
+  assert.equal(hits.length,expected);
+  assert.equal(hash(hits.map(v=>[v.comboId,v.offset,v.memberId,v.axis,v.end].join('|'))),ref.ids[target]);
+  assert.deepEqual(stat.totals[key],{over:expected,alsoDirect:e.intersections.direct[target],zeroShear:e.atVuZero[target]});
+  for(const [other,name]of Object.entries(fields)){
+   assert.equal(hits.filter(v=>v[other]).length,e.intersections[target][name]);
+  }
+  for(const field of ['over','alsoDirect','zeroShear']){
+   assert.equal(stat.byStory.reduce((a,v)=>a+v.totals[key][field],0),stat.totals[key][field]);
+  }
+ }
+ assert.deepEqual(stat.drift,{thresholdM:1e-10,zeroShear:z.tested,horizontalOnly:z.delta0,
+  gravityOnly:z.gravity,combined:z.total,combinedOnly:z.onlyAfterGravity});
+}
+
 export function checkExports(r,d){
  const s=r.summary,packet=packet35(r,d);
  assert.equal(packet.designTransferAllowed,false);
  assert.deepEqual(packet.ends,endEvents(r));
+ checkFive(r,packet.fivePercent);
  assert.equal(packet.stations!==null,!!d);
  assert.equal(packet.groundVerified,false);
  const b=JSON.stringify(packet);
@@ -103,7 +130,17 @@ export function checkExports(r,d){
  for(const [kind,n]of Object.entries(rows)){
   const csv=csv35(r,d,kind);
   assert.ok(csv.startsWith('\ufeff')&&!/NaN|Infinity|undefined/.test(csv),kind);
-  assert.equal(csv.split('\r\n').length,n+2,kind);
+  const data=csv.split('\r\n');
+  assert.equal(data.length,n+2,kind);
+  if(kind==='columns'){
+   const titles=data.shift().replace(/^\ufeff/,'').split(',').map(x=>x.slice(1,-1));
+   const columns=data.filter(Boolean).map(row=>row.split(','));
+   for(const [name,k]of [['직접5%초과','direct'],['주확대5%초과','sway'],['EI7_5%초과','ei7'],['중심선_5%초과','center']]){
+    const index=titles.indexOf(name);
+    assert.ok(index>=0&&columns.every(row=>row.length===titles.length&&['"true"','"false"'].includes(row[index])),name);
+    assert.equal(columns.filter(row=>row[index]==='"true"').length,packet.fivePercent.totals[k].over);
+   }
+  }
  }
  const report=report35(r,d);
  assert.ok(report.ok&&!report.designTransferAllowed&&!report.fabricationApproved);

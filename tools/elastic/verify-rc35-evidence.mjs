@@ -14,12 +14,12 @@ const eq=(a,b)=>assert.deepEqual(a,b);
 const near=(a,b,tol=1e-7)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=tol,a+' vs '+b);
 const keys=Object.keys;
 const files=['additional.json','r35-danb.pdf','detail-R35.json','tolerance-R35.json','footings-R35.json',
- 'band-R35.json','balance-R35.json'];
-const series=['review','opensees','length','peaks','transfer','continuum','support'];
+ 'band-R35.json','balance-R35.json','corners-R35.json'];
+const series=['review','opensees','length','peaks','transfer','continuum','support','five'];
 for(const t of keys(RC35_FRAMES))for(const name of series)files.push(name+'-'+t+'.json');
 function sealed(){
  const manifest=read('manifest.json');
- assert.equal(sha(manifest),'3c27919a33159f504f3112234b1df2c79094769266b7cd41501ae5f7f1a7f97d');
+ assert.equal(sha(manifest),'a6a49b75055b75a978a133a39047735689b09fab9f18a4a044949994e185ccea');
  const data=JSON.parse(manifest);
  eq(readdirSync(path).sort(),[...files,'manifest.json'].sort());
  eq(keys(data).sort(),files.sort());
@@ -43,9 +43,43 @@ function common(q,t){
  if(Object.hasOwn(q,'engineeringQualification'))eq(q.engineeringQualification,'NOT_ESTABLISHED');
  if(Object.hasOwn(q,'methodReviewRequired'))eq(q.methodReviewRequired,true);
 }
-function validate(t,{review,opensees:o,length:l,peaks:p,transfer:h,continuum:c,support:b}){
+function compareEnds(t,f,r,h){
+ const u=f.ends,m=u.intersections,methods=['direct','deltaS','deltaS7','deltaCenter'];
+ eq(f.schema,'rc35-column-five-v1');
+ eq([f.ids.direct,f.sources[t+'-app'],f.sources[t+'-all']],
+  [r.columnFiveIdentitySha256,h.sha256.input,h.sha256.length]);
+ eq(keys(f.ids),methods);
+ for(const v of [...Object.values(f.ids),...Object.values(f.sources)])assert.match(v,/^[a-f0-9]{64}$/);
+ eq([u.tested,...methods.map(k=>u.over[k]),m.direct.deltaS,u.either],
+  [7200,...{detail:[46,86,90,94,42,90],S40:[28,62,92,94,20,70],
+   C675:[8,48,78,82,0,56],R35:[8,50,86,86,0,58]}[t]]);
+ for(const a of methods){
+  eq(m[a][a],u.over[a]);
+  assert.ok(u.atVuZero[a]<=u.over[a]&&u.atVuZero[a]>=0);
+  for(const b of methods){
+   eq(m[a][b],m[b][a]);assert.ok(m[a][b]>=0&&m[a][b]<=u.over[a]);
+  }
+ }
+ eq([u.over.direct,u.atVuZero.direct,u.directOnly+u.mainOnly+m.direct.deltaS],
+  [r.summary.five,r.summary.fiveZeroShear,u.either]);
+ const z=f.drifts.zero;
+ eq([f.drifts.all.tested,z.tested,z.delta0,z.gravity,z.total,z.onlyAfterGravity],[600,336,120,66,162,42]);
+ if(t==='R35')eq([...methods.map(k=>u.atVuZero[k]),u.offsetEndCount.deltaS,u.byCondition.deltaS],
+  [8,50,76,76,48,25]);
+ const fields=['storySumKN','shearKN','delta0M','deltaGravityM','deltaTotalM','deltaS','deltaS7',
+  'deltaCenter','SciPyDelta8','SciPyDelta7','appliedDelta','firstKNm','lockedKNm','releasedKNm','appliedKNm',
+  'directKNm','deltaSKNm','deltaS7KNm','deltaCenterKNm','continuousFirstKNm','continuousDirectKNm'];
+ eq(keys(f.checks.checked),fields);eq(keys(f.checks.errors),fields);
+ for(const [i,k]of fields.entries()){
+  eq(f.checks.checked[k],i<11?600:7200);
+  assert.ok(f.checks.errors[k]>=0);
+  near(f.checks.errors[k],0,k==='continuousDirectKNm'?1e-6:k==='continuousFirstKNm'?1e-8:
+   i>=5&&i<=10?1e-11:i>=2&&i<=4?1e-10:1e-7);
+ }
+}
+function validate(t,{review,opensees:o,length:l,peaks:p,transfer:h,continuum:c,support:b,five:f}){
  const {frame:r,station:d}=review,s=r.summary,a=s.direct;
- for(const q of [r,d,o,l,p,h,c,b])common(q,t);
+ for(const q of [r,d,o,l,p,h,c,b,f])common(q,t);
  eq([r.status,d.status,l.status,p.status,b.status],
   ['REVIEW_REQUIRED','REVIEW_REQUIRED','NOT_CHECKED','NOT_CHECKED','NOT_CHECKED']);
  eq([r.divisions,o.mesh,b.mesh],[8,8,8]);
@@ -55,7 +89,8 @@ function validate(t,{review,opensees:o,length:l,peaks:p,transfer:h,continuum:c,s
  eq([r.geometry.axes,r.geometry.shortUnbraced],[36,0]);
  assert.ok(r.geometry.k[0]>=1&&r.geometry.slenderness[0]>22&&s.equilibrium<1e-7&&s.axialResidual<1e-7);
  const width=t==='R35'||t==='C675'?.675:.66;
- assert.ok(matches35({...r,geometry:[{h:width}]}));
+ compareEnds(t,f,r,h);
+ assert.ok(matches35({...r,geometry:[{h:width}]},{over:f.ends.over.deltaS,alsoDirect:f.ends.intersections.direct.deltaS}));
  for(const field of ['intervalIdentitySha256','columnFiveIdentitySha256']){
   eq(l[field],o[field]);eq(o[field],r[field]);assert.match(r[field],/^[0-9a-f]{64}$/);
  }
@@ -151,7 +186,35 @@ function bandCheck(rows,offset,record,archive,key){
   eq(z.over,key==='balance'?0:484);
  }
 }
-function details({frame:r,station:d},j,u,v,band,balance){
+function compareCorners(z,c){
+ common(c,'R35');
+ eq([c.version,c.status,c.methods,c.cases,c.nodes,c.corners,c.meshChecks,c.actions,c.checks],
+  ['rc35-balance-corners-v1','NOT_CHECKED',z.methods,z.combinations,z.supports,z.corners,384,z.actions,z.checks]);
+ eq([c.actions,c.checks,c.results.length,c.nativeAnchors,c.anchorChecks,c.anchorMethodPeaks,c.totals.directRows],
+  [57600,576000,32,['c01','c02','c22'],54000,90,176]);
+ eq([z.source,z.continuousBound,z.groundVerified,z.designTransferAllowed,z.selected,z.missing,z.over],
+  ['verification/evidence/rc35/corners-R35.json',false,false,false,false,0,0]);
+ eq([c.bad,c.geometryIssues,c.totals.notMet,c.fabricationApproved,c.groundVerified,c.stabilityFactorsVerified],
+  [[],[],0,false,false,false]);
+ eq(c.external.bearing,['NOT_CHECKED','SERVICE_REACTION_REQUIRED']);
+ eq(c.external['ground-review'],['NOT_CHECKED','INDEPENDENT_GROUND_REVIEW_EVIDENCE_REQUIRED']);
+ eq(c.external.sliding,['N_A','CHECK_REQUIRES_SERVICE_COMBINATION']);eq(c.external.settlement,c.external.sliding);
+ const base=[...z.dimensionsMm,0,0];
+ eq(new Set(c.results.map(r=>r.dimensions.join('/'))).size,32);
+ for(const [i,r] of c.results.entries()){
+  eq(r.id,'c'+String(i+1).padStart(2,'0'));
+  eq(r.dimensions.map((d,j)=>Math.abs(d-base[j])),z.perturbationMm);
+  eq(r.notMet,Array(10).fill(0));assert.match(r.digest,/^[a-f0-9]{64}$/);
+  assert.ok(r.minQ>0&&r.maxQ>=r.minQ);
+  for(const key of ['regenerated','fixed'])assert.ok(r[key][1]>0);
+ }
+ const tot=c.totals;
+ eq([tot.minQ[0],tot.maxQ[0],tot.minimumPlanClearance],[z.minimumKPa,z.maximumKPa,205]);
+ eq(z.maxRatios,tot.peak.map(v=>v[0]));
+ eq(z.maxRatios,c.items.map((_,i)=>Math.max(...c.results.map(r=>r.peak[i]))));
+ eq([c.geometry.fixed.columnMargin,c.geometry.regenerated.columnMargin],[1.2304736,3.6179188]);
+}
+function details({frame:r,station:d},j,u,v,band,balance,corners){
  for(const x of [j,u,v])common(x,'R35');
  const g=d.geometryTrial,a=j.candidate,b=a.summary;
  eq([g.status,g.scheduleHash,g.verifiedFaces,g.verifiedColumns,g.verifiedJoints,g.sourceCrossings],
@@ -176,6 +239,7 @@ function details({frame:r,station:d},j,u,v,band,balance){
   'band','bandContact','bandExtension','balance','balanceContact','balanceExtension']);
  bandCheck(w.options,6,rec.band,band,'band');
  bandCheck(w.options,9,rec.balance,balance,'balance');
+ compareCorners(rec.corners,corners);
  eq(w.options[3].split.top.over,160);
  near(w.options[3].split.top.maxSide,1.0141343874);
  near(w.options[6].split.top.maxSide,1.3274869702);
@@ -187,6 +251,7 @@ function details({frame:r,station:d},j,u,v,band,balance){
 }
 
 sealed();
+let rejected=0;
 for(const t of keys(RC35_FRAMES)){
  const all=Object.fromEntries(series.map(name=>[name,load(name+'-'+t)]));
  validate(t,all);
@@ -195,19 +260,23 @@ for(const t of keys(RC35_FRAMES)){
   a=>a.peaks.pmmMaximumEstablished=true,a=>a.opensees.coverage.five--,
   a=>a.support.groundVerified=true,a=>a.transfer.sha256.input='0'.repeat(64),
   a=>a.review.station.summary.direct.cornerTests--,a=>a.continuum.errors.endM=.01,
-  a=>a.review.frame.intervalIdentitySha256='0'.repeat(64)
+  a=>a.review.frame.intervalIdentitySha256='0'.repeat(64),
+  a=>a.five.ids.direct='0'.repeat(64),a=>a.five.ends.over.deltaS--,a=>a.five.ends.intersections.direct.deltaS++,
+  a=>a.five.checks.checked.directKNm--,a=>a.five.drifts.zero.gravity++,a=>a.five.checks.errors.continuousDirectKNm=.01
  ]){
-  const x=structuredClone(all);mutate(x);assert.throws(()=>validate(t,x));
+  const x=structuredClone(all);mutate(x);assert.throws(()=>validate(t,x));rejected++;
  }
 }
-const r35=[load('review-R35'),load('detail-R35'),load('footings-R35'),load('tolerance-R35'),load('band-R35'),load('balance-R35')];
+const r35=[load('review-R35'),load('detail-R35'),load('footings-R35'),load('tolerance-R35'),load('band-R35'),load('balance-R35'),load('corners-R35')];
 details(...r35);
 for(const mutate of [a=>a[0].frame.foundation.witness.options[1].direct.failed=[],
  a=>a[1].candidate.summary.outerOnlyShortfalls--,a=>a[2].dimensions[1].overlap=0,
  a=>a[3].dimensions.minQ=-1,a=>a[3].options[0].results[0].notMet[0]++,
  a=>a[3].fabricationApproved=true,a=>a[4].dimensions.outerRequiredAreaVerified=true,
  a=>a[5].dimensions.minQ=-1,a=>a[0].frame.foundation.witness.options[9].split.bottom.maxSide=.5,
- a=>a[5].options[2].dimensions[1]--]){
- const x=structuredClone(r35);mutate(x);assert.throws(()=>details(...x));
+ a=>a[5].options[2].dimensions[1]--,a=>a[6].totals.peak[1][0]--,a=>a[6].groundVerified=true,
+ a=>a[6].results[21].dimensions[4]++,a=>a[6].geometry.fixed.columnMargin--,a=>a[6].external.bearing[0]='OK',
+ a=>a[6].results[31].notMet[0]++,a=>a[6].checks--]){
+ const x=structuredClone(r35);mutate(x);assert.throws(()=>details(...x));rejected++;
 }
-console.log('RC35 sealed evidence',files.length,'files, 400 combinations, 46 rejection cases OK');
+console.log('RC35 sealed evidence',files.length,'files, 400 combinations,',rejected,'rejection cases OK');

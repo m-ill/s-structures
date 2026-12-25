@@ -19,5 +19,13 @@ export function footingRecord(r){
   balance:{source:'verification/evidence/rc35/balance-R35.json',checks:54000,layouts:484,pressureCases:57600,
    minTrialKPa:.3201755,minSpacingMm:205,maxDistribution:.9812001,clearFixedMm:1.2304736,
    clearRegeneratedMm:3.6179188,maxRatios:[.3949969,.9796549,.3185051,.4502085,.8697528,.9874078,.318972,.1747049,.9211474,.2995253]},
+  // Stored sweep of *all* corners of the 3890 mm detail. Keep the
+  // three-condition records for a like-for-like comparison of alternatives.
+  corners:{source:'verification/evidence/rc35/corners-R35.json',
+   dimensionsMm:[3890,3170,585],perturbationMm:[5,5,5,10,10],combinations:100,
+   corners:32,methods:['first','direct','sway'],supports:6,actions:57600,checks:576000,
+   missing:0,over:0,minimumKPa:.3201755,maximumKPa:85.0441879,
+   maxRatios:[.3949969,.9812001,.3185051,.4502085,.8697528,.9874078,.3199077,.1748905,.9240578,.2995253],
+   continuousBound:false,groundVerified:false,selected:false,designTransferAllowed:false},
   previous:{W:3775,L:3178,H:585,pressureCases:57600,lossOfContact:4,interference:8,layouts:32}};
 }

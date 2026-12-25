@@ -11,7 +11,7 @@ for(const rc of [false,true]) {
  const model=fixture(),uiModel=structuredClone(model),target={model:()=>model,location:{search:''}},uiTarget={model:()=>uiModel,location:{search:''}};
  const bridge=installIndexEngineBridge(target),ui=installIndexEngineBridge(uiTarget),tools=createWebMcpTools({agent:target.SStructuresAgent,bridge});
  const call=(name,args={})=>tools.find(t=>t.name===name).execute(args);
- const ctx=await call('get_workflow_context');assert.equal(bridge.listAnalysisRuns().length,0);
+ const ctx=await call('get_workflow_context');assert.equal(bridge.listAnalysisRuns().length,0);assert.deepEqual(ctx.designRuns,[]);
  const otherTools=createWebMcpTools({agent:target.SStructuresAgent,bridge});
  const otherCall=(name,args)=>otherTools.find(t=>t.name===name).execute(args);
  const commands=[{type:'member-assignment',memberIds:['M1'],matId:rc?'concrete':'steel',secId:rc?'rc3050':'h300'}];
@@ -36,6 +36,12 @@ for(const rc of [false,true]) {
  const dp=good(await call('plan_design_review',{inputHash:bridge.getWorkflowInputIdentity().inputHash,sources:[source]}));
  const design=good(await call('start_design_review',{handle:dp.handle,requestId:'design'}));
  const ur=good(ui.startDesignReview({plan:good(ui.planDesignReview({sources:[{analysisRunId:run.steps[0].analysisRunId,comboId:'S'}]})),requestId:'design'}));
+ const expected=[{designRunId:design.designRunId,stale:false}];
+ assert.deepEqual((await call('get_workflow_context')).designRuns,expected);
+ assert.deepEqual((await otherCall('get_workflow_context',{})).designRuns,expected);
+ assert.deepEqual((await otherCall('get_workflow_context',{})).workflows,[]);
+ await assert.rejects(otherCall('get_elastic_workflow',{handle:started.handle}),{code:'HANDLE_NOT_FOUND'});
+ assert.deepEqual(ui.getDesignReviewContext().designRuns,[{designRunId:ur.designRunId,stale:false}]);
  const rows=[];let offset=0;
  do {const result=good(await call('get_design_result',{designRunId:design.designRunId,channel:'checks',offset,limit:3}));rows.push(...result.data.rows);offset=result.data.nextOffset;}while(offset!==null);
  const canonical=rows=>rows.map(({analysisRunId,checkKey,...row})=>row);
@@ -51,6 +57,7 @@ for(const rc of [false,true]) {
  await assert.rejects(call('preview_design_changes',{inputHash:bridge.getWorkflowInputIdentity().inputHash,requestId:'bad',commands:[{type:'execute',action:'setModel'}]}),{code:'INVALID_INPUT'});
  await assert.rejects(call('get_report_artifact',{handle:report.handle,format:'json',path:'C:/secret'}),{code:'INVALID_INPUT'});
  model.nodes[1].x=0.1;
+ assert.deepEqual((await call('get_workflow_context')).designRuns,[{designRunId:design.designRunId,stale:true}]);
  assert.equal((await call('get_design_result',{designRunId:design.designRunId,channel:'summary'})).stale,true);
  await assert.rejects(call('plan_report_export',{designRunId:design.designRunId}),{code:'STALE_INPUT'});
  tools.dispose();await assert.rejects(call('get_report_artifact',{handle:report.handle,format:'json'}),{code:'SESSION_DISPOSED'});

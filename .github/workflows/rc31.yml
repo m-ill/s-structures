@@ -144,6 +144,7 @@ jobs:
           node --no-maglev tools/elastic/rc35-fixtures.mjs --check
           node --no-maglev tools/elastic/rc35-tests.mjs
           node --no-maglev tools/elastic/rc35-restraint.mjs
+          node --check tools/elastic/rc35-five-audit.mjs
           node --check tools/elastic/rc35-browser.mjs
           node --check tools/elastic/rc35-compare-runs.mjs
           node --check tools/elastic/rc35-length-compare.mjs
@@ -161,6 +162,7 @@ jobs:
       - run: node --no-maglev tools/elastic/rc35-band.mjs test verification/evidence/rc35/band-R35.json
       - run: node --no-maglev tools/elastic/rc35-band.mjs --balance verify verification/evidence/rc35/balance-R35.json
       - run: node --no-maglev tools/elastic/rc35-band.mjs --balance test verification/evidence/rc35/balance-R35.json
+      - run: node --no-maglev tools/elastic/rc35-corners.mjs verify verification/evidence/rc35/corners-R35.json
       - run: node --no-maglev tools/elastic/rc35-detail.mjs --check verification/evidence/rc35/detail-R35.json
       - name: Replay 100 load cases for each of the three previous RC frames
         run: |

@@ -1,5 +1,6 @@
 // Read-only DANB annex. The template, print rules and font export are
 // shared with the S-Structures RC31 calculation book.
+import {five35,fiveEnds35} from '../../design/rc31/rc35Five.js';
 import {bandPlot} from './rc35BandPlot.js';
 import {plot35} from './rc35Plot.js';
 import {footingRecord} from '../../design/rc31/rc35FoundationRecord.js';
@@ -18,20 +19,20 @@ const pair=(q,get)=>get(q.direct)+' / '+get(q.sway);
 const unit=()=>note('길이 m, 모멘트 kN·m, 힘 kN, 압력 kPa. 정수는 표에 표시한 검토 수량입니다. 반올림 전 값으로 판정합니다.');
 const mode={direct:'직접 2차',sway:'확대법'};
 
-function front(r,d){
+function front(r,d,five){
  const {summary:s,dimensions:dim,foundation:f}=r;
  const section=id=>{
   const row=dim.find(b=>b.memberId===id);
   return mm(row.B)+' × '+mm(row.H);
  };
  return cover({title:'3층 RC 횡구속 및 2차 해석',badge:'검토 전용',project:'S-Structures 공개 검증 예제',key:'비교 모델',value:names35[r.trial],
-  big:[['기둥 단부 5% 초과',s.five,'건','횡구속 조건'],['단부 1.4배 초과',pair(s,v=>v.ends),'건','직접 2차 / 확대법']],
+  big:[['기둥 단부 5% 초과',s.five+' / '+five.totals.sway.over,'건','직접 2차 / 주 확대법'],['단부 1.4배 초과',pair(s,v=>v.ends),'건','직접 2차 / 확대법']],
   sub:[['전체 조합',s.cases],['층·방향',s.storyDirections],['검토 부재',39],['최대 Q',fmt(s.qMax,6)],['최대 δs',fmt(s.deltaMax,6)]]})+
  header(1,'검토 결론','최종 설계 승인 보류')+
  keyValues([
   ['직접 2차',scale(s.direct,'memberCases')+' / '+scale(s,'memberCases')+' 부재·조합 초과','동일 위치에서 1차 모멘트 크기의 1.4배와 비교'],
   ['초과 구간',scale(s.direct,'intervals')+'개','1차 영점 포함 '+scale(s.direct,'zeroes')+'개'],
-  ['횡구속',s.neither+'개 층·방향·조합에서 입증 안 됨','횡이동에 대한 정보가 없는 '+s.unexcited+'건은 별도'],
+  ['횡구속 · 직접해',s.neither+'개 층·방향·조합에서 입증 안 됨','횡이동에 대한 정보가 없는 '+s.unexcited+'건은 별도'],
   ['기초 접촉',f.direct.partial+' / '+f.sway.partial+'건 부분 접촉','직접 / 확대, 각 600건'],
   ['계산 범위',d?'골조와 정밀 검토':'골조 검토','정밀 검토는 단면·접합부 검산과 시험 횡보강 형상을 포함']
  ])+note('단부 검사나 단면 강도의 충족으로 내부 초과를 지우지 않습니다. 하중의 실제 적용성, 구속 상태, 상세 및 지반은 독립 검토가 필요합니다.',true)+
@@ -39,24 +40,43 @@ function front(r,d){
  table(['층','층고 (m)','기둥 (mm)','X 보 (mm)','Y 보 (mm)'],[1,2,3].map(i=>
   [i,i===1?3.6:3,section('C'+i+'00'),section('BX'+i+'0'),section('BY'+i+'00')]))+
  note('경간 X 4.6 m × 1, Y 3.4 m × 2. 콘크리트 40 MPa. 기둥 18개, 보 21개, 접합부 18곳, 고정 지점 6곳. 슬래브의 보 휨강도 참여는 포함하지 않았습니다.')+
- table(['조합군','조합','기둥 단부 5% 초과','직접 초과 부재·조합','확대 초과 부재·조합'],Object.entries(r.groups).map(([k,q])=>
+ table(['조합군','조합','직접해 5% 초과','직접 초과 부재·조합','확대 초과 부재·조합'],Object.entries(r.groups).map(([k,q])=>
   [groups35[k],q.cases,q.five,q.direct.memberCases,q.sway.memberCases]))+
  note('KDS 41 12 00 1.7.1의 예제 하중군 D·L·S·W·E를 대상으로 비고정하중의 부재와 정·부 방향을 고려합니다. 지진 조합은 ±5% 우발편심을 별도로 둡니다. 실제 현장의 하중 산정과 전체 설계 조합은 이 예제 범위 밖입니다.')+
  note('원본 식별값  '+r.sourceHash)+unit();
 }
 
-function stability(r){
+function leadingFive(r,comparison){
+ const cases=[['직접 2차','direct'],['주 확대','sway'],['강성 변경','ei7'],['길이 변경','center']];
+ return cases.map(([name,key])=>{
+  const rows=comparison.events.filter(e=>e[key]).map(e=>{
+   const st=r.cases[e.index].stories.find(s=>s.columns.some(q=>q.memberId===e.memberId&&q.axis===e.axis));
+   const q=st.columns.find(x=>x.memberId===e.memberId&&x.axis===e.axis),i=e.end==='i'?0:1;
+   return {e,first:q.first[i],...fiveEnds35(st,q)[i][key]};
+  });
+  if(!rows.length)return [name,'초과 없음','—','—','—','—'];
+  const z=rows.reduce((a,b)=>a.extra>=b.extra?a:b),e=z.e;
+  return [name,label35(e),e.memberId+' '+e.axis+' '+e.end,
+   fixed(z.first,7),fixed(z.moment,7),fixed(z.extra,7)];
+ });
+}
+
+function stability(r,five){
  const s=r.summary,t=r.cases.flatMap(c=>c.stories);
  const governing=t.filter(q=>q.Q!=null).reduce((a,b)=>a.Q>=b.Q?a:b);
  const z=governing;
  return header(3,'횡구속 조건과 층 안정성 지수','KDS 14 20 20 4.4.5')+
- note('기둥 단부의 증가율 5%와 층별 Q ≤ 0.05를 구분합니다. 층별 수량은 정보가 없는 조합을 다른 방향의 결과로 보충하지 않습니다. 전체 골조 계산은 비횡구속을 가정하여 수행합니다.',true)+
- table(['위치','산정 Q 수','Q 최대','슬래브 끝 Q','5% 초과 단부','미입증¹','횡이동 근거 없음'],
-  s.stories.map(b=>[b.story+'층 '+b.direction,b.observed,fixed(b.qMax,7),fixed(b.maxEdgeQ,7),b.overFive,b.neither,b.unexcited]))+
+ note('층별 횡구속은 직접해의 기둥 단부 5% 및 Q ≤ 0.05 조건으로 검토합니다. 확대법의 5%는 민감도입니다. 전체 골조는 비횡구속으로 계산합니다.',true)+
+ table(['위치','산정 Q 수','Q 최대','슬래브 끝 Q','5% 직접 / 확대','미입증¹','횡이동 근거 없음'],
+  s.stories.map(b=>[b.story+'층 '+b.direction,b.observed,fixed(b.qMax,7),fixed(b.maxEdgeQ,7),
+   b.overFive+' / '+five.byStory.find(v=>v.story===b.story&&v.direction===b.direction).totals.sway.over,b.neither,b.unexcited]))+
  note('¹ 5% 초과가 있고 Q로도 확인할 수 없는 층·방향·조합입니다. 횡변위가 유발되지 않은 경우를 긍정적 구속 근거로 집계하지 않습니다.')+
  keyValues([['Q 검토',s.qCount+'건 산정, '+s.qUnavailable+'건 미정','Q > 0.05인 산정값 '+s.qOver+'건'],
-  ['전단력 0',s.zeroShearMovement+'건에 횡변위 존재','직교방향 비틀림 이동을 포함하며 Q는 미정'],
-  ['단부 5%',s.fiveZeroShear+' / '+s.five+'건에서 전단력 0','수치 허용오차를 넘는 절대 증가량으로 확인']])+
+  ['전단력 0', '횡하중 단독 '+five.drift.horizontalOnly+'건 · 중력 단독 '+five.drift.gravityOnly+'건','전체 하중의 층간변위가 10⁻¹⁰ m 초과 '+five.drift.combined+'건'],
+  ['단부 5% 초과','직접 '+s.five+'건 · 주 확대 '+five.totals.sway.over+'건','공통 '+five.totals.sway.alsoDirect+'건 · 중복 제외 '+five.uniquePrimary+'건'],
+  ['그중 전단력 0','직접 '+s.fiveZeroShear+'건 · 주 확대 '+five.totals.sway.zeroShear+'건','Q는 미정이며 두 방법은 별도로 비교']])+
+ table(['방법','5% 초과량 최대 조합','부재·축·끝','1차','비교값','초과량'],leadingFive(r,five))+
+ note('초과량은 |비교값| − 1.05 |1차|입니다. 같은 위치에서 각 방법을 1차와 비교했습니다. 같은 최대값이 여러 곳이면 한 곳을 표시합니다.')+
  header(4,'지배 조합 계산','식 4.4-3')+
  keyValues([['검토 위치',z.story+'층 '+z.direction,label35(z)],
   ['층 축력 합',fmt(z.sumPu)+' kN','한 층의 기둥 6개'],
@@ -72,7 +92,7 @@ function stability(r){
   ['전달 평형',s.equilibrium.toExponential(3),'절점·요소 등의 잔차 성분 최댓값 (kN 또는 kN·m)']])+unit();
 }
 
-function lengths(r){
+function lengths(r,five){
  const g=r.geometry,s=r.summary;
  const rows=g.filter(b=>b.direction==='X').map(x=>{
   const y=g.find(b=>b.memberId===x.memberId&&b.direction==='Y');
@@ -89,10 +109,10 @@ function lengths(r){
   ['기본 Pc','π² EI / (kℓu)²','식 4.4-8의 0.4EcIg / (1 + βds)']])+
  note('AISC 360-16 Commentary 식 C-A-7-2의 이상화로 k를 추정했습니다. 실제 골조 기초 회전강성과 횡지지 상태를 확정하는 절차는 별도로 필요합니다.',true)+
  header(7,'확대계수 민감도','식 4.4-12~14')+
- table(['평가 방법','최대 δs','단부 1.4배 초과','산정 가능 최대 단부비'],[
-  ['순높이·식 4.4-8',fixed(s.deltaMax,7),s.sway.ends,fixed(s.sway.maxEndRatio.ratio,6)],
-  ['순높이·식 4.4-7',fixed(s.altMax,7),s.sensitivity.deltaS7.ends,fixed(s.sensitivity.deltaS7.maxRatio,6)],
-  ['중심선 높이·식 4.4-8',fixed(s.centerMax,7),s.sensitivity.deltaCenter.ends,fixed(s.sensitivity.deltaCenter.maxRatio,6)]])+
+ table(['평가 방법','최대 δs','기둥 5% 초과','단부 1.4배 초과','산정 최대 단부비'],[
+  ['순높이·식 4.4-8',fixed(s.deltaMax,7),five.totals.sway.over,s.sway.ends,fixed(s.sway.maxEndRatio.ratio,6)],
+  ['순높이·식 4.4-7',fixed(s.altMax,7),five.totals.ei7.over,s.sensitivity.deltaS7.ends,fixed(s.sensitivity.deltaS7.maxRatio,6)],
+  ['중심선 높이·식 4.4-8',fixed(s.centerMax,7),five.totals.center.over,s.sensitivity.deltaCenter.ends,fixed(s.sensitivity.deltaCenter.maxRatio,6)]])+
  note('δs = 1 / (1 − ΣPu / (0.75 ΣPc)). 단부비의 분모가 0에 가까우면 비율을 표시하지 않아도 초과 판정은 수행합니다. 대안은 단부 비교이며 내부 분포를 대체하지 않습니다.');
 }
 
@@ -128,7 +148,7 @@ function ends(r){
   const list=events.slice(i,i+18);
   const checks=e=>[e.five?'5%':'',e.direct?'직접':'',e.sway?'확대':''].filter(Boolean).join(' · ');
   pages.push(header(10,'기둥·보 초과 단부 목록 및 분리',events.length?(i+1)+'~'+(i+list.length)+' / '+events.length+'건':'해당 단부 없음')+
-   note('5%는 기둥 단부의 횡구속 검토입니다. 직접·확대 표시는 각 방법의 단부 1.4배 초과를 뜻합니다. 중복된 단부는 한 행에 묶었습니다.')+
+   note('5%는 직접해의 기둥 단부입니다. 직접·확대 표시는 각 방법의 단부 1.4배 초과입니다. 확대법의 5% 민감도는 3절과 7절, 기둥 CSV에서 확인합니다.')+
    table(['조합 및 편심','부재','축·끝','1차','직접 2차','확대법','초과 검사'],list.map(e=>[
     label35(e),e.memberId,e.axis+' '+e.end,fixed(e.first,7),fixed(e.second,7),fixed(e.amplified,7),checks(e)]))+
    note('부재 국부 좌표계의 물리적 i단과 j단을 구분합니다. 좌측 열에 ±5%가 없는 행은 하중의 명목 위치입니다. 단부 모멘트의 부호는 양쪽 단면의 곡률 기준입니다.')+
@@ -206,10 +226,11 @@ function footingAppendix(r){
   ['상부 D16','141.5 mm','220 mm','22 / 24','22개'],
   ['하부 D13','95 mm','110 mm','32 / 48','44개']])+
  note('피복 90 mm, 기둥 매입 400 mm. 명목 배근의 실제 철근 간격은 중앙대 분포에 따라 달라집니다. 치수 변경 후 생성한 하부 L 철근은 47개 또는 48개입니다.')+
- table(['검토비','N002 직접','N002 확대','세 조건의 별도 검산 최대¹'],
-  n.direct.checks.map((v,i)=>[foundationItems[v.key],fixed(v.ratio,7),fixed(n.sway.checks[i].ratio,7),b.maxRatios[i]]))+
+ table(['검토비','N002 직접','N002 확대','3,765 세 조건¹','3,890 모서리²'],
+  n.direct.checks.map((v,i)=>[foundationItems[v.key],fixed(v.ratio,7),fixed(n.sway.checks[i].ratio,7),b.maxRatios[i],b.corners.maxRatios[i]]))+
  note('¹ 명목 치수와 최소 압력, 최소 연장 여유 조건에서 1차·직접 2차·확대법으로 각각 6개소와 100개 조합을 검산한 '+fmt(b.checks)+'개 수치 항목의 저장 기록입니다. 위 지점은 이 계산서 생성 시 별도로 검산합니다.')+
- note('위치 양축 ±10 mm와 치수 ±5 mm의 모서리 '+fmt(b.pressureCases)+'건에서 최소 압력 '+b.minTrialKPa+' kPa, 최소 이격 '+b.minSpacingMm+' mm입니다. 배치 '+b.layouts+'건에서 중앙대 분포비는 최대 '+b.maxDistribution+'입니다. 시험 치수를 현장 허용오차로 채택할 수 없습니다.',true)+
+ note('² 16.4절의 3,890 mm안은 32개 모서리 × 3가지 해석 × 100조합 × 6개소에서 10항목씩 '+fmt(b.corners.checks)+'회 검산한 최대비입니다. 압력 범위는 '+fmt(b.corners.minimumKPa,6)+' ~ '+fmt(b.corners.maximumKPa,6)+' kPa입니다. 모서리 사이의 연속 최댓값은 확인하지 않았습니다.')+
+ note('3,765 mm안은 위치 양축 ±10 mm와 치수 ±5 mm의 모서리 '+fmt(b.pressureCases)+'건에서 최소 압력 '+b.minTrialKPa+' kPa, 최소 이격 '+b.minSpacingMm+' mm입니다. 배치 '+b.layouts+'건에서 중앙대 분포비는 최대 '+b.maxDistribution+'입니다. 시험 치수를 현장 허용오차로 채택할 수 없습니다.',true)+
  note('비교한 3,775 × 3,178 × 585 mm 안은 해당 범위에서 전면 접촉 상실 '+b.previous.lossOfContact+'건과 철근 간섭 '+b.previous.interference+'건이 있었습니다. 원본과 시험안 모두 별도 지반 검토가 필요합니다.');
 }
 
@@ -301,7 +322,8 @@ function detailing(d){
 
 export function report35(r,d=null){
  bind35(r,d);
- const bodies=[front(r,d),stability(r),lengths(r),locations(r),...ends(r),actions(r,d),base(r)];
+ const five=five35(r);
+ const bodies=[front(r,d,five),stability(r,five),lengths(r,five),locations(r),...ends(r),actions(r,d),base(r)];
  if(r.trial==='R35')bodies.push(footingAppendix(r),bandAppendix(r));
  if(d)bodies.push(advanced(d),detailing(d));
  return {ok:true,template:DANB_TEMPLATE,title:'3층 RC 횡구속 검토 · '+names35[r.trial],

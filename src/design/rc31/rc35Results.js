@@ -1,6 +1,7 @@
 import {RC35_FRAMES,require35 as need} from './rc35Models.js';
 
 import {footingRecord} from './rc35FoundationRecord.js';
+import {five35,fiveEnds35} from './rc35Five.js';
 
 export const names35=Object.freeze({detail:'기준 상세안',S40:'S40',C675:'C675',R35:'R35'});
 export const groups35=Object.freeze({base:'기본 18',offset:'기본 편심 16',extra:'추가 42',extraOffset:'추가 편심 24'});
@@ -63,7 +64,7 @@ export function packet35(r,deep=null){
  return {schema:'rc35-readonly-v1',request:request35(trial),sourceHash,trial,units:{length:'m',force:'kN',
   moment:'kN.m',pressure:'kPa'},engineeringQualification:r.engineeringQualification,
   status:r.status,designTransferAllowed:false,fabricationApproved:false,groundVerified:false,
-  summary,groups,geometry:r.geometry,ends:endEvents(r),foundation,batchFootingRecord:footingRecord(r),
+  summary,groups,geometry:r.geometry,ends:endEvents(r),fivePercent:five35(r),foundation,batchFootingRecord:footingRecord(r),
   stations:deep?{request:request35(trial,'stations'),trialCage:deep.geometryTrial,summary:deep.summary}:null,
   reviewRequired:['restraint_and_k','moment_limit_at_zero_crossings','seismic_material_and_detail',
    'joint_signed_actions','service_ground_report','fabrication_tolerances']};
@@ -77,8 +78,10 @@ const csv=rows=>'\ufeff'+rows.map(row=>row.map(v=>{
 export function csv35(r,deep,kind){
  bind35(r,deep);
  const titles={
-  columns:['층','방향','부재','축','단부','Pu_kN','Vu_kN','Q','Q상태','5%초과','분류','k','lu_m','klu/r',
-   'M1차_kNm','M2차_kNm','Mns_kNm','Ms_kNm','δs','확대_kNm','δns가정','최소모멘트_kNm','Mc가정_kNm','Mc원시1.4초과'],
+  columns:['층','방향','부재','축','단부','Pu_kN','Vu_kN','Q','Q상태','직접5%초과','직접기준분류','k','lu_m','klu/r',
+   'M1차_kNm','M2차_kNm','Mns_kNm','Ms_kNm','δs','확대_kNm','δns가정','최소모멘트_kNm','Mc가정_kNm','Mc원시1.4초과',
+   '주확대5%초과','EI7_δs','EI7_kNm','EI7_5%초과','중심선_δs','중심선_kNm','중심선_5%초과',
+   '횡하중단독_층변위_m','중력단독_층변위_m','중력포함_층변위_m'],
   ends:['부재','축','단부','1차_kNm','직접_kNm','확대_kNm','직접1.4초과','확대1.4초과','직접초과구간수_축당','확대초과구간수_축당'],
   bases:['해석','지점','Rx_kN','Ry_kN','Rz_kN','Mx_kNm','My_kNm','Mz_kNm','N저면_kN','Mx저면_kNm','My저면_kNm',
    '전면가정최소_kPa','압축접촉최소_kPa','압축접촉최대_kPa','면적비','부분접촉'],
@@ -91,10 +94,12 @@ export function csv35(r,deep,kind){
  r.cases.forEach((c,i)=>{
   const add=(...values)=>rows.push([r.trial,r.sourceHash,r.status,c.comboId,c.offset,...values]);
   if(kind==='columns')for(const s of c.stories)for(const m of s.columns){
-   const g=geos.get(m.memberId+m.axis),b=m.braced;
+   const g=geos.get(m.memberId+m.axis),b=m.braced,five=fiveEnds35(s,m);
    for(const j of [0,1])add(s.story,s.direction,m.memberId,m.axis,j?'j':'i',m.P,s.Vu,s.Q,s.qReason,
     m.overFive[j],s.route,g.k,g.lu,g.slenderness,m.first[j],m.direct[j],m.locked[j],m.sway[j],
-    s.deltaS,m.amplified[j],b.delta,b.minimum,b.Mc,b.exceedsRaw);
+    s.deltaS,m.amplified[j],b.delta,b.minimum,b.Mc,b.exceedsRaw,
+    five[j].sway.exceeds,s.deltaS7,five[j].ei7.moment,five[j].ei7.exceeds,
+    s.deltaCenter,five[j].center.moment,five[j].center.exceeds,s.delta0,s.deltaGravity,s.deltaTotal);
   }
   if(kind==='ends')for(const m of c.members)for(const a of m.axes)for(const j of [0,1])
    add(m.memberId,a.axis,j?'j':'i',a.first[j],a.second[j],a.amplified[j],a.direct.ends[j],

@@ -1,3 +1,4 @@
+import {five35,fiveEnds35} from '../../design/rc31/rc35Five.js';
 import {bandPlot} from '../../report/danb/rc35BandPlot.js';
 import {footingRecord} from '../../design/rc31/rc35FoundationRecord.js';
 import {foundationItems} from '../../design/rc31/rc35Footing.js';
@@ -15,17 +16,29 @@ const warn=text=>'<aside class="notice">'+esc(text)+'</aside>';
 const tag=(text,bad)=>'<span class="tag '+(bad?'fail':'')+'">'+esc(text)+'</span>';
 
 export function summary35(r){
- const {summary:s,geometry:g}=r;
- return stats([['기둥 단부 5% 초과',s.five+'건',s.fiveZeroShear+'건은 층전단력 0',s.five],
+ const {summary:s,geometry:g}=r,{totals:t,uniquePrimary,byStory,drift}=five35(r);
+ return stats([['기둥 단부 5% 초과',s.five+' / '+t.sway.over+'건','직접 / 주 확대 · 공통 '+t.sway.alsoDirect+'건',s.five||t.sway.over],
   ['단부 1.4배 초과',s.direct.ends+' / '+s.sway.ends+'건','직접 / 확대',s.direct.ends+s.sway.ends],
   ['직접해의 초과 구간',fmt(s.direct.intervals)+'개','1차 영점 포함 '+fmt(s.direct.zeroes)+'개',true],
   ['최대 안정계수 Q',fmt(s.qMax,6),'계산 가능 '+s.qCount+' / 600',s.qOver]])+
  panel('층별 횡구속 조건','X·Y 독립 검토 · 100개 조합',
-  grid(['층·방향','Q 최댓값','Q 미정','5% 초과 단부','두 조건 미충족¹','횡이동 근거 없음','최대 δs'],
-   s.stories.map(v=>[v.story+'층 '+v.direction,small(v.qMax),v.unknownQ,v.overFive,v.neither,v.unexcited,small(v.sMax)]))+
-  '<p>¹ 단부 증가율이 5%를 넘고 Q로도 확인되지 않는 층·방향·조합입니다. 층전단력이 0이면 Q를 계산하지 않습니다.</p>')+
+  grid(['층·방향','Q 최댓값','Q 미정','5% 직접 / 확대','두 조건 미충족¹','횡이동 근거 없음','최대 δs'],
+   s.stories.map(v=>{
+    const p=byStory.find(a=>a.story===v.story&&a.direction===v.direction);
+    return [v.story+'층 '+v.direction,small(v.qMax),v.unknownQ,v.overFive+' / '+p.totals.sway.over,
+     v.neither,v.unexcited,small(v.sMax)];
+   }))+
+  '<p>¹ 직접해의 단부 증가율이 5%를 넘고 Q로도 확인되지 않는 층·방향·조합입니다. 층전단력이 0이면 Q를 계산하지 않습니다.</p>'+
+  '<p>전단력 0인 '+drift.zeroShear+'건 중 층간변위가 10⁻¹⁰ m를 넘는 경우는 횡하중 단독 '+drift.horizontalOnly+'건, 중력 단독 '+drift.gravityOnly+'건, 전체 하중 '+drift.combined+'건입니다. 중복되는 경우가 있습니다.</p>')+
+ panel('기둥 단부의 5% 초과 비교','같은 조합·편심·부재·축·단부 7,200개',
+  grid(['해석 방법','5% 초과','그중 층전단력 0','직접해와 공통'],[
+   ['직접 2차',t.direct.over,t.direct.zeroShear,'기준'],
+   ['주 확대 · 순높이 · 식 4.4-8',t.sway.over,t.sway.zeroShear,t.sway.alsoDirect],
+   ['강성 변경 · 식 4.4-7',t.ei7.over,t.ei7.zeroShear,t.ei7.alsoDirect],
+   ['길이 변경 · 중심선',t.center.over,t.center.zeroShear,t.center.alsoDirect]])+
+  '<p>직접해 또는 주 확대법에서 5%를 넘는 단부는 중복을 제외하고 '+uniquePrimary+'건입니다. 횡구속 판단은 직접해 기준이며 확대법은 민감도 검토입니다. 부재와 단부 탭에서 해당 위치로 이동할 수 있습니다.</p>')+
  panel('직접 2차 해석과 확대법','위치별 1.4배 비교 · 직접 / 확대',
-  grid(['조합군','부재·조합 수','초과 부재·조합','초과 구간','초과 단부','5% 초과'],Object.entries(r.groups).map(([k,q])=>[
+  grid(['조합군','부재·조합 수','초과 부재·조합','초과 구간','초과 단부','직접 5% 초과'],Object.entries(r.groups).map(([k,q])=>[
    groups35[k],fmt(q.memberCases),fmt(q.direct.memberCases)+' / '+fmt(q.sway.memberCases),
    fmt(q.direct.intervals)+' / '+fmt(q.sway.intervals),q.direct.ends+' / '+q.sway.ends,q.five]))+
   '<p>여러 구간을 넘는 부재는 같은 조합에서 한 번만 셉니다. 확대법의 기둥 내부는 단부를 직선으로 연결한 진단값입니다. 직접해는 기둥을 8분할했습니다.</p>')+
@@ -60,11 +73,17 @@ function diagram(a,L){
 }
 
 export function events35(r){
- const events=endEvents(r);
- return panel('초과 단부 찾기','한 줄을 선택하면 같은 조합과 위치로 이동합니다.',
+ const events=endEvents(r),five=five35(r);
+ const more=five.events.filter(v=>v.sway||v.ei7||v.center);
+ const list=more.map(q=>`<button data-case="${q.index}" data-member="${q.memberId}" data-axis="${q.axis}" data-check="sensitivity">
+  <b>${q.memberId} · ${q.axis} · ${q.end}</b><span>${esc(label35(q))}</span>
+  <span>${q.sway?tag('주 확대',true):''}${q.ei7?tag('강성 변경',true):''}${q.center?tag('길이 변경',true):''}</span></button>`).join('');
+ return panel('초과 단부 찾기','직접해 5% 및 두 방법의 1.4배 초과 · 선택하면 해당 위치로 이동합니다.',
   events.length?'<div class="eventList">'+events.map(q=>`<button data-case="${q.index}" data-member="${q.memberId}" data-axis="${q.axis}">
   <b>${q.memberId} · ${q.axis} · ${q.end}</b><span>${esc(label35(q))}</span>
-  <span>${q.five?tag('5%',true):''}${q.direct?tag('직접 1.4',true):''}${q.sway?tag('확대 1.4',true):''}</span></button>`).join('')+'</div>':'<p>초과 단부 없음</p>');
+  <span>${q.five?tag('직접 5%',true):''}${q.direct?tag('직접 1.4',true):''}${q.sway?tag('확대 1.4',true):''}</span></button>`).join('')+'</div>':'<p>초과 단부 없음</p>')+
+  panel('확대법의 5% 초과 단부','같은 위치가 여러 조건을 넘으면 하나로 표시합니다.',
+   '<div class="eventList">'+list+'</div>');
 }
 export function member35(r,deep,index,id,axis){
  const c=r.cases[index],m=c.members.find(v=>v.memberId===id),a=m.axes.find(x=>x.axis===axis);
@@ -79,6 +98,12 @@ export function member35(r,deep,index,id,axis){
   const z=a[h];return [h==='direct'?'직접':'확대',z.intervals,z.zeroes,small(z.x),small(z.before),small(z.after),small(z.excess)];
  }));
  const b=c.strength.beams.find(v=>v.memberId===id);
+ const five=q?fiveEnds35(st,q):null;
+ const comparison=q?panel('단부 5% 비교','방법별 모멘트 (kN·m) · 횡구속 판정은 직접해 기준',
+  grid(['방법','i 단부','5% 판정 i','j 단부','5% 판정 j'],[
+   ['직접 2차','direct'],['주 확대','sway'],['강성 변경','ei7'],['길이 변경','center']
+  ].map(([label,k])=>[label,...five.flatMap(v=>[small(v[k].moment),flag(v[k].exceeds)])]))+
+  '<p>1차 층간변위 (mm) · 횡하중 단독 '+small(st.delta0*1000)+' · 중력 단독 '+small(st.deltaGravity*1000)+' · 전체 하중 '+small(st.deltaTotal*1000)+'</p>'):'';
  const split=q?grid(['항목','계산값','조건'],[
   ['층·축',g.story+'층 '+g.direction,route[st.route]],
   ['층전단력 (kN)',small(st.Vu),st.Q===null?'Q 미정':'Q = '+small(st.Q)],
@@ -98,7 +123,7 @@ export function member35(r,deep,index,id,axis){
    grid(['방법','위치 (m)','N (kN)','My','Mz','단면비'],v));
  }
  return '<section class="panel">'+body+key+'<p>모멘트 단위 kN·m. 점선 확대곡선은 기둥 단부 사이에서 선형으로 표시합니다.</p></section>'+
-  panel('조합과 전달력',label35(c),split)+panel('위치별 1.4배 검토','각 방법의 최대 초과 구간',zones)+extra;
+  comparison+panel('조합과 전달력',label35(c),split)+panel('위치별 1.4배 검토','각 방법의 최대 초과 구간',zones)+extra;
 }
 
 export function bases35(r,index){
@@ -182,8 +207,9 @@ function witness35(r){
   bandPlot(data)+
   '<p>기둥과 철근 중심선을 표시했습니다. B방향은 회색, L방향은 중앙대 청록색과 외측 주황색입니다. 명목 L방향 간격은 상부 '+
    pitch(data.top)+' mm, 하부 '+pitch(data.bottom)+' mm입니다.</p>'+
-  grid(['검토비','N002 직접','N002 확대','세 조건 검산 최대'],
-   b.results.direct.checks.map((v,i)=>[foundationItems[v.key],small(v.ratio),small(b.results.sway.checks[i].ratio),fmt(batch.balance.maxRatios[i],7)]))+
+  grid(['검토비','N002 직접','N002 확대','세 조건 최대','32개 모서리 최대'],
+   b.results.direct.checks.map((v,i)=>[foundationItems[v.key],small(v.ratio),small(b.results.sway.checks[i].ratio),fmt(batch.balance.maxRatios[i],7),fmt(batch.corners.maxRatios[i],7)]))+
+  '<p>별도 검산 기록입니다. 32개 모서리 × 해석 3종 × 100조합 × 6기초에서 10개 항목씩 '+fmt(batch.corners.checks)+'회 검토했습니다. 전면식 압력 범위는 '+fmt(batch.corners.minimumKPa,6)+' ~ '+fmt(batch.corners.maximumKPa,6)+' kPa입니다. 치수 사이의 연속 최댓값과 지반 적합성은 확인하지 않았습니다.</p>'+
   '<p>고정 배치에서 기둥 주근과의 최소 추가 여유는 '+fmt(batch.balance.clearFixedMm,3)+' mm입니다. 공차·정착 상세·지반 자료를 확인하기 전에는 채택할 수 없습니다.</p>')+
  panel('3,765 × 3,175 × 593 mm 배근 변경안','원본 미적용',
   grid(['검토비','선택 지점 직접','선택 지점 확대','별도 검증 최대¹'],

@@ -30,10 +30,11 @@ export function createWorkflowResultStore({budget=createResourceBudget()} = {}) 
   const analyses = new BudgetMap(budget,'analysis-catalog'), designs = new BudgetMap(budget,'design-catalog',{maxEntries:64}), plans = new BudgetMap(budget,'design-plans',{maxEntries:64});
   let sequence = 0;
   const designSourcesStale=record=>!record.sourceResultHashes||record.sourceAnalysisRunIds.some(id=>!analyses.has(id)||analyses.get(id).resultHash!==record.sourceResultHashes[id]);
+  const designStale = (row, identity) => !sameWorkflowInput(row.identity, identity) || designSourcesStale(row);
   function read(map, id, identity) {
     const record = map.get(id);
     if (!record) return problem('RESULT_REQUIRED');
-    const stale = !sameWorkflowInput(record.identity, identity)||(map===designs&&designSourcesStale(record));
+    const stale = map===designs ? designStale(record, identity) : !sameWorkflowInput(record.identity, identity);
     return { ok: true, ...copy(record), stale, designTransferAllowed: !stale && record.designTransferAllowed };
   }
   function validateAnalysis(record, identity) {
@@ -225,11 +226,18 @@ export function createWorkflowResultStore({budget=createResourceBudget()} = {}) 
         resultHash: stableHash(result), result: copy(result) });
       return read(designs, id, identity);
     },
+    // The document owns these IDs. Neither session handles nor exported files
+    // are a complete list of reviews. Avoid cloning the checks while browsing.
+    listDesignRuns(identity) {
+      return Array.from(designs.values(), row => ({
+        designRunId: row.designRunId, stale: designStale(row, identity),
+      }));
+    },
     getDesign: (id, identity) => read(designs, id, identity),
     getDesignMetadata(id, identity) {
       const record=designs.get(id);if(!record)return problem('RESULT_REQUIRED');
       const {result,...metadata}=record;
-      return {ok:true,...copy(metadata),stale:!sameWorkflowInput(record.identity,identity)||designSourcesStale(record)};
+      return {ok:true,...copy(metadata),stale:designStale(record,identity)};
     },
     assertCurrent(id, identity) {
       const value = read(analyses.has(id) ? analyses : designs, id, identity);

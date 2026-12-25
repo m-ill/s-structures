@@ -3,6 +3,7 @@ import { createResourceBudget,BudgetMap,createBoundedQueue,retainedBytes } from 
 import { createWorkflowCheckpointRepository } from '../src/compute/product/workflowCheckpoint.js';
 import { createIndexStartupSampleModel } from '../src/examples/indexStartupSample.js';
 import { installIndexEngineBridge } from '../src/ui/indexBridge.js';
+import { createWebMcpTools } from '../src/ui/webmcp/tools.js';
 import { installIndexNativePersistence } from '../src/ui/indexNativePersistence.js';
 const budget=createResourceBudget({maxBytes:2048}),a=new BudgetMap(budget,'a'),b=new BudgetMap(budget,'b');
 a.set('x','x'.repeat(400));assert.throws(()=>b.set('y','y'.repeat(700)),{code:'MANAGED_MEMORY_BUDGET_EXCEEDED'});assert.equal(b.size,0);
@@ -24,6 +25,16 @@ const good=r=>{assert.equal(r.ok,true,JSON.stringify(r));return r;};
 const run=good(await bridge.runElasticWorkflow({plan:good(bridge.planElasticWorkflow({caseIds:['S']})),requestId:'run'}));
 const review=good(bridge.startDesignReview({plan:good(bridge.planDesignReview({sources:[{analysisRunId:run.steps[0].analysisRunId,comboId:model.analysisCases[0].settings.comboId}]})),requestId:'review'}));
 const report=good(bridge.createDesignReviewReport(review.designRunId));
+// Only the first review has an exported artifact. Both records belong to
+// the document, independently of the WebMCP session which inspects them.
+const second=good(bridge.startDesignReview({plan:good(bridge.planDesignReview({
+  sources:[{analysisRunId:run.steps[0].analysisRunId,comboId:model.analysisCases[0].settings.comboId}],
+})),requestId:'unexported'}));
+const toolsFor=(host,b)=>createWebMcpTools({agent:host.SStructuresAgent,bridge:b});
+const query=(tools,name,args={})=>tools.find(t=>t.name===name).execute(args);
+const oldTools=toolsFor(target,bridge);
+const old=good(await query(oldTools,'open_report_artifact',{designRunId:review.designRunId}));
+oldTools.dispose();
 const saved=await bridge.saveWorkflowCheckpoint({projectId:'P21-RECOVERY'});assert.equal(saved.durable,true);
 assert.equal((await repository.inspect('P21-RECOVERY')).sha256,saved.sha256);
 await assert.rejects(bridge.restoreWorkflowCheckpoint({projectId:'P21-RECOVERY'}),{code:'CHECKPOINT_RESTORE_REQUIRES_EMPTY_RUNTIME'});
@@ -32,6 +43,19 @@ const restoredBridge=installIndexEngineBridge(next);const restored=await restore
 assert.equal(restored.sha256,saved.sha256);assert.deepEqual(restored.designRunIds,[review.designRunId]);
 for(const format of ['html','json','csv'])assert.equal(restoredBridge.getDesignReviewArtifact(review.designRunId,{format}).sha256,report.artifactManifest[format].sha256);
 assert.equal(restored.designTransferAllowed,false);
+const newTools=toolsFor(next,restoredBridge);
+const expected=[review,second].map(row=>({designRunId:row.designRunId,stale:false}));
+for(let i=0;i<2;i++){
+  const context=good(await query(newTools,'get_workflow_context'));
+  assert.deepEqual(context.workflows,[]);
+  assert.deepEqual(context.designRuns,expected);
+}
+await assert.rejects(query(newTools,'get_report_artifact',{handle:old.handle,format:'json'}),{code:'HANDLE_NOT_FOUND'});
+const fresh=good(await query(newTools,'open_report_artifact',{designRunId:review.designRunId}));
+assert.notEqual(fresh.handle,old.handle);
+assert.equal(fresh.reportSnapshotHash,old.reportSnapshotHash);
+assert.equal(restoredBridge.getDesignReviewReport(second.designRunId).ok,false);
+newTools.dispose();
 assert.equal(restoredBridge.getWorkflowAnalysisResult(run.steps[0].analysisRunId).ok,true,'Restored catalog must be readable without an old UI session run-store');
 const bad=structuredClone(data.get('P21-RECOVERY'));bad.content+=' ';data.set('broken',bad);
 await assert.rejects(repository.read('broken'),{code:'CHECKPOINT_HASH_MISMATCH'});

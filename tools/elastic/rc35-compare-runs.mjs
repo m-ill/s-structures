@@ -26,11 +26,15 @@ for(const kind of ['packet','html',...Object.keys(counts)]){
   assert.deepEqual(q.stations.request,request35('R35','stations'));
   assert.equal(q.designTransferAllowed,false);assert.equal(q.engineeringQualification,'NOT_ESTABLISHED');
   assert.equal(q.summary.five,8);assert.equal(q.ends.length,8);
+  assert.deepEqual(q.fivePercent.totals.sway,{over:50,alsoDirect:0,zeroShear:50});
+  assert.equal(q.fivePercent.drift.combined,162);
+  assert.equal(q.batchFootingRecord.corners.checks,576000);
+  assert.equal(q.batchFootingRecord.corners.groundVerified,false);
   assert.equal(q.foundation.witness.options.length,12);
   assert.equal(q.stations.summary.direct.intervals,6574);
  }else if(kind==='html'){
   assert.equal(x.toString().split('class="page').length-1,11);
-  assert.ok(x.includes('최소 전면 접촉압 검산'));
+  for(const phrase of ['최소 전면 접촉압 검산','5% 초과량 최대 조합','중복 제외 58건','576,000회'])assert.ok(x.includes(phrase),phrase);
  }else assert.equal(x.toString().trim().split(/\r?\n/).length,counts[kind]+1);
  exports[name]={bytes:x.length,sha256:createHash('sha256').update(x).digest('hex')};
 }

@@ -22,6 +22,7 @@ CRITICAL = [
     'docs/elastic/RC35.md', 'verification/evidence/rc35/r35-danb.pdf',
     'src/ui/rc35/index.html', 'src/ui/rc35/open.js', 'src/ui/rc35/worker.js', 'src/ui/rc35/screen.css',
     'src/design/rc31/rc35Review.js', 'src/design/rc31/rc35Deep.js', 'src/design/rc31/rc35Bands.js',
+    'src/design/rc31/rc35Five.js', 'src/design/rc31/rc35FoundationRecord.js',
     'src/report/danb/rc35Report.js', 'src/report/danb/rc35BandPlot.js',
     'docs/elastic/RC31.md', 'src/ui/rc31Desk.js', 'src/ui/rc31Worker.js',
     'src/design/rc31/workflow.js', 'src/design/rc31/analysis.js',

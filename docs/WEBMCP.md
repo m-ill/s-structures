@@ -69,7 +69,8 @@ Phase 19 개발 당시에는 36개 도구를 제공했다. 기존 27개 탄성 w
 1. `start_workflow_checkpoint({operation: "save", projectId, requestId})`를 호출해 작업 핸들을 받는다. 같은 문서에서 동일한 요청을 재전송하면 기존 핸들을 돌려준다. 같은 requestId로 다른 요청을 보낼 수 없다.
 2. `get_workflow_checkpoint_job({handle})`으로 상태를 조회한다. `running`이면 편집하거나 문서를 닫지 않는다. `completed`, `result.ok`, `result.durable`을 확인하고 SHA-256과 바이트 길이를 기록한다. `failed`이면 `result.code`를 확인하고 기존 저장본부터 검사한다.
 3. 새 문서에서 도구를 다시 조회한다. `get_workflow_checkpoint({projectId})`로 기존 저장본과 해시를 확인한다. 복원은 빈 결과 세션에서 현재 모델을 교체한다. `operation: "restore"`와 새 requestId로 시작하고 작업이 완료되면 저장 해시, 입력 식별값, 중단 작업 목록을 대조한다.
-4. 기존 핸들은 재사용할 수 없다. `open_analysis_result`와 `open_report_artifact`로 새 핸들을 발급받아 결과를 읽는다. 중단된 해석은 다시 실행해야 한다.
+4. 복원 후 `get_workflow_context`의 `designRuns`에서 현재 문서의 설계 기록을 찾는다. UI로 만든 검토와 계산서가 없는 검토까지 포함하며 각 항목에는 `designRunId`와 `stale`만 있다. 반면 저장본의 `designRunIds`는 이미 생성된 보고서의 식별자다. 오래된 결과는 새 입력의 판단 근거로 쓰지 않는다.
+5. 기존 핸들은 재사용할 수 없다. `open_analysis_result`와 `open_report_artifact`로 새 핸들을 발급받아 결과를 읽는다. 중단된 해석은 다시 실행해야 한다.
 
 기존 `save_workflow_checkpoint`와 `restore_workflow_checkpoint`도 지원한다. 응답 시간이 제한된 호스트에서는 위의 분리된 호출을 우선한다. 저장 호출이 시간 초과되면 같은 프로젝트의 저장 여부부터 확인한다.
 

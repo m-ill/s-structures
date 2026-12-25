@@ -335,6 +335,10 @@ export function installIndexEngineBridge(target = globalThis) {
       const record=workflowResults.getAnalysisMetadata(analysisRunId);
       return record.ok?{...record,stale:!sameWorkflowInput(record.identity,bridge.getWorkflowInputIdentity({caseId:record.caseId}))}:record;
     },
+    getDesignReviewContext() {
+      const inputIdentity = bridge.getWorkflowInputIdentity();
+      return { inputIdentity, designRuns: workflowResults.listDesignRuns(inputIdentity) };
+    },
     getDesignReviewMetadata:id=>workflowResults.getDesignMetadata(id,bridge.getWorkflowInputIdentity()),
     getWorkflowAnalysisSlice(analysisRunId,query) {
       const record=workflowResults.getAnalysisMetadata(analysisRunId);if(!record.ok)return record;

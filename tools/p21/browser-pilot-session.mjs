@@ -191,6 +191,9 @@ export async function runSession({browser, origin, dir, environment, bytes, mode
     if (native) {
       await verifyNativeProject(native.call,project);
       await verifyNativeSources(native.call,inputHash,rows,project.units);
+      const resumed = await native.call('get_workflow_context', {limit:1});
+      assert.deepEqual(resumed.workflows, [], 'workflow handles belong to the previous document');
+      assert.deepEqual(resumed.designRuns, [{designRunId,stale:false}], 'restored design must be discoverable');
       const opened = await native.call('open_report_artifact',{designRunId});
       assert.notEqual(opened.handle, artifact.handle);
       assert.equal(opened.stale,false);

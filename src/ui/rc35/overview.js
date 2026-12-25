@@ -1,20 +1,22 @@
 import {esc} from '../../report/danb/reportKit.js';
 import {names35} from '../../design/rc31/rc35Results.js';
 
-// Compact, read-only reference. The evidence check regenerates these counts
-// for each frame. A live run with a different result must never hide the change.
+import {five35} from '../../design/rc31/rc35Five.js';
+
+// Compact, read-only reference. A live run with a different result must flag the change.
+
 // [column width, column ends >5%, direct ends, transferred ends,
-//  direct intervals, intervals with a first zero, partial footings (sway)]
+//  direct intervals, intervals with a first zero, partial footings (sway), sway >5%, both >5%]
 export const reference35=Object.freeze({
- detail:[660,46,12,16,6568,6556,8],
- S40:[660,28,4,4,6578,6574,8],
- C675:[675,8,4,8,6570,6566,12],
- R35:[675,8,0,0,6574,6574,8]
+ detail:[660,46,12,16,6568,6556,8,86,42],
+ S40:[660,28,4,4,6578,6574,8,62,20],
+ C675:[675,8,4,8,6570,6566,12,48,0],
+ R35:[675,8,0,0,6574,6574,8,50,0]
 });
-export function matches35(r){
+export function matches35(r,f=five35(r).totals.sway){
  const s=r.summary;
  return [Math.round(r.geometry[0].h*1000),s.five,s.direct.ends,s.sway.ends,s.direct.intervals,
-  s.direct.zeroes,r.foundation.sway.partial].every((n,i)=>reference35[r.trial][i]===n);
+  s.direct.zeroes,r.foundation.sway.partial,f.over,f.alsoDirect].every((n,i)=>reference35[r.trial][i]===n);
 }
 export const fmt=(n,d=3)=>n==null?'—':n.toLocaleString('ko-KR',{maximumFractionDigits:d});
 export const article=(title,sub='')=>`<div class="title"><h2>${esc(title)}</h2><span>${esc(sub)}</span></div>`;
@@ -54,18 +56,18 @@ export function frameSVG(selected='C101'){
 }
 
 export function intro35(trial){
- const [,five,direct,sway,zones,zeros,base]=reference35[trial];
+ const [,five,direct,sway,zones,zeros,base,magnified,common]=reference35[trial];
  return `<div class="reference"><section>
   <span class="kicker">저장된 검증 결과 · ${esc(names35[trial])}</span>
   <h2>단부와 부재 내부를<br>같은 조합으로 비교합니다</h2>
   <p>세 층에 걸친 기둥 18개와 보 21개를 검토합니다. 직접 2차 해석과 횡이동 확대법은 각각 계산합니다.</p>
   <div class="scope"><span>기본 18</span><span>우발편심 16</span><span>추가 42</span><span>추가 편심 24</span></div>
  </section><figure>${frameSVG()}<figcaption>3층 RC 골조 · 기준 위치 C101</figcaption></figure></div>
- ${stats([['기둥 단부 5% 초과',five+'건','횡구속 조건',five],['단부 1.4배 초과',direct+' / '+sway+'건','직접 / 확대',direct+sway],
+ ${stats([['기둥 단부 5% 초과',five+' / '+magnified+'건','직접 / 주 확대 · 공통 '+common+'건',five||magnified],['단부 1.4배 초과',direct+' / '+sway+'건','직접 / 확대',direct+sway],
  ['내부 및 단부 초과 구간',fmt(zones)+'개','1차 영점 포함 '+fmt(zeros)+'개',true],['기초 부분 접촉',base+'건','확대법 600건 중',base]])}
  <section class="panel">${article('네 모델 비교','모델마다 동일한 100개 조합')}
- ${grid(['모델','기둥 폭 (mm)','5% 초과','직접 1.4 단부','확대 1.4 단부','직접 초과 구간','확대 부분 접촉'],
- Object.entries(reference35).map(([k,[b,a,d,s,n,,f]])=>[names35[k],b,a,d,s,fmt(n),f]))}
- <p class="muted">이 표는 재현 시험에서 저장한 값입니다. 계산을 실행하면 선택한 모델의 층·축·부재·기초를 직접 확인할 수 있습니다.</p></section>
+ ${grid(['모델','기둥 폭 (mm)','5% 직접 / 확대','공통 5%','직접 1.4 단부','확대 1.4 단부','직접 초과 구간','확대 부분 접촉'],
+ Object.entries(reference35).map(([k,[b,a,d,s,n,,f,v,h]])=>[names35[k],b,a+' / '+v,h,d,s,fmt(n),f]))}
+ <p class="muted">재현 시험에서 저장한 결과입니다. 횡구속 판정에는 직접해를 사용하고 확대법은 민감도로 비교합니다. 공통 수는 같은 조합·편심·부재·축·단부가 두 방법에서 모두 5%를 초과한 횟수입니다.</p></section>
  <aside class="notice"><b>설계 전 검토 필요</b> 단부 초과가 없어도 내부 변곡점 부근의 1.4배 초과는 유지됩니다. 후보는 원본에 반영되지 않으며 지반 검토와 제작 승인은 별도로 필요합니다.</aside>`;
 }

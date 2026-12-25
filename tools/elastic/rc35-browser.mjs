@@ -61,6 +61,14 @@ try{
  assert(session.requests.every(x=>/^\/assets\/fonts\/danb\/(regular|extra-bold|bold)\.woff2$/.test(x)));
  assert(session.requests.length<=3);
  await tab('member');
+ const sensitivity=q('view').locator('button[data-check="sensitivity"]');
+ assert.equal(await sensitivity.count(),90); // 86 + 86 - 82; the main method is a subset.
+ const issue=sensitivity.filter({hasText:'주 확대'}).first();
+ const expected=await issue.getAttribute('data-member'),axis=await issue.getAttribute('data-axis');
+ await issue.click();
+ assert.equal(await q('mem').inputValue(),expected);assert.equal(await q('axis').inputValue(),axis);
+ assert.match(await q('view').textContent(),/단부 5% 비교/);
+ await picture('sensitivity');
  await q('view').locator('.eventList button').last().click();
  await q('mem').selectOption('BY100');await q('axis').selectOption('Mz');
  await picture('beam');
@@ -71,6 +79,8 @@ try{
  await q('view').locator('.eventList button').last().click();await picture('base');
  const packet=JSON.parse(await download('packet'));
  assert.equal(packet.summary.direct.ends,0);assert.equal(packet.summary.five,8);
+ assert.equal(packet.fivePercent.uniquePrimary,58);assert.equal(packet.fivePercent.events.length,94);
+ assert.equal(packet.batchFootingRecord.corners.checks,576000);
  assert.equal(packet.summary.direct.intervals,6574);assert.equal(packet.stations,null);
  assert.equal(packet.designTransferAllowed,false);assert.equal(packet.foundation.shifted.B,3.75);
  for(const [type,count]of [['ends',15600],['columns',7200],['bases',1200]]){
