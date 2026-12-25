@@ -1,6 +1,6 @@
 import {toRcSectionDemand,RC_FRAME_CONVENTION_VERSION} from '../../core/rcFrameConvention.js';
 import {getKcscRuleSources} from '../../metadata/kcscRuleSources.js';
-import {sectionCapacityAtAxial,createAxialCapacityCurve} from './providedSection.js';
+import {sectionCapacityAtAxial,createAxialCapacityCurve,measureSectionSteel} from './providedSection.js';
 const refs=()=>getKcscRuleSources(['142020','142010']).map(x=>({...x,clause:x.id==='142020'?'4.1.1(3),(8) Table 4.1-2; 4.1.2(3)-(7) Eq.4.1-17':'4.2.3(2)'}));
 export function kdsStressBlock(fc) {
  if(!Number.isFinite(fc)||fc<=0||fc>90)return null;
@@ -22,6 +22,7 @@ export function evaluateKdsSection(section,bars,material,demand) {
 
 // Evaluation-local reuse. Including ordered coordinates, displaced and active
 // steel areas in the key prevents a splice or torsion allocation crossing over.
+// The footing exception for large layouts also depends on kind and face.
 export function createKdsSectionEvaluator(){
  const curves=new Map();
  return (section,bars,material,demand)=>evaluate(section,bars,material,demand,curves);
@@ -36,8 +37,10 @@ function evaluate(section,bars,material,demand,curves) {
  const inputSignConvention=demand?.signConvention??'rc-section';
  try{demand=toRcSectionDemand(demand);}catch(error){return nc(error.code);}
  Object.assign(base,{inputSignConvention,sectionDemand:{N:demand.N,My:demand.My,Mz:demand.Mz},equilibriumConvention:'rc-section',frameConventionVersion:RC_FRAME_CONVENTION_VERSION});
- const As=bars.reduce((s,b)=>s+b.area,0),physicalAs=bars.reduce((s,b)=>s+(b.physicalArea??b.area),0),Ag=section.B*section.H;
- if(!(As>0&&As<=physicalAs&&physicalAs<Ag))return nc('SECTION_STEEL_AREA_INVALID');
+ const {As,physicalAs,reason}=measureSectionSteel(section,bars);
+ if(reason)return nc(reason);
+ const Ag=section.B*section.H;
+ if(!Number.isFinite(Ag)||!(As>0&&As<=physicalAs&&physicalAs<Ag))return nc('SECTION_STEEL_AREA_INVALID');
  const axialCap=0.8*0.65*(0.85*fc*(Ag-physicalAs)+fy*As)*1000;
  const checked=(capacity,extra={})=>({...base,status:extra.ratio>1?'NG':'OK',capacity,...extra});
  if(-demand.N>axialCap)return {...base,status:'NG',ratio:-demand.N/axialCap,capacity:axialCap,reason:'TIED_AXIAL_CAP_EXCEEDED'};
@@ -47,8 +50,8 @@ function evaluate(section,bars,material,demand,curves) {
  const direction={My:demand.My,Mz:demand.Mz};
  let capacity;
  if(curves){
-  const key=JSON.stringify([section.B,section.H,fc,fy,Es,demand.N,
-    bars.map(b=>[b.y,b.z,b.area,b.physicalArea??b.area])]);
+  const key=JSON.stringify([section.kind,section.B,section.H,fc,fy,Es,demand.N,
+    bars.map(b=>[b.y,b.z,b.area,b.physicalArea??b.area,b.face])]);
   if(!curves.has(key)){
    if(curves.size>=8)curves.delete(curves.keys().next().value);
    curves.set(key,createAxialCapacityCurve(section,bars,material,law,demand.N,transform));
@@ -57,10 +60,12 @@ function evaluate(section,bars,material,demand,curves) {
  }else capacity=sectionCapacityAtAxial(section,bars,material,law,demand.N,direction,transform);
  if(!capacity.ok)return nc(capacity.reason);
  const minStrain=fy<=400?0.004:2*fy/Es;
+ const etMin=capacity.rayRecovery?.minTensionStrain??capacity.et;
  const requiresDuctility=-demand.N<0.1*fc*Ag*1000;
  return checked(capacity.capacity,{ratio:moment/capacity.capacity,
-  status:requiresDuctility&&capacity.et<minStrain||moment>capacity.capacity?'NG':'OK',
-  reason:requiresDuctility&&capacity.et<minStrain?'MINIMUM_TENSION_STRAIN_NOT_SATISFIED':null,
+  status:requiresDuctility&&etMin<minStrain||moment>capacity.capacity?'NG':'OK',
+  reason:requiresDuctility&&etMin<minStrain?'MINIMUM_TENSION_STRAIN_NOT_SATISFIED':null,
+  ...(capacity.rayRecovery?{rayRecovery:capacity.rayRecovery}:{}),
   phi:capacity.phi,tensionStrain:capacity.et,minStrain,law,nominal:capacity.nominal,
   equilibrium:{N:capacity.N,My:capacity.My,Mz:capacity.Mz},scope:'nonprestressed-rectangular-tied-section-strength-only'});
 }

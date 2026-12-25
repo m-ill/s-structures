@@ -10,12 +10,13 @@ import {jointShearTrial} from '../../src/design/rc31/rc34SeismicJointShear.js';
 export function checkConcurrentSections(origin){
  const evaluate=createKdsSectionEvaluator(),probe=sectionProbe();
  const sections=seismicMembers(origin);
- return (model,member,combo,s,x,side,f)=>{
+ return (model,member,combo,s,x,side,f,observeSection)=>{
   const m=sections.get(member),{N,Vy,Vz,Tq:T,My,Mz}=f;
   assert.ok(m&&combo?.type==='strength'&&s.member.id===member);
   assert.ok([x,N,Vy,Vz,T,My,Mz].every(Number.isFinite)&&x>=-1e-10&&x<=s.length+1e-10);
   const signed={N,Vy,Vz,T,My,Mz,x,side,signConvention:'solver-native'};
   const section=evaluate(s.geometry,s.bars,s.mat,signed);
+  if(observeSection)observeSection(section);
   const torsion=kdsTorsionThreshold({...s.geometry,fck:s.mat.fc,lambda:1,N,T});
   let y,w,basis;
   if(m.column){

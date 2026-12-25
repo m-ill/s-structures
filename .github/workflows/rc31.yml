@@ -42,6 +42,7 @@ jobs:
             /tools/elastic/rc35-*.py
             /tools/elastic/verify-rc35-evidence.mjs
             /verification/evidence/rc35/
+            /verification/fixtures/rc35/
             /docs/elastic/RC35-restraint.md
             /reports/rc34/index.html
             /reports/rc35/index.html
@@ -172,10 +173,16 @@ jobs:
           node --no-maglev tools/elastic/rc35-interval-audit.mjs test
           node --no-maglev tools/elastic/rc35-interval-audit.mjs verify detail verification/evidence/rc35/sample-detail.json
           node --no-maglev tools/elastic/rc35-interval-audit.mjs verify R35 verification/evidence/rc35/sample-R35.json
+      - name: Recheck biaxial equilibrium and displaced-bar transitions
+        run: |
+          node --no-maglev tools/elastic/rc35-ray-tests.mjs
+          node --no-maglev tools/elastic/rc35-ray-audit.mjs --check
+          node --no-maglev tools/elastic/rc35-beam-audit.mjs --check
+          node --no-maglev tools/elastic/rc35-column-bound.mjs --check verification/evidence/rc35/column-bound.json
       - run: node --no-maglev tools/elastic/rc35-detail.mjs --check verification/evidence/rc35/detail-R35.json
       - name: Check all six placement trials and reproduce counterexamples
         run: |
-          node --no-maglev tools/elastic/rc35-planes.mjs check verification/evidence/rc35/planes-R35.json
+          node --no-maglev --single-threaded-gc tools/elastic/rc35-planes.mjs check verification/evidence/rc35/planes-R35.json
           node --no-maglev tools/elastic/rc35-offset-limits.mjs verification/evidence/rc35/planes-R35.json
       - name: Replay 100 load cases for each of the three previous RC frames
         run: |

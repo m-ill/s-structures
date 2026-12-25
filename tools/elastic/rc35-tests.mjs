@@ -133,10 +133,43 @@ for(const s of stories)for(const col of s.columns){
 }
 eq(frameHash(model),RC35_FRAMES.R35);
 const roll=JSON.parse(readFileSync(new URL('../../verification/evidence/rc35/review-R35.json',import.meta.url)));
+// The compact report has no raw rows. Exercise the handshake using the
+// declared counts and deterministic synthetic cuts, not an empty station
+// result. The replay test independently binds all real demands.
+const frameMembers=frame.elements.map(e=>({memberId:e.m.id}));
 const r={...roll.frame,
- schema:'rc35-review-v1',cases:cases.map(q=>({comboId:q.comboId,offset:q.offset})),geometry};
-const d={...r,schema:'rc35-stations-v1',appliedToModel:false,summary:roll.station.summary};
+ schema:'rc35-review-v1',cases:cases.map(q=>({comboId:q.comboId,offset:q.offset,members:frameMembers})),geometry};
+const d={...r,schema:'rc35-stations-v1',appliedToModel:false,summary:roll.station.summary,
+ cases:r.cases.map(({comboId,offset})=>({comboId,offset}))};
+for(const method of ['direct','sway']){
+ const s=d.summary[method];
+ for(const c of d.cases)c[method]={rows:frameMembers.map(m=>({...m,method,cuts:[]}))};
+ for(let i=0;i<s.intervals;i++){
+  const recovered=i<s.recoveredCuts,lowerFound=!recovered&&i<s.recoveredCuts+s.lowerCuts;
+  const axial=i>=s.intervals-s.axialCuts;
+  d.cases[i%100][method].rows[Math.floor(i/100)%39].cuts.push({
+   N:-150,My:axial?0:3,Mz:axial?0:4,section:.5,momentCapacity:axial?null:10,
+   localSolutions:axial?0:i<s.multipleCuts?2:1,recovered,lowerFound});
+ }
+}
 bind35(r,d);
+const corruptRow=f=>{
+ const cases=d.cases.slice(),first=cases[0]=structuredClone(cases[0]);
+ f(first,first.direct.rows[0],first.direct.rows[0].cuts[0]);
+ throws(()=>bind35(r,{...d,cases}),/RC35_SECTION/);
+};
+for(const mutate of [
+ c=>delete c.direct,c=>c.sway.rows.pop(),(c,v)=>v.memberId='unrelated',
+ (c,v)=>v.method='sway',(c,v)=>v.cuts=null,(c,v)=>v.cuts[0]=null,
+ (c,v,z)=>z.localSolutions=-1,(c,v,z)=>z.recovered=false,(c,v,z)=>z.lowerFound=true,
+ (c,v,z)=>z.N=NaN,(c,v,z)=>z.My='3',(c,v,z)=>z.Mz=0,
+ (c,v,z)=>z.momentCapacity=0,(c,v,z)=>z.section=.1
+])corruptRow(mutate);
+for(const prop of ['multipleCuts','lowerCuts','recoveredCuts','axialCuts']){
+ const summary=structuredClone(d.summary);
+ summary.sway[prop]++;
+ throws(()=>bind35(r,{...d,summary}),/RC35_SECTION_EQUILIBRIUM/);
+}
 for(const corrupt of [{sourceHash:RC35_FRAMES.detail},{designTransferAllowed:true},{groundVerified:true},
  {status:'OK'},{fabricationApproved:true},{appliedToModel:true},{cases:d.cases.slice().reverse()}]){
  throws(()=>bind35(r,{...d,...corrupt}),/RC35_/);

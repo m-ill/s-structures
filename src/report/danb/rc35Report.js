@@ -174,7 +174,7 @@ function actions(r,d){
   ['보 단면',scale(z,'positions')+'위치',fixed(z.maxBeam,6),'보 전체 미충족 '+z.beamIssues+'건'],
   ['보 전단',scale(z,'beams')+'건',fixed(z.maxShear,6),'양방향'],
   ['보 비틀림',scale(z,'beams')+'건',fixed(z.maxTorsion,6),'생략 한계 비교']])+
- note('한 부재의 축력과 두 휨모멘트는 같은 해석 경로, 같은 하중조합, 같은 단면에서 구합니다. 보의 전단과 비틀림 미충족은 보 단면과 함께 집계합니다.')+
+ note('같은 해석 경로·조합·위치의 축력과 두 모멘트를 사용합니다. KDS 14 20 20의 평형을 확인할 때 축력 정규화 오차와 방향 오차 |sin Δθ|를 각각 10⁻⁷ 이내로 제한했습니다. 이는 계산 오차 기준입니다.')+
  header(13,'보의 지배 위치와 전달 증분','단면비가 큰 보 6개')+
  table(['부재','조합','i단 증분','j단 증분','위치 (m)','Mz','단면비'],controls.map(b=>[
   b.memberId,label35(b),...b.change.map(v=>fixed(v,5)),fixed(b.x),fixed(b.Mz),fixed(b.section,6)]))+
@@ -277,7 +277,7 @@ function advanced(d){
   ['maxColumnShear','기둥 전단 최대비'],['maxColumnPitch','기둥 외곽 후프 간격 최대비'],
   ['maxColumnTorsion','기둥 비틀림 생략 최대비'],['elasticIssues','평가한 탄성력의 미충족 부재·조합 수']
  ]))+
- note('기둥은 동시 축력에서 2가닥 외곽 후프와 Vc = 0을 가정하여 탄성 전단력을 대조합니다. 내진 예상강도에 따른 요구량은 다음 쪽에 분리하였습니다.')+
+ note('초과점 중 평형해가 여럿인 '+fmt(t.direct.multipleCuts)+' / '+fmt(t.sway.multipleCuts)+'곳에서 확인한 최소 내력을 적용했습니다. 초기 평형 오차 보정은 '+fmt(t.direct.recoveredCuts)+' / '+fmt(t.sway.recoveredCuts)+'곳입니다. 기둥 탄성 전단은 외곽 후프 2가닥과 Vc = 0을 가정했습니다.')+
  table(['구분','조합','부재','위치 (m)','N','My','Mz','단면비'],['direct','sway'].map(h=>{
   const v=t[h].at;return [mode[h],label35(v),v.memberId,fixed(v.x),fixed(v.N),fixed(v.My,6),fixed(v.Mz,6),fixed(v.section,6)];
  }))+

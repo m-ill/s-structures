@@ -132,6 +132,30 @@ export function checkExports(r,d){
   assert.ok(csv.startsWith('\ufeff')&&!/NaN|Infinity|undefined/.test(csv),kind);
   const data=csv.split('\r\n');
   assert.equal(data.length,n+2,kind);
+  if(kind==='cuts'){
+   const head=data[0].replace(/^\ufeff/,'').split(',').map(t=>t.slice(1,-1));
+   const ix=key=>{const i=head.indexOf(key);assert.ok(i>=0,key);return i;};
+   const method=ix('해석'),cap=ix('휨내력_kNm'),count=ix('국부평형해수'),fix=ix('초기평형오차보정'),
+    weaker=ix('초기평형해보다낮은내력'),ratio=ix('단면비'),my=ix('My_kNm'),mz=ix('Mz_kNm');
+   const values=data.slice(1,-1).map(line=>line.split(','));
+   for(const k of ['direct','sway']){
+    const cuts=values.filter(a=>a[method]==='"'+k+'"'),s=packet.stations.summary[k];
+    assert.equal(cuts.length,s.intervals);
+    assert.equal(cuts.filter(a=>Number(a[count])>1).length,s.multipleCuts);
+    assert.equal(cuts.filter(a=>a[fix]==='"true"').length,s.recoveredCuts);
+    assert.equal(cuts.filter(a=>a[weaker]==='"true"').length,s.lowerCuts);
+    assert.equal(cuts.filter(a=>a[cap]==='').length,s.axialCuts);
+    assert.ok(cuts.every(a=>a.length===head.length&&
+     (Number(a[count])>0?Math.abs(Number(a[ratio])-Math.hypot(+a[my],+a[mz])/Number(a[cap]))<1e-10:
+     a[cap]===''&&Math.hypot(+a[my],+a[mz])<=1e-9)));
+   }
+   const bad=structuredClone(d),cut=bad.cases[0].direct.rows.flatMap(m=>m.cuts).find(z=>z.momentCapacity>0);
+   assert.ok(cut);
+   cut.momentCapacity=0;
+   assert.throws(()=>bind35(r,bad),/SECTION_EQUILIBRIUM/);
+   assert.throws(()=>bind35(r,{...d,summary:{...d.summary,sway:{...d.summary.sway,
+    lowerCuts:d.summary.sway.lowerCuts+1}}}),/SECTION_EQUILIBRIUM/);
+  }
   if(kind==='columns'){
    const titles=data.shift().replace(/^\ufeff/,'').split(',').map(x=>x.slice(1,-1));
    const columns=data.filter(Boolean).map(row=>row.split(','));

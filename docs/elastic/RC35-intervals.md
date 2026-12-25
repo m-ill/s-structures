@@ -2,6 +2,8 @@
 
 [3층 RC 검토](RC35.md)에서 기준 상세안의 기본 18개 조합과 R35의 100개 조합을 다시 계산했다. **한 축의 모멘트 초과량이 가장 큰 위치와 축력·이축휨 단면비가 가장 큰 위치가 달랐다.** 모든 구간에서 추가 검사 위치 중 하나 이상이 원래 위치보다 큰 단면비를 보였다. 양쪽 경계를 포함해 검사한 123,898개 위치에서 단면·전단·비틀림 한도를 넘는 경우는 없었다. 한 위치가 양 축에서 각각 검토될 수 있다. 표의 횟수는 구간별로 센 값이다.
 
+[축력·이축휨 평형 검산](RC35-equilibrium.md)에서 기둥 57,178회와 보 66,720회를 별도 적분으로 대조했다. 초기 방향이 맞지 않던 189건을 다시 풀고 4,658건에는 추가로 확인한 더 낮은 내력을 적용했다. 아래 표는 이 검산을 마친 결과다.
+
 ## 구간과 단면의 구별
 
 한 축에서 같은 위치의 `|비교 모멘트| − 1.4 |1차 모멘트|`가 [수치 공차](../../src/design/rc31/rc35Intervals.js)를 넘어 양수인 부분을 찾았다. 기준 상세안의 기본 직접해에서 지적한 692건은 **서로 다른 부재와 조합의 쌍**이다. 한 쌍에 초과 구간이 여러 개 있을 수 있다. 아래 4개 행은 모두 1차 모멘트 영점을 포함한 구간만 나왔다. 이 4개 표본군에서 부재의 물리적 양단에 1.4배 초과가 없었던 것과 기준 상세안 전체 100조합에서 직접해 단부 12건이 나온 사실은 양립한다.
@@ -45,7 +47,7 @@ node --no-maglev tools/elastic/rc35-interval-audit.mjs verify detail verificatio
 node --no-maglev tools/elastic/rc35-interval-audit.mjs verify R35 verification/evidence/rc35/sample-R35.json
 ```
 
-`check`는 전 구간을 재계산하고 [기준 상세안](../../verification/evidence/rc35/sample-detail.json) 또는 [R35](../../verification/evidence/rc35/sample-R35.json)의 요약과 대조한다. `run`은 새 JSON을 만든다. `rows`는 전 구간 검산 후에만 새 CSV를 만든다. 완전 일치 검사는 수치 동률인 지배 사례가 바뀌어도 중단할 수 있다. 출력에는 새 파일명을 지정한다.
+`check`는 전 구간을 재계산하고 [기준 상세안](../../verification/evidence/rc35/sample-detail.json) 또는 [R35](../../verification/evidence/rc35/sample-R35.json)의 요약과 대조한다. `run`은 새 JSON을 만든다. `rows`는 전 구간 검산 후에만 새 CSV를 만든다. `capture`는 같은 위치의 복수해를 별도 CSV로 내보낸다. `trace`는 전수 대조용 기둥과 보 CSV도 추가한다. 완전 일치 검사는 수치 동률인 지배 사례가 바뀌어도 중단할 수 있다. 출력에는 새 파일명을 지정한다.
 
 ```sh
 node --no-maglev tools/elastic/rc35-interval-audit.mjs check detail verification/evidence/rc35/sample-detail.json

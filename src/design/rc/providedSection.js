@@ -1,22 +1,51 @@
+import {balancesRay,recoverRay} from './sectionRay.js';
 import {parabolicConcreteResponse,parabolicStress} from './parabolicConcrete.js';
 // Geometry in m, stresses in MPa, resultants kN/kN.m. The stress block law
 // is explicit input; this kernel neither chooses a code nor grants approval.
 export function sectionStressBlockResponse(section,bars,material,law,theta,c) {
- const {B,H}=section,{fc,fy,Es}=material,{alpha,beta,epscu}=law;
- if(![B,H,fc,fy,Es,alpha,beta,epscu,c].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>0)||!Number.isFinite(theta)||alpha>1||beta>1)throw new Error('SECTION_LAW_INPUT_INVALID');
- if(!Array.isArray(bars)||!bars.length||bars.length>200)throw new Error('SECTION_REINFORCEMENT_REQUIRED');
+ return responseAt(section,bars,material,law,theta,c,null);
+}
+function layoutError(section,bars){
+ if(!Array.isArray(bars)||!bars.length||bars.length>200)return 'SECTION_REINFORCEMENT_REQUIRED';
  // Footing layouts are bounded at 100 bars on each face. Keep all their
  // coordinates for biaxial equilibrium and retain the 100-bar member limit.
  if(bars.length>100){
-  if(section.kind!=='footing')throw new Error('SECTION_REINFORCEMENT_REQUIRED');
+  if(section.kind!=='footing')return 'SECTION_REINFORCEMENT_REQUIRED';
   let top=0,bottom=0;
   for(const bar of bars){
    if(bar?.face==='top')top++;
    else if(bar?.face==='bottom')bottom++;
-   else throw new Error('SECTION_REINFORCEMENT_REQUIRED');
+   else return 'SECTION_REINFORCEMENT_REQUIRED';
   }
-  if(top>100||bottom>100)throw new Error('SECTION_REINFORCEMENT_REQUIRED');
+  if(top>100||bottom>100)return 'SECTION_REINFORCEMENT_REQUIRED';
  }
+ return null;
+}
+function barError(bar,B,H){
+ if(!bar||![bar.y,bar.z,bar.area].every(Number.isFinite)||bar.area<=0||Math.abs(bar.y)>H/2||Math.abs(bar.z)>B/2)return 'SECTION_BAR_INVALID';
+ const area=bar.physicalArea??bar.area;
+ return !Number.isFinite(area)||area<bar.area?'SECTION_PHYSICAL_BAR_AREA_INVALID':null;
+}
+// The axial cap and pure axial branch do not call the stress block. They
+// need the same layout checks as bending, even for a previously seen curve.
+export function measureSectionSteel(section,bars){
+ if(![section?.B,section?.H].every(x=>Number.isFinite(x)&&x>0))return {reason:'SECTION_LAW_INPUT_INVALID'};
+ const reason=layoutError(section,bars);
+ if(reason)return {reason};
+ let As=0,physicalAs=0;
+ for(const bar of bars){
+  const invalid=barError(bar,section.B,section.H);
+  if(invalid)return {reason:invalid};
+  As+=bar.area;
+  physicalAs+=bar.physicalArea??bar.area;
+ }
+ return {As,physicalAs};
+}
+function responseAt(section,bars,material,law,theta,c,mask) {
+ const {B,H}=section,{fc,fy,Es}=material,{alpha,beta,epscu}=law;
+ if(![B,H,fc,fy,Es,alpha,beta,epscu,c].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>0)||!Number.isFinite(theta)||alpha>1||beta>1)throw new Error('SECTION_LAW_INPUT_INVALID');
+ const invalid=layoutError(section,bars);
+ if(invalid)throw new Error(invalid);
  if(law.kind==='parabolic-linear'&&(![law.epsco,law.exponent].every(x=>Number.isFinite(x)&&x>0)||law.epsco>epscu))throw new Error('SECTION_LAW_INPUT_INVALID');
  const ny=Math.cos(theta),nz=Math.sin(theta),edge=Math.abs(ny)*H/2+Math.abs(nz)*B/2,cut=edge-beta*c;
  const rect=[[-H/2,-B/2],[H/2,-B/2],[H/2,B/2],[-H/2,B/2]];
@@ -33,13 +62,14 @@ export function sectionStressBlockResponse(section,bars,material,law,theta,c) {
  let N=concrete?.N??-alpha*fc*area*1000,My=concrete?.My??-N*cz,Mz=concrete?.Mz??N*cy;
  let totalSteel=0;const steel=[];
  for(const bar of bars) {
-  if(![bar.y,bar.z,bar.area].every(Number.isFinite)||bar.area<=0||Math.abs(bar.y)>H/2||Math.abs(bar.z)>B/2)throw new Error('SECTION_BAR_INVALID');
+  const error=barError(bar,B,H);
+  if(error)throw new Error(error);
   totalSteel+=bar.area;
   const q=ny*bar.y+nz*bar.z,compressionStrain=epscu*(1-(edge-q)/c);
   const stress=Math.max(-fy,Math.min(fy,-Es*compressionStrain));
   const physicalArea=bar.physicalArea??bar.area;
-  if(!Number.isFinite(physicalArea)||physicalArea<bar.area)throw new Error('SECTION_PHYSICAL_BAR_AREA_INVALID');
-  const displaced=law.kind==='parabolic-linear'?-parabolicStress(compressionStrain,fc,law):q>=cut?-alpha*fc:0,force=(stress*bar.area-displaced*physicalArea)*1000;
+  const inside=mask===null?q>=cut:mask[steel.length]==='1';
+  const displaced=law.kind==='parabolic-linear'?-parabolicStress(compressionStrain,fc,law):inside?-alpha*fc:0,force=(stress*bar.area-displaced*physicalArea)*1000;
   N+=force;My-=force*bar.z;Mz+=force*bar.y;
   steel.push({y:bar.y,z:bar.z,strain:-compressionStrain,stress});
  }
@@ -59,13 +89,18 @@ function axialPoint(section,bars,material,law,N,theta,transform) {
  const r=response(theta,(low+high)/2);
  return Math.abs(r.N-N)<1e-5*Math.max(1,Math.abs(N))?r:null;
 }
+function recovery(section,bars,material,law,N,transform) {
+ return (start,y,z)=>recoverRay(section,bars,law,N,y,z,start,(t,c,mask)=>
+  transform(responseAt(section,bars,material,law,t,c,mask)));
+}
 export function sectionCapacityAtAxial(section,bars,material,law,N,direction,transform=x=>x) {
- return solveMomentRay(N,direction,theta=>axialPoint(section,bars,material,law,N,theta,transform));
+ return solveMomentRay(N,direction,theta=>axialPoint(section,bars,material,law,N,theta,transform),
+  recovery(section,bars,material,law,N,transform));
 }
 
 // A member may have hundreds of directions at the very same axial force.
-// Reuse exact angle evaluations only. No interpolation, load grouping or
-// change to the angular scan, stopping tolerances or root selection.
+// Reuse exact angle evaluations and the same normalized ray at that point.
+// Never interpolate between directions or share between axial forces.
 export function createAxialCapacityCurve(section,bars,material,law,N,transform) {
  const points=new Map();
  const snapshot={section:{...section},bars:bars.map(b=>({...b})),material:{...material},law:{...law}};
@@ -75,10 +110,19 @@ export function createAxialCapacityCurve(section,bars,material,law,N,transform) 
   if(points.size<1024)points.set(theta,row);
   return row;
  };
- return direction=>solveMomentRay(N,direction,point);
+ const solve=recovery(snapshot.section,snapshot.bars,snapshot.material,snapshot.law,N,transform);
+ const resolved=new WeakMap();
+ const repair=(start,y,z)=>{
+  const last=resolved.get(start);
+  if(last&&last.y===y&&last.z===z)return last.row;
+  const row=solve(start,y,z);
+  resolved.set(start,{y,z,row});
+  return row;
+ };
+ return direction=>solveMomentRay(N,direction,point,repair);
 }
 
-function solveMomentRay(N,direction,point) {
+function solveMomentRay(N,direction,point,repair) {
  const magnitude=Math.hypot(direction.My,direction.Mz);
  if(!Number.isFinite(N)||!(magnitude>0))return {ok:false,reason:'NONZERO_MOMENT_DIRECTION_REQUIRED'};
  const cross=r=>r.My*direction.Mz-r.Mz*direction.My,dot=r=>r.My*direction.My+r.Mz*direction.Mz;
@@ -87,18 +131,35 @@ function solveMomentRay(N,direction,point) {
  // A converged axial solution may already lie on the requested moment ray.
  // Do not bisect an endpoint root using the sign of floating-point roundoff.
  const aligned=r=>Math.abs(cross(r))<=1e-10*magnitude*Math.max(1,Math.hypot(r.My,r.Mz));
- const accept=r=>{if(dot(r)>0){const capacity=Math.hypot(r.My,r.Mz);if(!best||capacity<best.capacity)best={...r,capacity};}};
+ const y=direction.My/magnitude,z=direction.Mz/magnitude;
+ let unresolved=false;
+ const accept=r=>{
+  if(dot(r)<=0)return;
+  r=repair(r,y,z);
+  if(!r||!balancesRay(r,N,y,z)){unresolved=true;return;}
+  const capacity=Math.hypot(r.My,r.Mz);
+  if(!best||capacity<best.capacity)best={...r,capacity};
+ };
  if(aligned(prior))accept(prior);
  for(let i=1;i<=48;i++) {
   let lo=(i-1)*Math.PI/24,hi=i*Math.PI/24,next=point(hi);
   if(!next)return {ok:false,reason:'SECTION_EQUILIBRIUM_FAILED'};
   if(aligned(next))accept(next);
   if(!aligned(prior)&&!aligned(next)&&cross(prior)*cross(next)<=0) {
-   let left=prior,mid=next;
-   for(let j=0;j<32;j++){const theta=(lo+hi)/2;mid=point(theta);if(!mid)return {ok:false,reason:'SECTION_EQUILIBRIUM_FAILED'};if(cross(left)*cross(mid)<=0)hi=theta;else {lo=theta;left=mid;}}
-   if(dot(mid)>0){const capacity=Math.hypot(mid.My,mid.Mz);if(!best||capacity<best.capacity)best={...mid,capacity};}
+   let left=prior,right=next,mid=next;
+   for(let j=0;j<32;j++){
+    const theta=(lo+hi)/2;
+    mid=point(theta);
+    if(!mid)return {ok:false,reason:'SECTION_EQUILIBRIUM_FAILED'};
+    if(cross(left)*cross(mid)<=0){hi=theta;right=mid;}
+    else {lo=theta;left=mid;}
+   }
+   // A jump may reverse the projection as well as the cross product.
+   // An opposite last iterate must not hide the positive bracket side.
+   accept(dot(mid)>0?mid:dot(left)>0?left:right);
   }
   prior=next;
  }
+ if(unresolved)return {ok:false,reason:'SECTION_MOMENT_EQUILIBRIUM_FAILED'};
  return best?{ok:true,...best,ratio:magnitude/best.capacity,designTransferAllowed:false}:{ok:false,reason:'SECTION_EQUILIBRIUM_FAILED'};
 }

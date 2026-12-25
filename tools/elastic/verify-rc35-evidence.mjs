@@ -16,12 +16,12 @@ const near=(a,b,tol=1e-7)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=tol,a+' 
 const keys=Object.keys;
 const files=['additional.json','r35-danb.pdf','detail-R35.json','tolerance-R35.json','footings-R35.json',
  'band-R35.json','balance-R35.json','corners-R35.json','service-R35.json','service-opensees-R35.json',
- 'sample-detail.json','sample-R35.json','planes-R35.json'];
+ 'sample-detail.json','sample-R35.json','planes-R35.json','column-bound.json','section-checks.json'];
 const series=['review','opensees','length','peaks','transfer','continuum','support','five'];
 for(const t of keys(RC35_FRAMES))for(const name of series)files.push(name+'-'+t+'.json');
 function sealed(){
  const manifest=read('manifest.json');
- assert.equal(sha(manifest),'305c124dfc018adb071d35296354956595a417c0594b158051d6b82e79f9fdb2');
+ assert.equal(sha(manifest),'efa36898a5823213383be8b66743ba27efa7cd98fcdd2899c34d2526662f3712');
  const data=JSON.parse(manifest);
  eq(readdirSync(path).sort(),[...files,'manifest.json'].sort());
  eq(keys(data).sort(),files.sort());
@@ -157,6 +157,9 @@ function validate(t,{review,opensees:o,length:l,peaks:p,transfer:h,continuum:c,s
    eq([z.elasticIssues,z.intervalIssues,z.perimeterOver,z.trialCount,z.trialOver,z.jointBoundOpen,z.cornerIssues],
     [0,0,1800,3900,0,0,0]);
    assert.ok(z.perimeterMax>1&&z.trialMax<1&&z.panelBound<1);
+   const {multipleCuts,recoveredCuts,lowerCuts,axialCuts,intervals}=z;
+   assert.ok([multipleCuts,recoveredCuts,lowerCuts,axialCuts].every(x=>Number.isInteger(x)&&x>=0));
+   assert.ok(multipleCuts+axialCuts<=intervals&&recoveredCuts+lowerCuts<=multipleCuts&&lowerCuts>0);
   }
  }
 }
@@ -302,6 +305,44 @@ function services(s,o,raw,corners){
   eq(best,c.values[i]);eq(s.cornerRows.find(r=>r[0]===c.governing[key][0])[i+6],best);
  }
 }
+const bound=load('column-bound');
+eq([bound.schema,bound.status,bound.forceLimit,bound.momentLimit,bound.beamCoverage,
+ bound.directionalEquilibriumEstablished,bound.designTransferAllowed,bound.pmmMaximumEstablished],
+ ['rc35-column-bound-v1','NOT_CHECKED',600,107,false,false,false,false]);
+eq(bound.conservative,{tensionStrainFloor:.00505,momentFloor:123.44,ratioCeiling:.867});
+for(const [k,v] of Object.entries(RC35_FRAMES)){
+ eq(bound.trials[k].sourceHash,v);eq(bound.trials[k].columns,18);
+}
+function traceEvidence(v,q){
+ const t=q.trial,base=t==='detail',c=v.columns,b=v.beams,methods=['direct','sway'];
+ const sum=key=>methods.reduce((n,k)=>n+q[k].rays[key],0);
+ const cap=(x,limit)=>assert.ok(Number.isFinite(x)&&x>=0&&x<limit);
+ eq([c.trial,b.trial,b.sourceHash,c.designTransferAllowed,b.designTransferAllowed,b.exhaustiveRootProof],
+  [t,t,q.sourceHash,false,false,false]);
+ const ids=base?
+  ['e12cc508ceea1d1283f8cb9bf892b017c56bffdaf16fa46a1974c5ec93acebe2','65f5f359541ceadf22916b74ed3c635a7229984d10f8bc7643008d44f6888097']:
+  ['ca3842db1e71ebc9c72f83f647ce4447f405cfdae44b2ed472e96c828167d427','071703e382bb6dc90e85e58c68d17c3950b8406afce6ee9e677e1059570b03bc'];
+ eq([c.inputSha256,b.inputHash],ids);
+ eq(c.count,base?[7278,618,55,415]:[41852,4033,1221,1706]);
+ eq([c.checked,c.changed,c.lower,c.matched],[sum('columns'),sum('recovered'),sum('alignedLower'),base?56:187]);
+ eq(c.count.reduce((n,k)=>n+k,0),c.checked);
+ eq(c.checked-c.count[0],sum('multiple'));
+ eq(c.found,c.count.reduce((n,k,i)=>n+(i+1)*k,0));
+ eq(c.found,c.count[0]+sum('verifiedCandidates'));
+ eq(c.lowest,Math.max(c.maxMultiple,c.maxSingle));
+ cap(c.lowest,5e-5);cap(c.highest,5e-5);cap(c.maxMultiple,1e-6);cap(c.maxSingle,5e-5);
+ cap(c.maxSine,1e-7);cap(c.maxAxial,1e-7);
+ eq([b.tested,b.traceChecked,b.direct,b.sway,b.multiple,b.inside,b.comparisons],
+  [sum('beams'),sum('beams'),q.direct.rays.beams,q.sway.rays.beams,0,0,2*sum('beams')+(base?8:24)]);
+ cap(b.maxCapacityDifference,1e-6);cap(b.maxSin,1e-7);cap(b.maxRelativeAxial,1e-7);
+ cap(b.maxIndependentSin,1e-8);cap(b.maxIndependentAxial,1e-8);
+ cap(b.maxDirection,1e-10);cap(b.maxRatio,1);
+ assert.ok(Number.isFinite(b.minGapMM)&&b.minGapMM>11.46&&Number.isFinite(b.localCompressionMarginKN)&&b.localCompressionMarginKN>10);
+}
+const traces=load('section-checks');
+eq([traces.schema,traces.exhaustiveRootProof,traces.pmmMaximumEstablished,traces.designTransferAllowed,
+ traces.engineeringQualification,traces.sourceRowsReclassified],
+ ['rc35-section-checks-v1',false,false,false,'NOT_ESTABLISHED',0]);
 function sampleEvidence(q,review){
  const t=review.frame.trial,base=t==='detail',r=review.frame;
  common(q,t);
@@ -311,6 +352,17 @@ function sampleEvidence(q,review){
   const a=q[k],x=(base?r.groups.base:r.summary)[k];
   eq([a.zones,a.memberCases,a.firstZero,a.touchingEnd,a.issues],[x.intervals,x.memberCases,x.zeroes,0,0]);
   assert.ok(a.tests>=9*a.zones&&a.tests<=11*a.zones+a.knots);
+  const b=a.rays;
+  eq([b.checked,b.balanced,b.columns+b.beams,b.axialOnly],[a.tests,a.tests,a.tests,0]);
+  const counts=base?{direct:[5506,6360,20,776,2247,338],sway:[2860,3360,10,312,814,108]}:
+   {direct:[30772,34980,111,4646,12478,3012],sway:[18040,22020,48,2314,6075,1200]};
+  eq([b.columns,b.beams,b.recovered,b.multiple,b.verifiedCandidates,b.alignedLower],counts[k]);
+  assert.ok([b.columns,b.beams,b.alignedLower,b.multiple,b.verifiedCandidates].every(n=>Number.isInteger(n)&&n>0));
+  assert.ok(b.recovered+b.alignedLower<=b.multiple&&b.multiple<=b.checked&&b.verifiedCandidates>=2*b.multiple);
+  assert.ok(b.maxDirectionError>=0&&b.maxDirectionError<=1e-7&&b.maxAxialError>=0&&b.maxAxialError<=1e-7);
+  assert.ok(b.maxColumnAxialKN>0&&b.maxColumnAxialKN<=bound.forceLimit&&b.minColumnStrain>bound.conservative.tensionStrainFloor);
+  assert.ok(b.maxColumnResultantKNm>0&&b.maxColumnResultantKNm<=bound.momentLimit&&
+   b.maxColumnResultantKNm/bound.conservative.momentFloor<bound.conservative.ratioCeiling);
   if(!base){
    eq(a.intervalIdentitySha256,k==='direct'?r.intervalIdentitySha256:r.swayIdentitySha256);
    near(a.component.section.value,review.station.summary[k].maxCutSection,1e-8);
@@ -366,8 +418,20 @@ for(const mutate of [
 for(const t of ['detail','R35']){
  const a=load('sample-'+t),b=load('review-'+t);
  sampleEvidence(a,b);
+ const series=traces[t];
+ traceEvidence(series,a);
+ for(const alter of [q=>q.columns.count[2]--,q=>q.columns.found--,q=>q.columns.maxMultiple=1e-4,
+  q=>q.columns.inputSha256='',q=>q.beams.traceChecked--,q=>q.beams.inside++,q=>q.beams.maxRelativeAxial=1e-4,
+  q=>q.beams.localCompressionMarginKN=0,q=>q.beams.designTransferAllowed=true]){
+  const x=structuredClone(series);alter(x);assert.throws(()=>traceEvidence(x,a));rejected++;
+ }
  for(const mutate of [q=>q.pmmMaximumEstablished=true,q=>q.direct.issues++,q=>q.sway.memberCases--,
-  q=>q.sway.firstZero--,q=>q.direct.tests=1,q=>q.sway.sampled.section.value=2]){
+  q=>q.sway.firstZero--,q=>q.direct.tests=1,q=>q.sway.sampled.section.value=2,
+  q=>q.direct.rays.recovered--,q=>q.sway.rays.balanced--,q=>q.direct.rays.multiple=0,
+  q=>q.direct.rays.verifiedCandidates--,q=>q.sway.rays.alignedLower--,
+  q=>q.direct.rays.maxDirectionError=1e-4,q=>q.sway.rays.maxAxialError=1e-5,
+  q=>q.direct.rays.maxColumnAxialKN=601,q=>q.sway.rays.maxColumnResultantKNm=108,
+  q=>q.direct.rays.minColumnStrain=.004]){
   const x=structuredClone(a);mutate(x);assert.throws(()=>sampleEvidence(x,b));rejected++;
  }
 }

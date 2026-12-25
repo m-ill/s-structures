@@ -1,0 +1,123 @@
+{
+ "schema": "rc35-column-bound-v1",
+ "status": "NOT_CHECKED",
+ "scope": "Conditional on a nonzero bending capacity response at the given axial force",
+ "designTransferAllowed": false,
+ "sourceRowsReclassified": 0,
+ "engineeringQualification": "NOT_ESTABLISHED",
+ "beamCoverage": false,
+ "directionalEquilibriumEstablished": false,
+ "pmmMaximumEstablished": false,
+ "actionCoverageEstablished": false,
+ "units": {
+  "length": "m",
+  "force": "kN",
+  "moment": "kN.m",
+  "stress": "MPa"
+ },
+ "forceLimit": 600,
+ "momentLimit": 107,
+ "conservative": {
+  "tensionStrainFloor": 0.00505,
+  "momentFloor": 123.44,
+  "ratioCeiling": 0.867
+ },
+ "thresholds": {
+  "N715": 616.919521920001,
+  "N600": 113.816352,
+  "minEt": 0.005053846154,
+  "compression": 126.269310024,
+  "tension": 123.44577696,
+  "ratio": 0.866777322279,
+  "tied": 8573.834880000002,
+  "pureTension": 1558.56,
+  "formulaThresholdsOnly": {
+   "r260": 0.715239130435,
+   "rPhi": 0.719638554217,
+   "rMin": 0.818219178082,
+   "tensionAt107": 695.837861072261
+  }
+ },
+ "trials": {
+  "detail": {
+   "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+   "side": 0.66,
+   "columns": 18,
+   "geometry": {
+    "ranges": 16,
+    "minCorner": 0.812521212121,
+    "minSecondAndThird": 0.544495959596,
+    "maxOpposite": -0.812521212121,
+    "maxRear": 0.002818181818,
+    "maxRearSum": -3.275404545455
+   },
+   "mechanicalSpotChecks": {
+    "tested": 80,
+    "barBoundaryDepth": 0.07385,
+    "simultaneousBars": 3,
+    "nominalJump": 29.223,
+    "designJump": 24.83955
+   }
+  },
+  "S40": {
+   "sourceHash": "8cf4a0062cd87f1bb863174442253d563c67b48a8a32d938a59f2367b9eb4358",
+   "side": 0.66,
+   "columns": 18,
+   "geometry": {
+    "ranges": 16,
+    "minCorner": 0.812521212121,
+    "minSecondAndThird": 0.544495959596,
+    "maxOpposite": -0.812521212121,
+    "maxRear": 0.002818181818,
+    "maxRearSum": -3.275404545455
+   },
+   "mechanicalSpotChecks": {
+    "tested": 80,
+    "barBoundaryDepth": 0.07385,
+    "simultaneousBars": 3,
+    "nominalJump": 29.223,
+    "designJump": 24.83955
+   }
+  },
+  "C675": {
+   "sourceHash": "9c647cb7bb3378f46ac79f43ce90d54b778400d3ae5c43388612cd11a1eaa4c3",
+   "side": 0.675,
+   "columns": 18,
+   "geometry": {
+    "ranges": 16,
+    "minCorner": 0.816687407407,
+    "minSecondAndThird": 0.547210864198,
+    "maxOpposite": -0.816687407407,
+    "maxRear": 0.002755555556,
+    "maxRearSum": -3.291506666667
+   },
+   "mechanicalSpotChecks": {
+    "tested": 80,
+    "barBoundaryDepth": 0.07385,
+    "simultaneousBars": 3,
+    "nominalJump": 29.223,
+    "designJump": 24.83955
+   }
+  },
+  "R35": {
+   "sourceHash": "2398f618080baa8759758a78484564d0c95d5b0ff30d4674f36faedd00847a59",
+   "side": 0.675,
+   "columns": 18,
+   "geometry": {
+    "ranges": 16,
+    "minCorner": 0.816687407407,
+    "minSecondAndThird": 0.547210864198,
+    "maxOpposite": -0.816687407407,
+    "maxRear": 0.002755555556,
+    "maxRearSum": -3.291506666667
+   },
+   "mechanicalSpotChecks": {
+    "tested": 80,
+    "barBoundaryDepth": 0.07385,
+    "simultaneousBars": 3,
+    "nominalJump": 29.223,
+    "designJump": 24.83955
+   }
+  }
+ }
+}

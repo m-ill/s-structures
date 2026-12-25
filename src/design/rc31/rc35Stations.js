@@ -29,7 +29,11 @@ export function stationChecks(model,frame,sections,geometry,details){
  function check(s,N,My,Mz){
   const r=evaluate(s.geometry,s.bars,s.mat,{N,My,Mz,signConvention:'solver-native'});
   need(valid(r),'POINT_CAPACITY');
-  return {section:r.ratio,met:r.status==='OK'&&r.ratio<=1};
+  const b=r.rayRecovery;
+  return {section:r.ratio,met:r.status==='OK'&&r.ratio<=1,
+   momentCapacity:r.equilibrium?r.capacity:null,localSolutions:b?.verified??(r.equilibrium?1:0),
+   recovered:b?.initiallyBalanced===false,
+   lowerFound:b?.initiallyBalanced===true&&b.initialCapacity-r.capacity>1e-5};
  }
  function member(c,e,a,v,stories,method,lookup){
   const memberId=e.m.id,L=e.L,s=sections.get(memberId),m=members.get(memberId);

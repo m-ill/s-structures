@@ -117,14 +117,63 @@ function intervalTable(trial,rows,path){
  };
  writeFileSync(path,'\ufeff'+[rowNames,...rows].map(line).join('\r\n')+'\r\n',{flag:'wx'});
 }
-function audit(trial,limit,rows) {
+// Keep the load vector in section coordinates. A small angle residual
+// alone does not exclude a lower equilibrium at a steel displacement step.
+function rayCounters(){
+ return {checked:0,columns:0,beams:0,axialOnly:0,balanced:0,recovered:0,multiple:0,
+  verifiedCandidates:0,alignedLower:0,maxDelta:0,maxAxialError:0,maxDirectionError:0,
+  maxColumnAxialKN:0,maxColumnResultantKNm:0,minColumnStrain:null};
+}
+function rayCheck(info,r,trial,method,ref,p,rows,trace){
+ const {N,My,Mz}=r.sectionDemand,m=hypot(My,Mz),column=ref.memberId.startsWith('C');
+ info.checked++;
+ info[column?'columns':'beams']++;
+ if(column)info.maxColumnAxialKN=max(abs(N),info.maxColumnAxialKN);
+ if(m<=1e-9){info.axialOnly++;return;}
+ const a=r.equilibrium,u=hypot(a.My,a.Mz);
+ const axial=abs(a.N-N)/max(1,abs(N)),sine=abs(a.My*Mz-a.Mz*My)/(u*m);
+ assert.ok(u>0&&a.My*My+a.Mz*Mz>0&&axial<=1e-7&&sine<=1e-7);
+ near(u,r.capacity,1e-12);near(m/u,r.ratio,1e-12);
+ info.balanced++;
+ info.maxAxialError=max(info.maxAxialError,axial);
+ info.maxDirectionError=max(info.maxDirectionError,sine);
+ if(column){
+  const et=r.rayRecovery?.minTensionStrain??r.tensionStrain;
+  assert.ok(et>.00505);
+  info.minColumnStrain=min(info.minColumnStrain??Infinity,et);
+ }
+ const b=r.rayRecovery;
+ if(trace)trace[column?'columns':'beams'].push([trial,method,ref.comboId,ref.offset,ref.memberId,ref.axis,ref.index,p.x,p.label,
+  N,My,Mz,b?.initiallyBalanced??true,b?.verified??1,b?.initialCapacity??u,u,b?.capacityMax??u,r.ratio,axial,sine]);
+ if(!b)return;
+ assert.ok(Number.isInteger(b.verified)&&b.verified>0&&b.capacityMin===u&&b.capacityMax>=u);
+ const delta=b.initialCapacity-u;
+ info.recovered+=Number(!b.initiallyBalanced);
+ info.multiple+=Number(b.verified>1);
+ info.verifiedCandidates+=b.verified;
+ info.alignedLower+=Number(b.initiallyBalanced&&delta>1e-5);
+ info.maxDelta=max(info.maxDelta,abs(delta));
+ if(rows)rows.push([trial,method,ref.comboId,ref.offset,ref.memberId,ref.axis,ref.index,p.x,p.label,
+  N,My,Mz,b.initiallyBalanced,b.verified,b.initialCapacity,u,b.capacityMax,r.ratio,axial,sine]);
+}
+function writeRays(path,rows){
+ const head='trial,method,comboId,offset,memberId,axis,interval,x_m,station,N_kN,My_section_kNm,Mz_section_kNm,initiallyBalanced,verified,initial_kNm,selected_kNm,largest_kNm,ratio,normalizedAxialError,absoluteSine';
+ const lines=rows.map(a=>{
+  assert.ok(a.length===20&&a.every(v=>typeof v==='boolean'||Number.isFinite(v)||
+   typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(v)));
+  return a.join(',');
+ });
+ writeFileSync(path,'\ufeff'+[head,...lines].join('\r\n')+'\r\n',{flag:'wx'});
+}
+
+function audit(trial,limit,rows,rays,trace) {
  const model=studyFrame(trial),frame=frame35(model),solver=transferSolver(frame);
  const sec=sections35(model),geometry=effectiveLengths(frame,sec);
  const dead=solve35(frame,{model,combo:model.loadCombinations.find(c=>c.id==='D-ONLY')}).first;
  const all=studyCases(model,true).slice(0,limit),evaluate=checkConcurrentSections(model);
  const methods=['direct','sway'],idx=()=>Object.fromEntries(methods.map(type=>[type,[]]));
  const labels=idx(),members=idx();
- const init=()=>({zones:0,firstZero:0,touchingEnd:0,knots:0,tests:0,issues:0,memberCases:0,
+ const init=()=>({rays:rayCounters(),zones:0,firstZero:0,touchingEnd:0,knots:0,tests:0,issues:0,memberCases:0,
    higher:{},component:{},sampled:{},maxChange:{},resultant:null,intervalIdentitySha256:null});
  const detail={direct:init(),sway:init()};
  for(const [ci,c]of all.entries()){
@@ -153,12 +202,14 @@ function audit(trial,limit,rows) {
       members[method].push([ci,member].join('|'));
       const {a:points,best,knots}=stations(z,L,mesh.My,mesh.Mz,w);
       near(points[0][axis],z.after);
+      if(e.col)out.rays.maxColumnResultantKNm=max(out.rays.maxColumnResultantKNm,best.value);
       out.knots+=knots;
       if(!out.resultant||best.value>out.resultant.value)
        out.resultant={...ref,x:close(best.x),value:close(best.value)};
       for(const p of points){
        const {x,My,Mz}=p;
-       const r=evaluate(c.model,member,c.combo,zs,x,x<L?'right':'left',{N,Vy:-v[1]+w*x,Vz:-v[2],Tq,My,Mz});
+       const r=evaluate(c.model,member,c.combo,zs,x,x<L?'right':'left',{N,Vy:-v[1]+w*x,Vz:-v[2],Tq,My,Mz},
+        row=>rayCheck(out.rays,row,trial,method,ref,p,rays,trace));
        out.tests++;if(!r.met)out.issues++;
        Object.assign(p,r);
       }
@@ -189,6 +240,10 @@ function audit(trial,limit,rows) {
   out.intervalIdentitySha256=createHash('sha256').update(JSON.stringify(labels[method].sort())).digest('hex');
   assert.ok(out.tests>=9*out.zones&&labels[method].length===out.zones);
   assert.equal(new Set(labels[method]).size,out.zones);
+  const q=out.rays;
+  assert.equal(q.checked,out.tests);assert.equal(q.checked,q.beams+q.columns);
+  assert.equal(q.balanced+q.axialOnly,q.checked);
+  assert.ok(q.maxColumnAxialKN<=600&&q.maxColumnResultantKNm<=107);
  }
  return {schema:'rc35-interval-section-v1',trial,sourceHash:RC35_FRAMES[trial],combinations:all.length,
   mesh:8,units:{x:'m',resultant:'kN.m',ratio:'dimensionless'},
@@ -268,11 +323,20 @@ if(mode==='test'){
  assert.ok(['R35','detail'].includes(trial)&&path&&!extra.length);
  controls(trial,JSON.parse(readFileSync(path,'utf8')));
 }else{
- const rows=mode==='rows'?[]:null;
- assert.ok(['R35','detail'].includes(trial)&&path&&['run','check','rows'].includes(mode)&&!extra.length);
- if(rows)assert.ok(path.endsWith('.csv'));
- const r=audit(trial,trial==='R35'?100:18,rows);
- if(rows){
+ const trace=mode==='trace'?{columns:[],beams:[]}:null,capture=mode==='capture'||trace!==null;
+ const rows=mode==='rows'||capture?[]:null,rays=capture?[]:null;
+ assert.ok(['R35','detail'].includes(trial)&&path&&['run','check','rows','capture','trace'].includes(mode)&&!extra.length);
+ if(rows&&!capture)assert.ok(path.endsWith('.csv'));
+ const r=audit(trial,trial==='R35'?100:18,rows,rays,trace);
+ if(capture){
+  writeFileSync(path+'.json',JSON.stringify(r)+'\n',{flag:'wx'});
+  intervalTable(trial,rows,path+'-interval.csv');
+  writeRays(path+'-rays.csv',rays);
+  if(trace)for(const kind of ['columns','beams']){
+   assert.equal(trace[kind].length,r.direct.rays[kind]+r.sway.rays[kind]);
+   writeRays(path+'-'+kind+'.csv',trace[kind]);
+  }
+ }else if(rows){
   const file=new URL('../../verification/evidence/rc35/sample-'+trial+'.json',import.meta.url);
   assert.deepEqual(r,JSON.parse(readFileSync(file,'utf8')));
   intervalTable(trial,rows,path);

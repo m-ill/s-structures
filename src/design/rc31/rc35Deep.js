@@ -26,6 +26,8 @@ export function stationSummary(cases,method){
   comparisons.length===joints.length&&cuts.length>0,'POINT_COUNT');
  return {memberCases:rows.length,points:sum(rows,r=>r.pointCount),
   intervals:cuts.length,zeroes:count(cuts,r=>r.zero),
+  multipleCuts:count(cuts,r=>r.localSolutions>1),recoveredCuts:count(cuts,r=>r.recovered),
+  lowerCuts:count(cuts,r=>r.lowerFound),axialCuts:count(cuts,r=>r.localSolutions===0),
   intervalIssues:sum(rows,r=>count(r.cuts,p=>!p.met||!r.commonMet)),
   maxCutSection:high(cuts,p=>p.section),maxSection:gov.governing.section,
   at:{comboId:c.comboId,offset:c.offset,memberId:gov.memberId,...gov.governing},

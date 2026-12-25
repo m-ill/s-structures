@@ -102,11 +102,19 @@ try{
    if(value&&value!==previous){fs.appendFileSync(file('steps.log'),Date.now()+' '+value+'\n');previous=value;}
   },1500);
   try{await q('deep').click();await waitFor('정밀 계산 완료',1800000);}finally{clearInterval(timer);}
+  assert.match(await q('view').textContent(),/초과점에서 평형해 2개 이상/);
   await picture('detail');
   const checked=JSON.parse(await download('packet'));
   assert.equal(checked.stations.summary.direct.intervals,6574);
   const cuts=(await download('cuts')).trim().split(/\r?\n/);
   assert.equal(cuts.length,1+6574+4006);
+  assert.match(cuts[0],/휨내력_kNm.*국부평형해수.*초기평형오차보정/);
+  const counts=cuts.slice(1).map(row=>row.split(',').slice(-3));
+  const total=key=>['direct','sway'].reduce((n,k)=>n+checked.stations.summary[k][key],0);
+  assert.ok(total('multipleCuts')>0);
+  assert.equal(counts.filter(a=>Number(a[0])>1).length,total('multipleCuts'));
+  assert.equal(counts.filter(a=>a[1]==='"true"').length,total('recoveredCuts'));
+  assert.equal(counts.filter(a=>a[2]==='"true"').length,total('lowerCuts'));
   const trial=checked.foundation.witness.options.find(o=>o.name==='balance');
   assert.ok(trial.split.bottom.maxSide<1&&trial.split.top.maxSide<1);
   assert.ok(checked.foundation.witness.options.find(o=>o.name==='band').split.top.maxSide>1);

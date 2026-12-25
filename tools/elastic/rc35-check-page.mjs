@@ -24,7 +24,7 @@ const scripts=Array.from(page.matchAll(/<script>([\s\S]*?)<\/script>/g));
 eq(scripts.length,1);
 new Script(scripts[0][1]); // Parse the script without running document code.
 const raw=scripts[0][1].split('const data=')[1].split(';\nconst db=')[0];
-eq(sha(raw),'610422232760923eb46a5b87950777a63fc84f68c662ff8ebac8a25b2be3ac04');
+eq(sha(raw),'f92658546e2d5e07ac726c137e3af84bb98b065f6f035651fca9ad29b685db09');
 const rows={};
 for(const [id,s]of Object.entries(JSON.parse(raw))){
  assert.doesNotMatch(s,/[\r"<>]/);
@@ -42,6 +42,21 @@ assert.ok(page.includes(origins.sourceHash)&&page.includes(trial.sourceHash));
 const unique=(items,keys)=>{const set=new Set(items.map(r=>keys.map(i=>r[i]).join('|')));eq(set.size,items.length);return set;};
 const sum=(a,i)=>a.reduce((n,row)=>n+row[i],0);
 const highest=(a,i)=>max(...a.map(r=>r[i]));
+// Keep the human-readable claims bound to the full interval audit as well.
+{
+ const cross=data('section-checks'),parts=[cross.detail,cross.R35];
+ const columns=parts.map(v=>v.columns),beams=parts.map(v=>v.beams);
+ eq(beams.map(v=>v.sourceHash),[origins.sourceHash,trial.sourceHash]);
+ const c=sum(columns,'checked'),b=sum(beams,'tested'),fmt=n=>n.toLocaleString('en-US');
+ eq(sum(beams,'multiple'),0);
+ for(const label of [
+  `기둥 ${fmt(c)}회와 보 ${fmt(b)}회`,
+  `구간 내 ${fmt(c+b)}회 평가`,
+  `맞지 않았던 ${fmt(sum(columns,'changed'))}건`,
+  `초기 방향이 맞은 ${fmt(sum(columns,'lower'))}건`,
+  '미검토 항목과 설계 승인 여부는 그대로입니다.'
+ ])assert.ok(page.includes(label),label);
+}
 unique(ends,[1,2,3,6,7]);
 for(const r of ends){
  eq([r[9],r[10],r[24]],[0,'산정 불가','검토 필요']);

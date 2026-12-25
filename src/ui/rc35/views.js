@@ -118,9 +118,10 @@ export function member35(r,deep,index,id,axis){
  let extra='';
  if(deep){
   const v=['direct','sway'].flatMap(h=>deep.cases[index][h].rows.find(x=>x.memberId===id).cuts
-   .filter(z=>z.axis===axis).map(z=>[h==='direct'?'직접':'확대',fmt(z.x,6),fmt(z.N),fmt(z.My),fmt(z.Mz),small(z.section)]));
+   .filter(z=>z.axis===axis).map(z=>[h==='direct'?'직접':'확대',fmt(z.x,6),fmt(z.N),fmt(z.My),fmt(z.Mz),small(z.section),
+    small(z.momentCapacity),z.localSolutions||'축력만',z.recovered?'평형 보정':z.lowerFound?'낮은 내력 적용':'—']));
   if(v.length)extra=panel('초과 구간의 동시 단면력','N은 압축일 때 음수',
-   grid(['방법','위치 (m)','N (kN)','My','Mz','단면비'],v));
+   grid(['방법','위치 (m)','N (kN)','My','Mz','단면비','휨내력 (kN·m)','국부 해 수','재검산'],v));
  }
  return '<section class="panel">'+body+key+'<p>모멘트 단위 kN·m. 점선 확대곡선은 기둥 단부 사이에서 선형으로 표시합니다.</p></section>'+
   comparison+panel('조합과 전달력',label35(c),split)+panel('위치별 1.4배 검토','각 방법의 최대 초과 구간',zones)+extra;
@@ -166,10 +167,12 @@ export function strength35(r,deep){
  const pair=(k,name)=>[name,...[d.direct,d.sway].map(a=>fmt(a[k],6))];
  return basic+panel('내부 단면과 민감도','수치 비교 · 설계 미승인',grid(['검토','직접','확대'],[
   pair('points','평가 위치 수 · 중복 포함'),pair('intervals','1.4배 초과 구간 수'),pair('intervalIssues','초과점 단면·공통 전단·비틀림 미충족'),
-  pair('maxCutSection','초과점 최대 단면비'),pair('maxColumnShear','기둥 최대 전단비'),pair('maxColumnTorsion','기둥 최대 비틀림비'),
+  pair('multipleCuts','초과점에서 평형해 2개 이상'),pair('recoveredCuts','초기 평형 오차를 보정한 초과점'),
+  pair('lowerCuts','평형을 만족한 초기값보다 작은 내력 적용¹'),pair('maxCutSection','초과점 최대 단면비'),pair('maxColumnShear','기둥 최대 전단비'),pair('maxColumnTorsion','기둥 최대 비틀림비'),
   pair('elasticIssues','확인한 탄성력으로 미충족'),pair('axisInterior','내부에서 단부보다 큰 축 극값'),
   pair('mcOver','Mc가 1차 큰 단부값의 1.4배 초과'),pair('maxCorner','최소편심 가정 부호 4개 최대 단면비'),
-  pair('maxWeightSection','기둥 양단 자중 보정 최대 단면비')]))+
+  pair('maxWeightSection','기둥 양단 자중 보정 최대 단면비')])+
+  '<p>철근의 압축영역 포함 여부를 바꿔 원래 식에 대입하고, 같은 축력과 휨 방향에서 확인한 가장 작은 내력을 씁니다. ¹ 차이가 0.00001 kN·m를 넘는 위치 수입니다. 전 구간 최대 단면비는 별도 검토가 필요합니다.</p>')+
  panel('내진 횡보강과 접합부','공칭 형상과 충분조건 검토',grid(['검토','직접','확대'],[
   pair('perimeterOver','원래 외곽 2가닥만 사용 시 초과'),pair('perimeterMax','원래 외곽 보강 최대 검토비'),
   pair('trialCount','시험 배근 검토 건수'),pair('trialMax','시험 배근 최대 검토비'),

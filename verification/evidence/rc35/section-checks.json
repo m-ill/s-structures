@@ -1,0 +1,102 @@
+{
+ "schema": "rc35-section-checks-v1",
+ "exhaustiveRootProof": false,
+ "pmmMaximumEstablished": false,
+ "designTransferAllowed": false,
+ "engineeringQualification": "NOT_ESTABLISHED",
+ "sourceRowsReclassified": 0,
+ "detail": {
+  "columns": {
+   "trial": "detail",
+   "inputSha256": "e12cc508ceea1d1283f8cb9bf892b017c56bffdaf16fa46a1974c5ec93acebe2",
+   "checked": 8366,
+   "count": [
+    7278,
+    618,
+    55,
+    415
+   ],
+   "found": 10339,
+   "changed": 30,
+   "lower": 446,
+   "matched": 56,
+   "lowest": 1.1682368949550437e-05,
+   "highest": 1.1682368949550437e-05,
+   "maxSingle": 1.1682368949550437e-05,
+   "maxMultiple": 4.405478648550343e-09,
+   "maxSine": 9.124204367111114e-11,
+   "maxAxial": 9.999518539939988e-08,
+   "designTransferAllowed": false
+  },
+  "beams": {
+   "trial": "detail",
+   "designTransferAllowed": false,
+   "exhaustiveRootProof": false,
+   "localCompressionMarginKN": 10.720107810212312,
+   "traceChecked": 9720,
+   "sourceHash": "5eafe459dd3bb9b6f483458fadaf278e86d9dc7e1d34377e631f2036ed1fb948",
+   "inputHash": "65f5f359541ceadf22916b74ed3c635a7229984d10f8bc7643008d44f6888097",
+   "direct": 6360,
+   "sway": 3360,
+   "tested": 9720,
+   "comparisons": 19448,
+   "multiple": 0,
+   "inside": 0,
+   "maxCapacityDifference": 2.2787105535826413e-08,
+   "maxSin": 1.2062915242254816e-11,
+   "maxRelativeAxial": 7.880737413756833e-08,
+   "maxIndependentSin": 3.0741639620775416e-16,
+   "maxIndependentAxial": 1.70317093761696e-12,
+   "maxRatio": 0.006611304616491896,
+   "minGapMM": 11.460406404139533,
+   "maxDirection": 1.9148496334430114e-14
+  }
+ },
+ "R35": {
+  "columns": {
+   "trial": "R35",
+   "inputSha256": "ca3842db1e71ebc9c72f83f647ce4447f405cfdae44b2ed472e96c828167d427",
+   "checked": 48812,
+   "count": [
+    41852,
+    4033,
+    1221,
+    1706
+   ],
+   "found": 60405,
+   "changed": 159,
+   "lower": 4212,
+   "matched": 187,
+   "lowest": 1.3980075323161145e-05,
+   "highest": 1.3980075323161145e-05,
+   "maxSingle": 1.3980075323161145e-05,
+   "maxMultiple": 6.666482477157842e-09,
+   "maxSine": 1.139081334601233e-10,
+   "maxAxial": 9.999722813872895e-08,
+   "designTransferAllowed": false
+  },
+  "beams": {
+   "trial": "R35",
+   "designTransferAllowed": false,
+   "exhaustiveRootProof": false,
+   "localCompressionMarginKN": 10.870700620651405,
+   "traceChecked": 57000,
+   "sourceHash": "2398f618080baa8759758a78484564d0c95d5b0ff30d4674f36faedd00847a59",
+   "inputHash": "071703e382bb6dc90e85e58c68d17c3950b8406afce6ee9e677e1059570b03bc",
+   "direct": 34980,
+   "sway": 22020,
+   "tested": 57000,
+   "comparisons": 114024,
+   "multiple": 0,
+   "inside": 0,
+   "maxCapacityDifference": 3.1661045341024874e-08,
+   "maxSin": 1.3178080138618727e-11,
+   "maxRelativeAxial": 8.978937202641645e-08,
+   "maxIndependentSin": 5.038945057227059e-14,
+   "maxIndependentAxial": 9.978528225929039e-10,
+   "maxRatio": 0.006336614948270242,
+   "minGapMM": 11.473991940178562,
+   "maxDirection": 4.296840042897303e-12
+  }
+ }
+}

@@ -34,7 +34,9 @@
 
 Node.js 24.16.0에서 아래 두 명령을 실행한다. 첫 명령은 [배치표와 철근 경로](../../tools/elastic/rc35-planes.mjs)를 6안 모두 재생성한다. 두 번째는 [거리 상한과 간섭 반례](../../tools/elastic/rc35-offset-limits.mjs)를 입력 모델로 재구성한다. 기하 검증용이며 부재력을 재산정하지 않는다.
 
+Windows의 한 시험 환경에서 첫 명령을 `--no-maglev`만으로 실행했을 때 Node 프로세스가 `0xC0000005`로 종료되는 사례가 있었다. 원인은 확인되지 않았다. 첫 명령에만 `--single-threaded-gc`를 추가해 CPU 범위 지정 없이 세 차례 같은 결과를 얻었다. 이 설정은 시험 프로세스의 가비지 컬렉션에 한정한다. 브라우저 앱의 실행 설정, 검사 대상과 허용오차는 그대로다.
+
 ```sh
-node --no-maglev tools/elastic/rc35-planes.mjs check verification/evidence/rc35/planes-R35.json
+node --no-maglev --single-threaded-gc tools/elastic/rc35-planes.mjs check verification/evidence/rc35/planes-R35.json
 node --no-maglev tools/elastic/rc35-offset-limits.mjs verification/evidence/rc35/planes-R35.json
 ```

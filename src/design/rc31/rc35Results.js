@@ -20,17 +20,39 @@ export function read35(input){
 export function bind35(r,deep=null){
  for(const q of deep?[r,deep]:[r]){
   need(q&&q.trial===r.trial&&Object.hasOwn(RC35_FRAMES,q.trial)&&q.sourceHash===RC35_FRAMES[q.trial]&&
-   q.cases?.length===100&&q.status==='REVIEW_REQUIRED'&&q.designTransferAllowed===false&&
+   Array.isArray(q.cases)&&q.cases.length===100&&q.status==='REVIEW_REQUIRED'&&q.designTransferAllowed===false&&
    q.engineeringQualification==='NOT_ESTABLISHED'&&q.fabricationApproved===false&&q.groundVerified===false,'RESULT');
  }
- need(r.schema==='rc35-review-v1'&&r.summary.cases===100&&r.geometry.length===36&&
-  r.foundation.direct.count===600&&r.foundation.sway.count===600,'FRAME_DATA');
+ need(r.schema==='rc35-review-v1'&&r.summary?.cases===100&&r.geometry?.length===36&&
+  r.foundation?.direct?.count===600&&r.foundation?.sway?.count===600,'FRAME_DATA');
  if(deep){
   need(deep.schema==='rc35-stations-v1'&&deep.appliedToModel===false&&
-   deep.cases.every((c,i)=>c.comboId===r.cases[i].comboId&&c.offset===r.cases[i].offset&&
+   deep.cases.every((c,i)=>c&&r.cases[i]&&c.comboId===r.cases[i].comboId&&c.offset===r.cases[i].offset&&
     c.group===r.cases[i].group)&&['direct','sway'].every(k=>
-    deep.summary[k].intervals===r.summary[k].intervals&&deep.summary[k].zeroes===r.summary[k].zeroes&&
+    deep.summary?.[k]&&r.summary?.[k]&&deep.summary[k].intervals===r.summary[k].intervals&&deep.summary[k].zeroes===r.summary[k].zeroes&&
     deep.summary[k].memberCases===r.summary.memberCases),'STATION_RESULT');
+  for(const k of ['direct','sway']){
+   const s=deep.summary[k],cuts=[];
+   for(const [i,c] of deep.cases.entries()){
+    const rows=c[k]?.rows,frame=r.cases[i].members;
+    need(Array.isArray(rows)&&Array.isArray(frame)&&rows.length===39&&rows.length===frame.length,
+     'SECTION_ROWS');
+    for(const [j,v]of rows.entries()){
+     need(v&&v.method===k&&typeof v.memberId==='string'&&v.memberId===frame[j]?.memberId&&
+      Array.isArray(v.cuts)&&v.cuts.length<=s.intervals-cuts.length,'SECTION_ROWS');
+     for(const z of v.cuts)cuts.push(z);
+    }
+   }
+   need(cuts.length===s.intervals&&cuts.every(z=>z&&[z.My,z.Mz,z.N,z.section].every(Number.isFinite)&&
+    z.section>=0&&Number.isInteger(z.localSolutions)&&z.localSolutions>=0&&
+    typeof z.recovered==='boolean'&&typeof z.lowerFound==='boolean'&&
+    !(z.recovered&&z.lowerFound)&&(!z.lowerFound||z.localSolutions>1)&&
+    (z.localSolutions===0?z.momentCapacity===null&&Math.hypot(z.My,z.Mz)<=1e-9&&!z.recovered:
+     Math.hypot(z.My,z.Mz)>1e-9&&Number.isFinite(z.momentCapacity)&&z.momentCapacity>0&&
+     Math.abs(z.section-Math.hypot(z.My,z.Mz)/z.momentCapacity)<1e-10))&&
+    s.multipleCuts===cuts.filter(z=>z.localSolutions>1).length&&s.axialCuts===cuts.filter(z=>z.localSolutions===0).length&&
+    s.recoveredCuts===cuts.filter(z=>z.recovered).length&&s.lowerCuts===cuts.filter(z=>z.lowerFound).length,'SECTION_EQUILIBRIUM');
+  }
  }
 }
 
@@ -86,7 +108,8 @@ export function csv35(r,deep,kind){
   bases:['해석','지점','Rx_kN','Ry_kN','Rz_kN','Mx_kNm','My_kNm','Mz_kNm','N저면_kN','Mx저면_kNm','My저면_kNm',
    '전면가정최소_kPa','압축접촉최소_kPa','압축접촉최대_kPa','면적비','부분접촉'],
   cuts:['해석','부재','축','시작_m','종료_m','검토위치_m','영점포함','1차_kNm','비교_kNm','초과_kNm','N_kN',
-   'My_kNm','Mz_kNm','Vy_kN','Vz_kN','T_kNm','단면비','단면만충족','공통전단비틀림충족']
+   'My_kNm','Mz_kNm','Vy_kN','Vz_kN','T_kNm','단면비','단면만충족','공통전단비틀림충족',
+   '휨내력_kNm','국부평형해수','초기평형오차보정','초기평형해보다낮은내력']
  };
  need(Object.hasOwn(titles,kind)&&(kind!=='cuts'||deep),'CSV_SELECTION');
  const rows=[['모델','원본해시','상태','조합','편심비',...titles[kind]]];
@@ -109,7 +132,7 @@ export function csv35(r,deep,kind){
     p.N,p.Mx,p.My,p.trialMinKPa,p.qMinKPa,p.qMaxKPa,p.areaRatio,p.partial);
    if(kind==='cuts')for(const v of deep.cases[i][k].rows)for(const z of v.cuts)
     add(k,v.memberId,z.axis,z.start,z.end,z.x,z.zero,z.before,z.after,z.amount,z.N,z.My,z.Mz,
-     z.Vy,z.Vz,z.T,z.section,z.met,v.commonMet);
+     z.Vy,z.Vz,z.T,z.section,z.met,v.commonMet,z.momentCapacity,z.localSolutions,z.recovered,z.lowerFound);
   }
  });
  need(rows.every(row=>row.length===rows[0].length),'CSV_SCHEMA');
