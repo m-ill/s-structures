@@ -238,6 +238,7 @@ class RegressionDownloads(unittest.TestCase):
         git('init', '-q')
         omitted = ['verification/evidence/phase25/old.json', 'output/old.json',
                    'verification/evidence/rc35/not-approved.pdf',
+                   'verification/evidence/rc36/fit-danb-other.pdf',
                    'reports/rc35/private.html', 'reports/rc34/index.html.old',
                    'reports/rc350/index.html', 'reports/rc35/nested/index.html',
                    'reports/representative-building-calculation-packages/example/calculation-package.json']
@@ -260,6 +261,7 @@ class RegressionDownloads(unittest.TestCase):
                   'tools/elastic/rc35-check-page.mjs': b'// Check 35',
                   'reports/rc34/index.html': b'<!doctype html><title>34</title>',
                   'reports/rc35/index.html': b'<!doctype html><title>35</title>',
+                  'verification/evidence/rc36/fit-danb.pdf': b'%PDF-1.4\r\n\x00fixture\r\n%%EOF\n',
                   'verification/evidence/rc35/r35-danb.pdf': b'%PDF-1.7\r\n\x00binary\r\n%%EOF\n'}
         files = {**source, **dict.fromkeys(omitted, b'{}')}
         for name, data in files.items():
