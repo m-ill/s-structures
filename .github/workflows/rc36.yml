@@ -1,0 +1,67 @@
+name: RC36 frame and detailing checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
+jobs:
+  rc36:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    # Bash with -e and pipefail also surfaces an earlier native command failure on Windows.
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 45
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /src/
+            /package.json
+            /tools/elastic/rc31-book.py
+            /tools/elastic/rc35-*.py
+            /tools/elastic/rc36-*.mjs
+            /tools/elastic/rc36-*.py
+            /verification/evidence/rc35/
+            /verification/evidence/rc36/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Check independent solver adapters without installing numerical packages
+        run: |
+          python -I -B -S tools/elastic/rc36-external.py test
+          python -I -B -S tools/elastic/rc36-alt.py --test
+          node tools/elastic/rc36-evidence.mjs
+          python -I -B -m py_compile tools/elastic/rc36-*.py
+          node --check tools/elastic/rc36-browser.mjs
+          node --check tools/elastic/rc36-paper.mjs
+      - name: Match interval boundaries and eccentricity probes against both solvers
+        run: node --no-maglev --single-threaded-gc tools/elastic/rc36-position.mjs --check
+      - name: Check sway, slenderness, effective length and continuous solution
+        run: |
+          node --no-maglev --single-threaded-gc tools/elastic/rc36-restraint.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc36-classify.mjs --check
+      - name: Check crosstie anchorage, confinement, shear, torsion and alternative levels
+        run: |
+          node --no-maglev --single-threaded-gc tools/elastic/rc36-ties.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc36-tie-odd.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc36-panel-probe.mjs --check
+      - name: Keep the rejected symmetric alternative distinct
+        run: node --no-maglev --single-threaded-gc tools/elastic/rc36-symmetric.mjs --check
+      - name: Reanalyse three beam layouts and compare changes to the external records
+        run: |
+          node --no-maglev --single-threaded-gc tools/elastic/rc36-alternatives.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc36-alt-ties.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc36-alt-ties.mjs --check --alt3
+          node --no-maglev --single-threaded-gc tools/elastic/rc36-alt3-detail.mjs --check
+      - name: Recompute public example, packet, section strengths, report and exports
+        run: node --no-maglev --single-threaded-gc tools/elastic/rc36-review.mjs --check

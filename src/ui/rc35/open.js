@@ -31,6 +31,7 @@ export function mount35(target,host,close){
  </header>
  <div class="stage"><aside class="rail">
  <h1>횡구속 검토</h1>
+ <a href="${new URL('../rc36/index.html',import.meta.url).href}" target="_blank" rel="noopener noreferrer" style="font-size:13px;color:#07675d;font-weight:700">R36 연결철근과 692건 검산 ↗</a>
  <p>기둥 유효길이와 확대모멘트를 비교하고 접합부와 기초의 전달력을 추적합니다.</p>
  <fieldset id="trials"><legend>비교 모델</legend>${buttons(names35,'trial')}</fieldset>
  <button id="run" class="primary">100개 조합 계산</button>

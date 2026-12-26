@@ -14,3 +14,6 @@ verification/evidence/rc34/*.json whitespace=trailing-space,space-before-tab,cr-
 verification/evidence/rc34/*.pdf binary
 verification/evidence/rc35/*.json whitespace=trailing-space,space-before-tab,cr-at-eol
 verification/evidence/rc35/*.pdf binary
+# Keep the exact bytes and hashes of the independent solver probes.
+verification/evidence/rc36/*.json whitespace=trailing-space,space-before-tab,cr-at-eol
+verification/evidence/rc36/*.pdf binary

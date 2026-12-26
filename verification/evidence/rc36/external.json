@@ -1,0 +1,69 @@
+{
+  "schema": "rc36-position-check-v1",
+  "trial": "ef92aed23881260dc311ac841a9a1a0e537eda34cfe4f437346aa99f40bf6894",
+  "designTransferAllowed": false,
+  "sourceRowsReclassified": 0,
+  "intervals": 8820,
+  "identity": "961eee93bc28cadaddd9823ebd0abc554d6e7a2c256a34c443cfa8089b46dc04",
+  "offsetKeys": "b55fc9a345acb26969709967615c51a83f5453d699f2e58dd50128a23876db00",
+  "opensees": {
+    "reference": {
+      "trials": [
+        "detail",
+        "R35"
+      ],
+      "sha256": "e1ad5edb0945ef1e97962875fc573300adf290a6dde8ef85763ec26950c40e82",
+      "identity": "c4c991ba28f067031d78a509ba088eae143e2fc5d2d54ad5df7a72ae5005e95e",
+      "intervals": 3728,
+      "maxBoundaryMm": 1.4440670881299411e-8
+    },
+    "trial": {
+      "trials": [
+        "R36"
+      ],
+      "sha256": "494df836383a15f202b0155a30ebfbd4c2c40e6e717d06fe178645a971eea000",
+      "identity": "c2678e7a779be11a88bc14530c8b743ff9393e5746d4d0f912f322b2023706f6",
+      "intervals": 1886,
+      "maxBoundaryMm": 1.1491352314152437e-7
+    },
+    "perturbation": {
+      "sha256": "4eac79f2983c2f7ba9714fff58c448f320c6b598e29ec6b51f897e3cd29dfab7",
+      "errors": {
+        "offsetMM": 2.1968560304230778e-10,
+        "firstKNm": 1.18804965865138e-12,
+        "secondKNm": 2.2298943073983946e-11
+      },
+      "count": 400
+    }
+  },
+  "scipy": {
+    "reference": {
+      "trials": [
+        "detail",
+        "R35"
+      ],
+      "sha256": "3873635a8e65c59b5b011e8439aa7df722e2c18c5400f235b29f65ea6a20de65",
+      "identity": "c4c991ba28f067031d78a509ba088eae143e2fc5d2d54ad5df7a72ae5005e95e",
+      "intervals": 3728,
+      "maxBoundaryMm": 0.0054243234015594055
+    },
+    "trial": {
+      "trials": [
+        "R36"
+      ],
+      "sha256": "3840a13bd9e8d20dc898bfba99e3fa15732853fd43f25b39b73e9d4980b3e7eb",
+      "identity": "c2678e7a779be11a88bc14530c8b743ff9393e5746d4d0f912f322b2023706f6",
+      "intervals": 1886,
+      "maxBoundaryMm": 0.004493140434824738
+    },
+    "perturbation": {
+      "sha256": "bab30c4c8e6b12a0e67cc5819f01e7d2e638e138996647a5e9669871716a465a",
+      "errors": {
+        "offsetMM": 3.609557097661309e-11,
+        "firstKNm": 2.863100381778061e-13,
+        "secondKNm": 1.7017603810495774e-9
+      },
+      "count": 400
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "trialSHA256": "13c413b916f24a21cfe64b597c3d1f48c26a9235881d16907185b62c29ff369d",
+  "designTransferAllowed": false,
+  "sourceCasesReclassified": 0,
+  "changesToReferenceCombinations": 0,
+  "maxSolverDifferences": {
+    "offsetMM": 1.4838086315194232e-10,
+    "firstKNm": 1.2506176649829115e-12,
+    "secondKNm": 2.0554597485872295e-09
+  },
+  "zero": {
+    "endLocations": 140,
+    "overFive": 140,
+    "overForty": 140,
+    "maxAbsSecond": {
+      "combo": "MIN-EX-N",
+      "member": "C310",
+      "axis": "Mz",
+      "end": "j",
+      "kind": "zero",
+      "fraction": -0.0010375924897420077,
+      "offsetMM": -7.4706659261424555,
+      "firstKNm": 5.551115123125783e-17,
+      "secondKNm": 0.028509341453916218
+    },
+    "closestToCentre": {
+      "combo": "MAX-EX-P",
+      "member": "C311",
+      "axis": "My",
+      "end": "j",
+      "kind": "zero",
+      "fraction": 0.00042364633598057644,
+      "offsetMM": 3.0502536190601504,
+      "firstKNm": 1.734723475976807e-17,
+      "secondKNm": 0.00015337332429269968
+    }
+  },
+  "rounded": {
+    "endLocations": 140,
+    "overFive": 84,
+    "overForty": 56,
+    "maxAbsSecond": {
+      "combo": "MIN-EX-P",
+      "member": "C302",
+      "axis": "Mz",
+      "end": "j",
+      "kind": "rounded",
+      "fraction": 0.0009722222222222222,
+      "offsetMM": 7.0,
+      "firstKNm": 0.002698128807523667,
+      "secondKNm": -0.025808913287506983
+    },
+    "closestToCentre": {
+      "combo": "K5_D1.2_EX-NEG_L_S0.2",
+      "member": "C101",
+      "axis": "My",
+      "end": "i",
+      "kind": "rounded",
+      "fraction": -0.0004166666666666667,
+      "offsetMM": -3.0,
+      "firstKNm": -0.00449197833587453,
+      "secondKNm": -0.002509926118238948
+    },
+    "distinctLoads": 128,
+    "loadsOverFive": 84,
+    "loadsOverForty": 56
+  },
+  "center": {
+    "endLocations": 72,
+    "overFive": 0,
+    "overForty": 0,
+    "maxAbsSecond": {
+      "combo": "MIN-EX-N",
+      "member": "C101",
+      "axis": "My",
+      "end": "i",
+      "kind": "center",
+      "fraction": 0.0,
+      "offsetMM": 0.0,
+      "firstKNm": 6.618900646132112e-14,
+      "secondKNm": 7.118721281306295e-14
+    },
+    "closestToCentre": {
+      "combo": "K5_D1.2_EX-NEG_S0.2",
+      "member": "C101",
+      "axis": "My",
+      "end": "i",
+      "kind": "center",
+      "fraction": 0.0,
+      "offsetMM": 0.0,
+      "firstKNm": 6.512030123837993e-14,
+      "secondKNm": 6.210044407188135e-14
+    }
+  }
+}

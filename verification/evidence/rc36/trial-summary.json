@@ -1,0 +1,462 @@
+{
+  "trialSHA256": "ef92aed23881260dc311ac841a9a1a0e537eda34cfe4f437346aa99f40bf6894",
+  "designTransferAllowed": false,
+  "sourceCasesReclassified": 0,
+  "fileSHA256": [
+    "372126b3abaf3b8c79fabcc4123770d4bfa51becb65b8624c1bebba45f33e79e",
+    "324f911d268b21d07d265368bf8fb0657550f7960f91d10bc4bcfaa88b14c6ae"
+  ],
+  "solverVersions": {
+    "OpenSees": "3.8.0",
+    "SciPy": "1.17.0"
+  },
+  "counts": {
+    "distributed": {
+      "extended": {
+        "R36": {
+          "component": 6714,
+          "memberCases": 3896,
+          "columnCases": 1796,
+          "beamCases": 2100,
+          "clearSpanCases": 3876,
+          "vector": 3634,
+          "vectorMembers": 2236,
+          "vectorRegions": {
+            "span": 3420,
+            "j": 108,
+            "i": 106
+          }
+        }
+      },
+      "original18": {
+        "R36": {
+          "component": 1222,
+          "memberCases": 700,
+          "columnCases": 322,
+          "beamCases": 378,
+          "clearSpanCases": 698,
+          "vector": 664,
+          "vectorMembers": 408,
+          "vectorRegions": {
+            "span": 652,
+            "j": 7,
+            "i": 5
+          }
+        }
+      }
+    },
+    "lumped": {
+      "extended": {
+        "R36": {
+          "component": 6714,
+          "memberCases": 3896,
+          "columnCases": 1796,
+          "beamCases": 2100,
+          "clearSpanCases": 3876,
+          "vector": 3634,
+          "vectorMembers": 2236,
+          "vectorRegions": {
+            "span": 3420,
+            "j": 108,
+            "i": 106
+          }
+        }
+      },
+      "original18": {
+        "R36": {
+          "component": 1222,
+          "memberCases": 700,
+          "columnCases": 322,
+          "beamCases": 378,
+          "clearSpanCases": 698,
+          "vector": 664,
+          "vectorMembers": 408,
+          "vectorRegions": {
+            "span": 652,
+            "j": 7,
+            "i": 5
+          }
+        }
+      }
+    }
+  },
+  "endEvents": {
+    "distributed": {
+      "R36": {
+        "combinations": 100,
+        "columnEndChecks": 7200,
+        "aboveFive": 0,
+        "zeroShearAboveFive": 0,
+        "aboveForty": 0,
+        "fiveEvents": [],
+        "ratios": {
+          "maximum": {
+            "ratio": 1.0457011137632215,
+            "case": "R36|MAX-EX-N|0",
+            "member": "C101",
+            "axis": "My",
+            "end": "j",
+            "firstKNm": -0.021763839081954117,
+            "secondKNm": -0.02275847076776295
+          },
+          "numericalZeroFirst": 72
+        }
+      }
+    },
+    "lumped": {
+      "R36": {
+        "combinations": 100,
+        "columnEndChecks": 7200,
+        "aboveFive": 0,
+        "zeroShearAboveFive": 0,
+        "aboveForty": 0,
+        "fiveEvents": [],
+        "ratios": {
+          "maximum": {
+            "ratio": 1.0450358524955978,
+            "case": "R36|MAX-EX-N|0",
+            "member": "C101",
+            "axis": "My",
+            "end": "j",
+            "firstKNm": -0.021763839081954117,
+            "secondKNm": -0.02274399212858693
+          },
+          "numericalZeroFirst": 72
+        }
+      }
+    }
+  },
+  "maxSolverDifferences": {
+    "lumped": {
+      "intervals": 10348,
+      "boundary": {
+        "R36": {
+          "My": {
+            "maxErrorM": 5.160698735462432e-06,
+            "combo": "R36|K5_D1.2_EX-NEG_L_S0.2|-5",
+            "member": "C101",
+            "index": 1
+          },
+          "Mz": {
+            "maxErrorM": 4.508344620957061e-06,
+            "combo": "R36|K3_D1.2_S1.6_WX-NEG0.5|0",
+            "member": "C101",
+            "index": 1
+          },
+          "vector": {
+            "maxErrorM": 4.716767673329514e-06,
+            "combo": "R36|MIN-EX-P|5",
+            "member": "C111",
+            "index": 1
+          }
+        }
+      },
+      "actions": {
+        "supportKN": 5.8603156105618837e-08,
+        "supportKNm": 2.0477870066315518e-07,
+        "jointM": 1.676472329015244e-12,
+        "jointRad": 2.741630707181475e-13,
+        "firstKNm": 4.149569576838985e-12,
+        "secondKNm": 2.0477870066315518e-07,
+        "meanPKN": 1.9907730575141613e-08,
+        "bottomPKN": 1.9907730575141613e-08,
+        "topPKN": 1.9907730575141613e-08
+      },
+      "boundaryToleranceM": 2e-05,
+      "withinBoundaryTolerance": true
+    },
+    "8": {
+      "intervals": 10348,
+      "boundary": {
+        "R36": {
+          "My": {
+            "maxErrorM": 1.758678540664249e-05,
+            "combo": "R36|K4_D1.2_WY-NEG|0",
+            "member": "C302",
+            "index": 1
+          },
+          "Mz": {
+            "maxErrorM": 1.081565218652436e-05,
+            "combo": "R36|K5_D1.2_EX_L_S0.2|-5",
+            "member": "C200",
+            "index": 1
+          },
+          "vector": {
+            "maxErrorM": 6.067157756639574e-06,
+            "combo": "R36|K5_D1.2_EX-NEG_S0.2|0",
+            "member": "C311",
+            "index": 1
+          }
+        }
+      },
+      "actions": {
+        "supportKN": 2.832110001804722e-05,
+        "supportKNm": 1.2930452641057855e-05,
+        "jointM": 1.0445865986433156e-09,
+        "jointRad": 2.3029371102158483e-10,
+        "firstKNm": 3.8049563499953365e-12,
+        "secondKNm": 0.00010440299723235569,
+        "meanPKN": 2.832110001804722e-05,
+        "bottomPKN": 2.832110001804722e-05,
+        "topPKN": 2.832110001804722e-05
+      },
+      "boundaryToleranceM": 4e-05,
+      "withinBoundaryTolerance": true
+    },
+    "16": {
+      "intervals": 10348,
+      "boundary": {
+        "R36": {
+          "My": {
+            "maxErrorM": 4.176413518131028e-06,
+            "combo": "R36|MAX-WY-N|0",
+            "member": "C302",
+            "index": 1
+          },
+          "Mz": {
+            "maxErrorM": 2.351398429634166e-06,
+            "combo": "R36|K5_D1.2_EX-NEG|5",
+            "member": "C210",
+            "index": 1
+          },
+          "vector": {
+            "maxErrorM": 1.821351222286438e-06,
+            "combo": "R36|K5_D1.2_EX_S0.2|0",
+            "member": "C301",
+            "index": 1
+          }
+        }
+      },
+      "actions": {
+        "supportKN": 7.064159092351474e-06,
+        "supportKNm": 3.2693280616058473e-06,
+        "jointM": 2.6004115614292056e-10,
+        "jointRad": 5.7517272574521966e-11,
+        "firstKNm": 6.59383658785373e-12,
+        "secondKNm": 2.6077620296049986e-05,
+        "meanPKN": 7.064159092351474e-06,
+        "bottomPKN": 7.064159092351474e-06,
+        "topPKN": 7.064159092351474e-06
+      },
+      "boundaryToleranceM": 1e-05,
+      "withinBoundaryTolerance": true
+    },
+    "32": {
+      "intervals": 10348,
+      "boundary": {
+        "R36": {
+          "My": {
+            "maxErrorM": 1.0366612652745744e-06,
+            "combo": "R36|K4_D1.2_WY-NEG_L|0",
+            "member": "C312",
+            "index": 1
+          },
+          "Mz": {
+            "maxErrorM": 6.908412418793475e-07,
+            "combo": "R36|MIN-EX-N|-5",
+            "member": "C211",
+            "index": 1
+          },
+          "vector": {
+            "maxErrorM": 6.859599207542644e-07,
+            "combo": "R36|MIN-EX-N|0",
+            "member": "C211",
+            "index": 1
+          }
+        }
+      },
+      "actions": {
+        "supportKN": 1.7650339145802718e-06,
+        "supportKNm": 8.196281271466432e-07,
+        "jointM": 6.494129713152663e-11,
+        "jointRad": 1.4375824207261967e-11,
+        "firstKNm": 7.503331289626658e-12,
+        "secondKNm": 6.51795897610441e-06,
+        "meanPKN": 1.7650340282671095e-06,
+        "bottomPKN": 1.7650340282671095e-06,
+        "topPKN": 1.7650340282671095e-06
+      },
+      "boundaryToleranceM": 3e-06,
+      "withinBoundaryTolerance": true
+    }
+  },
+  "failedCoarseMeshes": [],
+  "profileChange": {
+    "actions": {
+      "supportKN": 0.002164319922997038,
+      "supportKNm": 0.00029807304903783916,
+      "jointM": 9.102831093933672e-08,
+      "jointRad": 1.5955081086773803e-08,
+      "firstKNm": 0.0,
+      "secondKNm": 0.007194193466823151,
+      "meanPKN": 0.002164319922997038,
+      "bottomPKN": 27.556202994004195,
+      "topPKN": 27.556205988008287
+    },
+    "commonBoundaries": {
+      "R36": {
+        "Mz": {
+          "maxErrorM": 0.0004194957067911176,
+          "combo": "R36|MIN-WX-N|0",
+          "member": "C210",
+          "index": 1
+        },
+        "vector": {
+          "maxErrorM": 0.00030819647882029955,
+          "combo": "R36|K5_D1.2_EX_S0.2|0",
+          "member": "C301",
+          "index": 1
+        },
+        "My": {
+          "maxErrorM": 0.0008340881810329215,
+          "combo": "R36|K5_D1.2_EX-NEG|-5",
+          "member": "C212",
+          "index": 1
+        }
+      }
+    },
+    "newIntervals": [],
+    "lostIntervals": []
+  },
+  "restraintProbe": {
+    "maxSolverDifferences": {
+      "forceKN": 4.769482031541372e-11,
+      "torqueKNm": 3.02491944825789e-08,
+      "myIKNm": 8.108660409789081e-10
+    },
+    "case": "R36|MAX-EX-N|0",
+    "floorReactionsYZ": [
+      [
+        [
+          -0.15056817584256732,
+          0.9713332376473147
+        ],
+        [
+          -0.17252816419933437,
+          -6.110126180982519
+        ],
+        [
+          0.40076980998026324,
+          3.649964359393522
+        ]
+      ],
+      [
+        [
+          -0.15056463341209858,
+          0.9898808482857064
+        ],
+        [
+          -0.17253502609883395,
+          -6.095778967336024
+        ],
+        [
+          0.4007714264822651,
+          3.6587457184780674
+        ]
+      ]
+    ],
+    "freeAndHeldMyIKNm": {
+      "C111": [
+        0.05275811848503355,
+        0.04975973358994606,
+        0.021901910570070602,
+        0.021912746471424573
+      ],
+      "C301": [
+        0.19407501333802002,
+        0.19416268687157504,
+        0.12241794777600568,
+        0.12241499124255376
+      ]
+    }
+  },
+  "residuals": {
+    "OpenSees": {
+      "lockKinematics": 0.0,
+      "lockFreeResidual": 3.0269120543380268e-12,
+      "lockFreeXKN": 7.619505026923434e-11,
+      "originalforceKN": 3.304023721284466e-13,
+      "originalmomentKNm": 2.305711177541525e-11,
+      "originalcolumnForceKN": 5.684341886080802e-14,
+      "originalcolumnMomentKNm": 0.0,
+      "profileKN": 1.2476242261527659e-11,
+      "axialKN": 0.0,
+      "baseForceKN": 5.651035195342047e-14,
+      "baseMomentKNm": 0.0,
+      "beamAxialKN": 0.0,
+      "weightFirstMomentKNm": 0.0,
+      "weightKN": 0.0,
+      "forceKN": 3.4505731605349865e-13,
+      "momentKNm": 7.696243642385525e-11,
+      "torqueKNm": 1.255662240851052e-12,
+      "eccentricityKNm": 2.842170943040401e-14,
+      "storeyTopKN": 2.248157215944957e-11,
+      "storeyMeanKN": 9.094947017729282e-13,
+      "storeyBottomKN": 1.722355591482483e-11,
+      "storeyShearKN": 1.7041656974470243e-10,
+      "storeyTorqueKNm": 5.172536288178264e-10,
+      "linearDisplacementsM": 2.246466901389965e-16,
+      "linearDisplacementsRad": 3.7838655819744105e-17,
+      "linearSupportsKN": 5.115907697472721e-12,
+      "linearSupportsKNm": 3.126388037344441e-12,
+      "linearMeanKN": 5.229594535194337e-12,
+      "linearEndKN": 7.207745511550456e-11,
+      "linearEndKNm": 9.805489753489383e-12
+    },
+    "SciPy": {
+      "columnSymmetry": 1.0477378964424133e-09,
+      "lastMomentCoefficient": 1.730109962935158e-17,
+      "linearStiffness": 2.3283064365386963e-10,
+      "axialInputKN": 1.7053025658242404e-13,
+      "activeEquilibrium": 2.7853275241795927e-12,
+      "axialIterationKN": 9.907807907438837e-11,
+      "transferEndKNm": 4.618527782440651e-13,
+      "jointEquilibrium": 3.4985347951987933e-12,
+      "ivpEndM": 4.7704895589362195e-17,
+      "ivpEndRad": 2.710505431213761e-18,
+      "ivpMomentKNm": 2.0037305148434825e-12,
+      "sineReference": 1.5347723092418164e-11
+    }
+  },
+  "cantilever": {
+    "geometricOff": {
+      "Linear": {
+        "uxM": 0.0008713464759292009,
+        "momentKNm": 72.00000000000054,
+        "firstM": 0.0008713464759291916,
+        "secondM": 0.0009392235994440511,
+        "errorM": 9.324138683375338e-18
+      },
+      "PDelta": {
+        "uxM": 0.0008713464759292009,
+        "momentKNm": 72.00000000000054,
+        "firstM": 0.0008713464759291916,
+        "secondM": 0.0009392235994440511,
+        "errorM": 9.324138683375338e-18
+      }
+    },
+    "geometricOn": {
+      "Linear": {
+        "uxM": 0.0009392233456894919,
+        "momentKNm": 76.69611672844701,
+        "firstM": 0.0008713464759291916,
+        "secondM": 0.0009392235994440511,
+        "errorM": 2.5375455924882273e-10
+      },
+      "PDelta": {
+        "uxM": 0.0009392233456894919,
+        "momentKNm": 76.69611672844701,
+        "firstM": 0.0008713464759291916,
+        "secondM": 0.0009392235994440511,
+        "errorM": 2.5375455924882273e-10
+      }
+    },
+    "errorsM_1_4_8_16_32": [
+      4.6997972685683745e-08,
+      1.1332390943610132e-09,
+      2.5375455924882273e-10,
+      6.156785302934009e-11,
+      1.527463962605613e-11
+    ]
+  }
+}

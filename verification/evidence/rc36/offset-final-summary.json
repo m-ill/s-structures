@@ -1,0 +1,68 @@
+{
+  "trialSHA256": "ef92aed23881260dc311ac841a9a1a0e537eda34cfe4f437346aa99f40bf6894",
+  "designTransferAllowed": false,
+  "sourceCasesReclassified": 0,
+  "changesToReferenceCombinations": 0,
+  "maxSolverDifferences": {
+    "offsetMM": 2.1802293304062914e-10,
+    "firstKNm": 1.2050638265037605e-12,
+    "secondKNm": 1.7042511269403648e-09
+  },
+  "zero": {
+    "endLocations": 200,
+    "overFive": 200,
+    "overForty": 200,
+    "maxAbsSecond": {
+      "combo": "MIN-EY-P",
+      "member": "C112",
+      "axis": "Mz",
+      "end": "i",
+      "kind": "zero",
+      "fraction": 0.048343993535956406,
+      "offsetMM": 241.71996767978203,
+      "firstKNm": 8.881784197001252e-16,
+      "secondKNm": -0.006801923180769109
+    },
+    "closestToCentre": {
+      "combo": "MAX-EX-P",
+      "member": "C201",
+      "axis": "My",
+      "end": "i",
+      "kind": "zero",
+      "fraction": -0.0004223883655022631,
+      "offsetMM": -3.0411962316162944,
+      "firstKNm": 1.491862189340054e-16,
+      "secondKNm": -0.000944458166661283
+    }
+  },
+  "rounded": {
+    "endLocations": 200,
+    "overFive": 104,
+    "overForty": 52,
+    "maxAbsSecond": {
+      "combo": "MIN-EY-P",
+      "member": "C112",
+      "axis": "Mz",
+      "end": "i",
+      "kind": "rounded",
+      "fraction": 0.0484,
+      "offsetMM": 242.0,
+      "firstKNm": -0.006714976964293129,
+      "secondKNm": -0.013527800074019271
+    },
+    "closestToCentre": {
+      "combo": "K5_D1.2_EX-NEG_L_S0.2",
+      "member": "C101",
+      "axis": "My",
+      "end": "j",
+      "kind": "rounded",
+      "fraction": 0.0004166666666666667,
+      "offsetMM": 3.0,
+      "firstKNm": -0.002500839151277672,
+      "secondKNm": -0.003410969902288486
+    },
+    "distinctLoads": 132,
+    "loadsOverFive": 80,
+    "loadsOverForty": 46
+  }
+}

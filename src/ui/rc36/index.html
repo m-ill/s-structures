@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <title>3층 RC 골조 검산 · S-Structures</title>
+ <link rel="stylesheet" href="./review.css">
+ <script type="module" src="./main.js"></script>
+</head>
+<body>
+<header>
+ <div class="wide bar">
+  <a class="brand" href="../../../index.html"><span>S</span>S-Structures</a>
+  <div class="crumb">탄성설계 <span>/</span> 3층 RC</div>
+  <a href="../rc35/index.html" class="old">R35 검토 열기 ↗</a>
+  <span class="badge">검토 전용</span>
+ </div>
+</header>
+<main class="wide">
+ <section class="top">
+  <div><div class="eyebrow">R36 &nbsp; / &nbsp; 공개 3층 예제</div>
+   <h1>RC 골조 검산</h1>
+   <p>기둥 18개 · 보 21개 · 독립기초 6개</p>
+  </div>
+  <div class="actions">
+   <button id="save">파일 저장</button><button class="main" id="run">다시 계산</button>
+  </div>
+ </section>
+ <nav aria-label="검토 항목" id="nav"></nav>
+ <div class="notice"><span id="status" role="status" aria-live="polite">공개 검산 기록</span>
+  <progress id="progress" hidden></progress><button id="cancel" hidden>중단</button>
+  <span id="source"></span></div>
+ <div id="error" role="alert" hidden></div>
+ <section id="view" aria-label="선택한 검토 결과"></section>
+ <section id="paper" hidden aria-label="단비 구조계산서">
+  <div class="toolbar"><div><strong>단비 계산서</strong><p id="printStatus"></p></div>
+   <div class="actions"><button id="html" disabled>HTML 저장</button><button class="main" id="print" disabled>인쇄 · PDF</button></div>
+  </div>
+  <div id="paperWrap"><iframe id="preview" sandbox="allow-same-origin allow-modals" title="단비 계산서 미리 보기"></iframe></div>
+ </section>
+ <footer><div>검토 자료 · 자동 설계 반영 및 제작 승인 보류</div>
+  <a href="https://github.com/m-ill/s-structures/blob/main/docs/elastic/RC36.md" target="_blank" rel="noopener noreferrer">근거와 재현 절차 ↗</a>
+ </footer>
+</main>
+<dialog id="menu" aria-labelledby="menuTitle"><form method="dialog">
+ <div class="row"><h2 id="menuTitle"></h2><button value="close" aria-label="닫기">닫기</button></div>
+ <p id="menuInfo"></p><div id="options"></div>
+</form></dialog>
+<noscript>검산 화면은 브라우저의 자바스크립트가 필요합니다.</noscript>
+</body>
+</html>

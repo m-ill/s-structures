@@ -206,8 +206,15 @@ def verify(folder, preview_only=False):
                      'src/design/rc31/rc35Review.js', 'src/design/rc31/rc35Deep.js',
                      'src/report/danb/rc35Report.js', 'docs/elastic/RC35.md'):
             require(name in digests['runtime'], 'Missing RC35 runtime file ' + name)
+    if 'src/ui/rc36/index.html' in blobs:
+        for name in ('src/ui/rc36/index.html', 'src/ui/rc36/worker.js', 'src/ui/rc36/main.js',
+                     'src/ui/rc36/review.css', 'src/ui/rc36/example.js', 'src/ui/rc36/explorer.js',
+                     'src/design/rc31/rc36Review.js', 'src/design/rc31/rc36Restraint.js',
+                     'src/design/rc31/rc36Ties.js', 'src/design/rc31/rc36Position.js',
+                     'src/report/danb/rc36Report.js', 'docs/elastic/RC36.md'):
+            require(name in digests['runtime'], 'Missing RC36 runtime file ' + name)
     # Keep optional archives and numerical tools out of both small ZIPs.
-    optional_prefixes = tuple(name for n in ('33', '34', '35') for name in (
+    optional_prefixes = tuple(name for n in ('33', '34', '35', '36') for name in (
         f'verification/evidence/rc{n}/', f'tools/elastic/rc{n}-', f'tools/elastic/verify-rc{n}-'))
     for key in ('runtime', 'evidence'):
         verify_review_pages(key, digests[key])

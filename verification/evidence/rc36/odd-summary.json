@@ -1,0 +1,59 @@
+{
+  "schema": "rc36-tie-odd-v1",
+  "status": "REVIEW_REQUIRED",
+  "appliedToModel": false,
+  "designTransferAllowed": false,
+  "fabricationApproved": false,
+  "frameHash": "8694d04240d349e6e6075676598d1a5fc95f1f77851a2ee270a97e69fa809c41",
+  "scheduleHash": "5eaae9504388ff80fd07eb0ba13ccc042c341a2b2731a83b5f2a2c97459329ad",
+  "levels": 1010,
+  "contacts": 12120,
+  "closureMm": 15.2,
+  "mainShiftMm": 0.0001634164981732883,
+  "originalGap": [
+    26.605708424278557,
+    26.608428552934146
+  ],
+  "newGap": [
+    27.43848679626777,
+    27.441206924923364
+  ],
+  "minGapMm": 2.8017076785651143,
+  "minParallelMm": 27.04908562848288,
+  "massKg": 7338.3794142892875,
+  "cases": [
+    {
+      "addMm": 0,
+      "checks": 7200,
+      "shearNG": 0,
+      "reserveNG": 0,
+      "peakShear": 0.8904379704974102,
+      "peakReserve": 0.8973824517163462,
+      "closedConfinementNG": 0
+    },
+    {
+      "addMm": 2,
+      "checks": 7200,
+      "shearNG": 0,
+      "reserveNG": 0,
+      "peakShear": 0.9222502511335253,
+      "peakReserve": 0.9294428347388471,
+      "closedConfinementNG": 0
+    },
+    {
+      "addMm": 5,
+      "checks": 7200,
+      "shearNG": 0,
+      "reserveNG": 0,
+      "peakShear": 0.9699686720876978,
+      "peakReserve": 0.9775334092725985,
+      "closedConfinementNG": 18
+    }
+  ],
+  "panelNG": [
+    18,
+    0,
+    0
+  ],
+  "pitchSensitivityOnly": true
+}

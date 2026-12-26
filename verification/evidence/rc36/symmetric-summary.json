@@ -1,0 +1,503 @@
+{
+  "trialSHA256": "13c413b916f24a21cfe64b597c3d1f48c26a9235881d16907185b62c29ff369d",
+  "designTransferAllowed": false,
+  "sourceCasesReclassified": 0,
+  "fileSHA256": [
+    "81fd7b8ba57c9957cca3f36e2bbff73d8b37928068726e524722bf795deda560",
+    "e5ae08703053d8147e9c974353fbef4c17e61cc22308720b1d05793df776f8af"
+  ],
+  "solverVersions": {
+    "OpenSees": "3.8.0",
+    "SciPy": "1.17.0"
+  },
+  "counts": {
+    "distributed": {
+      "extended": {
+        "R36S": {
+          "component": 6624,
+          "memberCases": 3878,
+          "columnCases": 1778,
+          "beamCases": 2100,
+          "clearSpanCases": 3870,
+          "vector": 3702,
+          "vectorMembers": 2268,
+          "vectorRegions": {
+            "j": 128,
+            "span": 3454,
+            "i": 120
+          }
+        }
+      },
+      "original18": {
+        "R36S": {
+          "component": 1188,
+          "memberCases": 692,
+          "columnCases": 314,
+          "beamCases": 378,
+          "clearSpanCases": 690,
+          "vector": 674,
+          "vectorMembers": 414,
+          "vectorRegions": {
+            "j": 11,
+            "span": 654,
+            "i": 9
+          }
+        }
+      }
+    },
+    "lumped": {
+      "extended": {
+        "R36S": {
+          "component": 6624,
+          "memberCases": 3878,
+          "columnCases": 1778,
+          "beamCases": 2100,
+          "clearSpanCases": 3870,
+          "vector": 3702,
+          "vectorMembers": 2268,
+          "vectorRegions": {
+            "j": 128,
+            "span": 3454,
+            "i": 120
+          }
+        }
+      },
+      "original18": {
+        "R36S": {
+          "component": 1188,
+          "memberCases": 692,
+          "columnCases": 314,
+          "beamCases": 378,
+          "clearSpanCases": 690,
+          "vector": 674,
+          "vectorMembers": 414,
+          "vectorRegions": {
+            "j": 11,
+            "span": 654,
+            "i": 9
+          }
+        }
+      }
+    }
+  },
+  "endEvents": {
+    "distributed": {
+      "R36S": {
+        "combinations": 100,
+        "columnEndChecks": 7200,
+        "aboveFive": 0,
+        "zeroShearAboveFive": 0,
+        "aboveForty": 0,
+        "fiveEvents": [],
+        "ratios": {
+          "maximum": {
+            "ratio": 1.0488768404433282,
+            "case": "R36S|K5_D1.2_EX-NEG_L_S0.2|0",
+            "member": "C111",
+            "axis": "My",
+            "end": "i",
+            "firstKNm": -0.05186859215543972,
+            "secondKNm": -0.05440376505824122
+          },
+          "numericalZeroFirst": 264
+        }
+      }
+    },
+    "lumped": {
+      "R36S": {
+        "combinations": 100,
+        "columnEndChecks": 7200,
+        "aboveFive": 0,
+        "zeroShearAboveFive": 0,
+        "aboveForty": 0,
+        "fiveEvents": [],
+        "ratios": {
+          "maximum": {
+            "ratio": 1.0489069815305594,
+            "case": "R36S|K5_D1.2_EX-NEG_L_S0.2|0",
+            "member": "C111",
+            "axis": "My",
+            "end": "i",
+            "firstKNm": -0.05186859215543972,
+            "secondKNm": -0.054405328434001934
+          },
+          "numericalZeroFirst": 264
+        }
+      }
+    }
+  },
+  "maxSolverDifferences": {
+    "lumped": {
+      "intervals": 10326,
+      "boundary": {
+        "R36S": {
+          "My": {
+            "maxErrorM": 4.249209729412229e-06,
+            "combo": "R36S|K5_D1.2_EY-NEG_L_S0.2|5",
+            "member": "C101",
+            "index": 1
+          },
+          "Mz": {
+            "maxErrorM": 4.719175398029685e-06,
+            "combo": "R36S|K3_D1.2_S1.6_WX-NEG0.5|0",
+            "member": "C111",
+            "index": 1
+          },
+          "vector": {
+            "maxErrorM": 4.719175398001929e-06,
+            "combo": "R36S|K3_D1.2_S1.6_WX-NEG0.5|0",
+            "member": "C111",
+            "index": 1
+          }
+        }
+      },
+      "actions": {
+        "supportKN": 6.051845247156962e-08,
+        "supportKNm": 1.8677542357181665e-07,
+        "jointM": 2.138853330557744e-12,
+        "jointRad": 3.118634907608997e-13,
+        "firstKNm": 7.219114195322618e-12,
+        "secondKNm": 1.8677542357181665e-07,
+        "meanPKN": 2.441419155729818e-08,
+        "bottomPKN": 2.441419155729818e-08,
+        "topPKN": 2.441419155729818e-08
+      },
+      "boundaryToleranceM": 2e-05,
+      "withinBoundaryTolerance": true
+    },
+    "8": {
+      "intervals": 10326,
+      "boundary": {
+        "R36S": {
+          "My": {
+            "maxErrorM": 6.551927210995956e-06,
+            "combo": "R36S|K5_D1.2_EY-NEG_L_S0.2|0",
+            "member": "C110",
+            "index": 1
+          },
+          "Mz": {
+            "maxErrorM": 9.959446629048685e-05,
+            "combo": "R36S|MIN-EX-N|0",
+            "member": "C312",
+            "index": 1
+          },
+          "vector": {
+            "maxErrorM": 9.057155628822144e-06,
+            "combo": "R36S|K5_D1.2_EX_S0.2|0",
+            "member": "C301",
+            "index": 1
+          }
+        }
+      },
+      "actions": {
+        "supportKN": 3.420622937255757e-05,
+        "supportKNm": 1.634120872040512e-05,
+        "jointM": 1.417207011467081e-09,
+        "jointRad": 3.063259849229137e-10,
+        "firstKNm": 6.650680006714538e-12,
+        "secondKNm": 0.00010653301426444273,
+        "meanPKN": 3.4206229315714154e-05,
+        "bottomPKN": 3.4206229315714154e-05,
+        "topPKN": 3.4206229315714154e-05
+      },
+      "boundaryToleranceM": 4e-05,
+      "withinBoundaryTolerance": false
+    },
+    "16": {
+      "intervals": 10326,
+      "boundary": {
+        "R36S": {
+          "My": {
+            "maxErrorM": 2.5344791030335045e-06,
+            "combo": "R36S|K3_D1.2_WY0.5|0",
+            "member": "C210",
+            "index": 1
+          },
+          "Mz": {
+            "maxErrorM": 6.87703775681392e-06,
+            "combo": "R36S|MIN-EX-N|5",
+            "member": "C310",
+            "index": 1
+          },
+          "vector": {
+            "maxErrorM": 2.0630689334666386e-06,
+            "combo": "R36S|K5_D1.2_EX-NEG|0",
+            "member": "C311",
+            "index": 1
+          }
+        }
+      },
+      "actions": {
+        "supportKN": 8.53443225423689e-06,
+        "supportKNm": 4.123614019135857e-06,
+        "jointM": 3.529894553738755e-10,
+        "jointRad": 7.651779860770591e-11,
+        "firstKNm": 9.336531547887716e-12,
+        "secondKNm": 2.66048075197034e-05,
+        "meanPKN": 8.53443222581518e-06,
+        "bottomPKN": 8.53443225423689e-06,
+        "topPKN": 8.53443222581518e-06
+      },
+      "boundaryToleranceM": 1e-05,
+      "withinBoundaryTolerance": true
+    },
+    "32": {
+      "intervals": 10326,
+      "boundary": {
+        "R36S": {
+          "My": {
+            "maxErrorM": 9.477042030026084e-07,
+            "combo": "R36S|K3_D1.2_WY-NEG0.5|0",
+            "member": "C202",
+            "index": 1
+          },
+          "Mz": {
+            "maxErrorM": 4.340848565043132e-06,
+            "combo": "R36S|MIN-EX-P|0",
+            "member": "C300",
+            "index": 1
+          },
+          "vector": {
+            "maxErrorM": 4.920169436317678e-07,
+            "combo": "R36S|MAX-EX-P|0",
+            "member": "C301",
+            "index": 1
+          }
+        }
+      },
+      "actions": {
+        "supportKN": 2.1325433863239596e-06,
+        "supportKNm": 1.0333010322938208e-06,
+        "jointM": 8.816569349590075e-11,
+        "jointRad": 1.912550711335656e-11,
+        "firstKNm": 8.959943897934863e-12,
+        "secondKNm": 6.649422058302434e-06,
+        "meanPKN": 2.1325434431673784e-06,
+        "bottomPKN": 2.1325434431673784e-06,
+        "topPKN": 2.1325434431673784e-06
+      },
+      "boundaryToleranceM": 3e-06,
+      "withinBoundaryTolerance": false
+    },
+    "64": {
+      "intervals": 10326,
+      "boundary": {
+        "R36S": {
+          "My": {
+            "maxErrorM": 1.5814310394546283e-07,
+            "combo": "R36S|K3_D1.2_S1.6_WY-NEG0.5|0",
+            "member": "C212",
+            "index": 1
+          },
+          "Mz": {
+            "maxErrorM": 1.5882928017241227e-06,
+            "combo": "R36S|MIN-EX-N|0",
+            "member": "C312",
+            "index": 1
+          },
+          "vector": {
+            "maxErrorM": 1.4936091452533162e-07,
+            "combo": "R36S|K5_D1.2_EX|0",
+            "member": "C301",
+            "index": 1
+          }
+        }
+      },
+      "actions": {
+        "supportKN": 5.330906560629955e-07,
+        "supportKNm": 2.584809237760055e-07,
+        "jointM": 2.2037441316236084e-11,
+        "jointRad": 4.781272654273e-12,
+        "firstKNm": 3.788613867072854e-11,
+        "secondKNm": 1.6622285503586909e-06,
+        "meanPKN": 5.330907697498333e-07,
+        "bottomPKN": 5.330907697498333e-07,
+        "topPKN": 5.330907697498333e-07
+      },
+      "boundaryToleranceM": 3e-06,
+      "withinBoundaryTolerance": true
+    }
+  },
+  "failedCoarseMeshes": [
+    "8",
+    "32"
+  ],
+  "profileChange": {
+    "actions": {
+      "supportKN": 0.0025638793288749184,
+      "supportKNm": 0.0008940938876094151,
+      "jointM": 1.1943417352593827e-07,
+      "jointRad": 2.0990746028501372e-08,
+      "firstKNm": 0.0,
+      "secondKNm": 0.007787964074104536,
+      "meanPKN": 0.00256387932890334,
+      "bottomPKN": 27.556204337400175,
+      "topPKN": 27.55620867479979
+    },
+    "commonBoundaries": {
+      "R36S": {
+        "Mz": {
+          "maxErrorM": 0.0017744895441234032,
+          "combo": "R36S|MIN-EX-P|5",
+          "member": "C300",
+          "index": 1
+        },
+        "vector": {
+          "maxErrorM": 0.0005274944965307782,
+          "combo": "R36S|K5_D1.2_EX-NEG|0",
+          "member": "C311",
+          "index": 1
+        },
+        "My": {
+          "maxErrorM": 0.0003961640781064979,
+          "combo": "R36S|K3_D1.2_WY-NEG0.5|0",
+          "member": "C312",
+          "index": 1
+        }
+      }
+    },
+    "newIntervals": [],
+    "lostIntervals": []
+  },
+  "restraintProbe": {
+    "maxSolverDifferences": {
+      "forceKN": 3.053066827130024e-11,
+      "torqueKNm": 3.4180062183364335e-08,
+      "myIKNm": 1.1661311916100203e-09
+    },
+    "case": "R36S|MAX-EX-N|0",
+    "floorReactionsYZ": [
+      [
+        [
+          -0.03362414075849979,
+          7.673861546209082e-13
+        ],
+        [
+          -0.1871263738619473,
+          7.673861546209082e-13
+        ],
+        [
+          0.32702232039303025,
+          -3.979039320256561e-13
+        ]
+      ],
+      [
+        [
+          -0.03361472583172555,
+          0.016338122168497345
+        ],
+        [
+          -0.1871305173239916,
+          0.021141390224896712
+        ],
+        [
+          0.32701981224234267,
+          -0.00044137440023012125
+        ]
+      ]
+    ],
+    "freeAndHeldMyIKNm": {
+      "C111": [
+        -0.05186859215543825,
+        -0.054403763072621576,
+        0.029792760752604563,
+        0.029811099686136145
+      ],
+      "C301": [
+        -0.010556470499895387,
+        -0.010946784670580615,
+        0.07379616928887078,
+        0.07379395274821324
+      ]
+    }
+  },
+  "residuals": {
+    "OpenSees": {
+      "lockKinematics": 0.0,
+      "lockFreeResidual": 4.789058039023075e-12,
+      "lockFreeXKN": 5.6563642658602475e-11,
+      "originalforceKN": 4.0389913635863195e-13,
+      "originalmomentKNm": 3.142726751358745e-11,
+      "originalcolumnForceKN": 5.684341886080802e-14,
+      "originalcolumnMomentKNm": 0.0,
+      "profileKN": 2.7419844172982266e-11,
+      "axialKN": 0.0,
+      "baseForceKN": 5.651035195342047e-14,
+      "baseMomentKNm": 0.0,
+      "beamAxialKN": 0.0,
+      "weightFirstMomentKNm": 1.8189894035458565e-12,
+      "weightKN": 0.0,
+      "forceKN": 3.9179770539021774e-13,
+      "momentKNm": 3.754272448475149e-10,
+      "torqueKNm": 9.769962616701378e-13,
+      "eccentricityKNm": 1.4210854715202004e-14,
+      "storeyTopKN": 3.9904080040287226e-11,
+      "storeyMeanKN": 1.1368683772161603e-12,
+      "storeyBottomKN": 3.6550318327499554e-11,
+      "storeyShearKN": 4.941966835758649e-10,
+      "storeyTorqueKNm": 9.980851700674975e-10,
+      "linearDisplacementsM": 1.4137996329210978e-15,
+      "linearDisplacementsRad": 2.4318654728849864e-16,
+      "linearSupportsKN": 2.6261659513693303e-11,
+      "linearSupportsKNm": 9.00968188943807e-12,
+      "linearMeanKN": 2.6147972675971687e-11,
+      "linearEndKN": 1.7109869077103212e-10,
+      "linearEndKNm": 3.893774191965349e-11
+    },
+    "SciPy": {
+      "columnSymmetry": 9.89530235528946e-10,
+      "lastMomentCoefficient": 1.6306580201634976e-17,
+      "linearStiffness": 2.3283064365386963e-10,
+      "axialInputKN": 2.2737367544323206e-13,
+      "activeEquilibrium": 2.8279600883251987e-12,
+      "axialIterationKN": 5.968558980384842e-11,
+      "transferEndKNm": 5.044853423896711e-13,
+      "jointEquilibrium": 3.771383379203019e-12,
+      "ivpEndM": 4.3855977877038654e-17,
+      "ivpEndRad": 2.7376104855258987e-18,
+      "ivpMomentKNm": 2.3590018827235326e-12,
+      "sineReference": 1.368505309073953e-11
+    }
+  },
+  "cantilever": {
+    "geometricOff": {
+      "Linear": {
+        "uxM": 0.0008713464759292009,
+        "momentKNm": 72.00000000000054,
+        "firstM": 0.0008713464759291916,
+        "secondM": 0.0009392235994440511,
+        "errorM": 9.324138683375338e-18
+      },
+      "PDelta": {
+        "uxM": 0.0008713464759292009,
+        "momentKNm": 72.00000000000054,
+        "firstM": 0.0008713464759291916,
+        "secondM": 0.0009392235994440511,
+        "errorM": 9.324138683375338e-18
+      }
+    },
+    "geometricOn": {
+      "Linear": {
+        "uxM": 0.0009392233456894919,
+        "momentKNm": 76.69611672844701,
+        "firstM": 0.0008713464759291916,
+        "secondM": 0.0009392235994440511,
+        "errorM": 2.5375455924882273e-10
+      },
+      "PDelta": {
+        "uxM": 0.0009392233456894919,
+        "momentKNm": 76.69611672844701,
+        "firstM": 0.0008713464759291916,
+        "secondM": 0.0009392235994440511,
+        "errorM": 2.5375455924882273e-10
+      }
+    },
+    "errorsM_1_4_8_16_32": [
+      4.6997972685683745e-08,
+      1.1332390943610132e-09,
+      2.5375455924882273e-10,
+      6.156785302934009e-11,
+      1.527463962605613e-11
+    ]
+  }
+}
