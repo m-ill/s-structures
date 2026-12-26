@@ -3,12 +3,15 @@
 Run from the repository root with Python 3.12. No code from a ZIP is executed.
 """
 import argparse
+import base64
+import binascii
 from datetime import datetime
 from hashlib import new as new_hash, sha256
 import json
 from pathlib import Path, PurePosixPath
 import subprocess
 from zipfile import ZipFile
+import zlib
 
 
 def require(value, message):
@@ -43,9 +46,26 @@ def verify_regression(report, platform, source, spec, prefix, index):
     return paths
 
 
+def decode_exclusion_groups(value):
+    """Accept a single, bounded zlib stream. Do not expand arbitrary archive data."""
+    require(isinstance(value, str) and 0 < len(value) <= 1024**2, 'Invalid exclusion encoding length')
+    limit = 4 * 1024**2
+    try:
+        data = base64.b64decode(value, validate=True)
+        require(base64.b64encode(data).decode('ascii') == value, 'Noncanonical exclusion encoding')
+        stream = zlib.decompressobj()
+        raw = stream.decompress(data, limit + 1)
+        require(len(raw) <= limit and stream.eof and not stream.unused_data
+                and not stream.unconsumed_tail, 'Invalid or oversized exclusion stream')
+        return json.loads(raw.decode('utf-8'))
+    except (binascii.Error, zlib.error, UnicodeError, json.JSONDecodeError, RecursionError) as error:
+        raise ValueError('Invalid compressed exclusions') from error
+
+
 def exclusion_paths(report, blobs):
     """Decode grouped, indexed or original records without fetching excluded blobs."""
-    indexed = any(k in report for k in ('exclusionReasons', 'exclusionSha256', 'exclusionGroups'))
+    compressed = 'exclusionGroupsZlibBase64' in report
+    indexed = compressed or any(k in report for k in ('exclusionReasons', 'exclusionSha256', 'exclusionGroups'))
     labels = report.get('exclusionReasons')
     if indexed:
         require(isinstance(labels, list) and all(isinstance(v, str) and v for v in labels)
@@ -62,9 +82,12 @@ def exclusion_paths(report, blobs):
         seen.add(path)
         full.append({'path': path, 'reason': reason})
 
-    if 'exclusionGroups' in report:
-        groups = report['exclusionGroups']
-        require('excluded' not in report and isinstance(groups, list), 'Ambiguous exclusion index')
+    if compressed or 'exclusionGroups' in report:
+        require('excluded' not in report and not (compressed and 'exclusionGroups' in report),
+                'Ambiguous exclusion index')
+        groups = (decode_exclusion_groups(report['exclusionGroupsZlibBase64'])
+                  if compressed else report['exclusionGroups'])
+        require(isinstance(groups, list), 'Invalid exclusion groups')
         previous = None
         for group in groups:
             require(isinstance(group, list) and len(group) == 3, 'Invalid exclusion group')

@@ -26,7 +26,10 @@ python tools/p21/verify-publication.py --preview-only PREVIEW_DIRECTORY
 python tools/p21/verify-publication.py PREVIEW_DIRECTORY
 ```
 
-개발판 `publication.json`은 같은 폴더에서 같은 이유로 제외한 파일을 묶는다. `exclusionGroups`의 각 행은 순서대로 폴더 접두어, `exclusionReasons`의 0부터 시작하는 번호, 파일명 목록이다. 접두어와 파일명을 그대로 이어 붙이면 원래 경로가 된다. 검증기는 경로와 사유를 모두 복원해 경로순으로 정렬한 뒤 기존 `exclusionSha256`과 대조한다. 이전 배포의 `excluded` 목록도 읽을 수 있다.
+개발판 `publication.json`은 같은 폴더에서 같은 이유로 제외한 파일을 묶는다. 각 행에는 폴더 접두어, `exclusionReasons`의 0부터 시작하는 번호와 파일명 목록이 들어간다. 접두어와 파일명을 이어 붙이면 원래 경로가 된다.
+
+- 그룹 목록의 UTF-8 JSON이 64 KiB 이하면 `exclusionGroups`에 기록한다. 더 크면 그 목록만 zlib으로 압축하고 Base64로 인코딩해 `exclusionGroupsZlibBase64`에 기록한다. 같은 배포물에 목록 형식을 섞지 않는다.
+- 검증기는 인코딩 길이 1 MiB, 압축 해제 크기 4 MiB를 상한으로 적용한다. 경로와 사유를 복원하고 경로순으로 정렬해 `exclusionSha256`과 대조한다. 이전 배포의 `excluded` 목록과 비압축 목록도 읽는다. 새 형식은 해당 커밋의 `tools/p21/verify-publication.py`로 확인한다.
 
 [Phase 21 검증 기록](releases/PHASE21_VALIDATION.md)에는 측정한 코드와 배포물의 관계가 있다. [개발판 정책](releases/DEVELOPMENT_PREVIEW.md)에서 검증 범위와 한계를 확인한다.
 

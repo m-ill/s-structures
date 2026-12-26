@@ -1,4 +1,5 @@
 """Package a verified Phase 21 preview. Only declared evidence is included."""
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -7,6 +8,12 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import zipfile
+import zlib
+
+
+# The preview artifact also needs room for the ZIP headers added by Actions.
+PREVIEW_LIMIT = 8 * 1024**2 - 8192
+SOURCE_LIMIT = 24 * 1024**2 - 8192
 
 
 def digest(data):
@@ -33,8 +40,25 @@ def compact_exclusions(report):
         raise ValueError('Lossy exclusion index')
     report['exclusionReasons'] = labels
     report['exclusionSha256'] = digest(json.dumps(original, sort_keys=True, separators=(',', ':')).encode())
-    report['exclusionGroups'] = packed
+    # The outer Actions artifact is stored uncompressed. For large inventories,
+    # compress just the filename groups, keeping all release metadata readable.
+    raw = json.dumps(packed, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    if len(raw) > 4 * 1024**2:
+        raise ValueError('Exclusion groups exceed the verifier expansion limit')
+    if len(raw) > 64 * 1024:
+        encoded = base64.b64encode(zlib.compress(raw, level=9)).decode('ascii')
+        if len(encoded) > 1024**2:
+            raise ValueError('Encoded exclusion groups exceed the verifier limit')
+        report['exclusionGroupsZlibBase64'] = encoded
+    else:
+        report['exclusionGroups'] = packed
     del report['excluded']
+
+
+def check_download_budget(runtime_bundle, source):
+    if runtime_bundle > PREVIEW_LIMIT or source > SOURCE_LIMIT:
+        raise ValueError(f'Preview exceeds the download size budget '
+                         f'(preview {runtime_bundle}/{PREVIEW_LIMIT}, source {source}/{SOURCE_LIMIT} bytes)')
 
 
 def main(download, output):
@@ -88,8 +112,8 @@ def main(download, output):
     # archive remains separately available and is never fetched by the app.
     source_name = 's-structures-source.zip'
     runtime_bundle = sum(p.stat().st_size for p in output.iterdir() if p.name != source_name)
-    if runtime_bundle > 8 * 1024**2 - 8192 or (output / source_name).stat().st_size > 24 * 1024**2 - 8192:
-        raise ValueError('Preview exceeds the download size budget')
+    check_download_budget(runtime_bundle, (output / source_name).stat().st_size)
+    print(f'Preview with evidence and checksums: {runtime_bundle}/{PREVIEW_LIMIT} bytes')
 
 
 if __name__ == '__main__':

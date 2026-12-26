@@ -1,4 +1,5 @@
 """Offline checks for the Phase 21 GitHub artifact installer."""
+import base64
 from copy import deepcopy
 import hashlib
 import importlib.util
@@ -14,6 +15,7 @@ import unittest
 from unittest.mock import patch
 import warnings
 import zipfile
+import zlib
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -337,6 +339,59 @@ class RegressionDownloads(unittest.TestCase):
                        {'exclusionGroups': [['', 2, ['.local']], *groups[1:]]}):
             with self.subTest(fields=list(fields)), self.assertRaises(ValueError):
                 checker.exclusion_paths({**current, **fields}, paths)
+
+    def test_large_exclusion_inventory_fits_both_archives_without_dropping_records(self):
+        # Exercise the RC36 budget with the same record count and synthetic filenames.
+        records = [{'path': f'output/검토/{i:05d}-frame-comparison-cases-2026-12-26.json',
+                    'reason': 'retained' if i % 2 else 'binary'} for i in range(6077)]
+        paths = {v['path'] for v in records}
+        report = {'excluded': records}
+        packing.compact_exclusions(report)
+        value = report['exclusionGroupsZlibBase64']
+        self.assertNotIn('exclusionGroups', report)
+        self.assertNotIn('excluded', report)
+        groups = json.loads(zlib.decompress(base64.b64decode(value, validate=True)))
+        restored = [{'path': p + name, 'reason': report['exclusionReasons'][index]}
+                    for p, index, names in groups for name in names]
+        self.assertEqual(sorted(restored, key=lambda r: r['path']), records)
+        self.assertEqual(checker.exclusion_paths(report, paths), paths)
+        # Runtime, both platforms' evidence and the small metadata fields.
+        fixed = 6199776 + 1903412 + 2048
+        with self.assertRaisesRegex(ValueError, 'download size budget'):
+            packing.check_download_budget(fixed + len(json.dumps(groups, separators=(',', ':')).encode()), 23289965)
+        packing.check_download_budget(fixed + len(json.dumps(report).encode()), 23289965)
+        for extra in ({'excluded': []}, {'exclusionGroups': []}, {'exclusionSha256': '0' * 64},
+                      {'exclusionReasons': ['binary', 'different']}):
+            with self.subTest(mismatch=list(extra)), self.assertRaises(ValueError):
+                checker.exclusion_paths({**report, **extra}, paths)
+        with self.assertRaisesRegex(ValueError, 'Unknown'):
+            checker.exclusion_paths(report, paths - {records[-1]['path']})
+
+    def test_invalid_or_oversized_compressed_exclusions(self):
+        field = 'exclusionGroupsZlibBase64'
+        original = {'excluded': [{'path': 'a', 'reason': 'private'}]}
+        packing.compact_exclusions(original)
+        groups = original.pop('exclusionGroups')
+        stream = zlib.compress(json.dumps(groups).encode())
+
+        def encoded(data):
+            return base64.b64encode(data).decode('ascii')
+
+        self.assertEqual(checker.exclusion_paths({**original, field: encoded(stream)}, {'a'}), {'a'})
+        for i, bad in enumerate([None, '', 0, '*', 'A' * (1024**2 + 1),
+                                 encoded(stream[:-1]), encoded(stream + b'extra'), encoded(stream * 2),
+                                 encoded(zlib.compress(b'[')), encoded(zlib.compress(b'{}')),
+                                 encoded(zlib.compress(b' ' * (4 * 1024**2) + json.dumps(groups).encode())),
+                                 encoded(zlib.compress(json.dumps(groups * 2).encode()))]):
+            with self.subTest(case=i), self.assertRaises(ValueError):
+                checker.exclusion_paths({**original, field: bad}, {'a'})
+
+    def test_reserved_header_budget_is_enforced_for_each_download(self):
+        limit, source = 8 * 1024**2 - 8192, 24 * 1024**2 - 8192
+        packing.check_download_budget(limit, source)
+        for small, large in [(limit + 1, source), (limit, source + 1)]:
+            with self.assertRaisesRegex(ValueError, 'download size budget'):
+                packing.check_download_budget(small, large)
 
     def test_manifest_binding(self):
         tests = json.loads(MANIFEST)['tests']
