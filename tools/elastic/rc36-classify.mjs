@@ -1,4 +1,4 @@
-// R36 only. The numerical 5% premise for the fixed load list is conditional.
+// R36 export and shared checks on companion fixtures. The numerical 5% premise for the fixed load list is conditional.
 // Keep zero-shear observations and supplemental eccentricities distinct.
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync} from 'node:fs';
@@ -192,9 +192,8 @@ function summarize(stories,axes){
   braced:range(axes,a=>a.braced),sway:range(axes,a=>a.sway)};
 }
 
-function run(){
- const sys=trialSystem36(),{frame,model}=sys;
- eq(frameHash(model),hash);
+export function classifyFrame36(sys){
+ const {frame,model}=sys;
  const geometry=geometry36(sys),cases=studyCases(model,true);
  const stories=[],axes=[],seen=new Set();
  for(const c of cases){
@@ -237,7 +236,14 @@ function run(){
    axes.push(...current);
   }
  }
- const summary=summarize(stories,axes),probes=offsets(cases,geometry,stories);
+ return {cases,geometry,stories,axes,summary:summarize(stories,axes)};
+}
+
+function run(){
+ const sys=trialSystem36(),{model}=sys;
+ eq(frameHash(model),hash);
+ const {cases,geometry,stories,axes,summary}=classifyFrame36(sys);
+ const probes=offsets(cases,geometry,stories);
  const byStory=[];
  for(const story of [1,2,3])for(const direction of directions){
   const on=a=>a.story===story&&a.direction===direction;
@@ -308,18 +314,20 @@ function csv(kind,rows){
  return '\ufeff'+[header.join(','),...lines].join('\r\n')+'\r\n';
 }
 
-const [mode,dir,...rest]=process.argv.slice(2);
-assert.ok(!rest.length&&(mode==='--check'&&dir===undefined||mode==='--export'&&dir),
- '--check | --export NEW_DIRECTORY');
-eq([[1,1],[1,-1],[2,0],[0,0]].map(p=>limit36(p).limit),[22,40,34,22]);
-eq(limit36([0,0]).ratio,null);
-eq(limit36([-1,1]).ratio,-1);
-eq(limit36([-1,-1]).ratio,1);
-assert.throws(()=>delta(75,100));
-assert.throws(()=>delta(76,100));
-const result=run(),files=['axes','stories'].map(k=>[k+'.csv',csv(k,result[k])]);
-if(mode==='--export'){
- mkdirSync(dir);
- for(const [name,data]of files)writeFileSync(join(dir,name),data,{flag:'wx'});
+if(import.meta.main){
+ const [mode,dir,...rest]=process.argv.slice(2);
+ assert.ok(!rest.length&&(mode==='--check'&&dir===undefined||mode==='--export'&&dir),
+  '--check | --export NEW_DIRECTORY');
+ eq([[1,1],[1,-1],[2,0],[0,0]].map(p=>limit36(p).limit),[22,40,34,22]);
+ eq(limit36([0,0]).ratio,null);
+ eq(limit36([-1,1]).ratio,-1);
+ eq(limit36([-1,-1]).ratio,1);
+ assert.throws(()=>delta(75,100));
+ assert.throws(()=>delta(76,100));
+ const result=run(),files=['axes','stories'].map(k=>[k+'.csv',csv(k,result[k])]);
+ if(mode==='--export'){
+  mkdirSync(dir);
+  for(const [name,data]of files)writeFileSync(join(dir,name),data,{flag:'wx'});
+ }
+ console.log(JSON.stringify(result.packet));
 }
-console.log(JSON.stringify(result.packet));

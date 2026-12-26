@@ -1,6 +1,6 @@
 {
   "schema": "p21-native-checkpoint-v1",
-  "candidate": "ff8054442a1d304472794fa2561f0d90c31830d3",
+  "candidate": "2626d26a5f9f2dea1ae191d52b0021f44ed9db40",
   "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
   "model": {
     "nodes": 24,
@@ -45,38 +45,39 @@
   },
   "checkpoint": {
     "save": {
-      "ackMs": 5976,
+      "ackMs": 5704,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "329ab0b234c77b849c34631a916ae6d3db63d25ec45325758fd4cf07e5c2296d",
-      "byteLength": 337136308,
+      "sha256": "e85f85051c8e106876b2828c58210c639303ef76d1ac87fc2bef8ce34345a62c",
+      "byteLength": 337136325,
       "durable": true,
-      "savedAt": "2026-12-25T16:31:36.752Z"
+      "savedAt": "2026-12-26T07:12:39.537Z"
     },
     "inspected": {
       "afterReload": true,
       "emptyRecords": true,
-      "sha256": "329ab0b234c77b849c34631a916ae6d3db63d25ec45325758fd4cf07e5c2296d",
-      "byteLength": 337136308,
+      "sha256": "e85f85051c8e106876b2828c58210c639303ef76d1ac87fc2bef8ce34345a62c",
+      "byteLength": 337136325,
       "durable": true
     },
     "restore": {
-      "ackMs": 38,
+      "ackMs": 30,
+      "repeatMs": 19,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "329ab0b234c77b849c34631a916ae6d3db63d25ec45325758fd4cf07e5c2296d",
+      "sha256": "e85f85051c8e106876b2828c58210c639303ef76d1ac87fc2bef8ce34345a62c",
       "interruptedJobs": [],
       "designTransferAllowed": false,
       "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330"
     }
   },
-  "reportSnapshotHash": "253779e4847939355d53ba403772e37bfb699a2887f0a328980c0119e8e216ed",
+  "reportSnapshotHash": "ebdf50a34d7b1fdd14a1da85226e228953c55e633af3b7de6a2d79e942edc9ca",
   "reopened": {
     "freshHandle": true,
     "snapshotMatched": true,
@@ -89,25 +90,25 @@
     "html": {
       "totalCharacters": 10764301,
       "byteLength": 11921540,
-      "sha256": "5e33864f41a5fc1548b2f2128e956653315a0196045afe23dc1fa5f404f88ec0",
-      "headSha256": "58c5672a730ec5f0a754597cdeb85ac99d6d814816ebaf5cd3519e8ecfa49cc0",
-      "tailSha256": "6b85e9d95e04bd3b28d252b332987a1da8d4e6a360d7663cce20a495e42ae2a1",
+      "sha256": "9580e1808df877cfbf5cae1da0ba06a4dca9dd249709283bd6ec1124f44fbe2f",
+      "headSha256": "f58804517c78e727dce87ccf177cb3e77ecf3b97c18bf40bd2ecbf6c02f8dacc",
+      "tailSha256": "92a62cfd9afe92a74fa1e6391b4fd569fff2ee87bee6e04ff8df4b9e9c339547",
       "completeness": "complete"
     },
     "json": {
       "totalCharacters": 68051275,
       "byteLength": 68947895,
-      "sha256": "1be515552146d00b83fdbc55c774e884698d4ec836ec41e493910ceaefc781ce",
-      "headSha256": "7c545e8497184da0bcb63de8aec1931976eb927278285c035a12f5cc3863c3c6",
-      "tailSha256": "9ef27ac3088385bf0a2095f6cca13ec33de8fcabef4817b260eb5e612a410bea",
+      "sha256": "cf0847fa86b1233a3a3485cadce6e14b69007f3a5a8fc8b93b04d5296c976636",
+      "headSha256": "b35d92b560129a6c6ba42f94c035c72c48111ca0e58d003615c54c018d9418f8",
+      "tailSha256": "9811126212c397f78e28764f06e1aa37e238a1656fd6ef530e31647c538a0f56",
       "completeness": "complete"
     },
     "csv": {
       "totalCharacters": 43238637,
       "byteLength": 44043645,
-      "sha256": "04a94719bb6a137c5db70da0a51392c8bd19751dde32bdf6abeef2a7fbdf1eee",
-      "headSha256": "0f7fb573f421ccaaf6decc56738bccb6256286630fcde3b42a422e2d8eba8234",
-      "tailSha256": "62f2ba6c9269939a4cb6f1268035b58deb899c30490ea5a0da050246e4150f9a",
+      "sha256": "d53efeeb61887aa552f81a40a64b6c10205f81b1cb6e310508bf4db655d81ded",
+      "headSha256": "a40f2c005893a58005410328fca0e7084bb136a3f8d2dfa34eca87d153134306",
+      "tailSha256": "916cf1c11bb579364d9f57596f4ba16185a29e9cf911df0044deff8f6903dffb",
       "completeness": "complete"
     }
   },
@@ -156,8 +157,8 @@
   "consoleWarnings": 0,
   "inputFileSha256": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a",
   "verifiedGitObjects": {
-    "src": "8da98f0cded7af0295143f6c6c98a28b6f3020c0",
-    "server": "f1b5f8de5b3290f1feba0da3b56615104a4124e3",
+    "src": "63427f480493a524f819cabb32e855cba6b29771",
+    "server": "3e6307af150f2de08c4713f5f7b4d36d06c84fa7",
     "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
     "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
   },

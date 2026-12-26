@@ -1,0 +1,1917 @@
+{
+  "schema": "rc36-fit-review-v1",
+  "status": "REVIEW_REQUIRED",
+  "appliedToModel": false,
+  "designTransferAllowed": false,
+  "groundVerified": false,
+  "fabricationApproved": false,
+  "engineeringQualification": "NOT_ESTABLISHED",
+  "ctShearLegsCredited": 0,
+  "ctConfinementLegsCredited": 0,
+  "sourceRowsReclassified": 0,
+  "source": "97e971820fb77abcfdd53932bbf32fe1a5ac570f7d136d713e7ada91964ac843",
+  "analysisModel": "e1ab2fc9b750414b8c1f8f2f1b9fb321ec1866e115b5132ff1adddae5198ccb7",
+  "transverseSchedule": "1e0fb7a66fed797e0d8ff5d2cb233a8e1c954bc7468d0e8489d9202d8e589680",
+  "trial": "FIT36",
+  "units": {
+    "location": "mm",
+    "area": "mm²",
+    "ratio": "dimensionless"
+  },
+  "comparison": {
+    "schema": "rc36-independent-trace-v1",
+    "memberCases": 692,
+    "models": [
+      "detail",
+      "R35",
+      "ALT3",
+      "ALT4"
+    ],
+    "intervals": [
+      1186,
+      1184,
+      1160,
+      1154
+    ],
+    "partitions": {
+      "R35": {
+        "beams": {
+          "one": 122,
+          "two": 256
+        },
+        "columns": {
+          "My": 252,
+          "Mz": 298,
+          "both": 236,
+          "single": 78
+        },
+        "span": 690,
+        "sampled": [
+          "BY301|MAX-WY-P",
+          "BY311|MAX-WY-P",
+          "C201|MIN-WX-N",
+          "C211|MIN-WX-P",
+          "C301|MAX-EX-P",
+          "C311|MAX-EX-N"
+        ]
+      },
+      "ALT3": {
+        "beams": {
+          "one": 120,
+          "two": 258
+        },
+        "columns": {
+          "My": 240,
+          "Mz": 284,
+          "both": 214,
+          "single": 96
+        },
+        "span": 688,
+        "sampled": [
+          "C302|MAX-WX-N",
+          "C312|MAX-WX-P"
+        ]
+      },
+      "ALT4": {
+        "beams": {
+          "one": 122,
+          "two": 256
+        },
+        "columns": {
+          "My": 240,
+          "Mz": 280,
+          "both": 212,
+          "single": 96
+        },
+        "span": 686,
+        "sampled": [
+          "BX30|MIN-WX-N",
+          "BX30|MIN-WX-P",
+          "BX32|MIN-WX-N",
+          "BX32|MIN-WX-P"
+        ]
+      },
+      "changed": 22
+    },
+    "alt4": {
+      "same": 84,
+      "moved": 602,
+      "changes": [
+        "C101|MIN-EX-P",
+        "C111|MIN-EX-N",
+        "C201|MIN-EX-P",
+        "C211|MIN-EX-N",
+        "C301|MAX-EX-P",
+        "C311|MAX-EX-N"
+      ],
+      "overlapWithAlt3": 88
+    },
+    "prior": 72,
+    "same": 78,
+    "moved": 610,
+    "changes": [
+      "C101|MIN-EX-P",
+      "C111|MIN-EX-N",
+      "C201|MIN-EX-P",
+      "C211|MIN-EX-N"
+    ],
+    "maxBoundaryDifferenceMm": [
+      0.00463158170039,
+      0.00446098496387,
+      0.00459371182915,
+      0.00454171289821
+    ],
+    "sourceRowsReclassified": 0,
+    "designTransferAllowed": false,
+    "sha256": "b484362ca02435e5768f27e76f5b68253f01488044f3475012d14379c2d8a1a1"
+  },
+  "limits": {
+    "schema": "rc36-fit-limits-v1",
+    "R35": {
+      "sourceHash": "2398f618080baa8759758a78484564d0c95d5b0ff30d4674f36faedd00847a59",
+      "summary": {
+        "stories": 600,
+        "axes": 3600,
+        "ends": 7200,
+        "knownQ": 264,
+        "maxQ": 0.003740747663,
+        "aboveQ": 0,
+        "unknownQ": 336,
+        "zeroWithDrift": 120,
+        "zeroWithTotal": 162,
+        "unexcited": 174,
+        "byEnd": 418,
+        "undefinedRatio": 264,
+        "maxDirect": 1.11881588268,
+        "maxSway": 1.11526465145,
+        "directFive": 8,
+        "swayFive": 50,
+        "swayFiveZeroShear": 50,
+        "assumedShort": 3600,
+        "longSway": 3600,
+        "falseShort": 200,
+        "bothTiny": 132,
+        "minimumControls": 808,
+        "mcOverRaw": 732,
+        "maxDeltaNs": 1.00674795532,
+        "maxDeltaS": 1.00711986858,
+        "k": [
+          1.53281986421,
+          3.18114762462
+        ],
+        "braced": [
+          10.6790123457,
+          16.1481481481
+        ],
+        "sway": [
+          23.2836315331,
+          36.6028343969
+        ]
+      },
+      "details": [
+        {
+          "story": 1,
+          "direction": "X",
+          "maxQ": 0.00331910694408,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 0,
+          "swayFive": 8,
+          "directOverStories": 0,
+          "withoutQOverFive": 0,
+          "neither": 0,
+          "unexcited": 36,
+          "clear": [
+            3.195,
+            3.195
+          ],
+          "k": [
+            1.63250703015,
+            1.63250703015
+          ],
+          "braced": [
+            15.7777777778,
+            15.7777777778
+          ],
+          "sway": [
+            25.7573331423,
+            25.7573331423
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 1,
+          "direction": "Y",
+          "maxQ": 0.0032476307924,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 4,
+          "swayFive": 8,
+          "directOverStories": 4,
+          "withoutQOverFive": 4,
+          "neither": 4,
+          "unexcited": 22,
+          "clear": [
+            3.27,
+            3.27
+          ],
+          "k": [
+            1.53281986421,
+            1.69755408102
+          ],
+          "braced": [
+            16.1481481481,
+            16.1481481481
+          ],
+          "sway": [
+            24.7522022517,
+            27.4123547898
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 2,
+          "direction": "X",
+          "maxQ": 0.00363159752925,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 0,
+          "swayFive": 0,
+          "directOverStories": 0,
+          "withoutQOverFive": 0,
+          "neither": 0,
+          "unexcited": 36,
+          "clear": [
+            2.1775,
+            2.1775
+          ],
+          "k": [
+            2.75554613593,
+            2.75554613593
+          ],
+          "braced": [
+            10.7530864198,
+            10.7530864198
+          ],
+          "sway": [
+            29.6306257333,
+            29.6306257333
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 2,
+          "direction": "Y",
+          "maxQ": 0.003740747663,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 0,
+          "swayFive": 32,
+          "directOverStories": 0,
+          "withoutQOverFive": 0,
+          "neither": 0,
+          "unexcited": 22,
+          "clear": [
+            2.33,
+            2.33
+          ],
+          "k": [
+            2.34307231635,
+            3.18114762462
+          ],
+          "braced": [
+            11.5061728395,
+            11.5061728395
+          ],
+          "sway": [
+            26.9597950473,
+            36.6028343969
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 3,
+          "direction": "X",
+          "maxQ": 0.0021305532846,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 0,
+          "swayFive": 0,
+          "directOverStories": 0,
+          "withoutQOverFive": 0,
+          "neither": 0,
+          "unexcited": 36,
+          "clear": [
+            2.1625,
+            2.1625
+          ],
+          "k": [
+            2.3208962018,
+            2.3208962018
+          ],
+          "braced": [
+            10.6790123457,
+            10.6790123457
+          ],
+          "sway": [
+            24.7848791921,
+            24.7848791921
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 3,
+          "direction": "Y",
+          "maxQ": 0.00225608899699,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 4,
+          "swayFive": 2,
+          "directOverStories": 4,
+          "withoutQOverFive": 4,
+          "neither": 4,
+          "unexcited": 22,
+          "clear": [
+            2.32,
+            2.32
+          ],
+          "k": [
+            2.03229973511,
+            2.69121695064
+          ],
+          "braced": [
+            11.4567901235,
+            11.4567901235
+          ],
+          "sway": [
+            23.2836315331,
+            30.8327077802
+          ],
+          "longSway": 600,
+          "falseShort": 200
+        }
+      ]
+    },
+    "FIT36": {
+      "sourceHash": "e1ab2fc9b750414b8c1f8f2f1b9fb321ec1866e115b5132ff1adddae5198ccb7",
+      "summary": {
+        "stories": 600,
+        "axes": 3600,
+        "ends": 7200,
+        "knownQ": 264,
+        "maxQ": 0.00462649045441,
+        "aboveQ": 0,
+        "unknownQ": 336,
+        "zeroWithDrift": 120,
+        "zeroWithTotal": 162,
+        "unexcited": 174,
+        "byEnd": 410,
+        "undefinedRatio": 264,
+        "maxDirect": 1.12558380559,
+        "maxSway": 1.21813748627,
+        "directFive": 16,
+        "swayFive": 24,
+        "swayFiveZeroShear": 8,
+        "assumedShort": 3600,
+        "longSway": 3600,
+        "falseShort": 0,
+        "bothTiny": 132,
+        "minimumControls": 788,
+        "mcOverRaw": 720,
+        "maxDeltaNs": 1.00691788057,
+        "maxDeltaS": 1.01055393915,
+        "k": [
+          1.71904582792,
+          3.87898541354
+        ],
+        "braced": [
+          10.7777777778,
+          16.5185185185
+        ],
+        "sway": [
+          24.1537407356,
+          46.3083814184
+        ]
+      },
+      "details": [
+        {
+          "story": 1,
+          "direction": "X",
+          "maxQ": 0.00385948445652,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 4,
+          "swayFive": 4,
+          "directOverStories": 4,
+          "withoutQOverFive": 0,
+          "neither": 0,
+          "unexcited": 36,
+          "clear": [
+            3.275,
+            3.275
+          ],
+          "k": [
+            1.76948017827,
+            1.76948017827
+          ],
+          "braced": [
+            16.1728395062,
+            16.1728395062
+          ],
+          "sway": [
+            28.6175189325,
+            28.6175189325
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 1,
+          "direction": "Y",
+          "maxQ": 0.00388460686239,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 4,
+          "swayFive": 8,
+          "directOverStories": 4,
+          "withoutQOverFive": 4,
+          "neither": 4,
+          "unexcited": 22,
+          "clear": [
+            3.345,
+            3.345
+          ],
+          "k": [
+            1.71904582792,
+            1.8370230542
+          ],
+          "braced": [
+            16.5185185185,
+            16.5185185185
+          ],
+          "sway": [
+            28.3960903427,
+            30.3448993398
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 2,
+          "direction": "X",
+          "maxQ": 0.00436384394635,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 4,
+          "swayFive": 12,
+          "directOverStories": 4,
+          "withoutQOverFive": 0,
+          "neither": 0,
+          "unexcited": 36,
+          "clear": [
+            2.27,
+            2.27
+          ],
+          "k": [
+            3.23229566811,
+            3.23229566811
+          ],
+          "braced": [
+            11.2098765432,
+            11.2098765432
+          ],
+          "sway": [
+            36.2336353907,
+            36.2336353907
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 2,
+          "direction": "Y",
+          "maxQ": 0.00462649045441,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 0,
+          "swayFive": 0,
+          "directOverStories": 0,
+          "withoutQOverFive": 0,
+          "neither": 0,
+          "unexcited": 22,
+          "clear": [
+            2.4175,
+            2.4175
+          ],
+          "k": [
+            2.83571112453,
+            3.87898541354
+          ],
+          "braced": [
+            11.9382716049,
+            11.9382716049
+          ],
+          "sway": [
+            33.8534895978,
+            46.3083814184
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 3,
+          "direction": "X",
+          "maxQ": 0.00245799164148,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 0,
+          "swayFive": 0,
+          "directOverStories": 0,
+          "withoutQOverFive": 0,
+          "neither": 0,
+          "unexcited": 36,
+          "clear": [
+            2.1825,
+            2.1825
+          ],
+          "k": [
+            2.41384109807,
+            2.41384109807
+          ],
+          "braced": [
+            10.7777777778,
+            10.7777777778
+          ],
+          "sway": [
+            26.0158429458,
+            26.0158429458
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 3,
+          "direction": "Y",
+          "maxQ": 0.00262836519495,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 4,
+          "swayFive": 0,
+          "directOverStories": 4,
+          "withoutQOverFive": 4,
+          "neither": 4,
+          "unexcited": 22,
+          "clear": [
+            2.335,
+            2.335
+          ],
+          "k": [
+            2.09470342568,
+            2.77639665598
+          ],
+          "braced": [
+            11.5308641975,
+            11.5308641975
+          ],
+          "sway": [
+            24.1537407356,
+            32.0142527986
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        }
+      ]
+    },
+    "ALT4": {
+      "sourceHash": "5b0533f725befb1ad2cb10e43b821a3cf5d6731ea682a765f5b73be450ea1992",
+      "summary": {
+        "stories": 600,
+        "axes": 3600,
+        "ends": 7200,
+        "knownQ": 264,
+        "maxQ": 0.0050436390382,
+        "aboveQ": 0,
+        "unknownQ": 336,
+        "zeroWithDrift": 120,
+        "zeroWithTotal": 162,
+        "unexcited": 126,
+        "byEnd": 410,
+        "undefinedRatio": 264,
+        "maxDirect": 1.31291775117,
+        "maxSway": 1.18476697387,
+        "directFive": 64,
+        "swayFive": 76,
+        "swayFiveZeroShear": 8,
+        "assumedShort": 3600,
+        "longSway": 3600,
+        "falseShort": 0,
+        "bothTiny": 132,
+        "minimumControls": 804,
+        "mcOverRaw": 724,
+        "maxDeltaNs": 1.0068138902,
+        "maxDeltaS": 1.01281541745,
+        "k": [
+          1.71437568453,
+          4.29092711295
+        ],
+        "braced": [
+          11.0666666667,
+          16.5185185185
+        ],
+        "sway": [
+          28.1308299748,
+          51.9890847981
+        ]
+      },
+      "details": [
+        {
+          "story": 1,
+          "direction": "X",
+          "maxQ": 0.0039823304098,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 0,
+          "swayFive": 8,
+          "directOverStories": 0,
+          "withoutQOverFive": 0,
+          "neither": 0,
+          "unexcited": 36,
+          "clear": [
+            3.274,
+            3.295
+          ],
+          "k": [
+            1.75833425308,
+            1.80845523761
+          ],
+          "braced": [
+            16.1679012346,
+            16.2716049383
+          ],
+          "sway": [
+            28.4285745412,
+            29.426469175
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 1,
+          "direction": "Y",
+          "maxQ": 0.00399448211212,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 20,
+          "swayFive": 16,
+          "directOverStories": 20,
+          "withoutQOverFive": 4,
+          "neither": 4,
+          "unexcited": 6,
+          "clear": [
+            3.345,
+            3.345
+          ],
+          "k": [
+            1.71437568453,
+            1.83387854922
+          ],
+          "braced": [
+            16.5185185185,
+            16.5185185185
+          ],
+          "sway": [
+            28.3189464926,
+            30.2929567759
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 2,
+          "direction": "X",
+          "maxQ": 0.00476785683268,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 12,
+          "swayFive": 20,
+          "directOverStories": 12,
+          "withoutQOverFive": 0,
+          "neither": 0,
+          "unexcited": 36,
+          "clear": [
+            2.289,
+            2.3535
+          ],
+          "k": [
+            3.39166682648,
+            3.95747789447
+          ],
+          "braced": [
+            11.3037037037,
+            11.6222222222
+          ],
+          "sway": [
+            38.3383968682,
+            45.9946875291
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 2,
+          "direction": "Y",
+          "maxQ": 0.0050436390382,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 4,
+          "swayFive": 8,
+          "directOverStories": 4,
+          "withoutQOverFive": 4,
+          "neither": 4,
+          "unexcited": 6,
+          "clear": [
+            2.4535,
+            2.4535
+          ],
+          "k": [
+            3.10536157376,
+            4.29092711295
+          ],
+          "braced": [
+            12.1160493827,
+            12.1160493827
+          ],
+          "sway": [
+            37.6247141789,
+            51.9890847981
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 3,
+          "direction": "X",
+          "maxQ": 0.00298122211546,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 24,
+          "swayFive": 24,
+          "directOverStories": 24,
+          "withoutQOverFive": 0,
+          "neither": 0,
+          "unexcited": 36,
+          "clear": [
+            2.241,
+            2.256
+          ],
+          "k": [
+            2.61757022886,
+            2.82008725606
+          ],
+          "braced": [
+            11.0666666667,
+            11.1407407407
+          ],
+          "sway": [
+            28.9677771994,
+            31.4178609861
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        },
+        {
+          "story": 3,
+          "direction": "Y",
+          "maxQ": 0.00319128012788,
+          "unknownQ": 56,
+          "nonzeroMotion": 20,
+          "directFive": 4,
+          "swayFive": 0,
+          "directOverStories": 4,
+          "withoutQOverFive": 4,
+          "neither": 4,
+          "unexcited": 6,
+          "clear": [
+            2.3995,
+            2.3995
+          ],
+          "k": [
+            2.37403336941,
+            3.18000159234
+          ],
+          "braced": [
+            11.849382716,
+            11.849382716
+          ],
+          "sway": [
+            28.1308299748,
+            37.6810559053
+          ],
+          "longSway": 600,
+          "falseShort": 0
+        }
+      ]
+    },
+    "status": "REVIEW_REQUIRED",
+    "bracingAdopted": false,
+    "shortColumnExemptionApplied": false,
+    "designTransferAllowed": false
+  },
+  "rejected": {
+    "sourceHash": "5b0533f725befb1ad2cb10e43b821a3cf5d6731ea682a765f5b73be450ea1992",
+    "status": "REJECTED",
+    "designTransferAllowed": false,
+    "sourceRowsReclassified": 0,
+    "fabricationApproved": false,
+    "groundVerified": false,
+    "partial": [
+      16,
+      20
+    ],
+    "details": {
+      "pairs": 12654,
+      "anchors": 396,
+      "minimumClearMM": 27.1601068565,
+      "insufficientHoops": 18,
+      "collisionsAtJoints": 18
+    },
+    "weight": {
+      "W": 1558.938984,
+      "V": 233.8408476,
+      "weights": [
+        578.946504,
+        569.2389312,
+        410.7535488
+      ]
+    },
+    "cases": {
+      "direct": {
+        "basis": {
+          "members": 686,
+          "clear": 686,
+          "intervals": 1154,
+          "vectorIntervals": 674,
+          "overFive": 10,
+          "overForty": 0
+        },
+        "all": {
+          "members": 3836,
+          "clear": 3828,
+          "intervals": 6378,
+          "vectorIntervals": 3664,
+          "overFive": 64,
+          "overForty": 0
+        }
+      },
+      "sway": {
+        "basis": {
+          "members": 504,
+          "clear": 472,
+          "intervals": 718,
+          "vectorIntervals": 462,
+          "overFive": 8,
+          "overForty": 0
+        },
+        "all": {
+          "members": 2932,
+          "clear": 2836,
+          "intervals": 4322,
+          "vectorIntervals": 2698,
+          "overFive": 76,
+          "overForty": 0
+        }
+      }
+    }
+  },
+  "externalSha256": "7f1c947319bad2597752bc14557d5d67b93c552f099aef398f59fa4904615c8c",
+  "methods": {
+    "direct": {
+      "end": {
+        "count": 15600,
+        "over": 0
+      },
+      "column5": {
+        "count": 7200,
+        "over": 16
+      },
+      "pairs": 3844,
+      "basicPairs": 688,
+      "applicable": 0,
+      "planes": 36,
+      "column": {
+        "count": 3600,
+        "over": 0,
+        "ratio": 0.922354111651
+      },
+      "denser": {
+        "count": 3600,
+        "over": 0,
+        "ratio": 0.876236406069
+      },
+      "beam": {
+        "count": 2100,
+        "over": 0,
+        "ratio": 0.78646385494
+      },
+      "flexure": {
+        "count": 3600,
+        "over": 0,
+        "ratio": 0.66002395691
+      },
+      "panel": {
+        "count": 3600,
+        "over": 0,
+        "ratio": 0.896878468958
+      },
+      "points": {
+        "count": 6444,
+        "over": 0,
+        "ratio": 0.224296462982
+      },
+      "sections": {
+        "columns": 1800,
+        "beams": 2100,
+        "failedColumns": 0,
+        "failedBeams": 0,
+        "positions": 5932,
+        "column": 0.268409006643,
+        "beam": 0.8775549337
+      },
+      "includingVectorIntervals": 10130,
+      "solverBoundaryMm": 0.00459371182915
+    },
+    "sway": {
+      "end": {
+        "count": 15600,
+        "over": 0
+      },
+      "column5": {
+        "count": 7200,
+        "over": 24
+      },
+      "pairs": 2744,
+      "basicPairs": 454,
+      "applicable": 0,
+      "planes": 36,
+      "column": {
+        "count": 3600,
+        "over": 0,
+        "ratio": 0.922354905606
+      },
+      "denser": {
+        "count": 3600,
+        "over": 0,
+        "ratio": 0.876237160326
+      },
+      "beam": {
+        "count": 2100,
+        "over": 0,
+        "ratio": 0.78646385494
+      },
+      "flexure": {
+        "count": 3600,
+        "over": 0,
+        "ratio": 0.66001662458
+      },
+      "panel": {
+        "count": 3600,
+        "over": 0,
+        "ratio": 0.896887186602
+      },
+      "points": {
+        "count": 3876,
+        "over": 0,
+        "ratio": 0.225190494274
+      },
+      "sections": {
+        "columns": 1800,
+        "beams": 2100,
+        "failedColumns": 0,
+        "failedBeams": 0,
+        "positions": 5932,
+        "column": 0.269245046628,
+        "beam": 0.87863893587
+      },
+      "includingVectorIntervals": 6206,
+      "solverBoundaryMm": 5.05595565414e-10
+    }
+  },
+  "stress": [
+    {
+      "levels": [
+        56,
+        38,
+        38
+      ],
+      "extra": 5,
+      "loss": 0,
+      "ratio": 0.999556417529,
+      "count": 7200,
+      "over": 0,
+      "byStory": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "levels": [
+        56,
+        38,
+        38
+      ],
+      "extra": 5,
+      "loss": 0.5,
+      "ratio": 1.00063583885,
+      "count": 7200,
+      "over": 32,
+      "byStory": [
+        0,
+        32,
+        0
+      ]
+    },
+    {
+      "levels": [
+        56,
+        38,
+        38
+      ],
+      "extra": 5,
+      "loss": 1,
+      "ratio": 1.00172167008,
+      "count": 7200,
+      "over": 32,
+      "byStory": [
+        0,
+        32,
+        0
+      ]
+    },
+    {
+      "levels": [
+        56,
+        38,
+        38
+      ],
+      "extra": 5,
+      "loss": 2,
+      "ratio": 1.00390041759,
+      "count": 7200,
+      "over": 32,
+      "byStory": [
+        0,
+        32,
+        0
+      ]
+    },
+    {
+      "levels": [
+        56,
+        38,
+        38
+      ],
+      "extra": 5,
+      "loss": 5,
+      "ratio": 1.01049389898,
+      "count": 7200,
+      "over": 80,
+      "byStory": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "levels": [
+        56,
+        40,
+        38
+      ],
+      "extra": 5,
+      "loss": 0,
+      "ratio": 0.953438672249,
+      "count": 7200,
+      "over": 0,
+      "byStory": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "levels": [
+        56,
+        40,
+        38
+      ],
+      "extra": 5,
+      "loss": 0.5,
+      "ratio": 0.954462792278,
+      "count": 7200,
+      "over": 0,
+      "byStory": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "levels": [
+        56,
+        40,
+        38
+      ],
+      "extra": 5,
+      "loss": 1,
+      "ratio": 0.955489134938,
+      "count": 7200,
+      "over": 0,
+      "byStory": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "levels": [
+        56,
+        40,
+        38
+      ],
+      "extra": 5,
+      "loss": 2,
+      "ratio": 0.957548517151,
+      "count": 7200,
+      "over": 0,
+      "byStory": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "levels": [
+        56,
+        40,
+        38
+      ],
+      "extra": 5,
+      "loss": 5,
+      "ratio": 0.963780766759,
+      "count": 7200,
+      "over": 0,
+      "byStory": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "levels": [
+        58,
+        40,
+        38
+      ],
+      "extra": 5,
+      "loss": 0,
+      "ratio": 0.953438672249,
+      "count": 7200,
+      "over": 0,
+      "byStory": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "levels": [
+        58,
+        40,
+        38
+      ],
+      "extra": 5,
+      "loss": 0.5,
+      "ratio": 0.954462792278,
+      "count": 7200,
+      "over": 0,
+      "byStory": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "levels": [
+        58,
+        40,
+        38
+      ],
+      "extra": 5,
+      "loss": 1,
+      "ratio": 0.955489134938,
+      "count": 7200,
+      "over": 0,
+      "byStory": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "levels": [
+        58,
+        40,
+        38
+      ],
+      "extra": 5,
+      "loss": 2,
+      "ratio": 0.957548517151,
+      "count": 7200,
+      "over": 0,
+      "byStory": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "levels": [
+        58,
+        40,
+        38
+      ],
+      "extra": 5,
+      "loss": 5,
+      "ratio": 0.963780766759,
+      "count": 7200,
+      "over": 0,
+      "byStory": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "longitudinal": {
+    "joints": 18,
+    "pairs": 12654,
+    "xy": 2160,
+    "deficient": 0,
+    "overlap": 0,
+    "failedJoints": 0,
+    "requiredMM": 26.6666666667,
+    "leastMM": 28.1992387679,
+    "story": [
+      {
+        "k": 1,
+        "leastMM": 28.1992387679,
+        "deficient": 0,
+        "overlap": 0
+      },
+      {
+        "k": 2,
+        "leastMM": 41.4765596365,
+        "deficient": 0,
+        "overlap": 0
+      },
+      {
+        "k": 3,
+        "leastMM": 37.8014321106,
+        "deficient": 0,
+        "overlap": 0
+      }
+    ]
+  },
+  "anchorage": {
+    "straight": 336,
+    "through": 60,
+    "failed": 0,
+    "straightRatio": 0.871315063378,
+    "throughRatio": 0.376296296296
+  },
+  "beams": {
+    "layout": "compact",
+    "model": "e1ab2fc9b750414b8c1f8f2f1b9fb321ec1866e115b5132ff1adddae5198ccb7",
+    "localNumeric": true,
+    "status": "REVIEW_REQUIRED",
+    "jointApproved": false,
+    "designTransferAllowed": false,
+    "fabricationApproved": false,
+    "sourceRowsReclassified": 0,
+    "ctShearCredit": false,
+    "slabRestraintVerified": false,
+    "cages": 21,
+    "faces": 42,
+    "failedCages": 0,
+    "failedFaces": 0,
+    "completeInside50": 42,
+    "hoopPlanes": 1078,
+    "crossTies": 3792,
+    "contacts": 7584,
+    "ctClashes": 0,
+    "unresolved": 0,
+    "earlier": [
+      {
+        "cages": 7,
+        "faces": 14,
+        "failedFaces": 14,
+        "ctClashes": 884,
+        "completeInside50": 0,
+        "maxSetExtentMM": 61.4733333333
+      },
+      {
+        "cages": 7,
+        "faces": 14,
+        "failedFaces": 6,
+        "ctClashes": 180,
+        "completeInside50": 0,
+        "maxSetExtentMM": 61.4733333333
+      },
+      {
+        "cages": 7,
+        "faces": 14,
+        "failedFaces": 0,
+        "ctClashes": 0,
+        "completeInside50": 0,
+        "maxSetExtentMM": 61.4733333333
+      }
+    ],
+    "compact": [
+      {
+        "cages": 7,
+        "faces": 14,
+        "failedFaces": 0,
+        "ctClashes": 0,
+        "completeInside50": 14,
+        "maxSetExtentMM": 48.265
+      },
+      {
+        "cages": 14,
+        "faces": 28,
+        "failedFaces": 0,
+        "ctClashes": 0,
+        "completeInside50": 28,
+        "maxSetExtentMM": 48.265
+      }
+    ],
+    "members": [
+      {
+        "id": "BX10",
+        "clearMM": 3925,
+        "sets": 66,
+        "offsetMM": [
+          -11,
+          -21.5,
+          -11,
+          -21.5
+        ],
+        "spacingMM": 59.6,
+        "limitMM": 81.25,
+        "ties": 264,
+        "hookContacts": 528,
+        "hoopTieGapMM": 1.41898884616,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BX11",
+        "clearMM": 3925,
+        "sets": 66,
+        "offsetMM": [
+          -11,
+          -21.5,
+          -11,
+          -21.5
+        ],
+        "spacingMM": 59.6,
+        "limitMM": 81.25,
+        "ties": 264,
+        "hookContacts": 528,
+        "hoopTieGapMM": 1.41898884616,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BX12",
+        "clearMM": 3925,
+        "sets": 66,
+        "offsetMM": [
+          -11,
+          -21.5,
+          -11,
+          -21.5
+        ],
+        "spacingMM": 59.6,
+        "limitMM": 81.25,
+        "ties": 264,
+        "hookContacts": 528,
+        "hoopTieGapMM": 1.41898884616,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY100",
+        "clearMM": 2725,
+        "sets": 46,
+        "offsetMM": [
+          -21.5,
+          -11,
+          -21.5
+        ],
+        "spacingMM": 59.4222222222,
+        "limitMM": 63.75,
+        "ties": 138,
+        "hookContacts": 276,
+        "hoopTieGapMM": 1.41898884616,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY101",
+        "clearMM": 2725,
+        "sets": 46,
+        "offsetMM": [
+          -21.5,
+          -11,
+          -21.5
+        ],
+        "spacingMM": 59.4222222222,
+        "limitMM": 63.75,
+        "ties": 138,
+        "hookContacts": 276,
+        "hoopTieGapMM": 1.41898884616,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY110",
+        "clearMM": 2725,
+        "sets": 46,
+        "offsetMM": [
+          -21.5,
+          -11,
+          -21.5
+        ],
+        "spacingMM": 59.4222222222,
+        "limitMM": 63.75,
+        "ties": 138,
+        "hookContacts": 276,
+        "hoopTieGapMM": 1.41898884616,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY111",
+        "clearMM": 2725,
+        "sets": 46,
+        "offsetMM": [
+          -21.5,
+          -11,
+          -21.5
+        ],
+        "spacingMM": 59.4222222222,
+        "limitMM": 63.75,
+        "ties": 138,
+        "hookContacts": 276,
+        "hoopTieGapMM": 1.41898884616,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BX20",
+        "clearMM": 3925,
+        "sets": 60,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.6610169492,
+        "limitMM": 101.25,
+        "ties": 240,
+        "hookContacts": 480,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BX21",
+        "clearMM": 3925,
+        "sets": 60,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.6610169492,
+        "limitMM": 101.25,
+        "ties": 240,
+        "hookContacts": 480,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BX22",
+        "clearMM": 3925,
+        "sets": 60,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.6610169492,
+        "limitMM": 101.25,
+        "ties": 240,
+        "hookContacts": 480,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY200",
+        "clearMM": 2725,
+        "sets": 42,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.2195121951,
+        "limitMM": 81.875,
+        "ties": 126,
+        "hookContacts": 252,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY201",
+        "clearMM": 2725,
+        "sets": 42,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.2195121951,
+        "limitMM": 81.875,
+        "ties": 126,
+        "hookContacts": 252,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY210",
+        "clearMM": 2725,
+        "sets": 42,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.2195121951,
+        "limitMM": 81.875,
+        "ties": 126,
+        "hookContacts": 252,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY211",
+        "clearMM": 2725,
+        "sets": 42,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.2195121951,
+        "limitMM": 81.875,
+        "ties": 126,
+        "hookContacts": 252,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BX30",
+        "clearMM": 3925,
+        "sets": 60,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.6610169492,
+        "limitMM": 101.6,
+        "ties": 240,
+        "hookContacts": 480,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BX31",
+        "clearMM": 3925,
+        "sets": 60,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.6610169492,
+        "limitMM": 101.6,
+        "ties": 240,
+        "hookContacts": 480,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BX32",
+        "clearMM": 3925,
+        "sets": 60,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.6610169492,
+        "limitMM": 101.6,
+        "ties": 240,
+        "hookContacts": 480,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY300",
+        "clearMM": 2725,
+        "sets": 42,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.2195121951,
+        "limitMM": 84.375,
+        "ties": 126,
+        "hookContacts": 252,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY301",
+        "clearMM": 2725,
+        "sets": 42,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.2195121951,
+        "limitMM": 84.375,
+        "ties": 126,
+        "hookContacts": 252,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY310",
+        "clearMM": 2725,
+        "sets": 42,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.2195121951,
+        "limitMM": 84.375,
+        "ties": 126,
+        "hookContacts": 252,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      },
+      {
+        "id": "BY311",
+        "clearMM": 2725,
+        "sets": 42,
+        "offsetMM": [
+          -21.5,
+          -21.5,
+          -21.5
+        ],
+        "spacingMM": 65.2195121951,
+        "limitMM": 84.375,
+        "ties": 126,
+        "hookContacts": 252,
+        "hoopTieGapMM": 11.9189888462,
+        "firstMM": [
+          29,
+          22
+        ]
+      }
+    ]
+  },
+  "columns": {
+    "base": {
+      "counts": [
+        56,
+        38,
+        38
+      ],
+      "scheduleHash": "bc1147e391755c5c99775a5584f5113fbda93fcf9653749d2bd7c3f800112947",
+      "levels": 984,
+      "hookContacts": 11808,
+      "panelBeamPairs": 29568,
+      "interfaces": 30,
+      "alternating": 30,
+      "mismatches": 0,
+      "maxInterfacePitchMm": 57.8684210526,
+      "minInterfaceEnvelopeMm": 16.0171052632,
+      "allParallelMm": 26.9585306379,
+      "minGapMm": 1.23202081283,
+      "marginAtOneMmEachMm": -0.767979187174,
+      "outerOnlyPanelNg": 18
+    },
+    "mixedPitchMismatches": 12,
+    "secondStorey": {
+      "counts": [
+        56,
+        40,
+        38
+      ],
+      "scheduleHash": "1e0fb7a66fed797e0d8ff5d2cb233a8e1c954bc7468d0e8489d9202d8e589680",
+      "levels": 996,
+      "hookContacts": 11952,
+      "panelBeamPairs": 29568,
+      "interfaces": 30,
+      "alternating": 30,
+      "mismatches": 0,
+      "maxInterfacePitchMm": 57.7410714286,
+      "minInterfaceEnvelopeMm": 16.175,
+      "allParallelMm": 26.9914253747,
+      "minGapMm": 1.23202081283,
+      "marginAtOneMmEachMm": -0.767979187174,
+      "outerOnlyPanelNg": 18
+    },
+    "twoStoreys": {
+      "counts": [
+        58,
+        40,
+        38
+      ],
+      "scheduleHash": "05e824d18b8fb139600442376e0159f8224bb23ef6b880f89bfd7b2220ee1fc7",
+      "levels": 1008,
+      "hookContacts": 12096,
+      "panelBeamPairs": 29568,
+      "interfaces": 30,
+      "alternating": 30,
+      "mismatches": 0,
+      "maxInterfacePitchMm": 57.2171052632,
+      "minInterfaceEnvelopeMm": 16.0327586207,
+      "allParallelMm": 26.7069426161,
+      "minGapMm": 1.23202081283,
+      "marginAtOneMmEachMm": -0.767979187174,
+      "outerOnlyPanelNg": 18
+    },
+    "stories": [
+      {
+        "level": 1,
+        "levelsMm": [
+          28.5,
+          101.5,
+          201,
+          298.5,
+          396,
+          493,
+          551.5,
+          621.5
+        ],
+        "columnPitchMm": 58.4821428571,
+        "pitchMm": 99.5,
+        "minBeamGapMm": 1.3,
+        "requiredMm2": 417.15972,
+        "extraCtPerAxis": 2
+      },
+      {
+        "level": 2,
+        "levelsMm": [
+          28.5,
+          105.5,
+          172,
+          238.5,
+          305,
+          371.5,
+          438.5,
+          505,
+          573,
+          641,
+          708,
+          781.5
+        ],
+        "columnPitchMm": 56.75,
+        "pitchMm": 77,
+        "minBeamGapMm": 6.19834691454,
+        "requiredMm2": 322.82712,
+        "extraCtPerAxis": 1
+      },
+      {
+        "level": 3,
+        "levelsMm": [
+          28.5,
+          104,
+          172.5,
+          241.5,
+          309.5,
+          378.5,
+          446.5,
+          515.5,
+          585,
+          656,
+          724.5,
+          796.5
+        ],
+        "columnPitchMm": 57.4342105263,
+        "pitchMm": 75.5,
+        "minBeamGapMm": 5.6979506109,
+        "requiredMm2": 316.53828,
+        "extraCtPerAxis": 1
+      }
+    ],
+    "outerLimitMm": 60.4403991833,
+    "closureStepMm": 16,
+    "offsetMm": 14,
+    "outerOnlyShortfallsAtPlus5": 18
+  },
+  "geometry": {
+    "baseLowerMm": 1.2998299915,
+    "baseUpperMm": 1.3,
+    "ceilingMm": 1.38741,
+    "blockedPanels": 6
+  },
+  "separateR36": {
+    "frameHash": "8694d04240d349e6e6075676598d1a5fc95f1f77851a2ee270a97e69fa809c41",
+    "fixedAdditional": 198,
+    "fixedExtraMassKg": 497.832766296,
+    "failAcrossEight": 180
+  }
+}

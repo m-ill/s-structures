@@ -5,11 +5,14 @@ import {resolve,join} from 'node:path';
 import assert from 'node:assert/strict';
 import {report36} from '../../src/report/danb/rc36Report.js';
 import {standaloneReport} from '../../src/report/danb/reportKit.js';
-const [entry,exe,dir]=process.argv.slice(2);
-assert.ok(process.argv.length===5,'PLAYWRIGHT_ENTRY BROWSER NEW_DIRECTORY');
+import {fitReport} from './rc36-fit-report.mjs';
+const [entry,exe,dir,option]=process.argv.slice(2);
+const fit=option==='--fit';
+assert.ok(process.argv.length===(fit?6:5),'PLAYWRIGHT_ENTRY BROWSER NEW_DIRECTORY [--fit]');
+const count=fit?4:8,name=fit?'fit-danb':'rc36-danb';
 const {chromium}=await import(pathToFileURL(resolve(entry)).href);
-const report=report36(),source=await standaloneReport(report);
-assert.equal(report.pages.length,8);
+const report=fit?fitReport():report36(),source=await standaloneReport(report);
+assert.equal(report.pages.length,count);
 assert.doesNotMatch(report.pages.join(''),/NaN|undefined|Infinity/);
 const browser=await chromium.launch({executablePath:resolve(exe),headless:true,args:['--disable-background-networking']});
 const errors=[];
@@ -32,10 +35,10 @@ try{
  console.log(JSON.stringify({version:browser.version(),...audit}));
  assert.deepEqual(errors,[]);
  assert.ok(audit.fonts.length>=3&&audit.fonts.every(f=>f[1]!=='error'));
- assert.ok(audit.pages.length===8&&audit.pages.every(t=>t.footGap>=4&&t.clips===0&&t.overflow<=1));
+ assert.ok(audit.pages.length===count&&audit.pages.every(t=>t.footGap>=4&&t.clips===0&&t.overflow<=1));
  const bytes=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true,tagged:true});
  mkdirSync(dir);
- for(const [k,v]of [['rc36-danb.html',source],['rc36-danb.pdf',bytes],['audit.json',JSON.stringify(audit)]]){
+ for(const [k,v]of [[name+'.html',source],[name+'.pdf',bytes],['audit.json',JSON.stringify(audit)]]){
   writeFileSync(join(dir,k),v,{flag:'wx'});
  }
 }finally{await browser.close();}

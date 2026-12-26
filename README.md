@@ -5,6 +5,7 @@
 S-Structures는 브라우저에서 3D 골조와 전단벽·슬래브를 모델링하고 해석 결과를 검토하는 **개발 공개판**입니다. 탄성해석 6종의 입력 조건과 결과를 단비 구조계산도우미 양식으로 출력할 수 있습니다.
 
 - [3층 RC 골조 검산 R36](https://m-ill.github.io/s-structures/src/ui/rc36/index.html)에서 횡구속·장주효과, 연결철근 정착과 기둥 전단, 기존 692건의 초과 위치를 비교하고 상세 CSV를 받을 수 있습니다. [외부 해석 대조와 설계 보류 사유](docs/elastic/RC36.md)와 [단비 계산서 8쪽](https://m-ill.github.io/s-structures/verification/evidence/rc36/rc36-danb.pdf)을 확인하세요.
+- [배근 보완 검산 FIT36](docs/elastic/RC36-fit.md)에서 2층 기둥 후프 보강과 1층 철근 간섭, ALT4 기각 사유를 확인할 수 있습니다. [단비 별책 4쪽](verification/evidence/rc36/fit-danb.pdf)과 [692건 비교표](verification/evidence/rc36/trace-692.csv)를 제공합니다. 원안과 두 비교안 모두 설계 이관은 보류합니다.
 - [3층 RC 횡구속 검토 실행](https://m-ill.github.io/s-structures/src/ui/rc35/index.html)에서 모델 4종을 각각 100개 하중 조건으로 비교할 수 있습니다. [단부·접합부·기초 검토표](https://m-ill.github.io/s-structures/reports/rc35/index.html)에서 재해석 없이 부재와 조합을 검색하고 결과를 CSV로 받을 수 있습니다. [검산 범위](docs/elastic/RC35.md)와 [R35 단비 계산서 11쪽](https://m-ill.github.io/s-structures/verification/evidence/rc35/r35-danb.pdf)을 함께 확인하세요.
 - [3층 RC 탄성설계 예제](docs/elastic/RC31.md)에서 배근·접합부·기초 상세, NG 보완, 재해석과 계산서 출력을 확인하세요.
 - [탄성해석과 단비 계산서 사용법](docs/elastic/README.md)에서 하중조합, 결과표, 단위와 AI 조회 예시를 확인하세요.

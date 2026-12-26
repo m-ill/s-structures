@@ -1,0 +1,315 @@
+{
+  "ALT3": {
+    "direct": {
+      "extended100": {
+        "clear": {
+          "added": 8,
+          "after": 3828,
+          "before": 3828,
+          "removed": 8
+        },
+        "component": {
+          "added": 4,
+          "after": 3836,
+          "before": 3844,
+          "changedPosition": 3410,
+          "keys": {
+            "added": [
+              "K5_D1.2_EX-NEG_L_S0.2|5|C210",
+              "K5_D1.2_EX_L_S0.2|5|C200",
+              "MAX-EX-N|5|C210",
+              "MAX-EX-P|5|C200"
+            ],
+            "removed": [
+              "K5_D1.2_EX-NEG_L_S0.2|0|C311",
+              "K5_D1.2_EX-NEG_S0.2|0|C311",
+              "K5_D1.2_EX-NEG|0|C311",
+              "K5_D1.2_EX_L_S0.2|0|C301",
+              "K5_D1.2_EX_S0.2|0|C301",
+              "K5_D1.2_EX|0|C301",
+              "MAX-EX-N|0|C311",
+              "MAX-EX-P|0|C301",
+              "MIN-EX-N|-5|C112",
+              "MIN-EX-N|5|C110",
+              "MIN-EX-P|-5|C102",
+              "MIN-EX-P|5|C100"
+            ]
+          },
+          "removed": 12,
+          "sameAxisOverlap": 422
+        },
+        "vector": {
+          "added": 22,
+          "after": 2278,
+          "before": 2270,
+          "removed": 14
+        }
+      },
+      "original18": {
+        "clear": {
+          "added": 0,
+          "after": 686,
+          "before": 688,
+          "removed": 2
+        },
+        "component": {
+          "added": 0,
+          "after": 686,
+          "before": 688,
+          "changedPosition": 598,
+          "keys": {
+            "added": [],
+            "removed": [
+              "MAX-EX-N|0|C311",
+              "MAX-EX-P|0|C301"
+            ]
+          },
+          "removed": 2,
+          "sameAxisOverlap": 88
+        },
+        "vector": {
+          "added": 0,
+          "after": 418,
+          "before": 422,
+          "removed": 4
+        }
+      }
+    },
+    "maxAbsoluteChanges": {
+      "direct": {
+        "endKNm": 21.77549997170304,
+        "supportKN": 12.633642853872402,
+        "supportKNm": 2.6188996425610185
+      },
+      "first": {
+        "endKNm": 21.723297757093135,
+        "supportKN": 12.62870892003292,
+        "supportKNm": 2.5888773005052315
+      },
+      "sway": {
+        "endKNm": 21.78547121351592,
+        "supportKN": 12.634943854519918,
+        "supportKNm": 2.598445151277076
+      }
+    },
+    "rawSHA256": {
+      "opensees": "b224df61efb256198d7f1217f34181e78ca12e7ff2273e4086ac1cf78fde8df0",
+      "scipy": "377877d5088aaba801655da09d21fc0a70be1810adf9f3feff1f6338ff2d0e4d"
+    },
+    "sourceHash": "97e971820fb77abcfdd53932bbf32fe1a5ac570f7d136d713e7ada91964ac843",
+    "sway": {
+      "extended100": {
+        "clear": {
+          "added": 232,
+          "after": 2836,
+          "before": 2636,
+          "removed": 32
+        },
+        "component": {
+          "added": 220,
+          "after": 2932,
+          "before": 2744,
+          "changedPosition": 2424,
+          "removed": 32,
+          "sameAxisOverlap": 288
+        },
+        "vector": {
+          "added": 224,
+          "after": 1768,
+          "before": 1562,
+          "removed": 18
+        }
+      },
+      "original18": {
+        "clear": {
+          "added": 60,
+          "after": 472,
+          "before": 418,
+          "removed": 6
+        },
+        "component": {
+          "added": 56,
+          "after": 504,
+          "before": 454,
+          "changedPosition": 430,
+          "removed": 6,
+          "sameAxisOverlap": 18
+        },
+        "vector": {
+          "added": 52,
+          "after": 308,
+          "before": 260,
+          "removed": 4
+        }
+      }
+    }
+  },
+  "R35": {
+    "direct": {
+      "extended100": {
+        "clear": {
+          "added": 0,
+          "after": 3828,
+          "before": 3846,
+          "removed": 18
+        },
+        "component": {
+          "added": 0,
+          "after": 3836,
+          "before": 3868,
+          "changedPosition": 3436,
+          "keys": {
+            "added": [],
+            "removed": [
+              "K5_D1.2_EX-NEG_L_S0.2|-5|C112",
+              "K5_D1.2_EX-NEG_L_S0.2|0|C311",
+              "K5_D1.2_EX-NEG_L_S0.2|5|C110",
+              "K5_D1.2_EX-NEG_S0.2|-5|C112",
+              "K5_D1.2_EX-NEG_S0.2|0|C311",
+              "K5_D1.2_EX-NEG_S0.2|5|C110",
+              "K5_D1.2_EX-NEG|-5|C112",
+              "K5_D1.2_EX-NEG|0|C311",
+              "K5_D1.2_EX-NEG|5|C110",
+              "K5_D1.2_EX_L_S0.2|-5|C102",
+              "K5_D1.2_EX_L_S0.2|0|C301",
+              "K5_D1.2_EX_L_S0.2|5|C100",
+              "K5_D1.2_EX_S0.2|-5|C102",
+              "K5_D1.2_EX_S0.2|0|C301",
+              "K5_D1.2_EX_S0.2|5|C100",
+              "K5_D1.2_EX|-5|C102",
+              "K5_D1.2_EX|0|C301",
+              "K5_D1.2_EX|5|C100",
+              "MAX-EX-N|-5|C112",
+              "MAX-EX-N|0|C311",
+              "MAX-EX-N|5|C110",
+              "MAX-EX-P|-5|C102",
+              "MAX-EX-P|0|C301",
+              "MAX-EX-P|5|C100",
+              "MIN-EX-N|-5|C112",
+              "MIN-EX-N|0|C111",
+              "MIN-EX-N|0|C211",
+              "MIN-EX-N|5|C110",
+              "MIN-EX-P|-5|C102",
+              "MIN-EX-P|0|C101",
+              "MIN-EX-P|0|C201",
+              "MIN-EX-P|5|C100"
+            ]
+          },
+          "removed": 32,
+          "sameAxisOverlap": 400
+        },
+        "vector": {
+          "added": 22,
+          "after": 2278,
+          "before": 2290,
+          "removed": 34
+        }
+      },
+      "original18": {
+        "clear": {
+          "added": 0,
+          "after": 686,
+          "before": 690,
+          "removed": 4
+        },
+        "component": {
+          "added": 0,
+          "after": 686,
+          "before": 692,
+          "changedPosition": 602,
+          "keys": {
+            "added": [],
+            "removed": [
+              "MAX-EX-N|0|C311",
+              "MAX-EX-P|0|C301",
+              "MIN-EX-N|0|C111",
+              "MIN-EX-N|0|C211",
+              "MIN-EX-P|0|C101",
+              "MIN-EX-P|0|C201"
+            ]
+          },
+          "removed": 6,
+          "sameAxisOverlap": 84
+        },
+        "vector": {
+          "added": 2,
+          "after": 418,
+          "before": 422,
+          "removed": 6
+        }
+      }
+    },
+    "maxAbsoluteChanges": {
+      "direct": {
+        "endKNm": 29.76774887060273,
+        "supportKN": 28.124231375830732,
+        "supportKNm": 16.332688880104186
+      },
+      "first": {
+        "endKNm": 29.70636043612606,
+        "supportKN": 28.131697312601034,
+        "supportKNm": 16.170784432799095
+      },
+      "sway": {
+        "endKNm": 29.74020505219275,
+        "supportKN": 28.071543363774254,
+        "supportKNm": 16.46651049643225
+      }
+    },
+    "rawSHA256": {
+      "opensees": "6194d208ce6d0a041d51c5c919256b7902467b6552864bc165f63f1d1f7c1ea8",
+      "scipy": "a385cc3d188aaadbe8bcf80df4f7c67246f9243527d07229bd016ea5b4d073b8"
+    },
+    "sourceHash": "2398f618080baa8759758a78484564d0c95d5b0ff30d4674f36faedd00847a59",
+    "sway": {
+      "extended100": {
+        "clear": {
+          "added": 208,
+          "after": 2836,
+          "before": 2742,
+          "removed": 114
+        },
+        "component": {
+          "added": 212,
+          "after": 2932,
+          "before": 2824,
+          "changedPosition": 2564,
+          "removed": 104,
+          "sameAxisOverlap": 156
+        },
+        "vector": {
+          "added": 224,
+          "after": 1768,
+          "before": 1576,
+          "removed": 32
+        }
+      },
+      "original18": {
+        "clear": {
+          "added": 56,
+          "after": 472,
+          "before": 456,
+          "removed": 40
+        },
+        "component": {
+          "added": 52,
+          "after": 504,
+          "before": 474,
+          "changedPosition": 434,
+          "removed": 22,
+          "sameAxisOverlap": 18
+        },
+        "vector": {
+          "added": 54,
+          "after": 308,
+          "before": 260,
+          "removed": 6
+        }
+      }
+    }
+  },
+  "designTransferAllowed": false,
+  "sourceCasesReclassified": 0,
+  "sourceHash": "5b0533f725befb1ad2cb10e43b821a3cf5d6731ea682a765f5b73be450ea1992",
+  "trial": "ALT4"
+}

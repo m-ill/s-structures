@@ -14,7 +14,7 @@ jobs:
     defaults:
       run:
         shell: bash
-    timeout-minutes: 45
+    timeout-minutes: 60
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -63,5 +63,14 @@ jobs:
           node --no-maglev --single-threaded-gc tools/elastic/rc36-alt-ties.mjs --check
           node --no-maglev --single-threaded-gc tools/elastic/rc36-alt-ties.mjs --check --alt3
           node --no-maglev --single-threaded-gc tools/elastic/rc36-alt3-detail.mjs --check
+      - name: Replay the rejected ALT4 and the separate FIT36 reinforcement schedule
+        run: |
+          proof="$(mktemp -d)"
+          for name in fit-model trace alt4 fit-limits alt3-transition beam-stagger fit-gap extra-hoops fit-strength; do
+            echo "Checking rc36-$name"
+            node --no-maglev --single-threaded-gc "tools/elastic/rc36-$name.mjs" --check > "$proof/$name.json"
+          done
+          node tools/elastic/rc36-fit-result.mjs --check "$proof"
+          node tools/elastic/rc36-fit-report.mjs --check
       - name: Recompute public example, packet, section strengths, report and exports
         run: node --no-maglev --single-threaded-gc tools/elastic/rc36-review.mjs --check

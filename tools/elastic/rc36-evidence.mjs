@@ -6,6 +6,8 @@ import {createHash} from 'node:crypto';
 import {example36} from '../../src/ui/rc36/example.js';
 const eq=assert.deepStrictEqual;
 const exact={
+ 'fit-danb.pdf':'af9507e91dd5ecb768dff2bc04765d2c3003f2b66905a64f9844ee7070260ffb',
+ 'fit-review.json':'e7c7f0f79736772007eae29adcc9f3f168ee8e60a64901b4cb553e9deb038e07',
  'odd-summary.json':'e40427c8afa92903726ce6fcc5b995809a2c4b0500c984847f6ed9b676d1b5d5',
  'offset-final-summary.json':'6b2bb3bb8241fe6f34e1b249fe20103e5605ca2bae5136ed5d16e506dbd22371',
  'rc36-danb.pdf':'5071cb740071500d7c10730ec08872f2a63dc19a4274a425501e349f1f82c365',
@@ -19,6 +21,13 @@ function read(file){
  eq(createHash('sha256').update(data).digest('hex'),exact[file],file);
  return data;
 }
+const fit=JSON.parse(read('fit-review.json'));
+eq([fit.schema,fit.designTransferAllowed,fit.rejected.status,fit.comparison.memberCases],
+ ['rc36-fit-review-v1',false,'REJECTED',692]);
+const appendix=read('fit-danb.pdf');
+assert.ok(appendix.length<=512*1024&&appendix.subarray(0,5).equals(Buffer.from('%PDF-')));
+eq((appendix.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,4);
+assert.doesNotMatch(appendix.toString('latin1'),/\/(?:JavaScript|JS|Launch|EmbeddedFile|OpenAction)\b/);
 const load=k=>JSON.parse(read(k+'-summary.json'));
 const alt=load('odd');
 eq([alt.designTransferAllowed,alt.fabricationApproved,alt.appliedToModel],[false,false,false]);

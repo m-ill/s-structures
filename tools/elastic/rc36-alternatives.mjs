@@ -29,7 +29,7 @@ function book(tag){
  eq(frameHash(extractProductModel(JSON.stringify(b))),ALT36[tag]);
  return b;
 }
-function compareCoordinates(rows,bytes,tol){
+export function compareCoordinates(rows,bytes,tol){
  const [head,...lines]=bytes.toString('utf8').trim().split(/\r?\n/);
  eq(head,'trial,combo,member,kind,index,startM,endM,area');
  const db=new Map();
@@ -137,12 +137,14 @@ function check(){
  detailCheck();
  console.log('ALT trial scopes, counts, details and solver records verified');
 }
-const [mode,name,dir,...extra]=process.argv.slice(2);
-assert.ok(!extra.length&&(mode==='--check'&&!name&&!dir||
- mode==='--book'&&Object.hasOwn(ALT36,name)&&dir),'--check | --book ALT715|ALT2|ALT3 NEW_DIRECTORY');
-if(mode==='--book'){
- const b=book(name);
- mkdirSync(dir);
- writeFileSync(join(dir,'test-book.json'),JSON.stringify(b),{flag:'wx'});
- console.log(name,ALT36[name]);
-}else check();
+if(import.meta.main){
+ const [mode,name,dir,...extra]=process.argv.slice(2);
+ assert.ok(!extra.length&&(mode==='--check'&&!name&&!dir||
+  mode==='--book'&&Object.hasOwn(ALT36,name)&&dir),'--check | --book ALT715|ALT2|ALT3 NEW_DIRECTORY');
+ if(mode==='--book'){
+  const b=book(name);
+  mkdirSync(dir);
+  writeFileSync(join(dir,'test-book.json'),JSON.stringify(b),{flag:'wx'});
+  console.log(name,ALT36[name]);
+ }else check();
+}

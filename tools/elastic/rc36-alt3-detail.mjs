@@ -22,7 +22,7 @@ const sum=(rows,fn)=>rows.reduce((a,r)=>a+fn(r),0);
 
 // Use the concurrent force state from each method for both the section
 // check and the changes in axial load, shear and torsion. No envelope mixing.
-function strengths(model){
+export function strengths(model,onState){
  const frame=frame35(model),solver=transferSolver(frame),sections=sections35(model);
  const geometry=effectiveLengths(frame,sections),calc=strengthChecks(model,sections);
  const combo=model.loadCombinations.find(c=>c.id==='D-ONLY');
@@ -39,6 +39,7 @@ function strengths(model){
   const change=new Map([...end].map(([id,f])=>[id,combine(f,a.first.end.get(id),-1)]));
   for(const [target,state]of [[direct,{end,change}],[sway,t]]){
    const checks=calc(frame,a,state,st);
+   onState?.({method:target===direct?'direct':'sway',frame,sections,c,a,state});
    for(const role of ['columns','beams']){
     const rows=checks[role];
     eq(new Set(rows.map(r=>r.memberId)).size,role==='columns'?18:21);
@@ -74,7 +75,7 @@ function strengths(model){
 
 // Verify each pair of physical paths independently using segment distances.
 // Opposite continuations in the same column or through beam are one bar.
-function longitudinal(model){
+export function longitudinal(model){
  const joints=model.designDetails.connections;
  eq(new Set(joints.map(j=>j.nodeId)).size,18);
  const rows=joints.map(j=>{
@@ -118,7 +119,7 @@ function longitudinal(model){
   leastMM:min(...rows.map(r=>r.leastMM)),story};
 }
 
-function anchorage(model){
+export function anchorage(model){
  const records=model.designDetails.connections.flatMap(j=>{
   const a=evaluateJointHookAnchorage(model,j);
   eq([a.status,a.checks.length],['OK',22]);
@@ -209,5 +210,7 @@ function check(){
   longitudinal:{alt2,alt3},anchorage:anchorageChecks,strength,detail};
 }
 
-eq(process.argv.slice(2),['--check']);
-console.log(JSON.stringify(check()));
+if(import.meta.main){
+ eq(process.argv.slice(2),['--check']);
+ console.log(JSON.stringify(check()));
+}

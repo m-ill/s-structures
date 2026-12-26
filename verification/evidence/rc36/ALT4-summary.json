@@ -1,0 +1,440 @@
+{
+  "csvSHA256": {
+    "opensees": "58960930ad52609abfb2a5c48c224662db3e8c0813d1e5249e871824b604ac71",
+    "scipy": "e3b18704ea6fb6be1befd77c5a358522fe31aa5e1afad752a09f259b641ad0c8"
+  },
+  "designTransferAllowed": false,
+  "direct": {
+    "allFortyKeys": [],
+    "columnFiveKeys": [
+      "K5_D1.2_EX-NEG_L_S0.2|-5|C211|Mz|j",
+      "K5_D1.2_EX-NEG_L_S0.2|-5|C311|Mz|j",
+      "K5_D1.2_EX-NEG_L_S0.2|0|C111|My|i",
+      "K5_D1.2_EX-NEG_L_S0.2|0|C201|My|j",
+      "K5_D1.2_EX-NEG_L_S0.2|0|C211|Mz|j",
+      "K5_D1.2_EX-NEG_L_S0.2|0|C301|My|i",
+      "K5_D1.2_EX-NEG_L_S0.2|0|C311|Mz|j",
+      "K5_D1.2_EX-NEG_L_S0.2|5|C211|Mz|j",
+      "K5_D1.2_EX-NEG_L_S0.2|5|C311|Mz|j",
+      "K5_D1.2_EX-NEG_S0.2|-5|C311|Mz|j",
+      "K5_D1.2_EX-NEG_S0.2|0|C311|Mz|j",
+      "K5_D1.2_EX-NEG_S0.2|5|C311|Mz|j",
+      "K5_D1.2_EX-NEG|-5|C311|Mz|j",
+      "K5_D1.2_EX-NEG|0|C311|Mz|j",
+      "K5_D1.2_EX-NEG|5|C311|Mz|j",
+      "K5_D1.2_EX_L_S0.2|-5|C201|Mz|j",
+      "K5_D1.2_EX_L_S0.2|-5|C301|Mz|j",
+      "K5_D1.2_EX_L_S0.2|0|C101|My|i",
+      "K5_D1.2_EX_L_S0.2|0|C201|Mz|j",
+      "K5_D1.2_EX_L_S0.2|0|C211|My|j",
+      "K5_D1.2_EX_L_S0.2|0|C301|Mz|j",
+      "K5_D1.2_EX_L_S0.2|0|C311|My|i",
+      "K5_D1.2_EX_L_S0.2|5|C201|Mz|j",
+      "K5_D1.2_EX_L_S0.2|5|C301|Mz|j",
+      "K5_D1.2_EX_S0.2|-5|C301|Mz|j",
+      "K5_D1.2_EX_S0.2|0|C301|Mz|j",
+      "K5_D1.2_EX_S0.2|5|C301|Mz|j",
+      "K5_D1.2_EX|-5|C301|Mz|j",
+      "K5_D1.2_EX|0|C301|Mz|j",
+      "K5_D1.2_EX|5|C301|Mz|j",
+      "K5_D1.2_EY-NEG_L_S0.2|-5|C112|My|j",
+      "K5_D1.2_EY-NEG_L_S0.2|5|C102|My|j",
+      "K5_D1.2_EY-NEG_S0.2|-5|C112|My|j",
+      "K5_D1.2_EY-NEG_S0.2|5|C102|My|j",
+      "K5_D1.2_EY-NEG|-5|C112|My|j",
+      "K5_D1.2_EY-NEG|5|C102|My|j",
+      "K5_D1.2_EY_L_S0.2|-5|C110|My|j",
+      "K5_D1.2_EY_L_S0.2|5|C100|My|j",
+      "K5_D1.2_EY_S0.2|-5|C110|My|j",
+      "K5_D1.2_EY_S0.2|5|C100|My|j",
+      "K5_D1.2_EY|-5|C110|My|j",
+      "K5_D1.2_EY|5|C100|My|j",
+      "MAX-EX-N|-5|C211|Mz|j",
+      "MAX-EX-N|-5|C311|Mz|j",
+      "MAX-EX-N|0|C111|My|i",
+      "MAX-EX-N|0|C201|My|j",
+      "MAX-EX-N|0|C211|Mz|j",
+      "MAX-EX-N|0|C301|My|i",
+      "MAX-EX-N|0|C311|Mz|j",
+      "MAX-EX-N|5|C211|Mz|j",
+      "MAX-EX-N|5|C311|Mz|j",
+      "MAX-EX-P|-5|C201|Mz|j",
+      "MAX-EX-P|-5|C301|Mz|j",
+      "MAX-EX-P|0|C101|My|i",
+      "MAX-EX-P|0|C201|Mz|j",
+      "MAX-EX-P|0|C211|My|j",
+      "MAX-EX-P|0|C301|Mz|j",
+      "MAX-EX-P|0|C311|My|i",
+      "MAX-EX-P|5|C201|Mz|j",
+      "MAX-EX-P|5|C301|Mz|j",
+      "MAX-EY-N|-5|C112|My|j",
+      "MAX-EY-N|5|C102|My|j",
+      "MAX-EY-P|-5|C110|My|j",
+      "MAX-EY-P|5|C100|My|j"
+    ],
+    "extended100": {
+      "allForty": 0,
+      "beamCases": 2100,
+      "clearSpanCases": 3828,
+      "columnCases": 1736,
+      "columnFive": 64,
+      "component": 6378,
+      "intervalIdentity": "4e94d6d1f44dd8d8eb994be7ed938352cbc0a7c3e758e935fe9d9d0aa53446f5",
+      "intervals": 10042,
+      "maxBounds": {
+        "My": {
+          "combo": "K5_D1.2_EY_L_S0.2|-5",
+          "index": 1,
+          "maxErrorM": 4.503951433143527e-06,
+          "member": "C101"
+        },
+        "Mz": {
+          "combo": "K5_D1.2_EX-NEG_L_S0.2|5",
+          "index": 1,
+          "maxErrorM": 4.566493999380583e-06,
+          "member": "C101"
+        },
+        "vector": {
+          "combo": "K5_D1.2_EX_L_S0.2|0",
+          "index": 1,
+          "maxErrorM": 4.728869203329822e-06,
+          "member": "C111"
+        }
+      },
+      "maxColumn": {
+        "axis": "Mz",
+        "case": "K5_D1.2_EX-NEG_L_S0.2|-5",
+        "end": "j",
+        "firstKNm": 0.6135166908566277,
+        "member": "C311",
+        "ratio": 1.3129177651644859,
+        "secondKNm": 0.8054969626505945
+      },
+      "memberCases": 3836,
+      "vector": 3664,
+      "vectorMembers": 2278,
+      "vectorRegions": {
+        "i": 74,
+        "j": 74,
+        "span": 3516
+      }
+    },
+    "original18": {
+      "allForty": 0,
+      "beamCases": 378,
+      "clearSpanCases": 686,
+      "columnCases": 308,
+      "columnFive": 10,
+      "component": 1154,
+      "intervalIdentity": "fd5779185aacd86cbb3bcbbe7424b2a64517ff01e73866875bc489619d9b8f3e",
+      "intervals": 1828,
+      "maxBounds": {
+        "My": {
+          "combo": "MAX-EY-P|0",
+          "index": 1,
+          "maxErrorM": 4.449997053068699e-06,
+          "member": "C101"
+        },
+        "Mz": {
+          "combo": "MAX-EX-N|0",
+          "index": 1,
+          "maxErrorM": 4.541712898209482e-06,
+          "member": "C101"
+        },
+        "vector": {
+          "combo": "MAX-EX-N|0",
+          "index": 1,
+          "maxErrorM": 4.706424739264747e-06,
+          "member": "C101"
+        }
+      },
+      "maxColumn": {
+        "axis": "My",
+        "case": "MAX-EX-P|0",
+        "end": "i",
+        "firstKNm": -0.007546624722335582,
+        "member": "C311",
+        "ratio": 1.1156225918922762,
+        "secondKNm": -0.008419185032770352
+      },
+      "memberCases": 686,
+      "vector": 674,
+      "vectorMembers": 418,
+      "vectorRegions": {
+        "i": 3,
+        "j": 3,
+        "span": 668
+      }
+    }
+  },
+  "maxSolverDifferences": {
+    "direct": {
+      "endKNm": 2.0863231497969537e-07,
+      "supportKN": 5.3033758717901947e-08,
+      "supportKNm": 2.0863231497969537e-07
+    },
+    "first": {
+      "endKNm": 5.9827698351000436e-12,
+      "supportKN": 4.376943252282217e-12,
+      "supportKNm": 4.973799150320701e-12
+    },
+    "sway": {
+      "endKNm": 5.9969806898152456e-12,
+      "supportKN": 4.405364961712621e-12,
+      "supportKNm": 5.002220859751105e-12
+    }
+  },
+  "original18DirectVs": {
+    "ALT3": {
+      "clear": {
+        "added": 0,
+        "after": 686,
+        "before": 688,
+        "removed": 2
+      },
+      "component": {
+        "added": 0,
+        "after": 686,
+        "before": 688,
+        "changedPosition": 598,
+        "keys": {
+          "added": [],
+          "removed": [
+            "MAX-EX-N|0|C311",
+            "MAX-EX-P|0|C301"
+          ]
+        },
+        "removed": 2,
+        "sameAxisOverlap": 88
+      },
+      "sourceHash": "97e971820fb77abcfdd53932bbf32fe1a5ac570f7d136d713e7ada91964ac843",
+      "vector": {
+        "added": 0,
+        "after": 418,
+        "before": 422,
+        "removed": 4
+      }
+    },
+    "R35": {
+      "clear": {
+        "added": 0,
+        "after": 686,
+        "before": 690,
+        "removed": 4
+      },
+      "component": {
+        "added": 0,
+        "after": 686,
+        "before": 692,
+        "changedPosition": 602,
+        "keys": {
+          "added": [],
+          "removed": [
+            "MAX-EX-N|0|C311",
+            "MAX-EX-P|0|C301",
+            "MIN-EX-N|0|C111",
+            "MIN-EX-N|0|C211",
+            "MIN-EX-P|0|C101",
+            "MIN-EX-P|0|C201"
+          ]
+        },
+        "removed": 6,
+        "sameAxisOverlap": 84
+      },
+      "sourceHash": "2398f618080baa8759758a78484564d0c95d5b0ff30d4674f36faedd00847a59",
+      "vector": {
+        "added": 2,
+        "after": 418,
+        "before": 422,
+        "removed": 6
+      }
+    }
+  },
+  "rawSHA256": {
+    "opensees": "1fd18d247aec7303e8fe01291d04ab35b24fa62fd80ad8edecb5b3756c3e7931",
+    "scipy": "c77cef2bce2a4d89add3757808fed3175ead57296b11ffafea1faa320007a520"
+  },
+  "schema": "rc36-alt4-audit-v1",
+  "solverVersions": {
+    "opensees": "3.8.0",
+    "scipy": "1.17.0"
+  },
+  "sourceCasesReclassified": 0,
+  "sourceHash": "5b0533f725befb1ad2cb10e43b821a3cf5d6731ea682a765f5b73be450ea1992",
+  "sway": {
+    "allFortyKeys": [],
+    "columnFiveKeys": [
+      "K3_D1.2_S1.6_WY-NEG0.5|0|C202|My|i",
+      "K3_D1.2_S1.6_WY-NEG0.5|0|C212|My|i",
+      "K3_D1.2_S1.6_WY0.5|0|C200|My|i",
+      "K3_D1.2_S1.6_WY0.5|0|C210|My|i",
+      "K3_D1.2_WY-NEG0.5|0|C202|My|i",
+      "K3_D1.2_WY-NEG0.5|0|C212|My|i",
+      "K3_D1.2_WY0.5|0|C200|My|i",
+      "K3_D1.2_WY0.5|0|C210|My|i",
+      "K5_D1.2_EX-NEG_L_S0.2|-5|C211|Mz|j",
+      "K5_D1.2_EX-NEG_L_S0.2|-5|C311|Mz|j",
+      "K5_D1.2_EX-NEG_L_S0.2|0|C211|Mz|j",
+      "K5_D1.2_EX-NEG_L_S0.2|0|C311|Mz|j",
+      "K5_D1.2_EX-NEG_L_S0.2|5|C210|Mz|i",
+      "K5_D1.2_EX-NEG_L_S0.2|5|C211|Mz|j",
+      "K5_D1.2_EX-NEG_L_S0.2|5|C311|Mz|j",
+      "K5_D1.2_EX-NEG_S0.2|-5|C311|Mz|j",
+      "K5_D1.2_EX-NEG_S0.2|0|C311|Mz|j",
+      "K5_D1.2_EX-NEG_S0.2|5|C311|Mz|j",
+      "K5_D1.2_EX-NEG|-5|C311|Mz|j",
+      "K5_D1.2_EX-NEG|0|C311|Mz|j",
+      "K5_D1.2_EX-NEG|5|C311|Mz|j",
+      "K5_D1.2_EX_L_S0.2|-5|C201|Mz|j",
+      "K5_D1.2_EX_L_S0.2|-5|C301|Mz|j",
+      "K5_D1.2_EX_L_S0.2|0|C201|Mz|j",
+      "K5_D1.2_EX_L_S0.2|0|C301|Mz|j",
+      "K5_D1.2_EX_L_S0.2|5|C200|Mz|i",
+      "K5_D1.2_EX_L_S0.2|5|C201|Mz|j",
+      "K5_D1.2_EX_L_S0.2|5|C301|Mz|j",
+      "K5_D1.2_EX_S0.2|-5|C301|Mz|j",
+      "K5_D1.2_EX_S0.2|0|C301|Mz|j",
+      "K5_D1.2_EX_S0.2|5|C301|Mz|j",
+      "K5_D1.2_EX|-5|C301|Mz|j",
+      "K5_D1.2_EX|0|C301|Mz|j",
+      "K5_D1.2_EX|5|C301|Mz|j",
+      "K5_D1.2_EY-NEG_L_S0.2|-5|C112|My|j",
+      "K5_D1.2_EY-NEG_L_S0.2|5|C102|My|j",
+      "K5_D1.2_EY-NEG_S0.2|-5|C112|My|j",
+      "K5_D1.2_EY-NEG_S0.2|5|C102|My|j",
+      "K5_D1.2_EY-NEG|-5|C112|My|j",
+      "K5_D1.2_EY-NEG|5|C102|My|j",
+      "K5_D1.2_EY_L_S0.2|-5|C110|My|j",
+      "K5_D1.2_EY_L_S0.2|5|C100|My|j",
+      "K5_D1.2_EY_S0.2|-5|C110|My|j",
+      "K5_D1.2_EY_S0.2|5|C100|My|j",
+      "K5_D1.2_EY|-5|C110|My|j",
+      "K5_D1.2_EY|5|C100|My|j",
+      "MAX-EX-N|-5|C211|Mz|j",
+      "MAX-EX-N|-5|C311|Mz|j",
+      "MAX-EX-N|0|C211|Mz|j",
+      "MAX-EX-N|0|C311|Mz|j",
+      "MAX-EX-N|5|C210|Mz|i",
+      "MAX-EX-N|5|C211|Mz|j",
+      "MAX-EX-N|5|C311|Mz|j",
+      "MAX-EX-P|-5|C201|Mz|j",
+      "MAX-EX-P|-5|C301|Mz|j",
+      "MAX-EX-P|0|C201|Mz|j",
+      "MAX-EX-P|0|C301|Mz|j",
+      "MAX-EX-P|5|C200|Mz|i",
+      "MAX-EX-P|5|C201|Mz|j",
+      "MAX-EX-P|5|C301|Mz|j",
+      "MAX-EY-N|-5|C112|My|j",
+      "MAX-EY-N|5|C102|My|j",
+      "MAX-EY-P|-5|C110|My|j",
+      "MAX-EY-P|5|C100|My|j",
+      "MIN-EY-N|-5|C100|Mz|i",
+      "MIN-EY-N|-5|C112|Mz|i",
+      "MIN-EY-N|5|C102|Mz|i",
+      "MIN-EY-N|5|C110|Mz|i",
+      "MIN-EY-P|-5|C102|Mz|i",
+      "MIN-EY-P|-5|C110|Mz|i",
+      "MIN-EY-P|5|C100|Mz|i",
+      "MIN-EY-P|5|C112|Mz|i",
+      "MIN-WX-N|0|C210|Mz|j",
+      "MIN-WX-N|0|C212|Mz|j",
+      "MIN-WX-P|0|C200|Mz|j",
+      "MIN-WX-P|0|C202|Mz|j"
+    ],
+    "extended100": {
+      "allForty": 0,
+      "beamCases": 1644,
+      "clearSpanCases": 2836,
+      "columnCases": 1288,
+      "columnFive": 76,
+      "component": 4322,
+      "intervalIdentity": "b3e1b4d6c614147244b95230e957496898c4166edb1520923e1c6a5a3900cd6d",
+      "intervals": 7020,
+      "maxBounds": {
+        "My": {
+          "combo": "K5_D1.2_EX_L_S0.2|-5",
+          "index": 1,
+          "maxErrorM": 6.299960553235451e-13,
+          "member": "C311"
+        },
+        "Mz": {
+          "combo": "MAX-EX-N|5",
+          "index": 1,
+          "maxErrorM": 2.223221606811876e-13,
+          "member": "C210"
+        },
+        "vector": {
+          "combo": "K5_D1.2_EX_L_S0.2|-5",
+          "index": 1,
+          "maxErrorM": 9.242606680004428e-14,
+          "member": "BY311"
+        }
+      },
+      "maxColumn": {
+        "axis": "Mz",
+        "case": "K5_D1.2_EX_L_S0.2|5",
+        "end": "j",
+        "firstKNm": -0.6135166908564853,
+        "member": "C301",
+        "ratio": 1.1847669738713107,
+        "secondKNm": -0.7268743132455785
+      },
+      "memberCases": 2932,
+      "vector": 2698,
+      "vectorMembers": 1768,
+      "vectorRegions": {
+        "i": 74,
+        "j": 74,
+        "span": 2550
+      }
+    },
+    "original18": {
+      "allForty": 0,
+      "beamCases": 276,
+      "clearSpanCases": 472,
+      "columnCases": 228,
+      "columnFive": 8,
+      "component": 718,
+      "intervalIdentity": "a7b13d3d30bd7ceb4fd9542da1a7481d48559b0322e4c66d24e6e484c299fb15",
+      "intervals": 1180,
+      "maxBounds": {
+        "My": {
+          "combo": "MAX-EX-N|0",
+          "index": 1,
+          "maxErrorM": 2.6978419498391304e-13,
+          "member": "C102"
+        },
+        "Mz": {
+          "combo": "MAX-EX-N|0",
+          "index": 1,
+          "maxErrorM": 1.9484414082171497e-13,
+          "member": "C210"
+        },
+        "vector": {
+          "combo": "MIN-EX-P|0",
+          "index": 1,
+          "maxErrorM": 7.26640969617165e-14,
+          "member": "BY311"
+        }
+      },
+      "maxColumn": {
+        "axis": "Mz",
+        "case": "MAX-EX-N|0",
+        "end": "j",
+        "firstKNm": 3.9692189710463595,
+        "member": "C211",
+        "ratio": 1.107239782566255,
+        "secondKNm": 4.394877150459226
+      },
+      "memberCases": 504,
+      "vector": 462,
+      "vectorMembers": 308,
+      "vectorRegions": {
+        "i": 3,
+        "j": 3,
+        "span": 456
+      }
+    }
+  },
+  "trial": "ALT4"
+}

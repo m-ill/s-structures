@@ -1,0 +1,53 @@
+{
+  "designTransferAllowed": false,
+  "direct": {
+    "allForty": 0,
+    "columnFive": 16,
+    "intervals": 10130,
+    "maxBoundaryMM": 0.004593711829148361
+  },
+  "matchedNumericalSHA256": {
+    "opensees": "c8e4374250500a7c1fb6c0fbea02d420e7add65433b44eb02361c2da7dda8c53",
+    "scipy": "3c32b239d346fa7d40db5fdc2c756aec5c10665fdf4069b17cdac40a250aef1d"
+  },
+  "newRawSHA256": {
+    "opensees": "f199cc23f6a4a538400de05bdb29f514067b3844302a24a1a3670a0498133376",
+    "scipy": "4248f918d2fb01507a12d31f236f7591e786a83fac885fc2013c271907bf700a"
+  },
+  "reference": "ALT3",
+  "referenceRawSHA256": {
+    "opensees": "b224df61efb256198d7f1217f34181e78ca12e7ff2273e4086ac1cf78fde8df0",
+    "scipy": "377877d5088aaba801655da09d21fc0a70be1810adf9f3feff1f6338ff2d0e4d"
+  },
+  "referenceSourceHash": "97e971820fb77abcfdd53932bbf32fe1a5ac570f7d136d713e7ada91964ac843",
+  "solverDifferences": {
+    "direct": {
+      "endKNm": 2.1533941207962926e-07,
+      "supportKN": 5.676687919731194e-08,
+      "supportKNm": 2.1533941207962926e-07
+    },
+    "first": {
+      "endKNm": 5.343281372915953e-12,
+      "supportKN": 2.8990143619012088e-12,
+      "supportKNm": 2.5295321393059567e-12
+    },
+    "sway": {
+      "endKNm": 5.353939513952355e-12,
+      "supportKN": 2.8990143619012088e-12,
+      "supportKNm": 2.5579538487363607e-12
+    }
+  },
+  "solverVersions": {
+    "opensees": "3.8.0",
+    "scipy": "1.17.0"
+  },
+  "sourceCasesReclassified": 0,
+  "sourceHash": "e1ab2fc9b750414b8c1f8f2f1b9fb321ec1866e115b5132ff1adddae5198ccb7",
+  "sway": {
+    "allForty": 0,
+    "columnFive": 24,
+    "intervals": 6206,
+    "maxBoundaryMM": 5.055955654142963e-10
+  },
+  "trial": "FIT36"
+}
