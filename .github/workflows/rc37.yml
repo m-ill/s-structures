@@ -32,6 +32,8 @@ jobs:
             /tools/elastic/rc36-*.py
             /tools/elastic/rc37-*.mjs
             /tools/elastic/rc37-*.py
+            /tools/elastic/rc37-cage-view.html
+            /docs/user-manual/rc37-joints.html
             /verification/evidence/rc37/
             /verification/evidence/rc35/
             /verification/evidence/rc36/
@@ -52,6 +54,7 @@ jobs:
         run: |
           node --no-maglev --single-threaded-gc tools/elastic/rc37-scope.mjs --check
           node --no-maglev --single-threaded-gc tools/elastic/rc37-lengths.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-loads.mjs --check
       - name: Rebuild joint and beam cages and reject unverified layouts
         run: |
           node --no-maglev --single-threaded-gc tools/elastic/rc37-cages.mjs --check
@@ -59,6 +62,8 @@ jobs:
           node --no-maglev --single-threaded-gc tools/elastic/rc37-beam3.mjs --check
           node --no-maglev --single-threaded-gc tools/elastic/rc37-spacing.mjs --check
           node --no-maglev --single-threaded-gc tools/elastic/rc37-spacing-search.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-diamond.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-cage-view.mjs --check
       - name: Recompute all section checks and verify the printable report and exports
         run: |
           node --check tools/elastic/rc37-browser.mjs
@@ -66,3 +71,8 @@ jobs:
           node --no-maglev --single-threaded-gc tools/elastic/rc37-files.mjs --check
           node --no-maglev --single-threaded-gc tools/elastic/rc37-reference.mjs --check
           node --no-maglev --single-threaded-gc tools/elastic/rc37-report.mjs --check
+      - name: Check all six strength CSVs with independent decimal arithmetic
+        run: |
+          proof="$(mktemp -d)"
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-files.mjs --export "$proof/ledger" --with-strength
+          python -I -B -S tools/elastic/rc37-ledger.py --check "$proof/ledger"

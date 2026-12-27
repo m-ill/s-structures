@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>J37 · 접합부 횡구속 상세</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#163045;--muted:#516a78;--line:#d8e1e2;--teal:#00695e;--rust:#a74314;--faint:#eef4f2}
+body{margin:0;background:#f3f5f3;color:var(--ink);font:14px/1.54 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-.045em}h2{font-size:16px}
+main{max-width:1500px;margin:auto;padding:20px clamp(12px,2.7vw,45px)}
+header,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:14px}small{font-size:12px;color:var(--muted)}
+.kicker{font-size:11px;letter-spacing:.115em;font-weight:800;color:var(--teal);display:block}
+header b{background:#ffead9;color:#903812;padding:6px 10px;border:1px solid #eac9ac;border-radius:4px;font-size:13px}
+main>article{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:14px}
+section,aside{border:1px solid var(--line);background:white;border-radius:10px;overflow:hidden;min-width:0}
+section{display:flex;flex-direction:column}
+.controls,.bottom{padding:12px 16px}.controls{border-bottom:1px solid var(--line)}.bottom{border-top:1px solid var(--line)}
+button,select,input{font:inherit;color:inherit}button,select{border:1px solid #bacbce;background:white;border-radius:5px;padding:6px 10px;cursor:pointer;font-size:13px;min-height:34px;font-weight:650}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #1fae96;outline-offset:2px}
+button:hover,select:hover{border-color:#689395;background:#f1f9f7}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button:disabled{opacity:.45;cursor:default}
+label{font-weight:650;font-size:13px}label,input{cursor:pointer;accent-color:var(--teal)}
+input[type=checkbox]{width:16px;height:16px;margin:0 4px 0 0;vertical-align:middle}
+input[type=range]{width:100%;margin:0;min-height:22px}
+.pair,.segment{display:flex;gap:5px;align-items:center}.pair{gap:10px}
+#node{min-width:118px}.segment button{white-space:nowrap;flex:1}
+.scene{flex:1;position:relative;isolation:isolate;background:radial-gradient(ellipse at 45% 45%,#fff 0%,#f5f8f8 85%);min-height:552px;overflow:hidden}
+.scene::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#95b4bd75 .8px,transparent .9px) center/24px 24px;z-index:-1}
+canvas{display:block;position:absolute;width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-3px}
+canvas:active{cursor:grabbing}
+.titlebar{position:absolute;left:15px;top:14px;pointer-events:none;display:grid;padding:6px 10px;background:#fffffff2;border:1px solid var(--line);border-radius:5px}
+.titlebar b{font-size:15px}.titlebar span{font-size:12px;color:var(--muted)}
+.zoom{position:absolute;right:12px;bottom:12px;display:grid;gap:4px}
+.zoom button{padding:1px 9px;min-width:36px;font-size:18px}
+#center{font-size:12px}
+.legend{display:flex;gap:6px 15px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:12px;font-weight:650}
+.legend label{font-weight:500}.legend i,.tag{width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:5px}
+aside>div{padding:13px 16px;border-bottom:1px solid var(--line)}
+aside>div:last-child{border-bottom:none}
+#level{color:var(--teal);font-size:15px}.track{display:flex;gap:3px;margin:8px 0}
+.track button{min-width:0;padding:2px;font-size:12px;flex:1;border-radius:3px;min-height:30px}
+dl{margin:8px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+dl div{padding:6px 8px;border-radius:4px;background:var(--faint)}
+dt{font-size:12px;color:var(--muted)}dd{margin:0;font-size:17px;font-weight:750}
+.ties{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:9px 0}
+.ties button{font-size:12px;display:grid;justify-items:center;gap:1px;padding:5px}
+.ties button b{font-size:13px}.ties button span{opacity:.9}
+#showAll{min-height:28px;padding:2px 8px;font-size:12px}
+aside small{display:block;line-height:1.6}
+aside strong{color:var(--teal)}
+#area,#gap{font-size:18px;font-weight:750;margin:3px 0 1px}
+#gap{color:var(--rust)}
+#near{margin:7px 0 5px;width:100%;font-size:13px}
+.notice{background:#fff6eb;border-left:3px solid #c96229;margin-top:9px;padding:7px 9px;font-size:12px;color:#8c3a19}
+footer{padding:13px 1px;color:var(--muted);font-size:12px}
+#identity{font-family:Consolas,monospace;word-break:break-all;margin-top:4px;font-size:11px}
+@media(max-width:945px){main>article{grid-template-columns:1fr}.scene{min-height:clamp(390px,69vw,580px)}aside{display:grid;grid-template-columns:1fr 1fr}aside>div{border:1px solid #e6ecec}}
+@media(max-width:590px){h1{font-size:21px}main{padding:12px 9px}main>article{gap:9px}header{margin-bottom:9px;gap:6px}
+header b{font-size:12px;padding:4px 6px}.controls,.bottom,aside>div{padding:10px}.controls{gap:7px}
+.controls>.pair,.controls>.segment{flex:1 1 100%;justify-content:space-between}.pair{gap:5px}
+button,select{font-size:12px;padding:5px 7px}#node{min-width:112px}aside{display:block}
+.titlebar{top:6px;left:7px;padding:3px 6px}.titlebar b{font-size:13px}.titlebar span{font-size:11px}.scene{min-height:375px}.zoom{right:6px;bottom:6px}
+.legend{gap:6px 9px}.bottom small{font-size:11px}}
+@media(max-width:590px){.zoom{display:flex;align-items:stretch}.zoom button{min-height:32px}.zoom #center{padding:1px 7px}}
+</style>
+</head>
+<body><main>
+<header><div><span class="kicker">S-STRUCTURES　 /　 J37　 ·　 3층 RC 골조</span><h1>접합부 횡구속 상세</h1></div><b>검토 전용　·　설계 이관 및 제작 보류</b></header>
+<article>
+<section aria-label="접합부 3차원 형상">
+<div class="flex controls">
+ <div class="pair"><label for="node">접합부</label><select id="node"></select><button id="prev" aria-label="이전 접합부">←</button><button id="next" aria-label="다음 접합부">→</button></div>
+ <div class="segment" id="modes"><button>한 단</button><button>인접 단</button><button>전체 12단</button></div>
+ <div class="segment" id="angles"><button>입체</button><button>평면</button><button>정면</button><button>측면</button></div>
+</div>
+<div class="scene">
+ <canvas id="view" tabindex="0" aria-label="접합부 철근 배치. 방향키로 회전하고 더하기와 빼기로 확대 또는 축소합니다."></canvas>
+ <div class="titlebar"><b id="where"></b><span id="extent"></span></div>
+ <div class="zoom"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button><button id="center" aria-label="초기 각도와 배율로 복귀">원위치</button></div>
+</div>
+<div class="bottom">
+ <div class="legend">
+  <span><i style="background:#244764"></i>외곽후프</span>
+  <span><i style="background:#008571"></i>CT 1~3</span>
+  <span><i style="background:#d2682b"></i>CT 4~6</span>
+  <label><input type="checkbox" id="columns" checked><i style="background:#8b9bad"></i>기둥 주근</label>
+  <label><input type="checkbox" id="beams" checked><i style="background:#785b94"></i>보 주근</label>
+ </div>
+ <small>끌어서 회전하고 휠로 확대합니다. Shift와 함께 끌면 이동합니다. 인접 단은 선택한 단과 바로 위아래 단을 표시합니다. 부분 보기에서는 기둥 주근을 잘라 표시합니다.</small>
+</div>
+</section>
+<aside>
+<div>
+ <div class="flex"><h2>패널 하단 기준</h2><span id="level" aria-live="polite"></span></div>
+ <div class="track" id="levels"></div>
+ <small>후프 기준면과 연결철근 중심의 높이 (mm)</small>
+ <dl><div><dt>후프 기준</dt><dd id="height"></dd></div><div><dt>CT 1~3</dt><dd id="top"></dd></div><div><dt>CT 4~6</dt><dd id="low"></dd></div></dl>
+</div>
+<div>
+ <div class="flex"><h2>연결철근과 물림 주근</h2><button id="showAll">강조 해제</button></div>
+ <div id="ties" class="ties"></div>
+ <small id="hooks"></small>
+ <small>갈고리 꼬리 76.2 mm · 내면 지름 50.8 mm</small>
+</div>
+<div>
+ <h2>횡구속량 <small style="display:inline">각 방향 최대 소요 / 공칭 (mm²)</small></h2>
+ <p id="area"></p>
+ <small>외곽 두 가닥만으로 부족합니다. 연결철근 세 가닥의 양단 정착과 고정을 전제로 하며 전단 기여는 0입니다.</small>
+</div>
+<div>
+ <h2>직교 연결철근의 순간격</h2>
+ <p id="gap"></p>
+ <small>같은 단의 순거리와 20 mm 골재의 보수적 필요값입니다. 무공극 다짐 예외를 적용하지 않았습니다.</small>
+ <button id="near">보 주근과 가장 가까운 단 보기</button>
+ <small id="witness"></small>
+ <p class="notice">1.4배 전 길이 검사에서 702쌍 중 692쌍이 초과했습니다. 교차부의 기준 적용과 골재 통과, 공차 및 현장 다짐을 별도 확인해야 합니다.</p>
+</div>
+</aside>
+</article>
+<footer>
+ <p>기둥 675 × 675 mm · 피복 40 mm · 기둥 주근 D19 · 횡철근 D13 · 패널 18곳 216단. 국부 y·z는 단면 축이고 h는 패널 하단부터의 높이입니다.</p>
+ <p>계산 중심선의 공칭 지름을 입체로 표시합니다. 곡선은 선분으로 근사합니다. 절단면과 갈고리 물림은 그림으로 판정하지 않습니다. 가공도나 제작 치수로 사용할 수 없습니다.</p>
+ <div id="identity"></div>
+</footer>
+</main><script>
+'use strict';
+const data=/*J37_DATA*/null;
+const el=id=>document.getElementById(id);
+if(!data){document.querySelector('main').textContent='원본 템플릿입니다. 계산한 좌표를 포함하려면 node tools/elastic/rc37-cage-view.mjs --check --output J37.html 을 실행하세요.';}
+else{
+const {sin,cos,min,max,abs,sqrt,PI,round,hypot}=Math;
+const cv=el('view'),g=cv.getContext('2d',{willReadFrequently:true});
+const fmt=(x,n=1)=>Number(x.toFixed(n)).toString();
+const clamp=(v,a,b)=>max(a,min(b,v));
+const views=[[.58,.46],[0,PI/2],[0,0],[PI/2,0]];
+const colour={hoop:[36,71,100],upper:[0,133,113],lower:[210,104,43],column:[139,155,173],beam:[120,91,148],nearest:[159,41,95]};
+let panel=data.joints[0],level=5,mode=1,focus=-1,near=false,angle=0;
+let [yaw,pitch]=views[angle],zoom=1,move=[0,0],pointer=null;
+let bars=[],labels=[],yMiddle=0,queued=false;
+const activate=(id,value)=>[...el(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===value));
+const show=(id,text)=>{el(id).textContent=text};
+function push(pts,c,diam,offset,fade=0){
+ bars.push({pts,c:fade?c.map(n=>round(n+(217-n)*fade)):c,r:diam/2,offset});
+}
+function build(){
+ bars=[];labels=[];
+ const t=panel,ls=t.levels,x=ls[level],f=(t.firstPhase+level)%2;
+ const a=mode===2?0:max(0,level-mode), b=mode===2?11:min(11,level+mode);
+ const start=a?(ls[a-1]+ls[a])/2:0,end=b<11?(ls[b]+ls[b+1])/2:t.H;
+ yMiddle=(start+end)/2;
+ const selected=data.phases[f][focus];
+ const pair=selected?selected.barPair.split(':').map(Number):[];
+ const pointed=focus>=0||near;
+ const target=near?t.w.mark:selected?.name;
+ for(let i=a;i<=b;i++){
+  const phase=data.phases[(i+t.firstPhase)%2],on=i===level;
+  const shade=mark=>!on?(pointed ? .93:.63):pointed&&mark!==target ? .82:0;
+  push(data.outer,colour.hoop,12.7,ls[i],shade('outer-hoop'));
+  phase.forEach((p,k)=>push(p.points,k<3?colour.upper:colour.lower,12.7,ls[i],shade(p.name)));
+ }
+ if(el('columns').checked)data.bars.forEach(([u,v],i)=>{
+  const lit=pair.includes(i+1);
+  push([[u,v,start],[u,v,end]],lit?colour.hoop:colour.column,19.1,0,pointed&&!lit ? .76:0);
+  if(lit)labels.push({point:[u,v,x+selected.offsetMm],text:'주근 '+(i+1)+'  ·  '+(pair[0]===i+1?selected.hookAtFirst:selected.hookAtSecond)+'°'});
+ });
+ let n=0;
+ if(el('beams').checked)for(const beam of t.paths){
+  const z=beam.segments[0][0][2],lit=near&&beam.id===t.w.bar;
+  if((z<start||z>end)&&!lit)continue;
+  for(const seg of beam.segments)push(seg,lit?colour.nearest:colour.beam,beam.db,0,lit?0:pointed ? .81:.12);
+  n++;
+ }
+ activate('levels',level);activate('modes',mode);activate('ties',focus);activate('angles',angle);
+ el('prev').disabled=el('node').selectedIndex===0;
+ el('next').disabled=el('node').selectedIndex===data.joints.length-1;
+ el('showAll').disabled=!pointed;
+ el('near').setAttribute('aria-pressed',String(near));
+ const name=(level+1)+'단 '+(f?'B':'A')+'형';
+ show('level',name);
+ show('where',t.id+' · '+name+'　'+(near?'보 근접부 강조':selected?selected.mark+' 강조':t.beams.join(' · ')));
+ show('extent','H '+fmt(t.H)+' mm　/　표시 '+(a+1)+(a===b?'':'~'+(b+1))+'단　/　보 주근 '+n+'개');
+ show('height',fmt(x));show('top',fmt(x+15.6));show('low',fmt(x-15.6));
+ show('hooks','첫 주근 '+(f?90:135)+'° · 둘째 '+(f?135:90)+'°　/　위아래 단에서 교대');
+ show('area',t.requiredMm2.toFixed(3)+' / '+t.providedMm2.toFixed(1));
+ show('gap',fmt(data.clearMm)+' < '+data.requiredClearMm.toFixed(3)+' mm');
+ show('witness',t.w.level+'단　'+t.w.bar+' ↔ '+(t.w.mark==='outer-hoop'?'외곽후프':t.w.mark.split('-')[0])+
+  '　/　순거리 하한 '+t.w.lowerMm.toFixed(3)+' mm');
+ el('view').setAttribute('aria-label',el('where').textContent+'. '+el('extent').textContent+'. 방향키로 회전, 더하기와 빼기로 배율 조절.');
+ paintSoon();
+}
+// Orthographic z-buffer for round bars. For every pixel, find the front
+// point on a sphere swept along the model segment. No drawing-order sorting.
+function capsule(img,depth,W,H,a,b,r,c){
+ const [x,y,z]=a,dx=b[0]-x,dy=b[1]-y,dz=b[2]-z;
+ const L=dx*dx+dy*dy,inv=L>1e-10?1/L:0;
+ const slope=inv?dz/sqrt(L*(L+dz*dz)):0;
+ const alongX=abs(dx)>=abs(dy),s=alongX?x:y,e=alongX?dx:dy,base=alongX?y:x;
+ const step=e?(alongX?dy:dx)/e:0,cap=alongX?W:H,other=alongX?H:W;
+ const i0=max(0,Math.floor(min(s,s+e)-r)),i1=min(cap-1,Math.ceil(max(s,s+e)+r));
+ const r2=r*r;
+ for(let i=i0;i<=i1;i++){
+  const mid=base+(i-s)*step;
+  const j0=max(0,Math.floor(mid-1.415*r)),j1=min(other-1,Math.ceil(mid+1.415*r));
+  for(let j=j0;j<=j1;j++){
+   const u=alongX?i:j,v=alongX?j:i,ax=u-x,ay=v-y;
+   const q=inv?(dx*ax+dy*ay)*inv:dz>0?1:0;
+   const px=ax-q*dx,py=ay-q*dy,k=r2-px*px-py*py;
+   if(k<0)continue;
+   const t=clamp(q+slope*sqrt(k),0,1);
+   const nx=ax-t*dx,ny=ay-t*dy,sq=r2-nx*nx-ny*ny;
+   if(sq<0)continue;
+   const nz=sqrt(sq),Z=z+dz*t+nz,idx=v*W+u;
+   if(depth[idx]>=Z)continue;
+   depth[idx]=Z;
+   const light=max(0,(-.35*nx-.47*ny+.81*nz)/r);
+   const shine=max(0,(-.18*nx-.25*ny+.951*nz)/r);
+   const br=.59+.5*light,highlight=round(34*shine**12);
+   const offset=4*idx;
+   img[offset]=br*c[0]+highlight;img[offset+1]=br*c[1]+highlight;
+   img[offset+2]=br*c[2]+highlight;img[offset+3]=255;
+  }
+ }
+}
+function render(){
+ queued=false;
+ const width=cv.clientWidth,height=cv.clientHeight;
+ if(!width||!height)return;
+ const dpi=pointer?min(1,660/max(width,height)):min(2,1720/max(width,height));
+ const W=cv.width=round(width*dpi),H=cv.height=round(height*dpi);
+ const bitmap=g.createImageData(W,H),Z=new Float32Array(W*H).fill(-Infinity);
+ const C=cos(yaw),S=sin(yaw),P=cos(pitch),Q=sin(pitch);
+ const project=([u,v,h],off=0)=>{
+  const d=S*u-C*v,t=h+off-yMiddle;
+  return [C*u+S*v,Q*d-P*t,P*d+Q*t];
+ };
+ let w=0,h=0;
+ for(const {pts,offset,r}of bars)for(const pt of pts){
+  const [a,b]=project(pt,offset);
+  w=max(w,abs(a)+r);h=max(h,abs(b)+r);
+ }
+ const scale=min((width-35)/(2*w),(height-86)/(2*h))*zoom;
+ const map=([x,y,z])=>[width/2+move[0]+x*scale,height/2+12+move[1]+y*scale,z*scale];
+ const screen=(pt,offset)=>map(project(pt,offset)).map(v=>v*dpi);
+ for(const {pts,c,r,offset}of bars){
+  let from=screen(pts[0],offset);
+  for(let i=1;i<pts.length;i++){
+   const to=screen(pts[i],offset);
+   capsule(bitmap.data,Z,W,H,from,to,max(.65,r*scale*dpi),c);from=to;
+  }
+ }
+ g.putImageData(bitmap,0,0);
+ g.scale(dpi,dpi);
+ const line=(x,y,a,b,col)=>{
+  g.strokeStyle=col;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke();
+ };
+ g.font='bold 12px "Malgun Gothic",sans-serif';g.lineWidth=1.4;g.textAlign='center';
+ const axes=[[C,Q*S,'y','#147a6c'],[S,-Q*C,'z','#ad481a'],[0,-P,'h','#244764']];
+ for(const [u,v,text,c]of axes){
+  if(hypot(u,v)<.14)continue;
+  line(46,height-46,46+u*29,height-46+v*29,c);
+  g.fillStyle=c;g.fillText(text,46+u*39,height-42+v*39);
+ }
+ for(const [idx,{point,text}] of labels.entries()){
+  const [x,y]=map(project(point));
+  if(x<0||x>=width||y<0||y>=height)continue;
+  const dx=x<width/2?-1:1,d=idx?1:-1;
+  const u=clamp(x+60*dx,57,width-57),v=clamp(y+40*d,72,height-20);
+  line(x,y,u,v,'#123445');
+  g.beginPath();g.arc(x,y,4,0,PI*2);g.fillStyle='#123445';g.fill();
+  g.fillRect(u-53,v-12,106,24);g.fillStyle='white';g.fillText(text,u,v+4);
+ }
+}
+function paintSoon(){if(!queued){queued=true;requestAnimationFrame(render)}}
+function setAngle(i){
+ [yaw,pitch]=views[i];angle=i;zoom=1;move=[0,0];activate('angles',i);paintSoon();
+}
+function setZoom(q){zoom=clamp(q,.58,4);paintSoon()}
+function rotate(x,y){
+ yaw+=x;pitch=clamp(pitch+y,-PI/2,PI/2);angle=-1;activate('angles',angle);paintSoon();
+}
+function resetFocus(){focus=-1;near=false;move=[0,0]}
+function newButton(id,text,go){
+ const button=document.createElement('button');button.textContent=text;button.onclick=go;
+ el(id).append(button);return button;
+}
+for(const t of data.joints)el('node').add(new Option(t.id[1]+'층　'+t.id,t.id));
+el('node').onchange=()=>{panel=data.joints[el('node').selectedIndex];resetFocus();build()};
+for(const [k,step] of [['prev',-1],['next',1]])el(k).onclick=()=>{
+ el('node').selectedIndex=clamp(el('node').selectedIndex+step,0,data.joints.length-1);
+ el('node').onchange();
+};
+for(let i=0;i<12;i++){
+ const btn=newButton('levels',String(i+1),()=>{level=i;near=false;move=[0,0];build()});
+ btn.setAttribute('aria-label',(i+1)+'단');
+}
+data.phases[0].forEach((t,i)=>{
+ const b=newButton('ties','',()=>{
+  focus=focus===i?-1:i;near=false;el('columns').checked=true;build();
+ });
+ const mark=document.createElement('b'),pair=document.createElement('span'),dot=document.createElement('i');
+ dot.className='tag';dot.style.background=i<3?'#008571':'#d2682b';
+ pair.textContent=t.barPair.replace(':',' ↔ ');mark.append(dot,t.mark);b.append(mark,pair);
+});
+el('showAll').onclick=()=>{resetFocus();build()};
+el('near').onclick=()=>{
+ if(near){resetFocus()}else{
+  resetFocus();level=panel.w.level-1;near=true;mode=1;el('beams').checked=true;setAngle(0);
+ }
+ build();
+};
+el('columns').onchange=()=>{if(!el('columns').checked)focus=-1;build()};
+el('beams').onchange=()=>{if(!el('beams').checked)near=false;build()};
+[...el('modes').children].forEach((b,i)=>b.onclick=()=>{mode=i;move=[0,0];zoom=1;build()});
+[...el('angles').children].forEach((b,i)=>b.onclick=()=>setAngle(i));
+el('center').onclick=()=>setAngle(0);el('plus').onclick=()=>setZoom(zoom*1.22);
+el('minus').onclick=()=>setZoom(zoom/1.22);
+cv.addEventListener('pointerdown',e=>{
+ if(e.button!==0||pointer)return;
+ cv.setPointerCapture(e.pointerId);
+ pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+});
+cv.addEventListener('pointermove',e=>{
+ if(pointer?.id!==e.pointerId)return;
+ const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+ pointer.x=e.clientX;pointer.y=e.clientY;
+ if(e.shiftKey){move[0]+=dx;move[1]+=dy;paintSoon()}else rotate(dx*.009,dy*.009);
+});
+cv.addEventListener('lostpointercapture',e=>{
+ if(pointer?.id===e.pointerId){pointer=null;paintSoon()}
+});
+cv.addEventListener('wheel',e=>{
+ if(e.ctrlKey)return;
+ e.preventDefault();setZoom(zoom*(e.deltaY>0 ? .9:1.111));
+},{passive:false});
+cv.addEventListener('keydown',e=>{
+ const delta={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]};
+ if(Object.hasOwn(delta,e.key))rotate(...delta[e.key]);
+ else if(['+','='].includes(e.key))setZoom(zoom*1.2);
+ else if(e.key==='-')setZoom(zoom/1.2);
+ else if(e.key==='Home')setAngle(0);
+ else return;
+ e.preventDefault();
+});
+show('identity','J37　'+data.source.slice(0,16)+'　/　배치표　'+data.hash.slice(0,16));
+new ResizeObserver(paintSoon).observe(cv);
+build();
+}
+</script>
+</body>
+</html>
