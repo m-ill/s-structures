@@ -34,7 +34,7 @@ identity = {
 roots = {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'LICENSE.txt', 'docs/releases/DEVELOPMENT_PREVIEW.md',
          'docs/releases/PHASE21_VALIDATION.md', 'docs/elastic/RC31.md',
          'docs/elastic/RC34.md', 'docs/elastic/RC34-C675.md', 'reports/rc34/index.html', 'reports/rc35/index.html',
-         'docs/elastic/RC35.md', 'docs/elastic/RC36.md'}
+         'docs/elastic/RC35.md', 'docs/elastic/RC36.md', 'docs/elastic/RC37.md'}
 extensions = {'.js', '.mjs', '.json', '.html', '.css', '.wasm', '.svg', '.md', '.txt', '.csv'}
 font_assets = {'assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json'}
 font_assets.update('assets/fonts/danb/' + name for name in
@@ -42,6 +42,7 @@ font_assets.update('assets/fonts/danb/' + name for name in
 # Public synthetic reports are available on demand. No report is preloaded.
 rc34_pdfs = {'verification/evidence/rc34/' + name for name in ('three-storey-danb.pdf', 's40-danb.pdf', 'c675-danb.pdf')}
 review_pdfs = rc34_pdfs | {'verification/evidence/rc35/r35-danb.pdf', 'verification/evidence/rc36/rc36-danb.pdf'}
+review_pdfs.add('verification/evidence/rc37/rc37-danb.pdf')
 review_assets = review_pdfs | {
     'reports/opensees/' + name for name in
     ('index.html', 'report.js', 'report.css', 'report.pdf', 'report.tex', 'cases.json')
@@ -73,6 +74,8 @@ required = {
     'src/report/danb/rc31Report.js', 'docs/elastic/RC31.md',
     'src/ui/rc36/index.html', 'src/ui/rc36/worker.js', 'src/ui/rc36/main.js', 'src/ui/rc36/example.js',
     'src/design/rc31/rc36Review.js', 'src/report/danb/rc36Report.js',
+    'src/ui/rc37/index.html', 'src/ui/rc37/worker.js', 'src/ui/rc37/main.js',
+    'src/design/rc31/rc37Review.js', 'src/design/rc31/rc37Reference.js', 'src/report/danb/rc37Report.js',
     'src/ui/rc35/index.html', 'src/ui/rc35/worker.js', 'src/design/rc31/rc35Review.js',
     'src/report/danb/rc35Report.js', 'src/nonlinear/equilibrium/backends/phase8_solver.wasm',
 }

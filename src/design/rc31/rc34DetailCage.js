@@ -25,13 +25,14 @@ const eps=1e-10;
 // These checks use the straight portion of each bar inside one physical zone.
 // The calling review verifies actual coverage of the zone on every bar first.
 // Cache only this translation-invariant shape within the current review.
-export function detailCages(){
+export function detailCages({bodyFactor}={}){
+ if(bodyFactor!==undefined&&bodyFactor!==3)throw Error('RC34_BODY_FACTOR');
  const cache=new Map();
  return (source,{B,H,length,count,offsets})=>{
   const key=stableHash([B,H,length,count,offsets,source.bars,source.cover,source.tieClosure,
    source.tieClosureCorner,source.tieClosureSeparation,source.tieHookTail,source.tieBendInsideRadius,
    source.crossTieBarPairs,source.crossTieHookSides,source.stirrups.diameter]);
-  if(!cache.has(key))cache.set(key,assemble(source,{B,H,length,count,offsets}));
+  if(!cache.has(key))cache.set(key,assemble(source,{B,H,length,count,offsets,bodyFactor}));
   return cache.get(key);
  };
 }
@@ -78,7 +79,7 @@ function support(d,p){
  return {status:maxSupportedClear<.15-1e-12?'OK':'NG',maxSupportedClear,faces,lines};
 }
 
-function assemble(source,{B,H,length,count,offsets}){
+function assemble(source,{B,H,length,count,offsets,bodyFactor}){
  const spacing=length/count,first=spacing/2;
  const d={...source,stirrups:{...source.stirrups,spacing},tieFirstStart:first,tieFirstEnd:first,
   crossTiePlaneOffsets:offsets.map(String)};
@@ -86,7 +87,8 @@ function assemble(source,{B,H,length,count,offsets}){
  const distribution=stirrupDistribution(d,length),split=splitRepeatedDistribution(distribution);
  if(!distribution.positions||distribution.count!==count||split.groups.length!==2)
   throw Error('RC34_DETAIL_DISTRIBUTION');
- const closure=outerHoopClosure(d,{B,H}),pieces=[];
+ const bodyInsideRadius=bodyFactor===undefined?undefined:bodyFactor*diameter;
+ const closure=outerHoopClosure(d,{B,H},{bodyInsideRadius}),pieces=[];
  for(const group of split.groups){
   const sides=d.crossTieHookSides.map(side=>group.sourceIndexOffset===0?side:side==='left'?'right':'left');
   const prototype=crossTieGeometry({...d,crossTieHookSides:sides},{B,H,length});

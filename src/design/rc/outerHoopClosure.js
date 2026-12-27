@@ -5,7 +5,7 @@ import {getKcscRuleSources} from '../../metadata/kcscRuleSources.js';
 // One continuous spatial bending path: three body bends and two 135° hooks.
 // Explicit end separation changes the body slopes and bend planes; it is not
 // implemented by moving disconnected hooks off a planar rectangular drawing.
-export function outerHoopClosure(detail,{B,H}){
+export function outerHoopClosure(detail,{B,H},{bodyInsideRadius}={}){
  const base={fabricationApproved:false,cutLength:null,assemblyStatus:'NOT_CHECKED',assemblyReason:'HOOP_ASSEMBLY_AND_SUPPORT_REVIEW_REQUIRED',units:{length:'m'},codeReferences:getKcscRuleSources(['142050']).map(r=>({...r,clause:'4.1.1(2); 4.1.2(2)'}))};
  const nc=reason=>({...base,status:'NOT_CHECKED',reason});
  const db=detail.stirrups?.diameter,inside=detail.tieBendInsideRadius,tail=detail.tieHookTail,cover=detail.cover,separation=detail.tieClosureSeparation,corner=detail.tieClosureCorner;
@@ -13,7 +13,16 @@ export function outerHoopClosure(detail,{B,H}){
  if(![B,H,db,inside,tail,cover].every(x=>Number.isFinite(x)&&x>0))return nc('HOOP_CLOSURE_DIMENSIONS_REQUIRED');
  const R=inside+db/2,Y=H/2-cover-db/2,Z=B/2-cover-db/2;
  if(Y<=R||Z<=R)return {...base,status:'NG',reason:'HOOP_CLOSURE_BEND_OUTSIDE_SECTION'};
- const vertices=[[separation/2,Y-R,Z],[0,-Y,Z],[0,-Y,-Z],[0,Y,-Z],[-separation/2,Y,Z-R]],body=filletBarPath3d(vertices,R);
+ // The three interior bends are not the two standard terminal hooks.
+ // An explicit body radius can enlarge them without changing either
+ // hook's anchor, tangent or tail. Leave single-radius inputs unchanged.
+ if(bodyInsideRadius!==undefined){
+  if(!Number.isFinite(bodyInsideRadius)||bodyInsideRadius<inside||bodyInsideRadius<3*db-1e-12||
+   bodyInsideRadius+db/2>=Math.min(Y,Z))return nc('HOOP_BODY_RADIUS_INVALID');
+  base.bodyInsideRadius=bodyInsideRadius;
+ }
+ const vertices=[[separation/2,Y-R,Z],[0,-Y,Z],[0,-Y,-Z],[0,Y,-Z],[-separation/2,Y,Z-R]];
+ const body=filletBarPath3d(vertices,(bodyInsideRadius??inside)+db/2);
  if(body.status!=='OK')return {...base,status:body.status,reason:body.reason,body};
  const first=body.primitives[0],last=body.primitives.at(-1),angle=3*Math.PI/4;
  const startNormal=[0,0,1],endNormal=[0,1,0],incoming=first.startTangent,outgoing=last.endTangent;

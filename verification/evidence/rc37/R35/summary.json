@@ -1,0 +1,495 @@
+{
+  "additionalSha256": "06c938ef337389b75997104e55a555f239abc48408a1f17a7176a362d77b169d",
+  "allSections": {
+    "absoluteErrors": {
+      "endDirectKNm": 2.0686451307483367e-07,
+      "endFirstKNm": 5.115907697472721e-12,
+      "faceDirectKNm": 0.0006032811609699706,
+      "faceFirstKNm": 5.123013124830322e-12,
+      "faceRecoveryKNm": 5.048406137575512e-12,
+      "wholeLengthDirectKNm": 0.004479844050095494,
+      "wholeLengthFirstKNm": 5.115907697472721e-12
+    },
+    "checks": {
+      "endComponentChecks": 15600,
+      "endVectorChecks": 7800,
+      "faceComponentChecks": 15600,
+      "faceVectorChecks": 7800
+    },
+    "endExceedances": [],
+    "faceExceedances": [
+      {
+        "combo": "K3_D1.2_WY-NEG0.5",
+        "exceeded": [
+          "Mz",
+          "vector"
+        ],
+        "member": "BY201",
+        "offset": 0.0,
+        "opensees": {
+          "directKNm": [
+            1.4444278092733943e-26,
+            0.014157679739791651
+          ],
+          "firstKNm": [
+            7.069098622405361e-23,
+            0.004660895852675595
+          ],
+          "marginKNm": [
+            -9.895293643558231e-23,
+            0.007632425546045818,
+            0.007632425546045818
+          ]
+        },
+        "original18": false,
+        "scipy": {
+          "directKNm": [
+            -9.878887714739234e-32,
+            0.01415768018297614
+          ],
+          "firstKNm": [
+            -1.185466525768708e-31,
+            0.004660895852730107
+          ],
+          "marginKNm": [
+            -6.717643646022676e-32,
+            0.0076324259891539905,
+            0.0076324259891539905
+          ]
+        },
+        "side": "j",
+        "xM": 3.0625
+      },
+      {
+        "combo": "K3_D1.2_WY-NEG0.5",
+        "exceeded": [
+          "Mz",
+          "vector"
+        ],
+        "member": "BY211",
+        "offset": 0.0,
+        "opensees": {
+          "directKNm": [
+            -6.036816081682118e-29,
+            0.014157679739781326
+          ],
+          "firstKNm": [
+            4.272145837598376e-27,
+            0.0046608958526554445
+          ],
+          "marginKNm": [
+            -5.920636011820905e-27,
+            0.007632425546063704,
+            0.007632425546063704
+          ]
+        },
+        "original18": false,
+        "scipy": {
+          "directKNm": [
+            -9.878887714739234e-32,
+            0.01415768018297614
+          ],
+          "firstKNm": [
+            -1.185466525768708e-31,
+            0.004660895852730107
+          ],
+          "marginKNm": [
+            -6.717643646022676e-32,
+            0.0076324259891539905,
+            0.0076324259891539905
+          ]
+        },
+        "side": "j",
+        "xM": 3.0625
+      },
+      {
+        "combo": "K3_D1.2_WY0.5",
+        "exceeded": [
+          "Mz",
+          "vector"
+        ],
+        "member": "BY200",
+        "offset": 0.0,
+        "opensees": {
+          "directKNm": [
+            -4.644998624271957e-29,
+            0.014157679739716711
+          ],
+          "firstKNm": [
+            -9.598998705477252e-27,
+            0.004660895852679925
+          ],
+          "marginKNm": [
+            -1.3392148201425435e-26,
+            0.007632425545964817,
+            0.007632425545964817
+          ]
+        },
+        "original18": false,
+        "scipy": {
+          "directKNm": [
+            0.0,
+            0.014157680182977916
+          ],
+          "firstKNm": [
+            0.0,
+            0.004660895852731439
+          ],
+          "marginKNm": [
+            0.0,
+            0.007632425989153902,
+            0.007632425989153902
+          ]
+        },
+        "side": "i",
+        "xM": 0.3375
+      },
+      {
+        "combo": "K3_D1.2_WY0.5",
+        "exceeded": [
+          "Mz",
+          "vector"
+        ],
+        "member": "BY210",
+        "offset": 0.0,
+        "opensees": {
+          "directKNm": [
+            -4.644998624271957e-29,
+            0.014157679739718931
+          ],
+          "firstKNm": [
+            -9.598998705477252e-27,
+            0.004660895852674152
+          ],
+          "marginKNm": [
+            -1.3392148201425435e-26,
+            0.007632425545975119,
+            0.007632425545975119
+          ]
+        },
+        "original18": false,
+        "scipy": {
+          "directKNm": [
+            0.0,
+            0.01415768018297614
+          ],
+          "firstKNm": [
+            0.0,
+            0.004660895852728331
+          ],
+          "marginKNm": [
+            0.0,
+            0.007632425989156477,
+            0.007632425989156477
+          ]
+        },
+        "side": "i",
+        "xM": 0.3375
+      }
+    ],
+    "wholeLengthMax": {
+      "directBeam": {
+        "axis": "Mz",
+        "case": "K5_D1.2_EX-NEG_L_S0.2|-5",
+        "errorKNm": 3.5184822166911545e-08,
+        "member": "BX10",
+        "xM": 4.6
+      },
+      "directColumn": {
+        "axis": "Mz",
+        "case": "K5_D1.2_EX_L_S0.2|-5",
+        "errorKNm": 0.004479844050095494,
+        "member": "C111",
+        "xM": 0.2212622051462347
+      },
+      "firstBeam": {
+        "axis": "Mz",
+        "case": "MAX-EX-P|-5",
+        "errorKNm": 3.183231456205249e-12,
+        "member": "BX30",
+        "xM": 4.6
+      },
+      "firstColumn": {
+        "axis": "My",
+        "case": "K5_D1.2_EY|-5",
+        "errorKNm": 5.115907697472721e-12,
+        "member": "C301",
+        "xM": 3.0
+      }
+    }
+  },
+  "contact": {
+    "absoluteErrors": {
+      "areaRatio": 6.381428718782445e-11,
+      "qMaxKPa": 4.5806359594280366e-08,
+      "trialMinKPa": 4.8924633233582426e-08
+    },
+    "at": "MIN-EY-N|-5|N002",
+    "count": 600,
+    "groundVerified": false,
+    "maxForceResidualKN": 4.088220901332294e-12,
+    "maxMomentResidualKNm": 6.195932655828074e-12,
+    "maxPressureKPa": 103.39348691714304,
+    "minAreaRatio": 0.9932729052596434,
+    "minFullKPa": -2.0433356681662853,
+    "partial": 8,
+    "partialKeys": [
+      "MIN-EX-N|-5|N010",
+      "MIN-EX-N|5|N012",
+      "MIN-EX-P|-5|N000",
+      "MIN-EX-P|5|N002",
+      "MIN-EY-N|-5|N002",
+      "MIN-EY-N|5|N012",
+      "MIN-EY-P|-5|N000",
+      "MIN-EY-P|5|N010"
+    ]
+  },
+  "cutOrder": [
+    "My",
+    "Mz"
+  ],
+  "designTransferAllowed": false,
+  "engineeringQualification": "NOT_ESTABLISHED",
+  "fields": {
+    "file": "fields.csv",
+    "rows": 702,
+    "sha256": "caa3329db248c447c7c0bab889b24f321a62cba5d525f05a07b679350ab472c3",
+    "solver": "scipy"
+  },
+  "intervals": {
+    "endAndSupportErrors": {
+      "direct": {
+        "endKNm": 2.0659777533182933e-07,
+        "forceKN": 5.9013551378939155e-08,
+        "momentKNm": 2.0659777533182933e-07
+      },
+      "first": {
+        "endKNm": 5.115907697472721e-12,
+        "forceKN": 3.581135388230905e-12,
+        "momentKNm": 2.7995383788947947e-12
+      }
+    },
+    "extended100": {
+      "allForty": 0,
+      "allFortyKeys": [],
+      "beamCases": 2100,
+      "cases": 100,
+      "clearSpanCases": 3846,
+      "columnCases": 1768,
+      "columnFive": 8,
+      "columnFiveKeys": [
+        "K5_D1.2_EX-NEG_L_S0.2|0|C111|My|i",
+        "K5_D1.2_EX-NEG_L_S0.2|0|C301|My|i",
+        "K5_D1.2_EX_L_S0.2|0|C101|My|i",
+        "K5_D1.2_EX_L_S0.2|0|C311|My|i",
+        "MAX-EX-N|0|C111|My|i",
+        "MAX-EX-N|0|C301|My|i",
+        "MAX-EX-P|0|C101|My|i",
+        "MAX-EX-P|0|C311|My|i"
+      ],
+      "component": 6574,
+      "identity": "65f23e2078daaf92bde1f9c6c2e92d1960011fa50915d66f2a9c102ab0241f72",
+      "maxBoundaryErrorM": {
+        "My": 5.2076102150522274e-06,
+        "Mz": 4.54852912024073e-06,
+        "vector": 8.929515668887333e-06
+      },
+      "memberCases": 3868,
+      "vector": 3688,
+      "vectorMembers": 2290,
+      "vectorRegions": {
+        "i": 104,
+        "i+span": 2,
+        "j": 106,
+        "span": 3474,
+        "span+j": 2
+      }
+    },
+    "original18": {
+      "allForty": 0,
+      "beamCases": 378,
+      "cases": 18,
+      "clearSpanCases": 690,
+      "columnCases": 314,
+      "columnFive": 4,
+      "component": 1184,
+      "identity": "5ff096662b52438f575c6c384b950d3eeaf752a6b4349ec501f798400e9bf0f4",
+      "maxBoundaryErrorM": {
+        "My": 4.187201881222791e-06,
+        "Mz": 4.46098496387215e-06,
+        "vector": 4.687487275667479e-06
+      },
+      "memberCases": 692,
+      "vector": 678,
+      "vectorMembers": 422,
+      "vectorRegions": {
+        "i": 5,
+        "j": 7,
+        "span": 666
+      }
+    }
+  },
+  "marginOrder": [
+    "My",
+    "Mz",
+    "vector"
+  ],
+  "originalSections": {
+    "absoluteErrors": {
+      "atBoundaryDirectKNm": 0.002256528616669584,
+      "atBoundaryFirstKNm": 3.481659405224491e-12,
+      "atFirstRootDirectKNm": 0.0022564550603050293,
+      "atFirstRootFirstKNm": 3.4794389591752406e-12,
+      "atPeakDirectKNm": 0.0006001460491091848,
+      "atPeakFirstKNm": 4.831690603168681e-12,
+      "firstAtRootKNm": 4.263256414560601e-14,
+      "firstRootM": 2.950972799453666e-13,
+      "maximumMinusRootExcessKNm": 0.0,
+      "peakDirectAxisKNm": 0.00041862887165677876,
+      "peakDirectAxisTiedXM": 0.0,
+      "peakDirectAxisUniqueXM": 1.2256862191861727e-14,
+      "peakDirectVectorKNm": 0.0004186289452547953,
+      "peakDirectVectorTiedXM": 0.0,
+      "peakDirectVectorUniqueXM": 1.2256862191861727e-14,
+      "peakFirstAxisKNm": 4.831690603168681e-12,
+      "peakFirstAxisTiedXM": 0.0,
+      "peakFirstAxisUniqueXM": 5.10702591327572e-15,
+      "peakFirstVectorKNm": 3.652189661806915e-12,
+      "peakFirstVectorTiedXM": 0.0,
+      "peakFirstVectorUniqueXM": 5.10702591327572e-15,
+      "recoveredIntervalM": 6.270539643082884e-13,
+      "sameAxisAtRootDirectKNm": 7.876113532803708e-05
+    },
+    "axes": 1404,
+    "groups": {
+      "beam": {
+        "activeAxesWithRoot": 378,
+        "axesWithTwoRoots": 256,
+        "firstZeroes": 634,
+        "iRoots": 5,
+        "jRoots": 5,
+        "largestRootAxis": "Mz",
+        "largestRootCase": "MAX-EX-N|0",
+        "largestRootMember": "BX11",
+        "largestRootXM": 4.392042932674122,
+        "maximumAbsAtRootKNm": 0.21296794839074806,
+        "maximumWidthMM": 8.521600760518666,
+        "memberCases": 378,
+        "minimumAbsAtRootKNm": 3.2851567965952455e-06,
+        "minimumWidthMM": 0.003070338538135875,
+        "oppositeEndAxes": 122,
+        "quietFirstAxes": 378,
+        "rootMz": 634,
+        "spanRoots": 624
+      },
+      "column": {
+        "activeAxesWithRoot": 550,
+        "bothAxes": 236,
+        "firstZeroes": 550,
+        "iRoots": 8,
+        "jRoots": 14,
+        "largestRootAxis": "Mz",
+        "largestRootCase": "MAX-EX-N|0",
+        "largestRootMember": "C311",
+        "largestRootXM": 2.2516478935519175,
+        "maximumAbsAtRootKNm": 0.08281748194118975,
+        "maximumWidthMM": 29.792095465412505,
+        "memberCases": 314,
+        "minimumAbsAtRootKNm": 8.67643156694591e-06,
+        "minimumWidthMM": 0.02768857555035531,
+        "oppositeEndAxes": 550,
+        "quietFirstAxes": 30,
+        "rootMy": 252,
+        "rootMz": 298,
+        "spanRoots": 528,
+        "withoutComponentZone": 10
+      }
+    },
+    "memberCases": 702,
+    "peaks": {
+      "clear": {
+        "atPeakComponentOver": 0,
+        "atPeakVectorOver": 0,
+        "peakDirectAxisQuiet": 408,
+        "peakDirectAxisTied": 30,
+        "peakDirectAxisUnique": 966,
+        "peakDirectVectorTied": 30,
+        "peakDirectVectorUnique": 672,
+        "peakFirstAxisQuiet": 408,
+        "peakFirstAxisTied": 30,
+        "peakFirstAxisUnique": 966,
+        "peakFirstVectorTied": 30,
+        "peakFirstVectorUnique": 672
+      },
+      "member": {
+        "atPeakComponentOver": 0,
+        "atPeakVectorOver": 0,
+        "peakDirectAxisQuiet": 408,
+        "peakDirectAxisTied": 90,
+        "peakDirectAxisUnique": 906,
+        "peakDirectVectorTied": 90,
+        "peakDirectVectorUnique": 612,
+        "peakFirstAxisQuiet": 408,
+        "peakFirstAxisTied": 90,
+        "peakFirstAxisUnique": 906,
+        "peakFirstVectorTied": 90,
+        "peakFirstVectorUnique": 612
+      }
+    }
+  },
+  "schema": "rc37-r35-direct-v1",
+  "solverRuns": {
+    "opensees": {
+      "directSubsetSHA256": "464d2f11fab1504fb6d89264ebec4ab6d1c820243cad25c6114e9d676357aa59",
+      "fieldChecks": {
+        "meshRecurrenceKNm": 7.112532784958603e-12,
+        "udlKNPerM": 0.0,
+        "verticalClosureKN": 4.547473508864641e-13
+      },
+      "matchesEarlier100Exactly": true,
+      "nominalSHA256": "ea8d0f3c6041154e120812c17598df8c72537da15fa70ec5165775e1b6b20208",
+      "previous18BoundaryM": {
+        "My": 0.0,
+        "Mz": 0.0,
+        "vector": 0.0
+      },
+      "rawSHA256": "210be5fce04a49e2809b5c5a677d176933740a2dd16eed74ea0fd4d042971530",
+      "rc36SubsetSHA256": "ea8d0f3c6041154e120812c17598df8c72537da15fa70ec5165775e1b6b20208",
+      "residuals": {
+        "columnForceKN": 5.684341886080802e-14,
+        "columnMomentKNm": 0.0,
+        "continuityKNm": 3.8831160509289475e-12,
+        "forceKN": 3.9190872769268026e-13,
+        "momentKNm": 2.7608137997958693e-11,
+        "reactions": 0.0,
+        "reducedFieldKNm": 6.480149750132114e-12
+      },
+      "version": "3.8.0"
+    },
+    "scipy": {
+      "directSubsetSHA256": "8578d0fc7e14bd86620ebf801c01342c89ce3f254d4426edbe69469fee412f20",
+      "fieldChecks": {
+        "udlKNPerM": 0.0,
+        "verticalClosureKN": 8.526512829121202e-13,
+        "waveRad": 1.3856971126102735e-13
+      },
+      "matchesEarlier100Exactly": true,
+      "nominalSHA256": "e3bbf56b8d02292782ad7f02c12f3698829ef3cb52cf8ff754e0289b6f3cf70c",
+      "previous18BoundaryM": {
+        "My": 0.0,
+        "Mz": 0.0,
+        "vector": 0.0
+      },
+      "rawSHA256": "a1aaa8c035fdc2361a7e0efc5e75d8823c382da7aad61b8971d8659bf3be77c5",
+      "rc36SubsetSHA256": "e3bbf56b8d02292782ad7f02c12f3698829ef3cb52cf8ff754e0289b6f3cf70c",
+      "residuals": {
+        "axialIterationKN": 6.934044449735666e-10,
+        "jointEquilibrium": 1.6040502259784262e-12
+      },
+      "version": "1.17.0"
+    }
+  },
+  "sourceCasesReclassified": 0,
+  "sourceHash": "2398f618080baa8759758a78484564d0c95d5b0ff30d4674f36faedd00847a59",
+  "trial": "R35"
+}

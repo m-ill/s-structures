@@ -1,0 +1,672 @@
+{
+  "additionalSha256": "06c938ef337389b75997104e55a555f239abc48408a1f17a7176a362d77b169d",
+  "designTransferAllowed": false,
+  "direct": {
+    "allSections": {
+      "absoluteErrors": {
+        "endDirectKNm": 2.0719394910884148e-07,
+        "endFirstKNm": 4.035882739117369e-12,
+        "faceDirectKNm": 0.0006035751587489813,
+        "faceFirstKNm": 3.943512183468556e-12,
+        "faceRecoveryKNm": 5.453415496958769e-12,
+        "wholeLengthDirectKNm": 0.004484535982541615,
+        "wholeLengthFirstKNm": 4.035882739117369e-12
+      },
+      "checks": {
+        "endComponentChecks": 15600,
+        "endVectorChecks": 7800,
+        "faceComponentChecks": 15600,
+        "faceVectorChecks": 7800
+      },
+      "endExceedances": [],
+      "faceExceedances": [],
+      "wholeLengthMax": {
+        "directBeam": {
+          "axis": "Mz",
+          "case": "K5_D1.2_EX-NEG_L_S0.2|-5",
+          "errorKNm": 3.524132097254551e-08,
+          "member": "BX10",
+          "xM": 4.6
+        },
+        "directColumn": {
+          "axis": "Mz",
+          "case": "K5_D1.2_EX-NEG_L_S0.2|-5",
+          "errorKNm": 0.004484535982541615,
+          "member": "C101",
+          "xM": 0.22126278356426496
+        },
+        "firstBeam": {
+          "axis": "Mz",
+          "case": "MAX-EX-N|-5",
+          "errorKNm": 2.8990143619012088e-12,
+          "member": "BX30",
+          "xM": 0.0
+        },
+        "firstColumn": {
+          "axis": "Mz",
+          "case": "MAX-EX-N|-5",
+          "errorKNm": 4.035882739117369e-12,
+          "member": "C300",
+          "xM": 3.0
+        }
+      }
+    },
+    "contact": {
+      "absoluteErrors": {
+        "areaRatio": 6.452194334372052e-11,
+        "qMaxKPa": 4.587698754221492e-08,
+        "trialMinKPa": 4.9001023683103995e-08
+      },
+      "at": "MIN-EY-N|5|N012",
+      "count": 600,
+      "groundVerified": false,
+      "maxForceResidualKN": 4.08824875376938e-12,
+      "maxMomentResidualKNm": 6.224354365258478e-12,
+      "maxPressureKPa": 103.43608793705738,
+      "minAreaRatio": 0.9932638267084035,
+      "minFullKPa": -2.0449529246485216,
+      "partial": 8,
+      "partialKeys": [
+        "MIN-EX-N|-5|N010",
+        "MIN-EX-N|5|N012",
+        "MIN-EX-P|-5|N000",
+        "MIN-EX-P|5|N002",
+        "MIN-EY-N|-5|N002",
+        "MIN-EY-N|5|N012",
+        "MIN-EY-P|-5|N000",
+        "MIN-EY-P|5|N010"
+      ]
+    },
+    "intervals": {
+      "endAndSupportErrors": {
+        "direct": {
+          "endKNm": 2.0692687030532397e-07,
+          "forceKN": 5.9093316906455584e-08,
+          "momentKNm": 2.0692687030532397e-07
+        },
+        "first": {
+          "endKNm": 4.035882739117369e-12,
+          "forceKN": 2.1032064978498966e-12,
+          "momentKNm": 1.3784529073745944e-12
+        }
+      },
+      "extended100": {
+        "allForty": 0,
+        "allFortyKeys": [],
+        "beamCases": 2100,
+        "cases": 100,
+        "clearSpanCases": 3846,
+        "columnCases": 1768,
+        "columnFive": 8,
+        "columnFiveKeys": [
+          "K5_D1.2_EX-NEG_L_S0.2|0|C111|My|i",
+          "K5_D1.2_EX-NEG_L_S0.2|0|C301|My|i",
+          "K5_D1.2_EX_L_S0.2|0|C101|My|i",
+          "K5_D1.2_EX_L_S0.2|0|C311|My|i",
+          "MAX-EX-N|0|C111|My|i",
+          "MAX-EX-N|0|C301|My|i",
+          "MAX-EX-P|0|C101|My|i",
+          "MAX-EX-P|0|C311|My|i"
+        ],
+        "component": 6574,
+        "identity": "71edaa914719b72a2f471282a4cdb9bb1b975f7352a2e9fb2b897b33185488e0",
+        "maxBoundaryErrorM": {
+          "My": 5.2176576348372805e-06,
+          "Mz": 4.55072720284555e-06,
+          "vector": 9.380974449468837e-06
+        },
+        "memberCases": 3868,
+        "vector": 3692,
+        "vectorMembers": 2294,
+        "vectorRegions": {
+          "i": 104,
+          "j": 106,
+          "span": 3482
+        }
+      },
+      "original18": {
+        "allForty": 0,
+        "beamCases": 378,
+        "cases": 18,
+        "clearSpanCases": 690,
+        "columnCases": 314,
+        "columnFive": 4,
+        "component": 1184,
+        "identity": "c14218c3596ce478da68657fb376fbc9d9015be164c77f37ffd280bbcb7c035f",
+        "maxBoundaryErrorM": {
+          "My": 4.2292138395794154e-06,
+          "Mz": 4.4625298298850424e-06,
+          "vector": 4.736857724063626e-06
+        },
+        "memberCases": 692,
+        "vector": 680,
+        "vectorMembers": 424,
+        "vectorRegions": {
+          "i": 5,
+          "j": 7,
+          "span": 668
+        }
+      }
+    },
+    "originalFaces": [
+      {
+        "case": "K3_D1.2_WY0.5|0",
+        "member": "BY200",
+        "opensees": [
+          -0.018513352310700615,
+          -0.00909629115934818,
+          -0.01682240207563268
+        ],
+        "scipy": [
+          -0.018513352310753017,
+          -0.00909629071884721,
+          -0.01682240251620701
+        ],
+        "side": "i",
+        "xM": 0.3375
+      },
+      {
+        "case": "K3_D1.2_WY0.5|0",
+        "member": "BY210",
+        "opensees": [
+          -0.018513352310726816,
+          -0.009096291159377046,
+          -0.016822402075640494
+        ],
+        "scipy": [
+          -0.018513352310755682,
+          -0.009096290718845434,
+          -0.016822402516212517
+        ],
+        "side": "i",
+        "xM": 0.3375
+      },
+      {
+        "case": "K3_D1.2_WY-NEG0.5|0",
+        "member": "BY201",
+        "opensees": [
+          -0.018513352310753906,
+          -0.009096291159332637,
+          -0.01682240207572283
+        ],
+        "scipy": [
+          -0.018513352310753906,
+          -0.009096290718840105,
+          -0.016822402516215362
+        ],
+        "side": "j",
+        "xM": 3.0625
+      },
+      {
+        "case": "K3_D1.2_WY-NEG0.5|0",
+        "member": "BY211",
+        "opensees": [
+          -0.018513352310733033,
+          -0.009096291159377934,
+          -0.01682240207564831
+        ],
+        "scipy": [
+          -0.018513352310751685,
+          -0.009096290718838329,
+          -0.01682240251621403
+        ],
+        "side": "j",
+        "xM": 3.0625
+      }
+    ],
+    "peaks": {
+      "componentOverAtMax": 0,
+      "maxIntervalErrorM": 9.308109838457312e-13,
+      "maxSecondErrorAtMaxKNm": 2.0719394910884148e-07,
+      "maxima": {
+        "firstMy": {
+          "absKNm": 129.83658678408835,
+          "case": "K5_D1.2_EY-NEG_L_S0.2|-5",
+          "firstKNm": -129.83658678408835,
+          "member": "C101",
+          "openseesFirstKNm": -129.8365867840887,
+          "openseesSecondKNm": -130.1963591180425,
+          "secondKNm": -130.1963589965245,
+          "xM": 0.0
+        },
+        "firstMz": {
+          "absKNm": 151.56192864394228,
+          "case": "MAX-EX-N|-5",
+          "firstKNm": -151.56192864394228,
+          "member": "BX11",
+          "openseesFirstKNm": -151.56192864394177,
+          "openseesSecondKNm": -151.79444241135053,
+          "secondKNm": -151.79444242813486,
+          "xM": 0.0
+        },
+        "firstVector": {
+          "absKNm": 151.56192864394228,
+          "case": "MAX-EX-N|-5",
+          "firstKNm": 151.56192864394228,
+          "member": "BX11",
+          "openseesFirstKNm": 151.56192864394177,
+          "openseesSecondKNm": 151.79444241135053,
+          "secondKNm": 151.79444242813486,
+          "xM": 0.0
+        },
+        "secondMy": {
+          "absKNm": 130.1963589965245,
+          "case": "K5_D1.2_EY-NEG_L_S0.2|-5",
+          "firstKNm": -129.83658678408835,
+          "member": "C101",
+          "openseesFirstKNm": -129.8365867840887,
+          "openseesSecondKNm": -130.1963591180425,
+          "secondKNm": -130.1963589965245,
+          "xM": 0.0
+        },
+        "secondMz": {
+          "absKNm": 151.79444242813486,
+          "case": "MAX-EX-N|-5",
+          "firstKNm": -151.56192864394228,
+          "member": "BX11",
+          "openseesFirstKNm": -151.56192864394177,
+          "openseesSecondKNm": -151.79444241135053,
+          "secondKNm": -151.79444242813486,
+          "xM": 0.0
+        },
+        "secondVector": {
+          "absKNm": 151.79444242813486,
+          "case": "MAX-EX-N|-5",
+          "firstKNm": 151.56192864394228,
+          "member": "BX11",
+          "openseesFirstKNm": 151.56192864394177,
+          "openseesSecondKNm": 151.79444241135053,
+          "secondKNm": 151.79444242813486,
+          "xM": 0.0
+        }
+      },
+      "recoveredIntervals": 6574,
+      "vectorOverAtMax": 0
+    }
+  },
+  "engineeringQualification": "NOT_ESTABLISHED",
+  "originalFaceOrder": [
+    "firstMzKNm",
+    "secondMzKNm",
+    "marginKNm"
+  ],
+  "schema": "rc37-j37-direct-sway-v1",
+  "solverRuns": {
+    "opensees": {
+      "fieldChecks": {
+        "meshRecurrenceKNm": 5.3512749786932545e-12,
+        "udlKNPerM": 0.0,
+        "verticalClosureKN": 3.268496584496461e-13
+      },
+      "rawSHA256": "d0de218a545c6f0fc39c42145d3794ba7f50f757b313c77fb85cef648c32f00a",
+      "residuals": {
+        "columnForceKN": 5.684341886080802e-14,
+        "columnMomentKNm": 0.0,
+        "continuityKNm": 3.836930773104541e-12,
+        "forceKN": 4.476419235288631e-13,
+        "momentKNm": 2.119904252140259e-11,
+        "reactions": 0.0,
+        "reducedFieldKNm": 6.110667527536862e-12
+      },
+      "swayResiduals": {
+        "appliedResultantKN": 5.204170427930421e-17,
+        "appliedResultantKNm": 8.881784197001252e-16,
+        "axialCompatibilityKN": 5.551115123125783e-17,
+        "beamResidualKN": 0,
+        "beamResidualKNm": 2.220446049250313e-16,
+        "fixedFloorDisplacement": 0,
+        "freeJointResidual": 5.620504062164855e-16,
+        "reactionResultantKN": 7.412194920107904e-17,
+        "reactionResultantKNm": 1.582067810090848e-15,
+        "storeyAxialKN": 9.020562075079397e-16,
+        "trussSignKN": 0,
+        "unrestrainedResidual": 2.9558577807620168e-12
+      },
+      "version": "3.8.0"
+    },
+    "scipy": {
+      "fieldChecks": {
+        "udlKNPerM": 0.0,
+        "verticalClosureKN": 8.242295734817162e-13,
+        "waveRad": 1.3790357744625226e-13
+      },
+      "rawSHA256": "2c2ce997fc414fd5b51ceec1aeed6a6ea5054a70514ad63e5868cd09b09616b9",
+      "residuals": {
+        "axialIterationKN": 6.925517936906544e-10,
+        "jointEquilibrium": 1.5090151350705128e-12
+      },
+      "swayResiduals": {
+        "axialIterationKN": 6.925517936906544e-10,
+        "compatibility": 5.273559366969494e-16,
+        "jointEquilibrium": 1.5090151350705128e-12,
+        "release": 4.302322387239599e-13
+      },
+      "version": "1.17.0"
+    }
+  },
+  "sourceCasesReclassified": 0,
+  "sourceHash": "ce54e752da94fd4054965acb05373f8b66d98e44d62cf074b5326d36e8af6b69",
+  "sway": {
+    "allSections": {
+      "absoluteErrors": {
+        "endFirstKNm": 4.035882739117369e-12,
+        "endSwayKNm": 4.050093593832571e-12,
+        "faceFirstKNm": 3.360867140145274e-12,
+        "faceSwayKNm": 3.375077994860476e-12,
+        "wholeLengthFirstKNm": 4.035882739117369e-12,
+        "wholeLengthSwayKNm": 4.050093593832571e-12
+      },
+      "checks": {
+        "endComponentChecks": 15600,
+        "endVectorChecks": 7800,
+        "faceComponentChecks": 15600,
+        "faceVectorChecks": 7800
+      },
+      "endExceedances": [],
+      "faceExceedances": [],
+      "wholeLengthMax": {
+        "firstBeam": {
+          "axis": "Mz",
+          "case": "MAX-EX-N|-5",
+          "errorKNm": 2.8990143619012088e-12,
+          "member": "BX30",
+          "xM": 0.0
+        },
+        "firstColumn": {
+          "axis": "Mz",
+          "case": "MAX-EX-N|-5",
+          "errorKNm": 4.035882739117369e-12,
+          "member": "C300",
+          "xM": 3.0
+        },
+        "swayBeam": {
+          "axis": "Mz",
+          "case": "MAX-EX-N|-5",
+          "errorKNm": 2.9132252166164108e-12,
+          "member": "BX30",
+          "xM": 0.0
+        },
+        "swayColumn": {
+          "axis": "Mz",
+          "case": "MAX-EX-N|-5",
+          "errorKNm": 4.050093593832571e-12,
+          "member": "C300",
+          "xM": 3.0
+        }
+      }
+    },
+    "contact": {
+      "absoluteErrors": {
+        "areaRatio": 1.887379141862766e-15,
+        "qMaxKPa": 4.121147867408581e-13,
+        "trialMinKPa": 3.979039320256561e-13
+      },
+      "at": "MIN-EY-P|5|N010",
+      "count": 600,
+      "groundVerified": false,
+      "maxForceResidualKN": 6.997222121577186e-12,
+      "maxMomentResidualKNm": 1.057287590811029e-11,
+      "maxPressureKPa": 103.57020082311413,
+      "minAreaRatio": 0.9927129708051724,
+      "minFullKPa": -2.1294982318920725,
+      "partial": 8,
+      "partialKeys": [
+        "MIN-EX-N|-5|N010",
+        "MIN-EX-N|5|N012",
+        "MIN-EX-P|-5|N000",
+        "MIN-EX-P|5|N002",
+        "MIN-EY-N|-5|N002",
+        "MIN-EY-N|5|N012",
+        "MIN-EY-P|-5|N000",
+        "MIN-EY-P|5|N010"
+      ]
+    },
+    "intervals": {
+      "endAndSupportErrors": {
+        "first": {
+          "endKNm": 4.035882739117369e-12,
+          "forceKN": 2.1032064978498966e-12,
+          "momentKNm": 1.3784529073745944e-12
+        },
+        "sway": {
+          "endKNm": 4.050093593832571e-12,
+          "forceKN": 2.1032064978498966e-12,
+          "momentKNm": 1.3784529073745944e-12
+        }
+      },
+      "extended100": {
+        "allForty": 0,
+        "allFortyKeys": [],
+        "beamCases": 1452,
+        "cases": 100,
+        "clearSpanCases": 2742,
+        "columnCases": 1372,
+        "columnFive": 48,
+        "columnFiveKeys": [
+          "K5_D1.2_EX-NEG_L_S0.2|-5|C200|My|j",
+          "K5_D1.2_EX-NEG_L_S0.2|-5|C212|My|j",
+          "K5_D1.2_EX-NEG_L_S0.2|5|C202|My|j",
+          "K5_D1.2_EX-NEG_L_S0.2|5|C210|My|j",
+          "K5_D1.2_EX-NEG_S0.2|-5|C200|My|j",
+          "K5_D1.2_EX-NEG_S0.2|-5|C212|My|j",
+          "K5_D1.2_EX-NEG_S0.2|5|C202|My|j",
+          "K5_D1.2_EX-NEG_S0.2|5|C210|My|j",
+          "K5_D1.2_EX-NEG|-5|C200|My|j",
+          "K5_D1.2_EX-NEG|-5|C212|My|j",
+          "K5_D1.2_EX-NEG|5|C202|My|j",
+          "K5_D1.2_EX-NEG|5|C210|My|j",
+          "K5_D1.2_EX_L_S0.2|-5|C202|My|j",
+          "K5_D1.2_EX_L_S0.2|-5|C210|My|j",
+          "K5_D1.2_EX_L_S0.2|5|C200|My|j",
+          "K5_D1.2_EX_L_S0.2|5|C212|My|j",
+          "K5_D1.2_EX_S0.2|-5|C202|My|j",
+          "K5_D1.2_EX_S0.2|-5|C210|My|j",
+          "K5_D1.2_EX_S0.2|5|C200|My|j",
+          "K5_D1.2_EX_S0.2|5|C212|My|j",
+          "K5_D1.2_EX|-5|C202|My|j",
+          "K5_D1.2_EX|-5|C210|My|j",
+          "K5_D1.2_EX|5|C200|My|j",
+          "K5_D1.2_EX|5|C212|My|j",
+          "MAX-EX-N|-5|C200|My|j",
+          "MAX-EX-N|-5|C212|My|j",
+          "MAX-EX-N|5|C202|My|j",
+          "MAX-EX-N|5|C210|My|j",
+          "MAX-EX-P|-5|C202|My|j",
+          "MAX-EX-P|-5|C210|My|j",
+          "MAX-EX-P|5|C200|My|j",
+          "MAX-EX-P|5|C212|My|j",
+          "MIN-EX-N|-5|C100|My|j",
+          "MIN-EX-N|-5|C112|My|j",
+          "MIN-EX-N|5|C102|My|j",
+          "MIN-EX-N|5|C110|My|j",
+          "MIN-EX-P|-5|C102|My|j",
+          "MIN-EX-P|-5|C110|My|j",
+          "MIN-EX-P|5|C100|My|j",
+          "MIN-EX-P|5|C112|My|j",
+          "MIN-EY-N|-5|C100|Mz|i",
+          "MIN-EY-N|-5|C112|Mz|i",
+          "MIN-EY-N|5|C102|Mz|i",
+          "MIN-EY-N|5|C110|Mz|i",
+          "MIN-EY-P|-5|C102|Mz|i",
+          "MIN-EY-P|-5|C110|Mz|i",
+          "MIN-EY-P|5|C100|Mz|i",
+          "MIN-EY-P|5|C112|Mz|i"
+        ],
+        "component": 4006,
+        "identity": "6ef70860658ca9006388c4799f9c193b35a052b154ffb04d800c075f15555606",
+        "maxBoundaryErrorM": {
+          "My": 2.438049762076844e-13,
+          "Mz": 1.5765166949677223e-13,
+          "vector": 1.1379786002407855e-13
+        },
+        "memberCases": 2824,
+        "vector": 2322,
+        "vectorMembers": 1572,
+        "vectorRegions": {
+          "i": 104,
+          "j": 106,
+          "span": 2112
+        }
+      },
+      "original18": {
+        "allForty": 0,
+        "beamCases": 228,
+        "cases": 18,
+        "clearSpanCases": 456,
+        "columnCases": 246,
+        "columnFive": 0,
+        "component": 620,
+        "identity": "3b3ff556a9eb651c3c3c2800936a597ad6cfd104b89d6e3c83b758ca5c22dbc2",
+        "maxBoundaryErrorM": {
+          "My": 1.5518142326698126e-13,
+          "Mz": 1.141309269314661e-13,
+          "vector": 1.1379786002407855e-13
+        },
+        "memberCases": 474,
+        "vector": 366,
+        "vectorMembers": 260,
+        "vectorRegions": {
+          "i": 5,
+          "j": 7,
+          "span": 354
+        }
+      }
+    },
+    "originalFaces": [
+      {
+        "case": "K3_D1.2_WY0.5|0",
+        "member": "BY200",
+        "opensees": [
+          -0.018513352310700615,
+          0.00040075296580788233,
+          -0.02551794026917298
+        ],
+        "scipy": [
+          -0.018513352310753017,
+          0.0004007529657554798,
+          -0.025517940269298742
+        ],
+        "side": "i",
+        "xM": 0.3375
+      },
+      {
+        "case": "K3_D1.2_WY0.5|0",
+        "member": "BY210",
+        "opensees": [
+          -0.018513352310726816,
+          0.00040075296578212516,
+          -0.025517940269235415
+        ],
+        "scipy": [
+          -0.018513352310755682,
+          0.0004007529657523712,
+          -0.02551794026930558
+        ],
+        "side": "i",
+        "xM": 0.3375
+      },
+      {
+        "case": "K3_D1.2_WY-NEG0.5|0",
+        "member": "BY201",
+        "opensees": [
+          -0.018513352310753906,
+          0.00040075296575459163,
+          -0.025517940269300876
+        ],
+        "scipy": [
+          -0.018513352310753906,
+          0.00040075296575459163,
+          -0.025517940269300876
+        ],
+        "side": "j",
+        "xM": 3.0625
+      },
+      {
+        "case": "K3_D1.2_WY-NEG0.5|0",
+        "member": "BY211",
+        "opensees": [
+          -0.018513352310733033,
+          0.0004007529657754638,
+          -0.02551794026925078
+        ],
+        "scipy": [
+          -0.018513352310751685,
+          0.000400752965756368,
+          -0.02551794026929599
+        ],
+        "side": "j",
+        "xM": 3.0625
+      }
+    ],
+    "peaks": {
+      "componentOverAtMax": 0,
+      "maxIntervalErrorM": 1.2434497875801753e-14,
+      "maxSecondErrorAtMaxKNm": 4.050093593832571e-12,
+      "maxima": {
+        "firstMy": {
+          "absKNm": 129.83658678408835,
+          "case": "K5_D1.2_EY-NEG_L_S0.2|-5",
+          "firstKNm": -129.83658678408835,
+          "member": "C101",
+          "openseesFirstKNm": -129.8365867840887,
+          "openseesSecondKNm": -130.70519581568405,
+          "secondKNm": -130.7051958156837,
+          "xM": 0.0
+        },
+        "firstMz": {
+          "absKNm": 151.56192864394228,
+          "case": "MAX-EX-N|-5",
+          "firstKNm": -151.56192864394228,
+          "member": "BX11",
+          "openseesFirstKNm": -151.56192864394177,
+          "openseesSecondKNm": -151.94199468273706,
+          "secondKNm": -151.9419946827376,
+          "xM": 0.0
+        },
+        "firstVector": {
+          "absKNm": 151.56192864394228,
+          "case": "MAX-EX-N|-5",
+          "firstKNm": 151.56192864394228,
+          "member": "BX11",
+          "openseesFirstKNm": 151.56192864394177,
+          "openseesSecondKNm": 151.94199468273706,
+          "secondKNm": 151.9419946827376,
+          "xM": 0.0
+        },
+        "secondMy": {
+          "absKNm": 130.7051958156837,
+          "case": "K5_D1.2_EY-NEG_L_S0.2|-5",
+          "firstKNm": -129.83658678408835,
+          "member": "C101",
+          "openseesFirstKNm": -129.8365867840887,
+          "openseesSecondKNm": -130.70519581568405,
+          "secondKNm": -130.7051958156837,
+          "xM": 0.0
+        },
+        "secondMz": {
+          "absKNm": 151.9419946827376,
+          "case": "MAX-EX-N|-5",
+          "firstKNm": -151.56192864394228,
+          "member": "BX11",
+          "openseesFirstKNm": -151.56192864394177,
+          "openseesSecondKNm": -151.94199468273706,
+          "secondKNm": -151.9419946827376,
+          "xM": 0.0
+        },
+        "secondVector": {
+          "absKNm": 151.9419946827376,
+          "case": "MAX-EX-N|-5",
+          "firstKNm": 151.56192864394228,
+          "member": "BX11",
+          "openseesFirstKNm": 151.56192864394177,
+          "openseesSecondKNm": 151.94199468273706,
+          "secondKNm": 151.9419946827376,
+          "xM": 0.0
+        }
+      },
+      "recoveredIntervals": 4006,
+      "vectorOverAtMax": 0
+    }
+  },
+  "trial": "J37"
+}

@@ -46,7 +46,16 @@ function transversePreparation(detail,closure){
  closure.supportCoverage=spatialHoopSupportCoverage(detail,prepared);
  return prepared;
 }
-export function fitSpatialHoopBars(detail,section,{source,transfer}={}){
+// Test already specified centres against the same unmodified contact
+// kernel. This does not move a bar, establish its end anchorage or
+// grant design credit. Used after normalising a fixed verification book.
+export function verifiesSpatialHoopSupport(detail,section,options={}){
+ const closure=outerHoopClosure(detail,section,options);
+ if(closure.path?.status!=='OK')return false;
+ transversePreparation(detail,closure);
+ return closure.contactCoverage.status==='OK'&&closure.supportCoverage.status==='OK';
+}
+export function fitSpatialHoopBars(detail,section,{source,transfer,bodyInsideRadius}={}){
  const base={fabricationApproved:false,methodReviewRequired:true,scope:'constant longitudinal corner coordinates fitted to spatial hoop bends; full candidate re-evaluation required'};
  const nc=reason=>({...base,status:'NOT_CHECKED',reason});
  if(transfer!==undefined&&transfer!=='section-resize')return nc('SPATIAL_FIT_SOURCE_MAPPING_REQUIRED');
@@ -74,7 +83,7 @@ export function fitSpatialHoopBars(detail,section,{source,transfer}={}){
   if(layout.status!=='OK')return nc('SPATIAL_FIT_SOURCE_SUPPORT_REQUIRED');
   cornerBarIndices=layout.cornerBarIndices;
  }
- const closure=outerHoopClosure(detail,{B,H});
+ const closure=outerHoopClosure(detail,{B,H},{bodyInsideRadius});
  if(closure.path?.status!=='OK')return nc('SPATIAL_FIT_CLOSURE_PATH_REQUIRED');
  const arcs=closure.path.primitives.filter(p=>p.kind==='arc');if(arcs.length!==5)return nc('SPATIAL_FIT_BEND_ASSIGNMENT_REQUIRED');
  const groups=[[arcs[0],arcs[4]],[arcs[1]],[arcs[2]],[arcs[3]]],used=new Set(),bars=detail.bars.map(b=>({...b})),moves=[];

@@ -83,7 +83,7 @@ function basis(ctx,id){
  const {sections,links,members}=ctx;
  const s=sections.get(id),[d]=s.details,{geometry:{B,H}}=s;
  const [start,end]=[d.anchorageStartCriticalX,d.anchorageEndCriticalX],length=end-start;
- const bounds=outerHoopClosure(d,{B,H}).path.bounds;
+ const bounds=outerHoopClosure(d,{B,H},ctx.rc37?{bodyInsideRadius:3*d.stirrups.diameter}:{}).path.bounds;
  const limit=min(H/8,8*min(...d.bars.map(b=>b.diameter)),24*d.stirrups.diameter,.3);
  const cap=min(d.stirrups.spacing,limit,2*(.05-max(-bounds.min[0],bounds.max[0])));
  const count=ceil(length/cap-1e-10);
@@ -91,9 +91,12 @@ function basis(ctx,id){
  const member=members.get(id);
  near(length,member.clear);near(start,.3375);near(s.length-end,.3375);
  near(length,id[1]==='X'?3.925:2.725);
- ok(B>=.25&&B/H>=.3&&length>4*H&&member.fyt===500&&member.fc===40);
+ // KDS 14 20 80 §4.4.1(2)② uses effective depth. For the RC37
+ // comparison bound both bending senses by the farthest bar centre.
+ const bound=ctx.rc37?H/2+max(...d.bars.map(t=>abs(t.y))):H;
+ ok(bound<=H&&B>=.25&&B/H>=.3&&length>4*bound&&member.fyt===500&&member.fc===40);
  near(d.stirrups.diameter,.00953);eq(d.stirrups.legs,2);near(d.stirrups.area,.00007133);
- eq(d.crossTieBarPairs[1],'7:8');ok(offsets.every(v=>v===.024));
+ eq(d.crossTieBarPairs[1],'7:8');ok(offsets.every(v=>v===(ctx.rc37?-.0215:.024)));
  // The clear-span geometry assumes unbroken straight bars. Verify against
  // the real fabrication paths (including internal Y-beam through bars).
  const through=links.ends.get(d.id+'@'+d.version);
@@ -105,7 +108,7 @@ function basis(ctx,id){
    near(y,bar.y);ok(!i||x>=path.points[i-1][0]);
   });
  }
- return {id,d,B,H,start,end,length,bounds,limit,cap,count,offsets,nodes:member.nodes};
+ return {id,d,B,H,start,end,length,bounds,limit,cap,count,offsets,nodes:member.nodes,rc37:ctx.rc37};
 }
 
 // Compare both force paths using the same demand at each stage. Include
@@ -181,7 +184,7 @@ function design(row,layout){
  const n=compact&&row.id[2]==='1'?(isX?66:46):row.count;
  const spacing=compact?(row.length-.029-.022)/(n-1):row.length/n;
  const offsets=row.offsets.map((old,i)=>{
-  if(compact&&row.id[2]!=='1')return -.0215;
+  if(compact&&(row.rc37||row.id[2]!=='1'))return -.0215;
   if(compact)return (i+(isX?0:1))%2?-.0215:-.011;
   if(layout==='baseline')return old;
   if(i===1)return -.015;
@@ -280,6 +283,11 @@ function checkShape(ctx,row,layout){
  const cover=min(H/2-max(abs(bounds.min[1]),abs(bounds.max[1]))-r,
   B/2-max(abs(bounds.min[2]),abs(bounds.max[2]))-r,...pieces.map(q=>q.clearCover));
  ok(cover>=d.cover-eps);
+ if(ctx.rc37){
+  const arcs=closure.path.primitives.filter(v=>v.kind==='arc');
+  eq(arcs.length,5);
+  for(const [i,arc]of arcs.entries())near(arc.radius-r,(i===0||i===4?4:6)*r);
+ }
  near(d.tieBendInsideRadius,4*r);ok(d.tieHookTail>=max(.075,12*r)-eps);
  const sets=[];
  for(const [i,x]of positions.entries()){
@@ -330,7 +338,8 @@ function panels(ctx,rows){
  const joints=ctx.model.designDetails.connections.filter(q=>selected.has(q.nodeId));
  eq(joints.length,selected.size);
  const results=joints.map(j=>{
-  near(j.jointWidth,.675);near(j.jointDepth,.675);near(j.jointPanelHeight,[0,.65,.81,.825][Number(j.nodeId[1])]);
+  const heights=ctx.rc37?[0,.81,.835,.84]:[0,.65,.81,.825];
+  near(j.jointWidth,.675);near(j.jointDepth,.675);near(j.jointPanelHeight,heights[Number(j.nodeId[1])]);
   const a=evaluateJointHookAnchorage(ctx.model,j),g=evaluateJointCongestion(ctx.model,j);
   return {node:j.nodeId,anchorage:a.status,checks:a.checks?.length??0,
    congestion:g.status,spacingMM:g.minimum?mm(g.minimum.clearance):null,
@@ -382,6 +391,29 @@ function assess(ctx,rows,layout,states,joints){
   status:'REVIEW_REQUIRED',engineeringQualification:'NOT_ESTABLISHED',appliedToModel:false,
   sourceRowsReclassified:0,designTransferAllowed:false,fabricationApproved:false,
   ctShearCredit:false,qualifiedSeismicCredit:false,jointApproved:false,slabRestraintVerified:false};
+}
+
+// Reuse the same physical station and shear checks on the two D13 RC37
+// fixtures. The independent D10 template supplies gross dimensions only.
+// No swapped reinforcement, unverified bar edits or supplied results.
+export function checkTrialBeams37(model,reference){
+ const sourceHash=frameHash(model),basisHash=frameHash(reference);
+ const expected={
+  'ce54e752da94fd4054965acb05373f8b66d98e44d62cf074b5326d36e8af6b69':'6668b646110c4f9f453b2f70462b5b1ae3df5a28d36976a9a176d9075bb4e523',
+  '3171c4125e680bfb962ca6980c2db192cfe7d530ffa0b6c9b966328b7035e195':'2416103170e1163c2299a32212f14408d31553dac511a7965d86c2c44c4f185d'
+ };
+ eq(expected[sourceHash],basisHash);
+ const members=seismicMembers(reference),sections=sections35(model);
+ const ctx={model,sourceHash,basisHash,changed:0,members,sections,probe:sectionProbe(),rc37:true,
+  links:prepareThroughBarLinks(model),create:detailCages({bodyFactor:3}),cache:new Map()};
+ const rows=[...ids,...upperIds].map(id=>{
+  const d=rebar(model,id),b=members.get(id);
+  eq(d.bars,b.bars);eq(d.stirrups,b.tie);
+  near(sections.get(id).geometry.B,b.B);near(sections.get(id).geometry.H,b.H);
+  return basis(ctx,id);
+ });
+ const result=assess(ctx,rows,'compact',loads(rows,ctx),panels(ctx,rows));
+ return {...result,schema:'rc37-beam-cages-v1'};
 }
 
 // Import without running the CLI. No section edits or force results are

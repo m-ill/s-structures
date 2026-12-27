@@ -17,3 +17,5 @@ verification/evidence/rc35/*.pdf binary
 # Keep the exact bytes and hashes of the independent solver probes.
 verification/evidence/rc36/*.json whitespace=trailing-space,space-before-tab,cr-at-eol
 verification/evidence/rc36/*.pdf binary
+# Preserve the signed cuts, compact summaries and DANB printout byte for byte.
+verification/evidence/rc37/*.pdf binary

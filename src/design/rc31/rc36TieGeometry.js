@@ -211,12 +211,12 @@ function rejected16(model,columns,create){
   upperGapMm:mm(w.upperBound),checks:detail.checks,appliedToModel:false,designTransferAllowed:false};
 }
 
-export function layouts36(model,columns,progress,alternative,odd=false){
+export function layouts36(model,columns,progress,alternative,odd=false,shape){
  needTie(!odd||alternative?.designDetails?.reinforcement?.filter(d=>d.memberId.startsWith('C'))
   .every(d=>closeTie(d.tieClosureSeparation,.0152)),'ODD_CONFIGURATION');
  const other=alternative??createRc31Model({...studyOptions('R35'),columnHoop:13,closureSeparation:.016});
  const {model:trial,...changes}=resizedLayout(model,13,other),trialHash=stableHash(trial);
- const create=detailCages(),geometry=[];
+ const create=detailCages(shape),geometry=[];
  for(const frame of alternative?[trial]:[model,trial]){
   const bars=map(frame.designDetails.reinforcement,'memberId');
   const paths=new Map(frame.designDetails.connections.map(j=>[j.nodeId,panelPaths36(frame,j,bars.get(j.columnMemberId))]));

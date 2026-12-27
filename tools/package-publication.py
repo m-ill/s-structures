@@ -86,6 +86,7 @@ for name in sorted(filter(None, files)):
         'verification/evidence/rc35/r35-danb.pdf',
         'verification/evidence/rc36/rc36-danb.pdf',
         'verification/evidence/rc36/fit-danb.pdf',
+        'verification/evidence/rc37/rc37-danb.pdf',
     }: reason = 'binary-or-unreviewed-format'
     if reason:
         excluded.append({'path': name, 'reason': reason})

@@ -1,0 +1,68 @@
+name: RC37 second-order and joint checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
+jobs:
+  rc37:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    # Bash with -e and pipefail also surfaces an earlier native command failure on Windows.
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 60
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /src/
+            /package.json
+            /tools/elastic/rc31-book.py
+            /tools/elastic/rc35-*.py
+            /tools/elastic/rc36-*.mjs
+            /tools/elastic/rc36-*.py
+            /tools/elastic/rc37-*.mjs
+            /tools/elastic/rc37-*.py
+            /verification/evidence/rc37/
+            /verification/evidence/rc35/
+            /verification/evidence/rc36/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Rebuild the public inputs and replay the external solver records
+        run: |
+          python -I -B -m py_compile tools/elastic/rc37-*.py
+          python -I -B -S tools/elastic/rc37-solver.py --test
+          proof="$(mktemp -d)"
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-book.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-book.mjs --book R35 "$proof/r35"
+          python -I -B -S tools/elastic/rc37-solver.py --trial R35 --book "$proof/r35/test-book.json" --verify verification/evidence/rc37/R35
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-audit.mjs
+      - name: Compare internal sections, support faces, restraints and length assumptions
+        run: |
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-scope.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-lengths.mjs --check
+      - name: Rebuild joint and beam cages and reject unverified layouts
+        run: |
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-cages.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-cages.mjs --check --same
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-beam3.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-spacing.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-spacing-search.mjs --check
+      - name: Recompute all section checks and verify the printable report and exports
+        run: |
+          node --check tools/elastic/rc37-browser.mjs
+          node --check tools/elastic/rc37-paper.mjs
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-files.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-reference.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-report.mjs --check
