@@ -34,6 +34,7 @@ jobs:
             /tools/elastic/rc37-*.py
             /tools/elastic/rc37-cage-view.html
             /docs/user-manual/rc37-joints.html
+            /docs/user-manual/rc37-complete.html
             /verification/evidence/rc37/
             /verification/evidence/rc35/
             /verification/evidence/rc36/
@@ -48,6 +49,8 @@ jobs:
           proof="$(mktemp -d)"
           node --no-maglev --single-threaded-gc tools/elastic/rc37-book.mjs --check
           node --no-maglev --single-threaded-gc tools/elastic/rc37-book.mjs --book R35 "$proof/r35"
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-book.mjs --book J37 "$proof/j37"
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-book.mjs --verify J37 "$proof/j37"
           python -I -B -S tools/elastic/rc37-solver.py --trial R35 --book "$proof/r35/test-book.json" --verify verification/evidence/rc37/R35
           node --no-maglev --single-threaded-gc tools/elastic/rc37-audit.mjs
       - name: Compare internal sections, support faces, restraints and length assumptions
@@ -64,6 +67,13 @@ jobs:
           node --no-maglev --single-threaded-gc tools/elastic/rc37-spacing-search.mjs --check
           node --no-maglev --single-threaded-gc tools/elastic/rc37-diamond.mjs --check
           node --no-maglev --single-threaded-gc tools/elastic/rc37-cage-view.mjs --check
+      - name: Reconcile Q, hook phases and vertical clearances with the 14-page DANB report
+        run: |
+          proof="$(mktemp -d)"
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-q-map.mjs --json > "$proof/q.json"
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-native-difference.mjs --json > "$proof/native.json"
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-passages.mjs --json > "$proof/passages.json"
+          node --no-maglev --single-threaded-gc tools/elastic/rc37-appendix.mjs --check "$proof"
       - name: Recompute all section checks and verify the printable report and exports
         run: |
           node --check tools/elastic/rc37-browser.mjs

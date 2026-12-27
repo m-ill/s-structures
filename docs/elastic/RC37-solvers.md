@@ -26,6 +26,10 @@ foreach ($trial in 'R35','J37') {
   $dir = "solve-$trial"
   node tools/elastic/rc37-book.mjs --book $trial $dir
   if ($LASTEXITCODE) { throw 'Book' }
+  if ($trial -eq 'J37') {
+    node tools/elastic/rc37-book.mjs --verify J37 $dir
+    if ($LASTEXITCODE) { throw 'J37 schedule' }
+  }
   $base = @($tool,'--trial',$trial,'--book',"$dir/test-book.json")
   & $ops -B @base --solver opensees --out "$dir/opensees.json"
   if ($LASTEXITCODE) { throw 'OpenSees' }
@@ -37,6 +41,8 @@ foreach ($trial in 'R35','J37') {
 ~~~
 
 모델 해시와 fixtureVersion을 고정한다. 두 해석기 원시 JSON은 로컬 재현용이다. 플랫폼에 따라 최하위 자릿수와 원시 해시가 다를 수 있다. R35의 과거 100조건 동일성은 1·2차 양축 양단 모멘트·6분력 지점반력·직접해 구간을 정렬해 직렬화한 값으로 비교한다. 검산은 실제 좌표와 물리량, 구간 교집합을 대조한다.
+
+J37의 [횡구속 배치표](RC37-passages.md)는 골조 파일과 한 쌍으로 검증한다. 두 외부 해석기에는 골조만 입력한다. 외부 해석 결과의 일치가 정착이나 시공성을 입증하지 않는다. 동일한 OpenSees 3.8.0과 SciPy 1.17.0 결과를 Python 3.11.9와 3.12.11에서 후처리했다. 기존의 3.11 요약과 3.12 요약 사이에 기초 접촉 면적비 및 힘 잔차 4개 값의 수치 차이가 있었다. 면적비의 최대 절대차는 1.12×10⁻¹⁶ 미만이고 힘 잔차의 차이는 3×10⁻²⁶ kN 미만이다. 두 경로의 부분 접촉 건수와 구조 판정은 동일했다.
 
 ## 원장과 판정 범위
 

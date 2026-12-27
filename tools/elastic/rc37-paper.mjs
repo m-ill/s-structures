@@ -5,11 +5,13 @@ import {resolve,join} from 'node:path';
 import assert from 'node:assert/strict';
 import {report37} from '../../src/report/danb/rc37Report.js';
 import {standaloneReport} from '../../src/report/danb/reportKit.js';
-const [entry,exe,dir]=process.argv.slice(2);
-assert.equal(process.argv.length,5,'PLAYWRIGHT_ENTRY BROWSER NEW_DIRECTORY');
-const count=11,name='rc37-danb';
+const [entry,exe,dir,mode,proof]=process.argv.slice(2);
+assert(process.argv.length===5||(process.argv.length===7&&mode==='--appendix'&&proof),
+ 'PLAYWRIGHT_ENTRY BROWSER NEW_DIRECTORY [--appendix PROOF_DIRECTORY]');
+const count=proof?14:11,name=proof?'rc37-complete':'rc37-danb';
 const {chromium}=await import(pathToFileURL(resolve(entry)).href);
-const report=report37(),source=await standaloneReport(report);
+const report=proof?(await import('./rc37-appendix.mjs')).complete37(proof):report37();
+const source=await standaloneReport(report);
 assert.equal(report.pages.length,count);
 assert.doesNotMatch(report.pages.join(''),/NaN|undefined|Infinity/);
 const browser=await chromium.launch({executablePath:resolve(exe),headless:true,args:['--disable-background-networking']});
