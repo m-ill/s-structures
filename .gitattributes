@@ -19,3 +19,4 @@ verification/evidence/rc36/*.json whitespace=trailing-space,space-before-tab,cr-
 verification/evidence/rc36/*.pdf binary
 # Preserve the signed cuts, compact summaries and DANB printout byte for byte.
 verification/evidence/rc37/*.pdf binary
+verification/evidence/rc38/*.pdf binary

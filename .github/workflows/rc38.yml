@@ -1,0 +1,67 @@
+name: RC38 joint spacing and moment checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
+jobs:
+  rc38:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    # Bash with -e and pipefail also surfaces an earlier native command failure on Windows.
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 60
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /src/
+            /package.json
+            /tools/elastic/rc31-book.py
+            /tools/elastic/rc35-*.py
+            /tools/elastic/rc36-*.py
+            /tools/elastic/rc38-*.mjs
+            /tools/elastic/rc38-*.py
+            /verification/evidence/rc35/additional.json
+            /verification/evidence/rc38/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Verify the two external records and independently reconstruct cuts and reactions
+        run: |
+          proof="$(mktemp -d)"
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-native.mjs "$proof/native"
+          python -I -B -S tools/elastic/rc38-solver.py "$proof/native" --verify verification/evidence/rc38/solvers.json
+          python -I -B -S tools/elastic/rc38-equilibrium.py "$proof/native" --check
+      - name: Trace all 692 original flags, EI alternatives, mesh convergence and support changes
+        run: |
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-restraint.mjs --check --sensitivity
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-mesh.mjs --check --all-scales
+      - name: Reconstruct all 6168 bars, every floor and all closure phases
+        run: |
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-audit.mjs --check --fresh
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-hook-check.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-head-check.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-head-check.mjs --check --long-shoulder
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-head-check.mjs --check --compact-shoulder
+      - name: Verify shear, torsion and probable strength over the observed axial range
+        run: |
+          proof="$(mktemp -d)"
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-shear.mjs "$proof/forces"
+          python -I -B -S tools/elastic/rc38-shear.py "$proof/forces"
+          python -I -B -S tools/elastic/rc38-axial.py "$proof/forces"
+      - name: Check CSV inventories, the 13-page DANB report and all 66127 section checks
+        run: |
+          for f in src/ui/rc38/*.js tools/elastic/rc38-*.mjs; do node --check "$f"; done
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-tests.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-reference.mjs --check

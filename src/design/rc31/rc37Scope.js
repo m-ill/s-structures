@@ -153,9 +153,16 @@ export function compareScope37(original,proposed){
  return change;
 }
 
-export function runScope37(model,{divisions=8,extended=true,follow=null,observe,progress=()=>{}}={}){
+export function runScope37(model,options){
  const source=frameHash(model);
- need([RC35_FRAMES.R35,J37].includes(source)&&[4,8,16].includes(divisions)&&typeof extended==='boolean','SOURCE');
+ need([RC35_FRAMES.R35,J37].includes(source),'SOURCE');
+ return frameScope(model,source,options);
+}
+
+// Synthetic three-storey comparison only. Each caller binds its own frozen
+// book. Keep the RC37 allowlist intact when testing a redesigned frame.
+export function frameScope(model,source,{divisions=8,extended=true,follow=null,observe,progress=()=>{}}={}){
+ need(frameHash(model)===source&&[4,8,16].includes(divisions)&&typeof extended==='boolean','SOURCE');
  const roles=role37(model),members=new Map(roles.map(r=>[r.member,r]));
  const frame=frame35(model),sections=sections35(model),geometry=effectiveLengths(frame,sections);
  const dead=solve35(frame,{model,combo:model.loadCombinations.find(c=>c.id==='D-ONLY')},divisions).first;

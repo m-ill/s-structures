@@ -95,6 +95,10 @@ function byMember(model,detail){
  return {members,beams};
 }
 
+// Also used by the C38 comparison, at the same physical sections and
+// nonzero first-order witnesses. The surrounding inventory checks remain
+// specific to each frozen book.
+export {totals as sectionTotals,record as recordRatio,sectionsAt};
 function sectionsAt(row,section,check,totals,where,base){
  const N=-row.P,T=row.T,col=row.role==='COMPRESSION',L=row.length;
  const cache=new Map();

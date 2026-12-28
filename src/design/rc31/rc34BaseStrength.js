@@ -14,14 +14,15 @@ export function matchBase(value,expected,detail) {
 const sum=(items,fn)=>items.reduce((s,b)=>s+fn(b),0);
 
 // KDS 14 20 52 (2024) 4.1.2 and 4.1.3. Normal weight, uncoated
-// straight D13/D16/D19 bars, no Ktr or excess-steel credit.
+// straight D13/D16/D19/D25 bars, no Ktr or excess-steel credit.
 export function development(bar,fc,c,top=false) {
   const db=bar.diameter;
-  requireBase(['D13','D16','D19'].includes(bar.designation) && c>db/2 && fc>=18 && fc<=70,'BAR_SCOPE');
-  const [size,area]={D13:[.0127,.0001267],D16:[.0159,.0001986],D19:[.0191,.0002865]}[bar.designation];
+  requireBase(['D13','D16','D19','D25'].includes(bar.designation) && c>db/2 && fc>=18 && fc<=70,'BAR_SCOPE');
+  const [size,area]={D13:[.0127,.0001267],D16:[.0159,.0001986],D19:[.0191,.0002865],D25:[.0254,.0005067]}[bar.designation];
   matchBase(db,size,'BAR_DIAMETER');
   matchBase(bar.area,area,'BAR_AREA');
-  const tension=.9*db*400*.8*(top?1.3:1)/(Math.sqrt(fc)*Math.min(2.5,c/db));
+  const gamma=bar.designation==='D25'?1:.8;
+  const tension=.9*db*400*gamma*(top?1.3:1)/(Math.sqrt(fc)*Math.min(2.5,c/db));
   return Math.max(.3,tension,.25*db*400/Math.sqrt(fc),.043*db*400);
 }
 
@@ -82,7 +83,7 @@ export function baseSection(model,f) {
   const area=sum(bars,b=>b.area),cx=sum(bars,b=>b.x*b.area)/area,cy=sum(bars,b=>b.y*b.area)/area;
   let core=c/2,below=0,above=0;
   for(const b of bars) {
-    requireBase(b.designation==='D19' && b.area>0,'COLUMN_BARS');
+    requireBase((b.designation==='D19'||b.designation==='D25') && b.area>0,'COLUMN_BARS');
     b.u=b.x-cx; b.v=b.y-cy;
     const radius=Math.max(Math.abs(b.x),Math.abs(b.y));
     const half=Math.min(...bars.filter(p=>p!==b).map(p=>Math.hypot(p.x-b.x,p.y-b.y)/2));

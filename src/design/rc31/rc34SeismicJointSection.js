@@ -16,6 +16,13 @@ const valid=x=>Number.isFinite(x)&&x>0;
 // This calculation is limited to the centred, fully connected, prismatic
 // synthetic pilot. It cannot infer slab reinforcement from the floor loads.
 export function seismicMembers(model) {
+ return sectionMembers(model,'D10');
+}
+
+// The C38 trial counts only the outer closed D22 pair for columns.
+// Read the actual product, spacing and bars from the same analysis model.
+export function sectionMembers(model,columnProduct){
+ requireJoint(['D10','D22'].includes(columnProduct),'COLUMN_PRODUCT');
  const {reinforcement,connections,profiles,splices}=model.designDetails;
  requireJoint(model.members.length===39&&model.nodes.length===24&&reinforcement.length===39&&
   connections.length===18&&profiles.length===1&&profiles[0].structuralSystem==='special-rc-frame'&&
@@ -38,7 +45,9 @@ export function seismicMembers(model) {
   const fy=mat(d.barMaterialId)?.strength?.steel?.Fy,Es=mat(d.barMaterialId)?.elastic?.E;
   const fyt=mat(d.stirrupMaterialId)?.strength?.steel?.Fy;
   requireJoint([B,H,fc,fy,Es,fyt,d.stirrups.area,d.stirrups.spacing].every(valid)&&
-   [36,40].includes(fc)&&fy===400&&Es===200000&&fyt===500&&near(d.stirrups.area,.00007133)&&
+   [36,40].includes(fc)&&fy===400&&Es===200000&&fyt===500&&
+   (column&&columnProduct==='D22'?
+    near(d.stirrups.diameter,.0222)&&near(d.stirrups.area,.0003871):near(d.stirrups.area,.00007133))&&
    (!column||near(B,H)),'MATERIAL_SCOPE');
   const faces=[a,b].map((n,i)=>{
    if(column&&i===0&&n.support==='fixed')return 0;

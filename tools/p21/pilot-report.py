@@ -11,8 +11,11 @@ from pathlib import Path
 import json
 import re
 import subprocess
+import zlib
 from zipfile import ZipFile
 
+from reportlab import rl_config
+from reportlab.pdfbase.pdfdoc import PDFImageXObject
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
@@ -278,9 +281,30 @@ class Pages:
         path, row = self.captured[session, step]
         h = A * 960 / 1536
         self.box(L-1, 141, A+2, h+2, LINE)
-        self.doc.drawImage(str(path), L, H-142-h, A, h, preserveAspectRatio=True)
+        # Binary Flate is lossless. Avoid a second ASCII85 envelope around
+        # the four full-size captures in the lightweight evidence download.
+        previous = rl_config.useA85
+        try:
+            rl_config.useA85 = False
+            self.doc.drawImage(str(path), L, H-142-h, A, h, preserveAspectRatio=True)
+        finally:
+            rl_config.useA85 = previous
         self.text(L, 481, label, 9.2, MUTED)
         self.text(R, 481, 'SHA-256   ' + row['sha256'][:12], 8.4, MUTED, align='right', font='Courier')
+
+
+def compact_captures(canvas):
+    """Repack full-resolution RGB data, without changing a pixel or page."""
+    images = [obj for obj in canvas._doc.idToObject.values() if isinstance(obj, PDFImageXObject)]
+    check(len(images) == 4, 'Capture count')
+    for obj in images:
+        check((obj.width, obj.height) == (1536, 960) and tuple(obj._filters) == ('FlateDecode',),
+              'Unexpected capture encoding')
+        pixels = zlib.decompress(obj.streamContent)
+        check(len(pixels) == 1536 * 960 * 3, 'Expected full RGB capture')
+        packed = zlib.compress(pixels, 9)
+        check(zlib.decompress(packed) == pixels, 'Capture pixel change')
+        obj.streamContent = packed
 
 
 def build(pilot, evidence, output, ci_dir=None):
@@ -471,6 +495,7 @@ def build(pilot, evidence, output, ci_dir=None):
                '판정하지 않았다. 외부 비교 2건, 독립 파일럿 5건과 최종 구조설계 검토는 별도로 남는다.'], True)
     p.text(L, 749, '검증 자료     verification/evidence/phase21/current/', 10, TEAL, True)
     check(p.number == 7, 'Page count')
+    compact_captures(p.doc)
     p.doc.save()
 
 

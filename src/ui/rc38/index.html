@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300665e'/%3E%3Cpath d='M7 10l9-5 9 5-9 5-9-5zm0 6 9 5 9-5M7 22l9 5 9-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+ <title>접합부 검토 C38 · S-Structures</title>
+ <link rel="stylesheet" href="../rc37/review.css">
+ <link rel="stylesheet" href="./review.css">
+ <script type="module" src="./main.js"></script>
+</head>
+<body>
+ <a class="skip" href="#view">검토 결과로 이동</a>
+ <header>
+  <div class="width row">
+   <a class="brand" href="../../../index.html" aria-label="S-Structures 홈">
+    <svg width="33" height="33" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+     <rect width="32" height="32" rx="8" fill="#00665e"/>
+     <path d="M7 10l9-5 9 5-9 5-9-5zm0 6 9 5 9-5M7 22l9 5 9-5M7 10v12m18-12v12" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>S-Structures
+   </a>
+   <span class="path">탄성설계 <b> / </b> 3층 RC  /  C38</span>
+   <a class="history" href="../rc37/index.html">이전 검토 ↗</a>
+   <button id="exports">자료 저장</button>
+   <button class="primary" id="report">단비 계산서</button>
+  </div>
+ </header>
+ <main class="width">
+  <div class="toolbar">
+   <div class="title"><h1>3층 RC 접합부 검토</h1><span class="chip caution">설계 보류</span></div>
+   <form role="search" id="find">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+     <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="2"/><path d="m15 15 6 6" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    <input type="search" aria-label="부재, 조합 또는 검토 주제 찾기" id="query" maxlength="90" placeholder="N200 배근, C111 MIN-EX-N, 기초" autocomplete="off">
+    <button>찾기</button>
+   </form>
+  </div>
+  <nav id="tabs" aria-label="검토 주제"></nav>
+  <div class="statusrow">
+   <span id="message" role="status" aria-live="polite">고정 예제의 검산 기록을 확인하는 중입니다.</span>
+   <progress id="progress" hidden></progress>
+   <button id="stop" hidden>중단</button>
+   <button id="run">다시 검산</button>
+  </div>
+  <div id="alert" class="warning" role="alert" hidden></div>
+  <section id="view" tabindex="-1" aria-label="검토 결과"></section>
+  <section id="paper" hidden>
+   <div class="panel row">
+    <div><h2>단비 구조계산서</h2><p id="paperInfo">공개 검산 기록 · 13쪽</p></div>
+    <div class="actions">
+     <button id="saveHtml" disabled>HTML 저장</button>
+     <button id="print" class="primary" disabled>인쇄 · PDF 저장</button>
+    </div>
+   </div>
+   <div id="sheet"><iframe id="preview" title="단비 구조계산서 미리 보기" sandbox="allow-same-origin allow-modals"></iframe></div>
+  </section>
+  <footer>
+   <span>RC38 · 고정 예제 · 원안 변경 및 제작 승인 없음</span>
+   <a href="https://github.com/m-ill/s-structures/blob/main/docs/elastic/RC38.md" target="_blank" rel="noopener noreferrer">검산 근거 및 재현 방법 ↗</a>
+  </footer>
+ </main>
+ <dialog id="dialog" aria-labelledby="dialogTitle">
+  <form method="dialog" class="row"><h2 id="dialogTitle"></h2><button aria-label="닫기">닫기</button></form>
+  <p id="dialogHelp"></p><div id="options"></div>
+ </dialog>
+ <noscript>검산 화면을 사용하려면 자바스크립트를 켜세요.</noscript>
+</body>
+</html>

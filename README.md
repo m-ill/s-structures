@@ -4,6 +4,7 @@
 
 S-Structures는 브라우저에서 3D 골조와 전단벽·슬래브를 모델링하고 해석 결과를 검토하는 **개발 공개판**입니다. 탄성해석 6종의 입력 조건과 결과를 단비 구조계산도우미 양식으로 출력할 수 있습니다.
 
+- [3층 RC 접합부 검토 C38](https://m-ill.github.io/s-structures/src/ui/rc38/index.html)에서 재배근한 18곳과 직접 2차해석의 692건을 추적할 수 있습니다. 골재 20 mm 가정의 공칭 간격 미달은 0곳이고, 기본 18조합의 1.4배 초과는 690건 남았습니다. 시공 여유와 기준 해석 등 [설계 보류 사유](docs/elastic/RC38.md)를 [단비 계산서 13쪽](https://m-ill.github.io/s-structures/verification/evidence/rc38/rc38-danb.pdf)에서 확인하세요.
 - [3층 RC 검산실 J37](https://m-ill.github.io/s-structures/src/ui/rc37/index.html)에서 KDS 1.4배 적용 범위와 접합부 18곳의 배근을 확인할 수 있습니다. 100조건에서 지지면 초과는 4건에서 0건으로 줄었고, 기본 18조합의 전 길이 초과 692건은 남았습니다. [단비 계산서 11쪽](https://m-ill.github.io/s-structures/verification/evidence/rc37/rc37-danb.pdf)과 [검산 및 설계 보류 사유](docs/elastic/RC37.md)를 함께 확인하세요.
 - [3층 RC 골조 검산 R36](https://m-ill.github.io/s-structures/src/ui/rc36/index.html)에서 횡구속·장주효과, 연결철근 정착과 기둥 전단, 기존 692건의 초과 위치를 비교하고 상세 CSV를 받을 수 있습니다. [외부 해석 대조와 설계 보류 사유](docs/elastic/RC36.md)와 [단비 계산서 8쪽](https://m-ill.github.io/s-structures/verification/evidence/rc36/rc36-danb.pdf)을 확인하세요.
 - [배근 보완 검산 FIT36](docs/elastic/RC36-fit.md)에서 2층 기둥 후프 보강과 1층 철근 간섭, ALT4 기각 사유를 확인할 수 있습니다. [단비 별책 4쪽](verification/evidence/rc36/fit-danb.pdf)과 [692건 비교표](verification/evidence/rc36/trace-692.csv)를 제공합니다. 원안과 두 비교안 모두 설계 이관은 보류합니다.
