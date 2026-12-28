@@ -20,10 +20,17 @@ import {storyResults} from '../../src/design/rc31/rc35Stories.js';
 import {sections35,effectiveLengths} from '../../src/design/rc31/rc35Limits.js';
 const sections=sections35(model),geometry=effectiveLengths(frame,sections);
 const dead=solve35(frame,{model,combo:model.loadCombinations.find(c=>c.id==='D-ONLY')},8).first;
-const rows=[];
+const rows=[],beamActions=[];
 for(const [i,c] of cases.entries()){
  const a=solve35(frame,c,8),transfer=transfer35(frame,solver,a,storyResults(frame,c,geometry,a,dead));
  for(const [route,state] of [['direct',a.direct],['sway',transfer]]){
+  for(const {id,L} of beams){
+   const m=members.get(id),v=state.end.get(id),w=m.loads.reduce((s,r)=>s+r.w*(c.combo.factors[r.case]??0),0);
+   const T=Math.abs(v[3]),Vu=Math.max(Math.abs(v[1]),Math.abs(v[7]));
+   assert([T,Vu,w].every(Number.isFinite)&&w>=0&&Math.abs(v[3]+v[9])<1e-7);
+   assert(Math.abs(w*(L+.8)-v[1]-v[7])<1e-7);
+   beamActions.push({i,id,route,w,T,Vu});
+  }
   for(const {id} of columns){
    const m=members.get(id),v=state.end.get(id),Pu=v[0],f={N:-Pu,Vy:Math.max(Math.abs(v[1]),Math.abs(v[7])),Vz:-v[2],Tq:-v[3]};
    const sec=probe(m,-Pu);
@@ -39,5 +46,5 @@ for(const [i,c] of cases.entries()){
  }
  if(!i||i%20===19)console.log(i,new Date().toISOString());
 }
-assert(rows.length===7200);
-writeFileSync(join(directory,'raw.json'),JSON.stringify({schema:'C38',source:C38,columns,beams,rows}),{flag:'wx'});
+assert(rows.length===7200&&beamActions.length===4200);
+writeFileSync(join(directory,'raw.json'),JSON.stringify({schema:'C38',source:C38,columns,beams,rows,beamActions}),{flag:'wx'});

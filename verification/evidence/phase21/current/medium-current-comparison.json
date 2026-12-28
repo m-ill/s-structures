@@ -25,15 +25,15 @@
     ]
   },
   "revised": {
-    "candidate": "97a7cdcd6950f54193557998beb852c80d102d00",
+    "candidate": "c163f04c83b6a05a31137e13eecb9cc8cc9fe780",
     "verifiedGitObjects": {
-      "src": "ee52bce0d8bd20a1c23c60a2807c45098e4d1083",
-      "server": "b27c4e2faabce2a8d2142568fe0159b44e4d798c",
+      "src": "4989a3f8698a404c837c64e71ef4ac3b8a556bfa",
+      "server": "6f94a394c60840ef7f8f011804a8d952c8cb8fbf",
       "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
       "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
     },
     "fixtureSha256": "904b820bde6a0d8b0796a1499c5a25fc471f5510bb037f2066b2a77eaa832765",
-    "archiveSha256": "7173475d4f665d34a554e49071c4acbcfb488da53cbc4aac0e23c0ff86ecc92d",
+    "archiveSha256": "6523fe721b5a4757f75f232c0c3d2e8d0de7b6dd28e58e09099da361dc131550",
     "signatures": [
       {
         "caseId": "M-FIRST",
@@ -198,6 +198,6 @@
     "originalFinalExactMatch": true,
     "version": "p21-medium-frame-check-v1"
   },
-  "sourceSha256": "1e6ae646c92b1cefb97fdfc372c725a470f2014af94a00dec3b206aa82b3c129",
+  "sourceSha256": "376d68bd65e5e16e6063afcff7dd0ae79bdc0071e3ece6c1730be76abb679e02",
   "runnerSha256": "749c36288b90a2c84c27905affca27ebe83c75fc97a2d6334ad2a127d4516def"
 }

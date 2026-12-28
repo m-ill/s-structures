@@ -31,6 +31,7 @@ jobs:
             /tools/elastic/rc36-*.py
             /tools/elastic/rc38-*.mjs
             /tools/elastic/rc38-*.py
+            /docs/checks/rc38-complete.html
             /verification/evidence/rc35/additional.json
             /verification/evidence/rc38/
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -47,6 +48,7 @@ jobs:
         run: |
           node --no-maglev --single-threaded-gc tools/elastic/rc38-restraint.mjs --check --sensitivity
           node --no-maglev --single-threaded-gc tools/elastic/rc38-mesh.mjs --check --all-scales
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-limits.mjs --check --mesh
       - name: Reconstruct all 6168 bars, every floor and all closure phases
         run: |
           node --no-maglev --single-threaded-gc tools/elastic/rc38-audit.mjs --check --fresh
@@ -60,8 +62,15 @@ jobs:
           node --no-maglev --single-threaded-gc tools/elastic/rc38-shear.mjs "$proof/forces"
           python -I -B -S tools/elastic/rc38-shear.py "$proof/forces"
           python -I -B -S tools/elastic/rc38-axial.py "$proof/forces"
+          python -I -B -S tools/elastic/rc38-transfer.py "$proof/forces"
+          python -I -B -S tools/elastic/rc38-mixed-axial.py "$proof/forces"
       - name: Check CSV inventories, the 13-page DANB report and all 66127 section checks
         run: |
           for f in src/ui/rc38/*.js tools/elastic/rc38-*.mjs; do node --check "$f"; done
           node --no-maglev --single-threaded-gc tools/elastic/rc38-tests.mjs --check
           node --no-maglev --single-threaded-gc tools/elastic/rc38-reference.mjs --check
+      - name: Verify the five unadopted layouts, section sensitivity and 18-page appendix
+        run: |
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-tolerance.mjs --check --fresh
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-tolerance-strength.mjs --check
+          node --no-maglev --single-threaded-gc tools/elastic/rc38-appendix.mjs --check

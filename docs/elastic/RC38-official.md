@@ -8,7 +8,7 @@
 | --- | --- |
 | [국가건설기준센터 구조 설계기준 일람](https://kcsc.re.kr/standardCode/list/10101420) · 2026-12-28 조회 | 21개 코드의 최신 표시와 적용 시작일을 한국시각으로 환산했다. 14 20 20·01·50은 2022-01-11, 14 20 10·80은 2021-02-18로 나타난다. 14 20 20의 2022-01-13은 시스템 등록일이다. 조회 시점의 센터 메타데이터이며 개별 사업의 적용판을 확정하지 않는다. |
 | [국토교통부고시 제2022-19호](https://kcsc.re.kr/board/notdetail/198) · 2022-01-11 | 부분개정 공지다. [2021년판](https://kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2020%3A2021-02-18)과 [2022년판](https://kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2020%3A2022-01-11)에서 4.4의 같은 위치 71행 중 70행의 HTML이 같고, 4.4.4(2)① 한 행은 HTML 태그와 공백 제거 후 본문이 같다. 이 비교는 수식 이미지의 시각적 동등성을 보장하지 않는다. |
-| [국토교통부 고시문](https://kcsc.re.kr/board/notdetail/6639) · 2024-12-30 | [첨부 PDF](https://kcsc.re.kr/api/file/download?fileSeq=26142)는 제2024-879호이고 설계기준 변경 대상은 14 20 52 및 68이다. [국가법령정보센터 표시](https://www.law.go.kr/admRulLsInfoP.do?admRulSeq=2100000252436)의 발령번호는 제2025-879호로 차이가 있다. 어느 표기도 2026년 14 20 20 전면 개정의 증명에 쓰지 않았다. |
+| [국토교통부 고시문](https://kcsc.re.kr/board/notdetail/6639) · 2024-12-30 | [첨부 PDF](https://kcsc.re.kr/api/file/download?fileSeq=26142)는 제2024-879호이고 설계기준 변경 대상은 14 20 52 및 68이다. [국가법령정보센터 표시](https://www.law.go.kr/admRulLsInfoP.do?admRulSeq=2100000252436)의 발령번호는 제2025-879호로 차이가 있다. [전자관보](https://www.gwanbo.go.kr/ezpdf/customLayout.jsp?contentId=I0000000000000001735204516402000&tocId=I0000000000000001735019980241000&isTocOrder=N)의 문서 표기는 제2024-879호다. 어느 표기도 2026년 14 20 20 전면 개정의 증명에 쓰지 않았다. |
 | [KCSC 의견조회](https://kcsc.re.kr/board/ntcdetail/9103) · 2026-04-09, 요청기한 05-06 | 건설기준위원회 안건 제6호의 의견조회다. 붙임 2 개정안 전문과 붙임 3 신구조문대비표 중 14 20 01·10·20 파일 6개만 확인했다. 아래 표 참조. |
 | [한국콘크리트학회 공지](https://www.kci.or.kr/board/?_0000_method=view&ncode=a001&num=6835) · 2026-10-29 및 [해설집 소개](https://bookstore.kci.or.kr/kci/Book/bookDetail?pid=7421) | 학회는 전면 개정 고시와 11월 해설집 발간을 안내했다. 공개 소개문에서 고시번호, 시행일, 경과조치, 해설 4.4.2 전문은 확인되지 않았다. [학회 휨압축위원회 공지](https://www.kci.or.kr/board/?_0000_method=view&ncode=b011&num=3447)도 연구·해설 활동 자료다. |
 
@@ -47,6 +47,8 @@
 | [7364](https://kcsc.re.kr/board/qnadetail/7364) · 2025-04-29, [6149](https://kcsc.re.kr/board/qnadetail/6149) · 2024-08-20 | 각각 KDS 41 17 00의 P-delta 인용번호 문제와 KDS 24 교각 문의다. 14 20 20의 1.4배 적용 회신으로 쓰지 않았다. |
 | [6752](https://kcsc.re.kr/board/qnadetail/6752) · 2025-03-24 | 중간모멘트골조 외부·모서리 접합부의 횡구속에 관한 의견이다. 기둥 장주효과 생략이나 연결철근 전단 기여의 증명이 아니다. |
 | [3071](https://kcsc.re.kr/board/qnadetail/3071) · 2021-10-02 질의, 10-13 [공개 답변 첨부](https://kcsc.re.kr/api/file/download?fileSeq=15718) | 2021판 14 20 50과 01의 관계에 대한 KCSC 답변이다. KDS 14 20 00에서 철근 간격 자체를 골재최대치수의 4/3으로 제한하는 별도 규정을 두지 않았다는 취지다. 후프·연결철근·직교 교차부의 적용 여부는 다루지 않았다. |
+
+[중앙부처 공개 해석](https://www.law.go.kr/cgmExpcSc.do?menuId=7&subMenuId=729&tabMenuId=733&query=KDS%2014%2020%2020)과 [전자관보](https://www.gwanbo.go.kr/user/search/searchKeyword.do) 2026년 10~12월 목록도 확인했다. 4.4.2의 같은 위치 산정, 1차 변곡점 주변 예외 또는 단부·대표 최댓값만의 비교를 허용한 개별 회신을 확인하지 못했다. 기존 초과 해제 수는 0건이다. 골조를 바꾸어 재해석한 결과와 구분한다.
 
 ### 골재 검사에 미치는 영향
 
