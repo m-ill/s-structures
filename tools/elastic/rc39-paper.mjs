@@ -6,13 +6,13 @@ import assert from 'node:assert/strict';
 import {report39} from '../../src/report/danb/rc39Report.js';
 import {standaloneReport} from '../../src/report/danb/reportKit.js';
 const [entry,exe,dir,mode,book,raw,...other]=process.argv.slice(2);
-const field=mode==='--field';
-assert(entry&&exe&&dir&&!other.length&&(field?book&&raw:!mode&&process.argv.length===5),
- 'PLAYWRIGHT_ENTRY BROWSER NEW_DIRECTORY [--field BOOK_DIRECTORY ACTIONS_RAW_JSON]');
-const count=field?10:18,name=field?'rc39-field':'rc39-danb';
+const field=mode==='--field',only=mode==='--c40';
+assert(entry&&exe&&dir&&!other.length&&(field?book&&raw:only?!book&&!raw:!mode&&process.argv.length===5),
+ 'PLAYWRIGHT_ENTRY BROWSER NEW_DIRECTORY [--field BOOK_DIRECTORY ACTIONS_RAW_JSON | --c40]');
+const count=only?8:field?18:18,name=only?'rc40-danb':field?'rc39-field':'rc39-danb';
 const {chromium}=await import(pathToFileURL(resolve(entry)).href);
-const report=field?(await import('./rc39-field.mjs')).field39(book,raw):report39();
-if(field)console.log(report.contentHash);
+const report=only?(await import('./rc40-report.mjs')).report40():field?(await import('./rc39-field.mjs')).field39(book,raw):report39();
+if(field||only)console.log(report.contentHash);
 const source=await standaloneReport(report);
 assert.equal(report.pages.length,count);
 assert.doesNotMatch(report.pages.join(''),/NaN|undefined|Infinity/);

@@ -12,6 +12,7 @@ import {validate39} from '../../src/design/rc39/packet.js';
 import {extractProductModel} from '../../src/ui/indexNativePersistence.js';
 import {DANB_TEMPLATE,esc,cover,framePages,header as head,keyValues,note,table} from '../../src/report/danb/reportKit.js';
 import {exportField39} from './rc39-field-ledger.mjs';
+import {sheets40} from './rc40-report.mjs';
 import {axes39} from './rc39-axes.mjs';
 import {gridAudit39} from './rc39-grid.mjs';
 
@@ -38,7 +39,7 @@ function endReview(s,d){
   ['미소점','TINY','같은 층·방향의 단부 중 1·2차 값이 모두 미소한 점이 있다.']];
  const groups=bands.map(([tag,k])=>[tag,b.collated[k]]);
  const comp=d.comparison.direct;
- return cover({title:'시공오차와 횡구속 · 추가 검산',badge:'대안별 검토 · 미채택',project:'S-Structures  /  C39 부록',key:'검토 범위',value:'3층 RC 합성 골조',
+ return cover({title:'시공오차와 횡구속 · 추가 검산',badge:'대안별 검토 · 미채택',project:'C39  /  40 MPa 재설계는 11쪽부터',key:'검토 범위',value:'3층 RC 합성 골조',
   big:[['1.4배 초과',comp.before.basic.over+' → '+comp.after.basic.over,'쌍','직접 2차 · 기본 18조합'],
    ['기둥 추적',b.tracked,'쌍','보 '+comp.after.basic.beams+'쌍은 별도']],
   sub:[['5% 증가 초과',t.increasesOver5,'점'],['미소 단부',t.nearZero,'점'],['기본 구간',num(comp.after.basic.intervals),'개'],['구간 증가',comp.after.basic.intervals-comp.before.basic.intervals,'개'],['자동 면제','없음','']]})+
@@ -444,13 +445,15 @@ export function field39(dir,actionFile,out=null){
  const raised=run('rc39-grades.mjs','--raised');
  const content=[endReview(a,d),cageStudy(j,d),hookStudy(t),matStudy(g),
   shapeStudy(arcs,bowed),stackedStudy(mixed),gradeStudy(grades),heightStudy(h),pairStudy(h,hooks,relocated),raisedStudy(raised,grades)];
- const pages=framePages(content,C39);
- assert.equal(pages.length,10);
+ const appendix=sheets40();
+ assert.equal(content.length,10);
+ const pages=framePages([...content,...appendix.content],C39,{from:content.length,sourceId:appendix.id});
+ assert.equal(pages.length,18);
  const body=pages.join('');
  assert.doesNotMatch(body,/NaN|undefined|Infinity|file:\/\//);
  for(const txt of ['미채택','4,800행','1.4265','0.0931','61.5±4','7,200점','308','211.38','41.50','80쌍','1.0561','526.33','2.429','0.99774','77,528','2.183','49.75','66,224','0.86484','7.65','0.99773','77,744','97.736','1.00210'])assert.ok(body.includes(txt),txt);
- const report={ok:true,template:DANB_TEMPLATE,title:'시공오차와 횡구속 · 추가 검산 / C39 단비 부록',pages,
-  sourceHash:C39,alternativeHash:grades.source,shiftedModelHash:relocated.source,raisedModelHash:raised.source,
+ const report={ok:true,template:DANB_TEMPLATE,title:'시공오차와 횡구속 · C39 및 C40 단비 부록',pages,
+  sourceHash:C39,trial40Hash:appendix.id,scheduleHash:appendix.geometry,alternativeHash:grades.source,shiftedModelHash:relocated.source,raisedModelHash:raised.source,
   reviewHash:reference39.digest,contentHash:hash(body),adopted:false,
   status:'REVIEW_REQUIRED',engineeringQualification:'NOT_ESTABLISHED',sourceRowsReclassified:0,
   designTransferAllowed:false,fabricationApproved:false,groundVerified:false};
@@ -464,8 +467,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  if(mode==='--check'){
   const pdf=readFileSync(new URL('../../reports/rc39/rc39-field.pdf',import.meta.url));
   assert.ok(pdf.length<1024**2&&pdf.toString('ascii',0,5)==='%PDF-');
-  assert.equal(hash(pdf),'e11757bd486d9e604db0f0697d0b2debad1bee082f8a6825f90cb5dcf259602f');
-  assert.equal(summary.contentHash,'45acb9f7e05eb927125d89400d95edb3b85b41ec8232fa2312e7fba19c7d406b');
+  assert.equal(hash(pdf),'35fb84137e0764df8bf64ed91337b528d1180dbe825d0716d807cba2ff466b8f');
+  assert.equal(summary.contentHash,'600214a13e265a33a57e7567686bc92f7c965b2afda5bb1d0dd9b2c7cf0bdf2b');
  }
  console.log(JSON.stringify({...summary,pages:pages.length}));
 }

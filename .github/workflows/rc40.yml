@@ -1,0 +1,75 @@
+name: RC40 shear, torsion and detailing
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
+jobs:
+  rc40:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    # Bash with -e and pipefail also surfaces an earlier native command failure on Windows.
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 60
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /src/
+            /package.json
+            /server/staticAssets.mjs
+            /tools/elastic/rc40-*.py
+            /tools/elastic/rc31-book.py
+            /tools/elastic/rc35-*.py
+            /tools/elastic/rc36-*.py
+            /tools/elastic/rc38-mesh.mjs
+            /tools/elastic/rc39-*.mjs
+            /tools/elastic/rc40-*.mjs
+            /verification/evidence/rc40/
+            /tools/elastic/rc39-*.py
+            /tools/elastic/rc38-*.py
+            /reports/rc39/
+            /docs/checks/rc40.html
+            /verification/evidence/rc35/additional.json
+            /verification/evidence/rc39/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Check 40 MPa geometry, signed actions and independent bounds
+        run: |
+          proof="$(mktemp -d)"
+          run_node() { node --no-maglev --single-threaded-gc "$@"; }
+          for file in tools/elastic/rc40-*.mjs; do node --check "$file"; done
+          run_node tools/elastic/rc40-native.mjs "$proof/book"
+          python -I -B -S tools/elastic/rc40-solver.py "$proof/book" --replay > "$proof/replay.json"
+          run_node tools/elastic/rc39-shear.mjs "$proof/actions"
+          raw="$proof/actions/raw.json"
+          python -I -B -S tools/elastic/rc40-robust.py "$raw" --detail "$proof/detail.json" > "$proof/summary.json"
+          python -I -B -S tools/elastic/rc40-tilt.py "$raw" > "$proof/tilt.json"
+          python -I -B -S tools/elastic/rc40-oblique.py "$raw" > "$proof/oblique.json"
+          python -I -B -S tools/elastic/rc40-restart.py "$raw" --detail "$proof/restartRows.json" > "$proof/restart.json"
+          run_node tools/elastic/rc40-joint-caps.mjs "$raw" "$proof/caps.json"
+          python -I -B -S tools/elastic/rc40-joint-transfer.py "$raw" "$proof/caps.json" > "$proof/joint.json"
+          python -I -B -S tools/elastic/rc40-joint-lp.py "$raw" "$proof/caps.json" > "$proof/lp.json"
+          for k in layout contacts development symmetry; do
+            run_node "tools/elastic/rc40-$k.mjs" > "$proof/$k.json"
+          done
+          run_node tools/elastic/rc40-raft.mjs --ritz > "$proof/raft.json"
+          run_node tools/elastic/rc40-widths.mjs 153629 153630 > "$proof/widths.json"
+          run_node tools/elastic/rc40-scope.mjs --rows > "$proof/scope.json"
+          run_node tools/elastic/rc40-strength.mjs "$raw" "$proof/detail.json" > "$proof/strength.json"
+          run_node tools/elastic/rc40-proof.mjs "$proof" --check
+          run_node tools/elastic/rc40-page.mjs --check

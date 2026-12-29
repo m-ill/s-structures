@@ -50,7 +50,7 @@ AXES = ("My", "Mz")
 
 
 def roof_height(trial):
-    return 0.12 if trial == "C39" else 0.06
+    return 0.12 if trial in ("C39", "C40") else 0.06
 
 
 def model_from(folder, trial):
@@ -149,7 +149,7 @@ def state(model, dead, first, direct, sway, *, trial=None):
     return result
 
 
-def opensees(folder, trial, model, out):
+def opensees(folder, trial, model, out, observe=None):
     transfer = adjacent("rc35-sway-transfer.py")
     app, op, core = (transfer[k] for k in ("APP", "OP", "CORE"))
     ops = op["ops"]
@@ -183,6 +183,8 @@ def opensees(folder, trial, model, out):
         }
         change, *_ = transfer["compatibility"](shifted, released, multipliers(pc, one), cmp)
         amplified = {k: [x + y for x, y in zip(one[k], v, strict=True)] for k, v in change.items()}
+        if observe is not None:
+            observe(cid, one, two, amplified)
         record = state(model, case["factors"]["D"], one, two, amplified, trial=trial)
         for mode, values in (("first", first), ("direct", second)):
             for base, f in values["supports"].items():
@@ -198,7 +200,7 @@ def opensees(folder, trial, model, out):
     ops.wipe()
 
 
-def scipy(folder, trial, model, out):
+def scipy(folder, trial, model, out, observe=None):
     import numpy as np
     import scipy as package
     from scipy.linalg import cho_factor, cho_solve
@@ -257,6 +259,8 @@ def scipy(folder, trial, model, out):
                 v = change[k]
             amplified[k] = first[k] + v
         need(tag not in out["cases"], "duplicate combination")
+        if observe is not None:
+            observe(tag, first, direct, amplified)
         out["cases"][tag] = state(model, frame.cases[cid]["factors"]["D"], first, direct, amplified, trial=trial)
         for k in frame.members:
             L = frame.data[k][3]

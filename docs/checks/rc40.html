@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>40 MPa 기둥 배근 검산 · S-Structures</title>
+<style>
+:root{font:15px/1.6 system-ui,"Malgun Gothic",sans-serif;color:#193447;background:#f0f4f4;word-break:keep-all}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+header{background:#112e40;color:white}
+a{color:inherit;text-underline-offset:4px}
+nav,main{width:min(1130px,94%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+nav{padding:15px 0;font-size:14px}
+nav a:first-of-type{margin-left:auto}
+h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.8px;line-height:1.35}
+h2{font-size:18px;letter-spacing:-.5px}
+main{padding:26px 0 38px}
+p,.legend{color:#4c6470;font-size:14px}
+p{margin-top:7px}
+main>.row{margin-bottom:14px}
+.tag{color:#8e4113;background:#fff1dd;border:1px solid #e4b886;border-radius:4px;font-size:13px;padding:4px 9px;font-weight:bold}
+.cards,.grid{display:grid;gap:14px}
+.cards{grid-template-columns:repeat(3,1fr);margin:19px 0 14px}
+article,section{background:white;border:1px solid #d8e1e2;border-radius:12px;padding:19px}
+article{border-top:3px solid #087163;font-size:14px}
+article b{display:block;font-size:29px;line-height:1.4;font-variant-numeric:tabular-nums}
+article+article{border-top-color:#b26934}
+article:nth-child(3){border-top-color:#496579}
+.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.column{display:grid;gap:14px;align-content:start}
+button,select{font:inherit;font-size:14px;background:white;color:#173c50;border:1px solid #abc0c7;border-radius:6px;cursor:pointer;max-width:100%;padding:7px}
+button[aria-pressed=true]{background:#075b59;color:white;border-color:#075b59}
+:focus-visible{outline:3px solid #cc6b13;outline-offset:3px}
+figure{width:min(100%,456px);margin:14px auto}
+svg{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0}
+.legend label{cursor:pointer}
+input{accent-color:#006558;vertical-align:-1px}
+.dim{opacity:.075}
+.choice{display:block;font-size:13px;color:#455e6a;margin:12px 0 5px}
+#test{width:100%}
+.out{background:#edf5f4;border-radius:7px;margin:12px 0 8px;padding:13px}
+.out b{font-size:21px;color:#075a55}
+.out.hot{background:#fff4e7}
+.out.hot b{color:#88421e}
+table{font-size:13px;font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;margin:12px 0 3px}
+td,th{text-align:right;padding:6px 3px;border-bottom:1px solid #dce4e6}
+th{background:#f1f5f5}
+td:first-child,th:first-child{text-align:left}
+section+section{margin:0}
+details{margin-top:10px;font-size:13px}
+summary{cursor:pointer;font-weight:bold;color:#075c5a}
+#codes{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:8px}
+#codes div{display:flex;justify-content:space-between;border-top:1px solid #e2e9ea;padding:4px 0;font-size:12px}
+#codes b{color:#914415}
+footer{padding:14px 3px 0;font-size:12px;color:#4c6470;overflow-wrap:anywhere}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.cards{gap:7px}article,section{padding:13px}article{font-size:12px}article b{font-size:22px}}
+@media(max-width:520px){nav a:first-of-type{margin:0}.cards{grid-template-columns:1fr}article{display:flex;align-items:center;justify-content:space-between;gap:10px}article p{display:none}article b{font-size:20px}.legend{font-size:13px}}
+</style></head>
+<body><header><nav><strong>S-Structures　/　C40</strong><a href="rc39-joints.html">C39 접합부</a><a href="../../reports/rc39/rc39-field.pdf#page=11">단비 계산서 11–18쪽 ↗</a></nav></header>
+<main>
+<div class="row"><h1>40 MPa 기둥 배근 검산</h1><span class="tag">설계·제작 보류</span></div>
+<p>3층 RC 합성 골조 · 900 × 900 mm 기둥 18개 · 재료 강도와 골조 치수를 유지한 배근안입니다. 각 시험은 같은 조합을 다른 가정으로 검토하므로 초과 수를 합산하지 않습니다.</p>
+<div class="cards">
+<article>주축 전단·비틀림 초과<b id="main"></b><p>지그와 유효깊이 조건부 · 7,200행</p></article>
+<article>양축 비례 확대 초과<b id="alt"></b><p>세 초기값 · 총 깊이 13 mm 차감</p></article>
+<article>1.4배 초과 유지<b id="pairs"></b><p>기본 조합 · 부재와 조합의 쌍</p></article>
+</div>
+<div class="grid"><section>
+<div class="row"><h2>한 단의 철근 배치</h2><div><button aria-pressed="true">홀수 단</button> <button aria-pressed="false">짝수 단</button></div></div>
+<div class="legend"><label><input type="checkbox" checked value="hoop">외곽 후프</label><label><input type="checkbox" checked value="center">중앙 연결근</label><label><input type="checkbox" checked value="edge">안쪽 후프형</label><label><input type="checkbox" checked value="seats">접촉부</label></div>
+<figure id="drawing"></figure>
+<p>기초 최하단부터 중앙근의 90° 꼬리를 번갈아 둡니다. 검은 점은 주근 16본입니다. 흰 점과 추가 결속점인 노란 점을 합해 23곳, 자주색 선접촉은 2곳입니다.</p>
+<p>두 중심면 간격은 15.9 mm로 고정합니다. 후프형 조각의 횡구속 인정과 근접 구간의 타설성은 확인 전입니다.</p>
+<details><summary>순기둥 높이 · 실측 간격 조건</summary>
+<table><thead><tr><th>층</th><th>단 수</th><th>공칭</th><th>오차 포함</th><th>상한</th></tr></thead><tbody id="ranges"></tbody></table>
+<p>단위 mm. 평면 공통 이동은 축별 ±1, 가공·조립을 합친 지그 편차는 반경 1 이내입니다. 최종 위치는 축별 ±2 이내입니다. 지그를 쓰지 않은 독립 ±5의 반례도 오른쪽에서 볼 수 있습니다.</p></details>
+</section>
+<div class="column"><section>
+<h2>전단·비틀림의 민감도</h2>
+<label for="test" class="choice">검산 조건 선택</label>
+<select id="test"><option>원안 C39 · 400 MPa 평형</option><option selected>재설계 C40 · 주축 검산</option><option>평형 구간 세분</option><option>실측 간격 상한 +3 mm</option><option>실측 간격 상한 +4 mm</option><option>지그 없는 독립 ±5 mm 반례</option><option>순높이 10 mm 감소</option><option>외곽 2가닥만 유효</option><option>유효깊이 437 mm 고정</option><option>양축 · 직교 모멘트 고정</option><option>양축 · 비례 확대와 재시작</option></select>
+<div class="out" aria-live="polite"><b id="over"></b><p id="ratio"></p></div>
+<p id="reason"></p>
+<details><summary>접합부 전달 한계의 영향</summary><p id="joint"></p></details>
+</section>
+<section><div class="row"><h2>1.4배 초과 추적</h2><select id="member" aria-label="부재 선택"></select></div>
+<p>직접 2차해석 · 기본 18조합 · 부재의 순길이 안에서 1차 모멘트가 0이 아닌 초과 지점을 대조했습니다.</p>
+<p aria-live="polite" id="summary"></p>
+<div id="codes"></div>
+<details><summary>초과 판정의 적용 범위</summary><p>압축부재와 구속 보의 전 길이를 두 축에서 비교했습니다. 단부와 지지면에서는 초과가 없지만 변곡점이나 작은 분모를 제외하는 공식 해석이 확인되지 않아 면제하지 않았습니다.</p></details>
+</section></div></div>
+<footer id="stamp"></footer></main>
+<script type="application/json" id="data">{"views":["\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-464 -464 928 928\" role=\"img\" aria-label=\"홀수 단의 실제 900각 기둥 단면과 두 높이 D16 투영\">\u003crect x=\"-450\" y=\"-450\" width=\"900\" height=\"900\" fill=\"#f6f9fa\" stroke=\"#60798c\" stroke-width=\"3\"/>\u003cpath d=\"M-450 0H450M0 -450V450\" fill=\"none\" stroke=\"#adbdc8\" stroke-width=\"2\" stroke-dasharray=\"10 10\"/>\u003cg fill=\"none\" stroke-width=\"15.9\" stroke-linejoin=\"round\">\u003cpath data-part=\"hoop\" stroke=\"#0b5266\" d=\"M-289.8595 255.6535L-360.9238 326.7177A42.9278 42.9278 0 0 0 -330.5692 400L330.5692 400A42.9278 42.9278 0 0 0 360.9238 326.7177L289.8595 255.6535\"/>\u003cpath data-part=\"edge\" stroke=\"#ae552b\" d=\"M-196.4828 66.4799L-264.7186 134.7157A40 40 0 0 0 -236.4343 203L234.5907 203A40 40 0 0 0 262.875 134.7157L194.6392 66.4799\"/>\u003cpath data-part=\"center\" stroke=\"#037b65\" d=\"M-400 126.2627L-400 29.7627A50.4156 50.4156 0 0 1 -349.5844 -20.6529L349.5844 -20.6529A50.4156 50.4156 0 0 1 385.2336 65.4119L316.9978 133.6477\"/>\u003cpath data-part=\"edge\" stroke=\"#ae552b\" d=\"M-194.6392 -66.4799L-262.875 -134.7157A40 40 0 0 1 -234.5907 -203L236.4343 -203A40 40 0 0 1 264.7186 -134.7157L196.4828 -66.4799\"/>\u003cpath data-part=\"hoop\" stroke=\"#0b5266\" d=\"M-289.8595 -255.6535L-360.9238 -326.7177A42.9278 42.9278 0 0 1 -330.5692 -400L330.5692 -400A42.9278 42.9278 0 0 1 360.9238 -326.7177L289.8595 -255.6535\"/>\u003cpath data-part=\"hoop\" stroke=\"#0b5266\" d=\"M-255.6535 289.8595L-326.7177 360.9238A42.9278 42.9278 0 0 1 -400 330.5692L-400 -330.5692A42.9278 42.9278 0 0 1 -326.7177 -360.9238L-255.6535 -289.8595\"/>\u003cpath data-part=\"edge\" stroke=\"#ae552b\" d=\"M-66.4799 194.6392L-134.7157 262.875A40 40 0 0 1 -203 234.5907L-203 -236.4343A40 40 0 0 1 -134.7157 -264.7186L-66.4799 -196.4828\"/>\u003cpath data-part=\"center\" stroke=\"#037b65\" d=\"M-126.2627 400L-29.7627 400A50.4156 50.4156 0 0 0 20.6529 349.5844L20.6529 -349.5844A50.4156 50.4156 0 0 0 -65.4119 -385.2336L-133.6477 -316.9978\"/>\u003cpath data-part=\"edge\" stroke=\"#ae552b\" d=\"M66.4799 196.4828L134.7157 264.7186A40 40 0 0 0 203 236.4343L203 -234.5907A40 40 0 0 0 134.7157 -262.875L66.4799 -194.6392\"/>\u003cpath data-part=\"hoop\" stroke=\"#0b5266\" d=\"M255.6535 289.8595L326.7177 360.9238A42.9278 42.9278 0 0 0 400 330.5692L400 -330.5692A42.9278 42.9278 0 0 0 326.7177 -360.9238L255.6535 -289.8595\"/>\u003c/g>\u003cg fill=\"#162d42\">\u003ccircle cx=\"350\" cy=\"-350\" r=\"14.3\"/>\u003ccircle cx=\"253\" cy=\"-173\" r=\"12.7\"/>\u003ccircle cx=\"253\" cy=\"173\" r=\"11.1\"/>\u003ccircle cx=\"350\" cy=\"0\" r=\"12.7\"/>\u003ccircle cx=\"-350\" cy=\"-350\" r=\"14.3\"/>\u003ccircle cx=\"-173\" cy=\"-253\" r=\"12.7\"/>\u003ccircle cx=\"173\" cy=\"-253\" r=\"11.1\"/>\u003ccircle cx=\"0\" cy=\"-350\" r=\"12.7\"/>\u003ccircle cx=\"-350\" cy=\"350\" r=\"14.3\"/>\u003ccircle cx=\"-253\" cy=\"173\" r=\"12.7\"/>\u003ccircle cx=\"-253\" cy=\"-173\" r=\"11.1\"/>\u003ccircle cx=\"-350\" cy=\"0\" r=\"12.7\"/>\u003ccircle cx=\"350\" cy=\"350\" r=\"14.3\"/>\u003ccircle cx=\"173\" cy=\"253\" r=\"12.7\"/>\u003ccircle cx=\"-173\" cy=\"253\" r=\"11.1\"/>\u003ccircle cx=\"0\" cy=\"350\" r=\"12.7\"/>\u003c/g>\u003cg data-part=\"seats\">\u003ccircle cx=\"-371.13\" cy=\"371.13\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003cline x1=\"-126.2627\" y1=\"400\" x2=\"-29.7627\" y2=\"400\" stroke=\"#a12e57\" stroke-width=\"10\"/>\u003ccircle cx=\"371.13\" cy=\"371.13\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"-203\" cy=\"72.9972\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"-203\" cy=\"203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"-74.8408\" cy=\"203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"20.6529\" cy=\"203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"72.9972\" cy=\"203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"203\" cy=\"203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"203\" cy=\"74.8408\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003cline x1=\"-400\" y1=\"126.2627\" x2=\"-400\" y2=\"29.7627\" stroke=\"#a12e57\" stroke-width=\"10\"/>\u003ccircle cx=\"-203\" cy=\"-20.6529\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"20.6529\" cy=\"-20.6529\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"203\" cy=\"-20.6529\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"400\" cy=\"29.7627\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"-203\" cy=\"-74.8408\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"-203\" cy=\"-203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"-72.9972\" cy=\"-203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"20.6529\" cy=\"-203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"74.8408\" cy=\"-203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"203\" cy=\"-203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"203\" cy=\"-72.9972\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"-371.13\" cy=\"-371.13\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"-29.7627\" cy=\"-400\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"371.13\" cy=\"-371.13\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003c/g>\u003c/svg>","\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-464 -464 928 928\" role=\"img\" aria-label=\"짝수 단의 실제 900각 기둥 단면과 두 높이 D16 투영\">\u003crect x=\"-450\" y=\"-450\" width=\"900\" height=\"900\" fill=\"#f6f9fa\" stroke=\"#60798c\" stroke-width=\"3\"/>\u003cpath d=\"M-450 0H450M0 -450V450\" fill=\"none\" stroke=\"#adbdc8\" stroke-width=\"2\" stroke-dasharray=\"10 10\"/>\u003cg fill=\"none\" stroke-width=\"15.9\" stroke-linejoin=\"round\">\u003cpath data-part=\"hoop\" stroke=\"#0b5266\" d=\"M-289.8595 255.6535L-360.9238 326.7177A42.9278 42.9278 0 0 0 -330.5692 400L330.5692 400A42.9278 42.9278 0 0 0 360.9238 326.7177L289.8595 255.6535\"/>\u003cpath data-part=\"edge\" stroke=\"#ae552b\" d=\"M-196.4828 66.4799L-264.7186 134.7157A40 40 0 0 0 -236.4343 203L234.5907 203A40 40 0 0 0 262.875 134.7157L194.6392 66.4799\"/>\u003cpath data-part=\"center\" stroke=\"#037b65\" d=\"M-316.9978 133.6477L-385.2336 65.4119A50.4156 50.4156 0 0 1 -349.5844 -20.6529L349.5844 -20.6529A50.4156 50.4156 0 0 1 400 29.7627L400 126.2627\"/>\u003cpath data-part=\"edge\" stroke=\"#ae552b\" d=\"M-194.6392 -66.4799L-262.875 -134.7157A40 40 0 0 1 -234.5907 -203L236.4343 -203A40 40 0 0 1 264.7186 -134.7157L196.4828 -66.4799\"/>\u003cpath data-part=\"hoop\" stroke=\"#0b5266\" d=\"M-289.8595 -255.6535L-360.9238 -326.7177A42.9278 42.9278 0 0 1 -330.5692 -400L330.5692 -400A42.9278 42.9278 0 0 1 360.9238 -326.7177L289.8595 -255.6535\"/>\u003cpath data-part=\"hoop\" stroke=\"#0b5266\" d=\"M-255.6535 289.8595L-326.7177 360.9238A42.9278 42.9278 0 0 1 -400 330.5692L-400 -330.5692A42.9278 42.9278 0 0 1 -326.7177 -360.9238L-255.6535 -289.8595\"/>\u003cpath data-part=\"edge\" stroke=\"#ae552b\" d=\"M-66.4799 194.6392L-134.7157 262.875A40 40 0 0 1 -203 234.5907L-203 -236.4343A40 40 0 0 1 -134.7157 -264.7186L-66.4799 -196.4828\"/>\u003cpath data-part=\"center\" stroke=\"#037b65\" d=\"M-133.6477 316.9978L-65.4119 385.2336A50.4156 50.4156 0 0 0 20.6529 349.5844L20.6529 -349.5844A50.4156 50.4156 0 0 0 -29.7627 -400L-126.2627 -400\"/>\u003cpath data-part=\"edge\" stroke=\"#ae552b\" d=\"M66.4799 196.4828L134.7157 264.7186A40 40 0 0 0 203 236.4343L203 -234.5907A40 40 0 0 0 134.7157 -262.875L66.4799 -194.6392\"/>\u003cpath data-part=\"hoop\" stroke=\"#0b5266\" d=\"M255.6535 289.8595L326.7177 360.9238A42.9278 42.9278 0 0 0 400 330.5692L400 -330.5692A42.9278 42.9278 0 0 0 326.7177 -360.9238L255.6535 -289.8595\"/>\u003c/g>\u003cg fill=\"#162d42\">\u003ccircle cx=\"350\" cy=\"-350\" r=\"14.3\"/>\u003ccircle cx=\"253\" cy=\"-173\" r=\"12.7\"/>\u003ccircle cx=\"253\" cy=\"173\" r=\"11.1\"/>\u003ccircle cx=\"350\" cy=\"0\" r=\"12.7\"/>\u003ccircle cx=\"-350\" cy=\"-350\" r=\"14.3\"/>\u003ccircle cx=\"-173\" cy=\"-253\" r=\"12.7\"/>\u003ccircle cx=\"173\" cy=\"-253\" r=\"11.1\"/>\u003ccircle cx=\"0\" cy=\"-350\" r=\"12.7\"/>\u003ccircle cx=\"-350\" cy=\"350\" r=\"14.3\"/>\u003ccircle cx=\"-253\" cy=\"173\" r=\"12.7\"/>\u003ccircle cx=\"-253\" cy=\"-173\" r=\"11.1\"/>\u003ccircle cx=\"-350\" cy=\"0\" r=\"12.7\"/>\u003ccircle cx=\"350\" cy=\"350\" r=\"14.3\"/>\u003ccircle cx=\"173\" cy=\"253\" r=\"12.7\"/>\u003ccircle cx=\"-173\" cy=\"253\" r=\"11.1\"/>\u003ccircle cx=\"0\" cy=\"350\" r=\"12.7\"/>\u003c/g>\u003cg data-part=\"seats\">\u003ccircle cx=\"-371.13\" cy=\"371.13\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"-29.7627\" cy=\"400\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"371.13\" cy=\"371.13\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"-203\" cy=\"72.9972\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"-203\" cy=\"203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"-74.8408\" cy=\"203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"20.6529\" cy=\"203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"72.9972\" cy=\"203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"203\" cy=\"203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"203\" cy=\"74.8408\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"-400\" cy=\"29.7627\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"-203\" cy=\"-20.6529\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"20.6529\" cy=\"-20.6529\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"203\" cy=\"-20.6529\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003cline x1=\"400\" y1=\"29.7627\" x2=\"400\" y2=\"126.2627\" stroke=\"#a12e57\" stroke-width=\"10\"/>\u003ccircle cx=\"-203\" cy=\"-74.8408\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"-203\" cy=\"-203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"-72.9972\" cy=\"-203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"20.6529\" cy=\"-203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"74.8408\" cy=\"-203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"203\" cy=\"-203\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003ccircle cx=\"203\" cy=\"-72.9972\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#ffd35f\"/>\u003ccircle cx=\"-371.13\" cy=\"-371.13\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003cline x1=\"-29.7627\" y1=\"-400\" x2=\"-126.2627\" y2=\"-400\" stroke=\"#a12e57\" stroke-width=\"10\"/>\u003ccircle cx=\"371.13\" cy=\"-371.13\" r=\"9\" stroke=\"#172d40\" stroke-width=\"3\" fill=\"#fff\"/>\u003c/g>\u003c/svg>"],"combos":["MAX-EX-N","MAX-EX-P","MAX-EY-N","MAX-EY-P","MAX-WX-N","MAX-WX-P","MAX-WY-N","MAX-WY-P","MIN-EX-N","MIN-EX-P","MIN-EY-N","MIN-EY-P","MIN-WX-N","MIN-WX-P","MIN-WY-N","MIN-WY-P","ULS-G1","ULS-G2"],"map":{"C100":[1,1,2,2,3,1,3,2,1,1,2,2,3,1,3,2,3,3],"C101":[0,0,2,2,2,0,3,3,0,0,2,2,2,0,3,3,2,2],"C102":[1,1,2,2,3,1,2,3,1,1,2,2,3,1,2,3,3,3],"C110":[1,1,2,2,1,3,3,2,1,1,2,2,1,3,3,2,3,3],"C111":[0,0,2,2,0,2,3,3,0,0,2,2,0,2,3,3,2,2],"C112":[1,1,2,2,1,3,2,3,1,1,2,2,1,3,2,3,3,3],"BX10":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BX11":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BX12":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY100":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY101":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY110":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY111":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"C200":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"C201":[2,0,3,3,2,2,3,3,2,2,3,3,2,2,3,3,2,2],"C202":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"C210":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"C211":[0,2,3,3,2,2,3,3,2,2,3,3,2,2,3,3,2,2],"C212":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"BX20":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BX21":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BX22":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY200":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY201":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY210":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY211":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"C300":[3,1,3,2,3,3,3,3,3,1,3,2,3,3,3,2,3,3],"C301":[2,2,3,3,2,2,3,3,2,0,3,3,2,2,3,3,2,2],"C302":[3,1,2,3,3,3,3,3,3,1,2,3,3,3,2,3,3,3],"C310":[1,3,3,2,3,3,3,3,1,3,3,2,3,3,3,2,3,3],"C311":[2,2,3,3,2,2,3,3,0,2,3,3,2,2,3,3,2,2],"C312":[1,3,2,3,3,3,3,3,1,3,2,3,3,3,2,3,3,3],"BX30":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BX31":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BX32":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY300":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY301":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY310":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"BY311":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]},"model":"9f183995cbc2ce33cf3c03c8f401542943d275c6828debf73197ed40bc57cd87","detail":"a80db02153f99646db515ce569e01eb619caf482eaf525874f64dd8e99bd5e2d","tests":[[4800,1.260532],[0,0.997272],[0,0.99019],[80,1.005275],[592,1.018225],[96,1.040956],[48,1.001665],[7200,1.438711],[7200,1.221525]],"fixed":{"over":300,"peak":1.023862,"stress":300},"scaled":{"attempts":259200,"extraRoots":6090,"changedDepth":24,"over":734,"peak":1.038312,"floors":[0,350,384],"stress":734,"flow":10},"transfer":{"before":[0,350,384],"after":[0,350,0],"quakeOnly":598,"quake":102},"levels":[{"floor":1,"L":26,"U":3213.4,"n":37,"pitch":88.538889,"actual":96.538889,"limit":97},{"floor":2,"L":3986.6,"U":6216.35,"n":34,"pitch":67.568182,"actual":74.568182,"limit":75},{"floor":3,"L":6983.65,"U":9213.75,"n":34,"pitch":67.578788,"actual":74.578788,"limit":75}]}</script>
+<script>
+'use strict';
+const $=x=>document.getElementById(x),d=JSON.parse($('data').textContent);
+const num=x=>x.toLocaleString('ko-KR');
+const msg=(id,v)=>$(id).textContent=v;
+const phases=[...document.querySelectorAll('button')],boxes=[...document.querySelectorAll('input')];
+function visibility(){for(const b of boxes)document.querySelectorAll('[data-part="'+b.value+'"]').forEach(t=>t.classList.toggle('dim',!b.checked))}
+function show(i){
+ $('drawing').innerHTML=d.views[i];
+ phases.forEach((v,j)=>v.setAttribute('aria-pressed',String(i===j)));visibility();
+}
+boxes.forEach(t=>t.onchange=visibility);
+phases.forEach((v,j)=>v.onclick=()=>show(j));
+show(0);
+for(const t of d.levels){
+ const tr=$('ranges').insertRow();
+ for(const x of [t.floor,t.n,t.pitch.toFixed(3),t.actual.toFixed(3),t.limit])tr.insertCell().textContent=x;
+}
+msg('main',num(d.tests[0][0])+' → '+d.tests[1][0]+'행');
+msg('alt',num(d.scaled.over)+'행');
+const pairs=Object.values(d.map).flat();
+msg('pairs',pairs.filter(Boolean).length+' / '+pairs.length+'쌍');
+msg('joint','양축 비례의 '+d.scaled.over+'행에서 지진 조합에만 보의 전달 한계를 가정하면 '+d.transfer.quakeOnly+'행, 모든 조합에 가정하면 '+d.transfer.after[1]+'행이 남습니다. 적용 근거가 미확정이므로 원 판정은 유지합니다.');
+function test(){
+ const i=$('test').selectedIndex,[count,ratio]=i<9?d.tests[i]:i===9?[d.fixed.over,d.fixed.peak]:[d.scaled.over,d.scaled.peak];
+ msg('over',num(count)+' / 7,200행 초과');
+ $('over').parentNode.classList.toggle('hot',count>0);
+ msg('ratio','최대비 '+ratio.toFixed(6)+' · 비교 한계 1.0');
+ msg('reason',i===0?'공칭 항복강도로 인장근을 정하면 원안에서 2·3층이 각각 2,400행 초과합니다.':
+ i>=9?'양축 예상휨 방향을 바꾼 감도입니다. 단면 응력이 지배하므로 후프 간격만 좁혀서는 해결되지 않습니다.':
+ '1층 97 mm, 상부층 75 mm를 기준으로 합니다. 전단에는 외곽 2가닥과 중앙 1가닥, 비틀림에는 외곽만 유효한 조건을 사용합니다. 선택한 감도는 해당 조건만 바꿉니다.');
+}
+$('test').onchange=test;test();
+const ids=Object.keys(d.map).sort();
+for(const k of ids)$('member').add(new Option(k,k));
+function pick(){
+ const id=$('member').value,q=d.map[id];
+ msg('summary',id+' · 18조합 중 '+q.filter(Boolean).length+'쌍 초과');
+ $('codes').replaceChildren();
+ d.combos.forEach((c,i)=>{
+  const a=document.createElement('div'),b=document.createElement(q[i]?'b':'span');
+  b.textContent=['이내','My','Mz','양축'][q[i]];
+  a.append(c+' ',b);$('codes').append(a);
+ });
+}
+$('member').value=ids.includes(location.hash.slice(1))?location.hash.slice(1):'C311';
+$('member').onchange=pick;pick();
+msg('stamp','검산 전용 · 현장 확인 전 · 골조 '+d.model.slice(0,16)+'… · 공간 배근 '+d.detail.slice(0,16)+'…');
+</script></body></html>

@@ -34,6 +34,8 @@ jobs:
             /tools/elastic/rc36-*.py
             /tools/elastic/rc38-mesh.mjs
             /tools/elastic/rc39-*.mjs
+            /tools/elastic/rc40-*.mjs
+            /verification/evidence/rc40/
             /tools/elastic/rc39-*.py
             /tools/elastic/rc38-*.py
             /reports/rc39/

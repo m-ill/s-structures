@@ -58,7 +58,7 @@ function nearRow(m,g,side,e){
  assert(c<bars[2].x-5);
  return (27.2*1000*m.B*c+126.7*660*2*e/c-force)/1000;
 }
-function beamBounds(m){
+export function beamBounds(m){
  const g=geometry39(m,m.axis),i=Number(m.id[2])-1;
  const old=beamHoop39(m.axis,i+1),h=old.h-2*shifts[i];
  // Only the second and third storeys shift. There Wc equals Ws.
