@@ -98,11 +98,11 @@ def roots(first, second, q, length):
     return out
 
 
-def column(first, second, length, p, exact, ends, width):
+def column(first, second, length, p, exact, ends, width, modulus=30008000):
     # Square column from the sealed Book, E in kN/m². Axial force comes from
     # tributary gravity and the beam end shears above this column.
-    ei = .70*30008000*width**4/12
-    s = 30008000/2.4*width**2*5/6
+    ei = .70*modulus*width**4/12
+    s = modulus/2.4*width**2*5/6
     need(0 < p < s, "compression range")
     if exact:
         wave = length*math.sqrt(p/(ei*(1-p/s)))
@@ -165,7 +165,7 @@ def supports(case, mode, gravity, total, xyz, lengths, note):
         note("globalKN" if j < 3 else "globalKNm", math.fsum(t[j] for t in terms))
 
 
-def audit(model, cases, name, run, *, inventory=(3498, 3728, 2798)):
+def audit(model, cases, name, run, *, inventory=(3498, 3728, 2798), column_moduli=None):
     xyz = {n["id"]: tuple(n[j] for j in "xyz") for n in model["nodes"]}
     lengths = {e["id"]: math.dist(xyz[e["n1"]], xyz[e["n2"]]) for e in model["members"]}
     beams = {e["id"]: (e["n1"], e["n2"], lengths[e["id"]]) for e in model["members"]
@@ -212,7 +212,10 @@ def audit(model, cases, name, run, *, inventory=(3498, 3728, 2798)):
                     if mode == "direct" and e not in beams:
                         p = sum(gravity["N"+str(f)+e[2:]] for f in range(int(e[1]), 4))
                         for pair in data:
-                            note("columnKNm", column(first, second, lengths[e], p, name == "scipy", pair, width))
+                            modulus = 30008000 if column_moduli is None else column_moduli[e]
+                            need(math.isfinite(modulus) and modulus > 0, "column modulus")
+                            note("columnKNm", column(first, second, lengths[e], p, name == "scipy",
+                                                     pair, width, modulus))
                         counts["columns"] += len(data)
                     else:
                         expected = roots(first, second, w[e] if i else 0, lengths[e])

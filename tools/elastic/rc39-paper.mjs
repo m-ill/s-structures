@@ -9,7 +9,7 @@ const [entry,exe,dir,mode,book,raw,...other]=process.argv.slice(2);
 const field=mode==='--field';
 assert(entry&&exe&&dir&&!other.length&&(field?book&&raw:!mode&&process.argv.length===5),
  'PLAYWRIGHT_ENTRY BROWSER NEW_DIRECTORY [--field BOOK_DIRECTORY ACTIONS_RAW_JSON]');
-const count=field?4:18,name=field?'rc39-field':'rc39-danb';
+const count=field?9:18,name=field?'rc39-field':'rc39-danb';
 const {chromium}=await import(pathToFileURL(resolve(entry)).href);
 const report=field?(await import('./rc39-field.mjs')).field39(book,raw):report39();
 if(field)console.log(report.contentHash);

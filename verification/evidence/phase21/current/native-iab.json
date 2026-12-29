@@ -1,8 +1,7 @@
 {
   "schema": "p21-native-checkpoint-v1",
-  "candidate": "c163f04c83b6a05a31137e13eecb9cc8cc9fe780",
+  "candidate": "86e69be8d1a9ffb89452dc9c66acfb5f9d3d1210",
   "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-  "inputFileSha256": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a",
   "model": {
     "nodes": 24,
     "members": 39,
@@ -38,6 +37,39 @@
     "peakBytes": 4891856,
     "totalBytes": 0
   },
+  "pdf": {
+    "minimumPages": 1336,
+    "maxPages": 400,
+    "code": "PDF_PAGE_LIMIT",
+    "automaticFinalPdf": false
+  },
+  "reportSnapshotHash": "1faf2cb60dd7581336c07094ea98775d638cde112f764115d79a556bfbe5e1af",
+  "files": {
+    "html": {
+      "totalCharacters": 10764301,
+      "byteLength": 11921540,
+      "sha256": "f217e90f67fa86c723407e0b41baa90af2a7ccb17dcfdb17766e2d3426f397ca",
+      "completeness": "complete",
+      "headSha256": "8b52e6984db9bea664982554fc951288428667fd7088c7bad40f3891d04db5ca",
+      "tailSha256": "bd2e87cf9fc4e0be877369af1ac6c58f74c86890dcf8d2f31c9114778c4a8653"
+    },
+    "json": {
+      "totalCharacters": 68051275,
+      "byteLength": 68947895,
+      "sha256": "6a83bc079a67679c3bfe8897e082c50e6a014d80bf911c8b321f5742ed55cff7",
+      "completeness": "complete",
+      "headSha256": "7a2c281987e85ed7a001759fb985784c1779d4764f1b6e4fd507dd36bdbe26a7",
+      "tailSha256": "bf12e15032f3589055f895ef726d81d5c702e2906fbec2e39587b52d3cb6e1bd"
+    },
+    "csv": {
+      "totalCharacters": 43238637,
+      "byteLength": 44043645,
+      "sha256": "d953867abba4a2aa9c28863303031151522e380f9318046d631cf09d67abb328",
+      "completeness": "complete",
+      "headSha256": "7070641a52b8073d3433892a1450a4c8d3eb3fa66cb75072ee704e38fe1286cd",
+      "tailSha256": "ddb3d05c792806a64d4a5e39c72e359055111e2063c1d2c7c9e851e5c856c487"
+    }
+  },
   "review": {
     "status": "NOT_CHECKED",
     "counts": {
@@ -52,69 +84,36 @@
     "designTransferAllowed": false,
     "summaryAfterReloadMatched": true
   },
-  "pdf": {
-    "code": "PDF_PAGE_LIMIT",
-    "minimumPages": 1336,
-    "maxPages": 400,
-    "automaticFinalPdf": false
-  },
-  "reportSnapshotHash": "95cc5bd9e588b34bb858c4ecf8f31a20afd60ee6f283e612ad0225961e39f04d",
-  "files": {
-    "html": {
-      "sha256": "b96af2b456491e5017b2bcfdcb9af07ac6b2c34241f40b5da59fd18fe7c28474",
-      "headSha256": "42bac0361fe5221d344a56ad8561ba87fc9f547c23d9d72e57fff210a44034b8",
-      "tailSha256": "71e35a82ade65cbef6701b5c3253325ba79f58317e1c8f705c4557f1b050ba11",
-      "completeness": "complete",
-      "byteLength": 11921540,
-      "totalCharacters": 10764301
-    },
-    "json": {
-      "sha256": "bf03cf3d57e9276e9a3d7a0db8021b006d1d31d543c18bf8ac60b54632443553",
-      "headSha256": "f6cd15d62560adfc5ed3821cc92a806003c512a8eaf7e7d2bfbe6258e724348a",
-      "tailSha256": "f18fdd133dc956f3fa10bbc94d3d3e576c9cc51fda1849561795c30e85e25c8c",
-      "completeness": "complete",
-      "byteLength": 68947895,
-      "totalCharacters": 68051275
-    },
-    "csv": {
-      "sha256": "8823e6d5f52303598cff77f669a259813876dcae681f956698220677bbf6fb87",
-      "headSha256": "d3bcc37947681ec78599d786063a9676fac2cd374071f21b83117d83fc7a39e0",
-      "tailSha256": "6b8653c5e0c59795b4b0cdc77cd1b7b1f2c02a250331a109d4161ea70d61d073",
-      "completeness": "complete",
-      "byteLength": 44043645,
-      "totalCharacters": 43238637
-    }
-  },
   "checkpoint": {
     "save": {
-      "ackMs": 6031,
-      "repeatMs": 57,
+      "ackMs": 6038,
+      "repeatMs": 39,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "ca1c87aadcda3d6e666cbe7aa5c1af780ed8f2752b27f6e9fbdddc6e3797bd83",
-      "byteLength": 337136306,
+      "sha256": "6d5089b66b401470a9b81f622b16685d63a3b42e45bbcc990b50252d7f31dd12",
+      "byteLength": 337136341,
       "durable": true,
-      "savedAt": "2026-12-28T10:38:15.954Z"
+      "savedAt": "2026-12-29T03:50:03.728Z"
     },
     "inspected": {
       "afterReload": true,
       "emptyRecords": true,
-      "sha256": "ca1c87aadcda3d6e666cbe7aa5c1af780ed8f2752b27f6e9fbdddc6e3797bd83",
-      "byteLength": 337136306,
+      "sha256": "6d5089b66b401470a9b81f622b16685d63a3b42e45bbcc990b50252d7f31dd12",
+      "byteLength": 337136341,
       "durable": true
     },
     "restore": {
-      "ackMs": 52,
-      "repeatMs": 203,
+      "ackMs": 32,
+      "repeatMs": 16,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "ca1c87aadcda3d6e666cbe7aa5c1af780ed8f2752b27f6e9fbdddc6e3797bd83",
+      "sha256": "6d5089b66b401470a9b81f622b16685d63a3b42e45bbcc990b50252d7f31dd12",
       "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
       "interruptedJobs": [],
       "designTransferAllowed": false
@@ -157,9 +156,10 @@
   "unit": "m",
   "consoleErrors": 0,
   "consoleWarnings": 0,
+  "inputFileSha256": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a",
   "verifiedGitObjects": {
-    "src": "4989a3f8698a404c837c64e71ef4ac3b8a556bfa",
-    "server": "6f94a394c60840ef7f8f011804a8d952c8cb8fbf",
+    "src": "bdb0dd2305809b00182b1eb6fa5bf2cc3c26d8df",
+    "server": "e1b1ecdfa1e051b465b363c0e6a2da402912a865",
     "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
     "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
   },

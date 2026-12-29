@@ -174,9 +174,16 @@ def write_member(z, info, data, runtime, shared_streams):
     name = info.filename
     # Use identical bytes once for files shared by runtime and source.
     shared = runtime.get(name) is data and 1024 <= len(data) <= 96 * 1024
+    # The optional source ZIP contains the complete scripts, regression
+    # samples and review notes. Apply the same bounded, lossless pass as
+    # runtime members without retaining these single-use streams.
+    source_text = (not shared and 1024 <= len(data) <= 96 * 1024
+                   and name.startswith(('docs/', 'tests/', 'tools/', 'verification/'))
+                   and name.endswith(('.py', '.mjs', '.js', '.md', '.yml', '.html', '.txt',
+                                      '.css', '.ts', '.csv', '.json', '.ps1', '.svg')))
     table = len(data) >= 32 * 1024 and name.endswith(('.json', '.csv', '.html'))
     pdf = len(data) >= 32 * 1024 and name.endswith('.pdf')
-    if not (shared or table or pdf):
+    if not (shared or source_text or table or pdf):
         z.writestr(info, data, compresslevel=9)
         return
     raw = shared_streams.get(name) if shared else None
@@ -192,8 +199,10 @@ def write_member(z, info, data, runtime, shared_streams):
             raw = min(raw, encode(6), key=len)
         elif pdf:
             raw = min(raw, encode(7), key=len)
+        if shared or source_text:
+            raw = reparse(data, raw)
         if shared:
-            raw = shared_streams[name] = reparse(data, raw)
+            shared_streams[name] = raw
     # Streams come only from zlib or a byte-verified re-encoding above.
     # zipfile has no public strategy argument. Leave its own encoder in
     # place on implementations without the CPython hook.

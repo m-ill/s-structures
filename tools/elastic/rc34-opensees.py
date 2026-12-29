@@ -64,12 +64,17 @@ def solve(model, case, div, second, *, rigid=True, mixed_beams=False):
         material = materials[m["matId"]]
         mat = material["elastic"]
         fc = material["strength"]["concrete"]["fck"]
+        # The C39 grade sensitivity has two explicit trial records, distinct from the legacy materials.
+        alternate = (69.2, "RC39-FC69p2@1") if name.startswith(("C2", "C3")) else (49.5, "RC39-FC49p5@1")
+        zoned = (fc, m["matId"]) == alternate
+        need(zoned or not m["matId"].startswith("RC39-FC"), "unexpected zoned grade")
+        increment = min(6, fc / 10) if zoned else 4
         need(name not in spans and m["type"] == "frame" and s["shape"] == "RECT"
              and m["releases"] == {"i": "rigid", "j": "rigid"} and not m.get("taper")
              and m["localAxis"] == {"roll": 0, "strongAxis": "z"}
-             and s["dimensionUnit"] == "mm" and (fc in (36, 40) or
+             and s["dimensionUnit"] == "mm" and (zoned or fc in (36, 40) or
                  (mixed_beams and fc == 30 and name.startswith(("BX", "BY"))))
-             and mat["E"] == round(8500*math.cbrt(fc+4))
+             and mat["E"] == round(8500*math.cbrt(fc+increment))
              and mat["nu"] == .2, "member scope")
         e = mat["E"] * 1000
         g = e/(2*(1+mat["nu"]))

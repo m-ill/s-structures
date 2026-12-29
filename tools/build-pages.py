@@ -42,7 +42,7 @@ roots.update('docs/checks/' + name for name in (
 roots.update({'docs/elastic/RC39.md', 'docs/checks/rc39-joints.html'})
 roots.update('docs/checks/RC39-' + name + '.md' for name in (
     'anchors', 'cage', 'robust', 'transfer', 'foundation', 'diaphragm', 'dense', 'passive', 'material', 'thick',
-    'axes', 'jig', 'tail', 'grid'))
+    'axes', 'jig', 'tail', 'grid', 'arcs', 'bowed', 'mixed', 'grades', 'heights'))
 extensions = {'.js', '.mjs', '.json', '.html', '.css', '.wasm', '.svg', '.md', '.txt', '.csv'}
 font_assets = {'assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json'}
 font_assets.update('assets/fonts/danb/' + name for name in

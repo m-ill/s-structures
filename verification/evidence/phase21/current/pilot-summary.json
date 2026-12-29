@@ -1,9 +1,9 @@
 {
   "schema": "p21-browser-pilot-v2",
-  "candidate": "c163f04c83b6a05a31137e13eecb9cc8cc9fe780",
+  "candidate": "86e69be8d1a9ffb89452dc9c66acfb5f9d3d1210",
   "verifiedGitObjects": {
-    "src": "4989a3f8698a404c837c64e71ef4ac3b8a556bfa",
-    "server": "6f94a394c60840ef7f8f011804a8d952c8cb8fbf",
+    "src": "bdb0dd2305809b00182b1eb6fa5bf2cc3c26d8df",
+    "server": "e1b1ecdfa1e051b465b363c0e6a2da402912a865",
     "index.html": "120ace00405a4afcea7066633ffc4743042c498d",
     "package.json": "d88e119fd3e01c5c265cb2ed78c59ae2673a8b75"
   },
@@ -111,23 +111,23 @@
         "reviewChecks": 15984,
         "reportFormats": 3
       },
-      "byteLength": 337136310,
-      "checkpointSha256": "b79f64715d0d5a7e89af711278172744f57813c195efd9219d0e4324278bc563",
+      "byteLength": 337136343,
+      "checkpointSha256": "338daae70674ebe5b327a3a65e70cebf29fffa568d42882b8c5c6308ff283797",
       "productPdf": {
         "status": "blocked",
         "code": "PDF_PAGE_LIMIT"
       },
       "digests": {
-        "evidence": "89247fe32d5c330217b9651a5ed7f4ac13ae8a243b8fe283c5b07a3b1b3495ad",
-        "restored": "213fda258f26dbf2c7c8a32880a14fa28511772589d8c1bc08a2cbd9bcc5daeb",
-        "physical": "06b120c3cf58dc4f0b4f7a8d72df7c626cc15e5d926abc7e55327007f07ea34d",
+        "evidence": "320cd942497e2b73fd7962a109b6988d58e4bad289d45a3d6f767780be1a5bbc",
+        "restored": "5b5147d06d5d4dfe26a0c43484259b41d6fc454b02940d8baa6a306004778061",
+        "physical": "e7a893df53a4523a723a559c8a47bf962331c4f903a7e91068a847053d49bc37",
         "chunks": null,
-        "captures": "96c0eb4d99d982ea9ce2de1bac42d9c442c9fd77aeff5843029c0baa2f04a485",
-        "report": "a0646f73d3441d15da8c433378a93826c284525c48a2731d1137348a957aa3d8",
+        "captures": "635b8498c9ad8770dbb74d96c271cde9f9063e5e4db57637d503465c7f68a875",
+        "report": "8200752a6c78ec39d290c82177d4d657bae31ece5d7192396e09bb20fba0e2e1",
         "checks": "4222adb8576178b3465f7763107f00fa1991ac3c9cff986ea0d6197d342fa251",
-        "html": "121ccaff35a005b69ce9e8a63deb02b497462e1059e2147bf3f71e71c6deae0a",
-        "json": "2913b91c1aed3195602d3a810161e4dcd34e1f277ba6362592a36e46a2544ed2",
-        "csv": "a965b4d943a1e5ed9d83aaef0e5e0b2ee1fa2288339283870d885caf53dc3410"
+        "html": "fcbede4659838939035d9ec369630a56d633c7b748bf67ec06544d22dd73be21",
+        "json": "e098ce3fe04318021dc1b6df0da34fade80362504ad877a6b2c9a28b8af8d080",
+        "csv": "d7ea11fad2adc38b26bc7c22b576691db030d79155f675a1fa85b1e635354730"
       }
     },
     "msedge-ui": {
@@ -142,23 +142,23 @@
         "reviewChecks": 15984,
         "reportFormats": 3
       },
-      "byteLength": 337136324,
-      "checkpointSha256": "a3f92dac1c6c68c011a9702f9debfc79ff26f39bc28bd1f37eff463e4034bb26",
+      "byteLength": 337136339,
+      "checkpointSha256": "fc328f4c50451fff337ad5f1b0f01c03c1f32a57f6368eed752b1b048e9ff546",
       "productPdf": {
         "status": "blocked",
         "code": "PDF_PAGE_LIMIT"
       },
       "digests": {
-        "evidence": "b18126d3fcd226bf305734f7f09a85a37b405e4111d84873029822db66fd17d1",
-        "restored": "28345f1f4d4cbe06c1bb39d91d6781b46c02ecf5f343e2b8eb92d1b26dd6104b",
-        "physical": "dcaffd1bcdcfe463e748d50b0f93b3234723ddcb8aa84b097be093f6b25ec129",
+        "evidence": "96c72312a08ea8523546c5646730d1eac2edb93e8df84213659ae7db23fbd94f",
+        "restored": "bbf514137468f3a613c0134e8a70932acebff107df4ce493efe3f31828914699",
+        "physical": "7a9c06ae7ecb6764284d24ee21d612b846a68375aa76eee90e184e71611b2a1b",
         "chunks": null,
-        "captures": "4f4771347493694193f357731747ec638e6404aa8d650a9b429d43e46e1dfd11",
-        "report": "0622177b0f799bddb1412b988796b53d8dbc62f0d032efb7daf85baaa5047f04",
+        "captures": "a9715bd664b9a16cab6275f2d54327568512f3e3c3a6e8c0d0bcf543a3003d83",
+        "report": "460f9ebac7f3c20c0e0ff562fe237b21053ea2e8c93d948e34383e18eaf6a8c8",
         "checks": "4222adb8576178b3465f7763107f00fa1991ac3c9cff986ea0d6197d342fa251",
-        "html": "c21eaedf00b80997cfec608173017eefd9855ee0b3339da626e5f0bb6a9e0537",
-        "json": "763759de49e1acd54e83872a5a1b614187b14eb0313008723aaa0a1867d98c13",
-        "csv": "440b2cef9d01a6ee090ea98ad19bc246dc7b3ea50a57c8fb56c840b5cfa73e82"
+        "html": "3e6d27f0ff7146c1245a9961a891d43d68241e2d8753befa6d976f054986639f",
+        "json": "dca851a72d09d0632d70d5cafa7372eb811ba8a9fb6595c82be91495e694a1e5",
+        "csv": "5528dcc56880179edd78df4fc1b1e673f6d13d7c25f8c313ab5aa94788e3c817"
       }
     },
     "chrome-native": {
@@ -167,10 +167,10 @@
       "toolCalls": {
         "list_sstructures_tools": 18,
         "describe_sstructures_tool": 27,
-        "read_sstructures_tool": 10427,
+        "read_sstructures_tool": 10425,
         "execute_sstructures_tool": 12,
         "start_workflow_checkpoint": 4,
-        "get_workflow_checkpoint_job": 72
+        "get_workflow_checkpoint_job": 71
       },
       "captures": 19,
       "counts": {
@@ -180,23 +180,23 @@
         "reviewChecks": 15984,
         "reportFormats": 3
       },
-      "byteLength": 337136343,
-      "checkpointSha256": "74744cba93e6bc8af8abe169d718874c31f81d3e2c244c445a6a5ec5ddca0939",
+      "byteLength": 337136326,
+      "checkpointSha256": "724901df2bff11e86aac8612cb645c6816d90b63943c376f543a50c66a28c6de",
       "productPdf": {
         "status": "blocked",
         "code": "PDF_PAGE_LIMIT"
       },
       "digests": {
-        "evidence": "360dabd4e2235b89fda9adf3d0de473ffdd7d3d21a95e560a81c904174c5c94f",
-        "restored": "46760da1a5fbc42927bfb2b678282ab2ce9f29511f8c686df933992129d368aa",
-        "physical": "d074f6fc20b2de176c64751a943f69b056c07242fcc2f727e58a48086f664213",
-        "chunks": "9be0487e48a282146fe430250c80089c609146af40145925fabb4ced72f0859d",
-        "captures": "c2fe1acc801f410097392cc0ea341ee945e336279c38d8c2648a219e86428349",
-        "report": "ec2fad44c5826f770cf9d90ffa6b6a4f879e2a74696a42b5be3f05885109c4ac",
+        "evidence": "390c983aff3e1244ccf4461510e614804bbef9e265ad789fe89ad9d2d9c3672b",
+        "restored": "c61f2053cd1031b1e3f3c90759b25db1cbb6fdbb285e76fb5831cef5097bc577",
+        "physical": "6cdb724b24796aa6bf0ee9a6637d90472f11a6954702b628964a1e01cfdfd698",
+        "chunks": "08e5fa9d339bdf892df7544cf10684e26f1196914b6f0da50a3c5287d304154b",
+        "captures": "9965859ca57ef2094c48ec5b08370ef00d44e1cd83bad4fb98e898d55a4cb8c1",
+        "report": "dfeba9ad901dc35696e93c8969dcd9adde7e795ebbf7ea787c00e770c5f70bd2",
         "checks": "4222adb8576178b3465f7763107f00fa1991ac3c9cff986ea0d6197d342fa251",
-        "html": "8c650d5bd34aa50dfc73951943c87256da61f8cdec6cc772dab3102b7cdffa20",
-        "json": "9fb8e9332a872345a1c434e401ac3cc9b8856d8ae62072a72c7cbab72d33ff4a",
-        "csv": "cc8577db176f0b413354c2f00bc95250f1856c66cdd4b4a736ced803b2cd5c9c"
+        "html": "41eaa5ba4dcf53061c7f83d1ed6797eaac55ecfd1ae340eb73ff0116ad16cfae",
+        "json": "a88e7629b4b9b57f9a4446078a522005439f0425378325837ce475d842f76806",
+        "csv": "d82d580fbe7cd57215cd65ff90606f1a057ab6a781590b1818eaa77d9076645f"
       }
     },
     "msedge-native": {
@@ -205,7 +205,7 @@
       "toolCalls": {
         "list_sstructures_tools": 18,
         "describe_sstructures_tool": 27,
-        "read_sstructures_tool": 10430,
+        "read_sstructures_tool": 10429,
         "execute_sstructures_tool": 12,
         "start_workflow_checkpoint": 4,
         "get_workflow_checkpoint_job": 75
@@ -218,23 +218,23 @@
         "reviewChecks": 15984,
         "reportFormats": 3
       },
-      "byteLength": 337136337,
-      "checkpointSha256": "3638cccd87c89cd2ed23d18375e8dafbcfe473494cca0c157291ae01c2b002f8",
+      "byteLength": 337136334,
+      "checkpointSha256": "6586f090ea8eb06c20252b9d6918498a0a08f71a1f5c6617e287eaf224b22a8c",
       "productPdf": {
         "status": "blocked",
         "code": "PDF_PAGE_LIMIT"
       },
       "digests": {
-        "evidence": "a1359457ae91840e1b8b96a2554f3ce81dd7d0dba8766141bc80689f41657c00",
-        "restored": "df330ddaa10c3a3fcd320493fe4345b4d7236240e7c26573792bc00af27d7caf",
-        "physical": "4f14b9aea53e52b93ddb43943185ade27fbf6592febb1001830732863c67ad3c",
-        "chunks": "54dc6f7c85cf63ed3e9c78c0e4747a42c8b77ee745cb6393bd2dce7c4a398a30",
-        "captures": "030fa057072f3a0f3d25b8f91a21459829234cb935961968b808ea00c853d0a7",
-        "report": "86b47701b135ac3e435462d15d15983cd21d533b9031e0f0751460c896f73bf2",
+        "evidence": "028ff00d82451693846d2c64a9e8224f67811f4e97e2ca292e1055ab16823c48",
+        "restored": "25ea232185fe90d39b1b5732fe5252287ea7ff5180c48e7f0e59a3f4398932e2",
+        "physical": "c604bce1a98d1ff9b25db834703d6515053da8c7146166501b72b9537981f816",
+        "chunks": "e0dba312dbfaa9cc8125c33e5c3b01c3b856cbb20ef440718ca8475582bb8aa0",
+        "captures": "fe39b4d604303715c3713d3995bbeaed8f3daf96b2baf3de3271dd5f1079558c",
+        "report": "e8e561c26acde892ab8d916926b6720265a306fdb040f58c923aae02b3e33393",
         "checks": "4222adb8576178b3465f7763107f00fa1991ac3c9cff986ea0d6197d342fa251",
-        "html": "2c8b385cc451d061b45b1fcfd2825c2254d4b0e24ce402181b370fc2de9338ec",
-        "json": "e047f511c8a670d733bbe80b99532d982761aa006c0a9a6d88f95611f00b6d04",
-        "csv": "a56ba8e8cfe8580b24a69c2939fcae901a4fe580dc15c0aeb0168b1f1ac6e67f"
+        "html": "d841bfdc5dab971e254a92fcdc030c0159dc573e202b7545d3cbff54d669c888",
+        "json": "a82f534f4afa3bd716b979b8aec634629bdea513beac86b30ccec93760390aa9",
+        "csv": "4e8ad0c41e7a232bac4ed2b510f846672aff2b6252eb56ef569bbf6e8e04aede"
       }
     }
   }

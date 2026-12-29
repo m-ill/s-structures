@@ -64,6 +64,11 @@ def element(m, coords, material, section):
     axis = 2 if col else 0 if ident.startswith("BX") else 1
     p = material["elastic"]
     fc = material["strength"]["concrete"]["fck"]
+    # The C39 grade sensitivity has two explicit trial records, distinct from the legacy materials.
+    alternate = (69.2, "RC39-FC69p2@1") if ident.startswith(("C2", "C3")) else (49.5, "RC39-FC49p5@1")
+    zoned = (fc, m["matId"]) == alternate
+    need(zoned or not m["matId"].startswith("RC39-FC"), "unexpected zoned grade")
+    increment = min(6, fc / 10) if zoned else 4
     need(
         m["type"] == "frame"
         and m["releases"] == {"i": "rigid", "j": "rigid"}
@@ -71,8 +76,8 @@ def element(m, coords, material, section):
         and not m.get("taper")
         and section["shape"] == "RECT"
         and section["dimensionUnit"] == "mm"
-        and fc in (36, 40)
-        and p["E"] == round(8500 * math.cbrt(fc + 4))
+        and (zoned or fc in (36, 40))
+        and p["E"] == round(8500 * math.cbrt(fc + increment))
         and p["nu"] == 0.2
         and length > 0
         and delta[axis] == length
