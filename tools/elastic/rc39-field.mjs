@@ -467,8 +467,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  if(mode==='--check'){
   const pdf=readFileSync(new URL('../../reports/rc39/rc39-field.pdf',import.meta.url));
   assert.ok(pdf.length<1024**2&&pdf.toString('ascii',0,5)==='%PDF-');
-  assert.equal(hash(pdf),'35fb84137e0764df8bf64ed91337b528d1180dbe825d0716d807cba2ff466b8f');
-  assert.equal(summary.contentHash,'600214a13e265a33a57e7567686bc92f7c965b2afda5bb1d0dd9b2c7cf0bdf2b');
+  assert.equal(hash(pdf),'39cad8792f975770afce58d7d232d76da2b73f1935446a1559078a7f846755f5');
+  assert.equal(summary.contentHash,'ffe869ee76fbcf82f5c1033827ebba616146b71a6cb64c6cd2e96aea1b9f01f3');
  }
  console.log(JSON.stringify({...summary,pages:pages.length}));
 }

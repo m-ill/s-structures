@@ -60,20 +60,25 @@ function vertical(){
  return {stock,base,above,roof,overrun,jigLower,count:6*bars.length,groups};
 }
 
-const levels=[46,169,292,385,465,540],mesh=[107.5,230.5,605,685];
+// The entire first pair of ties on each side, including both radii,
+// fits inside 50 mm. Pitch and clearance take opposite error signs.
+const levels=[32,161,289,385,465,540],errors=[1.5,1.5,3.5,4,4,4];
+const mesh=[100,224.5,605,685],endCover=120;
 function depth(){
  for(const reverse of [true,false])for(const t of cage(undefined,reverse,96)){
   near(t.diameter,15.9);
   assert([...t.bounds.min,...t.bounds.max].every((v,i)=>abs(v)<=(i%3?400:7.95)+1e-7));
  }
- const pitch=diff([-26,...levels]),first=levels[0]+4;
- const tieGap=min(...pitch)-8-31.8,meshGap=min(...diff(mesh))-10-19.1;
- const cross=min(...levels.flatMap(z=>mesh.map(y=>abs(y-z))))-4-5-15.9-9.55;
- const cover=min(mesh[0]-13-9.55,840-mesh.at(-1)-13-9.55,840-705-25,140-25-10);
- assert(first<=50&&max(...pitch)+8<=6*22.2&&min(tieGap,meshGap,cross)>gap&&cover>=75);
- const cross13=cross-8,crossTie5=cross-1;
+ const pitch=diff([-32,...levels]),first=levels[0]+errors[0],whole=first+15.9;
+ const err=errors.map((e,i)=>e+(i?errors[i-1]:1.5));
+ const pitchMax=max(...pitch.map((p,i)=>p+err[i]));
+ const tieGap=min(...pitch.map((p,i)=>p-err[i]))-31.8,meshGap=min(...diff(mesh))-10-19.1;
+ const separation=(e,b)=>min(...levels.flatMap((z,i)=>mesh.map(y=>abs(y-z)-e[i]-b-15.9-9.55)));
+ const cross=separation(errors,5),cross13=separation(errors,13),crossTie5=separation(levels.map(()=>5),5);
+ const cover=min(mesh[0]-13-9.55,840-mesh.at(-1)-13-9.55,840-705-25,endCover-25-10);
+ assert(whole<=50&&pitchMax<=6*22.2&&min(tieGap,meshGap,cross)>gap&&cover>=75);
  assert(max(cross13,crossTie5)<gap);
- return {levels,mesh,first,pitchMax:max(...pitch)+8,tieGap,meshGap,cross,cover,cross13,crossTie5,
+ return {levels,errors,mesh,first,whole,endCover,pitchMax,tieGap,meshGap,cross,cover,cross13,crossTie5,
   hoopCover2:450-400-7.95-2,hoopCover5:450-400-7.95-5};
 }
 
@@ -130,7 +135,7 @@ function raft(){
  const c=min(...layouts.map(r=>r.minPitch))/2;
  const ends=[[mesh[2],mesh[3]],[840-mesh[0],840-mesh[1]]].map(([x,y],i)=>{
   const length=ld(19.1,c,.8*(i?1.3:1));
-  const margin=d=>2550-10-140-25-(900+d+13)/2-840-length;
+  const margin=d=>2550-10-endCover-25-(900+d+13)/2-840-length;
   const d=(x+y)/2,deepest=margin(max(x,y));
   assert(deepest>0);
   return {face:i?'top':'bottom',d,maxD:max(x,y),length,margin:margin(d),deepest,deepest50:deepest-25};
@@ -144,7 +149,7 @@ export function development40(){
   fabricationApproved:false,groundVerified:false,specialRoofRuleConfirmed:false,
   appliedToModel:false,templatesConfirmed:false,raftForcesRechecked:false,
   tolerances:{column:2,sensitivityXY:5,pairJig:1,pairShift:1,pairMinimum:110,tip:25,roofTip:3,
-   matXY:1,matZ:5,matDepth:13,matEnd:25,matShift:10,embeddedZ:4},
+   matXY:1,matZ:5,matDepth:13,matEnd:25,matShift:10,embeddedZ:errors},
   vertical:vertical(),depth:depth(),alternativeRafts:raft()};
 }
 if(import.meta.main)console.log(JSON.stringify(development40(),(_,x)=>typeof x==='number'?+x.toFixed(6):x,2));

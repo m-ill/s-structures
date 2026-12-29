@@ -61,6 +61,8 @@ jobs:
           python -I -B -S tools/elastic/rc40-tilt.py "$raw" > "$proof/tilt.json"
           python -I -B -S tools/elastic/rc40-oblique.py "$raw" > "$proof/oblique.json"
           python -I -B -S tools/elastic/rc40-restart.py "$raw" --detail "$proof/restartRows.json" > "$proof/restart.json"
+          python -I -B -S tools/elastic/rc40-alternatives.py "$raw" --extra > "$proof/alternatives.json"
+          run_node tools/elastic/rc40-alpha.mjs > "$proof/alpha.json"
           run_node tools/elastic/rc40-joint-caps.mjs "$raw" "$proof/caps.json"
           python -I -B -S tools/elastic/rc40-joint-transfer.py "$raw" "$proof/caps.json" > "$proof/joint.json"
           python -I -B -S tools/elastic/rc40-joint-lp.py "$raw" "$proof/caps.json" > "$proof/lp.json"
@@ -69,6 +71,7 @@ jobs:
           done
           run_node tools/elastic/rc40-raft.mjs --ritz > "$proof/raft.json"
           run_node tools/elastic/rc40-widths.mjs 153629 153630 > "$proof/widths.json"
+          run_node tools/elastic/rc40-excess.mjs --check > "$proof/excess.json"
           run_node tools/elastic/rc40-scope.mjs --rows > "$proof/scope.json"
           run_node tools/elastic/rc40-strength.mjs "$raw" "$proof/detail.json" > "$proof/strength.json"
           run_node tools/elastic/rc40-proof.mjs "$proof" --check

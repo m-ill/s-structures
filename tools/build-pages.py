@@ -42,7 +42,7 @@ roots.update('docs/checks/' + name for name in (
 roots.update({'docs/elastic/RC39.md', 'docs/checks/rc39-joints.html'})
 roots.update({'docs/elastic/RC40.md', 'docs/checks/rc40.html'})
 roots.update('docs/checks/RC40-' + name + '.md' for name in (
-    'contacts', 'development', 'joint-transfer', 'oblique', 'raft',
+    'alternatives', 'contacts', 'development', 'excess', 'joint-transfer', 'oblique', 'raft',
     'robust', 'scope', 'screen', 'solvers', 'tilt'))
 roots.update('docs/checks/RC39-' + name + '.md' for name in (
     'anchors', 'cage', 'robust', 'transfer', 'foundation', 'diaphragm', 'dense', 'passive', 'material', 'thick',

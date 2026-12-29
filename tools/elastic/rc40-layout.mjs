@@ -12,11 +12,11 @@ export function elevations40(){
  function put(z,e,zone,floor){
   rows.push({z,e,zone,floor,reverse:!!(rows.length%2)});
  }
- for(const v of [540,465,385,292,169,46])put(-v,4,'embed',0);
+ for(const [v,e] of [[540,4],[465,4],[385,4],[289,3.5],[161,1.5],[32,1.5]])put(-v,e,'embed',0);
  for(let i=0;i<3;i++){
-  const floor=i+1,L=i?datum[i-1]+outside[i-1]:26,U=datum[i]-outside[i];
+  const floor=i+1,L=i?datum[i-1]+outside[i-1]:32,U=datum[i]-outside[i];
   const n=i?33:36,err=i?3.5:4,start=rows.length;
-  for(let j=0;j<=n;j++)put(L+j*(U-L)/n,j===n?tol[i]:j===0&&i?tol[i-1]:err,'shaft',floor);
+  for(let j=0;j<=n;j++)put(L+j*(U-L)/n,j===n?tol[i]:j===0?(i?tol[i-1]:1.5):err,'shaft',floor);
   const range=rows.slice(start);
   const s=max(...range.slice(1).map((v,j)=>v.z-range[j].z+v.e+range[j].e));
   assert(s<=limits[i]&&(U-L)/n<=nominal[i]);
@@ -34,7 +34,7 @@ export function elevations40(){
   gap=min(gap,delta-e-2*D);
   pitch=max(pitch,delta+e);
  }
- assert(gap>=G&&pitch<=133.2&&rows[5].e-rows[5].z<=50&&rows[6].e+rows[6].z<=50);
+ assert(gap>=G&&pitch<=133.2&&rows[5].e-rows[5].z+D<=50&&rows[6].e+rows[6].z+D<=50);
  // One nominal hoop centre per pair of contacting layers. Separately
  // report the alternatives of the outer plane and the whole body.
  const ends=outside.map((q,i)=>{

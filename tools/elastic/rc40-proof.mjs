@@ -76,6 +76,33 @@ export function proof40(dir){
  assert(e.ranges.every((v,i)=>v.actual<=limits[i]&&v.pitch<=nominal[i]));
  assert(e.ends.every(t=>t.farPlane<=50)&&e.rows.length===130);
  assert.deepEqual(e.rows.slice(0,6).map(v=>-v.z).reverse(),d.depth.levels);
+ assert.deepEqual(e.rows.slice(0,6).map(v=>v.e).reverse(),d.depth.errors);
+ assert.equal(e.rows[6].z+e.rows[6].e+15.9,d.depth.whole);
+ assert(d.depth.whole<=50&&d.depth.pitchMax<=g.pitchLimit&&d.depth.cross>=80/3);
+ assert(d.alternativeRafts.ends.every(v=>v.deepest>0));
+ const three=Math.max(...g.projection.map(t=>{
+  const [a,,m,,b]=t.positions;
+  return Math.max(m-a,b-m)+2;
+ }));
+ assert(three>350&&g.projection.every(p=>p.full<Math.max(...g.need)));
+ const excess=read('excess'),clear=excess.summary[2];
+ assert.equal(excess.source,C40);
+ assert(!excess.waiverApplied&&!excess.designTransferAllowed&&excess.sourceRowsReclassified===0);
+ assert.equal(clear.divisions,16);
+ assert.equal(clear.zones,1094);
+ assert.deepEqual(clear.bins,[12,136,326]);
+ assert.equal(excess.priority.length,12);
+ assert.equal(excess.pairs,scope.finite);
+ const external=parse(ref('excess'));
+ assert.equal(external.source,C40);
+ assert(!external.waiverApplied&&!external.designTransferAllowed);
+ for(const [item,i,limit] of [[external.opensees,1,1.5e-11],[external.scipy,2,2e-6]]){
+  const local=excess.summary[i];
+  assert(item.pairs===scope.finite&&item.minSide>0&&item.compareDivisions===local.divisions);
+  assert(item.maximumDifference<limit&&Math.abs(item.maximum-local.peak)<limit);
+  assert.deepEqual(item.priority,excess.priority);
+ }
+ assert(clear.peak<.1&&clear.minExtra>0&&clear.minFirst>0&&excess.change[1].extra<1.8e-5);
  assert(t.finalXY===d.tolerances.column&&t.jig===s.datum.jig&&t.common===d.tolerances.pairShift);
  assert(t.endPairs===7200&&t.cases.every(c=>c.tests.every(v=>!v.unresolved)));
  assert(scope.pairs.length===686&&a.counts[0][0]===686&&a.counts[1][0]===432);
@@ -116,11 +143,20 @@ export function proof40(dir){
   assert.equal(v.rows,7200);
   return select(v,'before after quakeOnly quake');
  });
- const summary={restart,transfer,contacts,witness,finite:scope.finite,oblique,schema:'rc40-verification-v1',basis:C39,source:C40,geometry:schedule(l,d),...stopped,
+ const other=read('alternatives');
+ assert(other.source===C39&&!other.designTransferAllowed&&!other.adopted&&!other.fabricationApproved);
+ assert(!other.allRootsCertified&&other.grid.trials===2401&&other.grid.eligible.length===32);
+ assert.deepEqual(other.grid.preserved,[[350,350]]);
+ assert.deepEqual(other.layouts.map(k=>k.over),[734,652,734,664]);
+ assert(Math.abs(other.layouts[0].ratio-restart.peak)<1e-8&&other.layouts[1].ratio>restart.peak);
+ const alternatives=other.layouts.map(t=>({a:t.layout.a,m:t.layout.m,
+  ...select(t,'principal dReserve fourD guardKN centerReserve over ratio')}));
+ const summary={alternatives,excess:{...select(clear,'divisions peak zones tied same other panel quiet bins'),priority:excess.priority},
+  restart,transfer,contacts,witness,finite:scope.finite,oblique,schema:'rc40-verification-v1',basis:C39,source:C40,geometry:schedule(l,d),...stopped,
   layout:{...select(l,'minimum paired tied checks result axial5 across independent5 anchorage'),
    ...select(e,'ranges ends gap pitch roofCover stations pieces'),
    ...select(g,'area rho Aoh ph S p spacing need shaftNeed cover largestChord pitchLimit station bc'),
-   axialBeam:l.axial,axialBars:g.axial,legs:g.projection[0],knots:g.phases[0].knots.length,
+   axialBeam:l.axial,axialBars:g.axial,three,legs:g.projection[0],knots:g.phases[0].knots.length,
    cuts:g.phases[0].supports.slice(0,3).map(t=>t.cutLength)},
   depth:select(s,'d dlo dhi dReserve fourDReserve sMax axialKN fy400Guard fy500Guard minCompressionGap'),
   tilt:{gaps:t.cases.map(x=>[x.orthogonalKNm,x.minGap]),outside:t.bothComponentsAbove4530Nm},
@@ -129,7 +165,7 @@ export function proof40(dir){
   ...select(a,'counts checks matched recalculatedEI'),scope:select(scope,'columns beams'),
   symmetry:{tiny:264,ratio:Math.max(...sym.out.map(v=>v.maxRatio))},width:w.low,
   vertical:d.vertical.groups.map(q=>select(q,'bar x y tension baseMargin roofMargin free5Margin tip50Margin base125 roof125')),
-  base:{cross:d.depth.cross,margin:d.alternativeRafts.ends.map(t=>t.deepest),post:r.post.steel,
+  base:{...select(d.depth,'levels errors whole pitchMax mesh endCover cross'),top50:d.alternativeRafts.ends[1].deepest50,margin:d.alternativeRafts.ends.map(t=>t.deepest),post:r.post.steel,
    clear:d.alternativeRafts.layouts[0].clear2.D25,plates},numbers:reference(read('replay'))};
  return JSON.parse(JSON.stringify(summary,fixed));
 }
