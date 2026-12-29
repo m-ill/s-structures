@@ -1,6 +1,7 @@
 // RC39 synthetic beam schedule and joint anchorage. Local sizes in mm,
 // nominal steel in mm². Explicit centerlines are not a fabrication release.
 
+import {selfGap39} from './self.js';
 import {filletBarPath3d} from '../rc/filletBarPath3d.js';
 import {bentBarPath3d} from '../rc/bentBarPath3d.js';
 import {crossTieGeometry} from '../rc/crossTieGeometry.js';
@@ -13,14 +14,14 @@ import {compressionDevelopment,hookDevelopment,tensionDevelopment} from '../rc/k
 const {abs,max,min,sqrt,PI,sign,sin,cos,ceil}=Math;
 const require39=(ok,code)=>{if(!ok)throw Error('RC39_BEAM_'+code)};
 const pitchLevels={X:[-279.35,-145.95,-7.95,145.95,279.35],Y:[-266.65,-130.05,7.95,130.05,266.65]};
-const firstStorey={X:[-271.85,-141.95,-7.95,141.95,271.85],Y:[-259.15,-126.05,7.95,126.05,259.15]};
+const firstStorey={X:[-277.95,-145.35,-7.95,145.35,277.95],Y:[-265.25,-129.45,7.95,129.45,265.25]};
 const hookRadius=45,hookTail=158,barHalfWidth=60;
 export function bars39(axis,floor=2){
  require39([1,2,3].includes(floor),'STOREY');
  require39(axis==='X'||axis==='Y','AXIS');
  return (floor===1?firstStorey:pitchLevels)[axis].flatMap((y,i)=>[-1,1].map(s=>{
   const [diameter,area,designation]=i===0||i===4?[12.7,126.7,'D13']:[15.9,198.6,'D16'];
-  return {y,z:s*barHalfWidth,diameter,area,designation};
+  return {y,z:s*(floor===1&&axis==='X'?58.5:barHalfWidth),diameter,area,designation};
  }));
 }
 
@@ -50,40 +51,90 @@ export function beamSchedule39(axis,colB){
  const s=(length-first-last)/(n-1);
  return {n,s,first,last,offset,offsets:[offset,-offset,offset],length};
 }
-const db=9.53,R=db*3.5,W=barHalfWidth+(15.9+db)/2;
-// Solve external tangency of the D13 corner and the D16 rows to one hoop.
-const U=R-sqrt((R-(12.7+db)/2)**2-(R-(15.9+db)/2)**2);
+const db=9.53,R=db*3.5;
+// Keep each row on the same pair of vertical planes. The first X beam
+// needs an extra 3.2 mm per corner to seat the D13s inside the cover.
+function sizes(axis,floor){
+ const Ws=bars39(axis,floor)[1].z+(15.9+db)/2;
+ const Wc=Ws+(axis==='X'&&floor===1?3.2:0);
+ const U=R-sqrt((R-(12.7+db)/2)**2-(R-(15.9+db)/2-(Wc-Ws))**2);
+ return {Ws,Wc,U};
+}
 const add=(a,b,k)=>a.map((v,i)=>v+b[i]*k);
-// Form the closure using a tangent transition above the highest CT.
-// This leaves the three contact points on each vertical leg in one plane.
-function wrap(a,b,W,delta){
- const R=db*3.5,up=b+U,dn=a-U,h=PI*.75,base=[0,up-R,W-R];
- const p=filletBarPath3d([[0,up,W-R],[0,up,-W],[0,dn,-W],[0,dn,W],[0,up-R-35,W],[delta,up-R-10,W],[delta,up-R,W]],R);
+
+// First X beam. Three pairs of tangent circular arcs replace the short
+// straight runs of a double offset. The second arc continues all the
+// way around its corner bar. Both side legs meet the three cross ties.
+function rolledHoop(up,Ws,Wc,delta){
+ const Rs=40,Rz=40,d=Wc-Ws,theta=Math.acos(1-d/(R+Rs));
+ const L=(R+Rs)*sin(theta),yc=up-R,zb=Wc-R;
+ const line=(start,end)=>({kind:'line',start,end});
+ const arc=(center,radius,u,v,sweep)=>({kind:'arc',center,radius,u,v,sweep});
+ const flip=p=>arc(p.center,p.radius,add(p.u.map(v=>v*cos(p.sweep)),p.v,sin(p.sweep)),
+   add(p.u.map(v=>v*sin(p.sweep)),p.v,-cos(p.sweep)),p.sweep);
+ function side(y,z){
+  return [arc([0,y*yc,z*zb],R,[0,y,0],[0,0,z],PI/2+theta),
+   arc([0,y*(yc-L),z*(Ws+Rs)],Rs,[0,y*sin(theta),-z*cos(theta)],[0,-y*cos(theta),-z*sin(theta)],theta)];
+ }
+ // Last side. The resultant 11 mm axial and 3.2 mm lateral shift is
+ // rolled in one plane, ending 10 mm below the last 135° hook.
+ // Finish the offset before it can sweep across the first 135° arc.
+ const q=Math.hypot(delta,d),beta=Math.acos(1-q/(2*Rz));
+ const high=yc-10,low=high-2*Rz*sin(beta),e=[delta/q,0,d/q],t=[0,1,0];
+ const u2=add(e.map(v=>v*cos(beta)),t,-sin(beta));
+ const v2=add(t.map(v=>v*cos(beta)),e,sin(beta));
+ return bentBarPath3d([line([0,up,zb],[0,up,-zb]),...side(1,-1),
+  line([0,yc-L,-Ws],[0,-yc+L,-Ws]),...side(-1,-1).reverse().map(flip),
+  line([0,-up,-zb],[0,-up,zb]),...side(-1,1),line([0,-yc+L,Ws],[0,low,Ws]),
+  arc(add([0,low,Ws],e,Rz),Rz,e.map(v=>-v),t,beta),
+  arc(add([delta,high,Wc],e,-Rz),Rz,u2,v2,beta),
+  line([delta,high,Wc],[delta,yc,Wc])]);
+}
+
+function wrap(a,b,{Ws,Wc:W,U},delta,tail){
+ const up=b+U,dn=a-U,h=PI*.75,base=[0,up-R,W-R];
+ require39(abs(a+b)<1e-8,'SYMMETRIC_ROWS');
+ const p=Ws!==W?rolledHoop(up,Ws,W,delta):
+  filletBarPath3d([[0,up,W-R],[0,up,-W],[0,dn,-W],[0,dn,W],[0,up-R-45,W],[delta,up-R-20,W],[delta,up-R,W]],R);
  if(p.status!=='OK')throw Error(p.reason);
  const first=base,end=[delta,up-R,W-R];
  const l=[0,cos(h),sin(h)],v=[0,sin(h),-cos(h)],t=[0,cos(h),-sin(h)];
  const s=add(first,l,R),e=add(end,[0,sin(h),cos(h)],R);
- const path=bentBarPath3d([{kind:'line',start:add(s,v,-75),end:s},
+ const path=bentBarPath3d([{kind:'line',start:add(s,v,-tail),end:s},
   {kind:'arc',center:first,radius:R,u:l,v,sweep:h},...p.primitives,
   {kind:'arc',center:end,radius:R,u:[0,0,1],v:[0,1,0],sweep:h},
-  {kind:'line',start:e,end:add(e,t,75)}]);
+  {kind:'line',start:e,end:add(e,t,tail)}]);
  if(path.status!=='OK')throw Error(path.reason);
  return {...path,units:{length:'mm'},diameter:db}
 }
-export function beamPaths39(axis,colB,B,H,floor=2,delta=11,sides=['right','right','left']){
+// Vary only the free straight extensions. At a fixed bend their
+// segments are nested, so the shortest case proves bearing and the
+// longest bounds interference even for independently cut tails.
+export function beamPaths39(axis,colB,B,H,floor=2,delta=11,sides=['right','right','left'],cut=0){
+ require39([-1,0,1].includes(cut),'TAIL_CASE');
+ const tail=80+cut*5,short=57.7+cut*.3;
  const schedule=beamSchedule39(axis,colB),bars=bars39(axis,floor);
  const d={cover:.04,bars:bars.map(({y,z,diameter})=>({y:y/1000,z:z/1000,diameter:diameter/1000})),
-  tieClosure:'standard-135',tieHookTail:.075,tieBendInsideRadius:.01906,stirrups:{diameter:.00953,spacing:schedule.s/1000},
+  tieClosure:'standard-135',tieHookTail:tail/1000,tieBendInsideRadius:.01906,stirrups:{diameter:.00953,spacing:schedule.s/1000},
   tieFirstStart:schedule.first/1000,tieFirstEnd:schedule.last/1000,crossTieBarPairs:['3:4','5:6','7:8'],
   crossTiePlaneOffsets:schedule.offsets.map(v=>String(v/1000)),crossTieHookSides:sides};
  const options={B:B/1000,H:H/1000,length:schedule.length/1000,cover:.04};
- const hoop=wrap(bars[0].y,bars.at(-1).y,W,delta);
+ const hoop=wrap(bars[0].y,bars.at(-1).y,sizes(axis,floor),delta,tail);
  const pieces=crossTieGeometry(d,options).pieces;
  require39(pieces.length===3&&pieces.every((p,i)=>abs(p.planeOffset*1000-schedule.offsets[i])<1e-8),
   'CROSS_TIE_COUNT');
  const ties=Array.from([0,1],i=>pieces.map(t=>{
   const c=rc34DetailHook(t,i,options);
-  const path=bentBarPath3d(c.path.primitives.map(r=>r.kind==='line'?{kind:'line',start:r.start.map(v=>1000*v),end:r.end.map(v=>1000*v)}:{kind:'arc',center:r.center.map(v=>1000*v),u:r.u,v:r.v,radius:r.radius*1000,sweep:r.sweep}));
+  const mm=v=>v.map(x=>1000*x);
+  const elements=c.path.primitives.map(r=>r.kind==='line'?{kind:'line',start:mm(r.start),end:mm(r.end)}:
+   {kind:'arc',center:mm(r.center),u:r.u,v:r.v,radius:r.radius*1000,sweep:r.sweep});
+  // The common library ends the 90° tail at 6db. Move only its free
+  // end, in mm, on this schedule. Leave every tangent point fixed.
+  const line=i?elements[0]:elements.at(-1),free=i?'start':'end',fixed=i?'end':'start';
+  const v=line[free].map((x,k)=>x-line[fixed][k]),length=Math.hypot(...v);
+  require39(abs(length-6*db)<1e-7&&short>=length&&abs(c.tails[i]*1000-tail)<1e-7,'CT_TAIL');
+  line[free]=add(line[fixed],v,short/length);
+  const path=bentBarPath3d(elements);
   if(path.status!=='OK')throw Error(path.reason);
   return {...path,units:{length:'mm'},diameter:db};
  }));
@@ -94,19 +145,23 @@ export function beamPaths39(axis,colB,B,H,floor=2,delta=11,sides=['right','right
   {kind:p.kind,start:reflect(p.start),end:reflect(p.end)}:
   {kind:p.kind,center:reflect(p.center),radius:p.radius,u:reflect(p.u),v:reflect(p.v),sweep:p.sweep}));
  require39(mirror.status==='OK','BEAM_REFLECTION');
- return {hoops:[{...mirror,diameter:db,units:{length:'mm'}},hoop],ties,W,bars,B,H,schedule};
+ const shape=sizes(axis,floor);
+ return {hoops:[{...mirror,diameter:db,units:{length:'mm'}},hoop],ties,W:shape.Ws,shape,bars,B,H,schedule};
 }
 
 function cover(path,B,H){
  const b=path.bounds;
  return min(H/2-max(-b.min[1],b.max[1]),B/2-max(-b.min[2],b.max[2]))-path.diameter/2;
 }
-// Projection of the actual closed outline. A sharp rectangle would add
-// concrete at all four radii. CT steel receives no vertical shear credit.
+// The X1 projected loop contains the rounded rectangle of half-width
+// Ws. Bound perimeter from above with the wider corners. Four planar
+// offsets add at most 4*(Wc-Ws) by monotonicity, plus 11 axially.
+// Retain a further 4*(Wc-Ws) allowance. Other loops use the exact plan.
 export function beamHoop39(axis,floor=2){
- const h=2*(bars39(axis,floor).at(-1).y+U),w=2*W;
+ const {Ws,Wc,U}=sizes(axis,floor);
+ const h=2*(bars39(axis,floor).at(-1).y+U),w=2*Wc;
  return {w,h,outerW:w+db,outerH:h+db,R,
-  Aoh:w*h-(4-PI)*R**2,ph:2*(w+h)-(8-2*PI)*R};
+  Aoh:2*Ws*h-(4-PI)*R**2,ph:2*(w+h)-(8-2*PI)*R+8*(Wc-Ws)+(Wc===Ws?0:11)};
 }
 const shifted=(p,d)=>[p[0]+d,p[1],p[2]];
 const near=(a,b)=>abs(a-b)<1e-7;
@@ -121,13 +176,14 @@ function part(p,index){
 // directly, including the intersection on both finite straight lengths.
 function contactSet(hoop,ties,offsets){
  const p=hoop.primitives;
- require39(p.length===15&&p[4].kind==='line'&&p[8].kind==='line','HOOP_SEGMENTS');
+ const legs=p.flatMap((t,i)=>t.kind==='line'&&abs(t.start[1]-t.end[1])>100?[i]:[]);
+ require39(legs.length===2,'HOOP_SEGMENTS');
  let least=Infinity,contacts=0;
  for(const [i,t]of ties.entries()){
   const off=offsets[i];
   require39(near(abs(off),db)&&t.points.every(q=>near(q[0],0)),'CT_PLANE');
   const parts=t.primitives;
-  for(const k of [4,8]){
+  for(const k of legs){
    const {start,end}=p[k],arcs=[parts[1],parts[3]];
    const a=arcs.find(r=>sign(r.center[2])===sign(start[2]));
    // The outward apex of both CT arcs lies on a side leg in projection.
@@ -138,7 +194,7 @@ function contactSet(hoop,ties,offsets){
    contacts++;
   }
   for(const [k,r]of p.entries()){
-   if(k===4||k===8)continue;
+   if(legs.includes(k))continue;
    if(k===0&&i===2){
     const a=[parts[0],parts.at(-1)].find(l=>l.length>=75-1e-7);
     const {distance,s,t:q}=segmentClosest(r.start,r.end,shifted(a.start,off),shifted(a.end,off));
@@ -155,17 +211,35 @@ function contactSet(hoop,ties,offsets){
 // At non-overlapping x bounds the pair distance is monotone in pitch.
 // Internal contacts require an assembled jig, not six loose bar offsets.
 export function beamAudit39(axis,colB,B,H,floor=2){
- const {hoops,ties,bars,schedule}=beamPaths39(axis,colB,B,H,floor);
+ const paths=cut=>beamPaths39(axis,colB,B,H,floor,11,undefined,cut);
+ const shortest=paths(-1),nominal=paths(0),{hoops,ties,bars,schedule}=paths(1);
+ const cut=[nominal.hoops[0],...nominal.ties[0]].map(p=>p.centerlineLength);
  const {n,s,length,first,last,offsets}=schedule;
  const hoop=beamHoop39(axis,floor),tol=5,jig=2;
+ const inspection={tail135:[75,80,85],tail90:[57.4,57.7,58],closureOffset:11,
+  closureRelative:1,actualRibGapRequired:true,status:'NOT_CHECKED'};
+ for(const i of [0,1]){
+  const row=shortest.ties[i],outer=shortest.hoops[i];
+  const h=contacts38(outer,bars,{faces:true});
+  require39(h.ids.length===10&&h.tails.every(v=>near(v,75))&&row.every(t=>{
+   const c=contacts38(t,bars,{ct:true});
+   return near(c.tails[i],75)&&near(c.tails[1-i],57.4);
+  })&&contactSet(outer,row,offsets).contacts===7,'SHORT_BEARING');
+ }
  const covered=hoops.map(p=>contacts38(p,bars,{faces:true}));
+ const whole=[...hoops,...ties.flat()].map(p=>selfGap39(p).low);
+ const closure=min(...covered.map(h=>h.closure),...whole.slice(0,2));
+ require39(min(...whole.slice(2))>2*jig,'CT_SELF');
+ // The ±2 jig allowance alone does not prevent closure overlap.
+ // Control the relative vector error across the lap separately.
+ require39(closure>inspection.closureRelative,'LAP');
  const phases=ties.map(row=>row.map(p=>abs(p.primitives[1].sweep)<2?'negative-z':'positive-z'));
  const anchors=ties.map(row=>row.map(p=>contacts38(p,bars,{ct:true})));
  const edge=min(...[...hoops,...ties.flat()].map(p=>cover(p,B,H)));
  const reach=max(...hoops.map(p=>p.bounds.max[0]));
  const advance=max(reach,...offsets.map(abs)),face=min(first,last)-advance-db/2-tol;
  const firstMax=max(first,last)+advance+tol,interval=s+2*tol,local=interval+reach;
- const width=2*barHalfWidth-max(...bars.map(b=>b.diameter));
+ const width=min(...bars.map(b=>2*abs(b.z)-b.diameter));
  const height=min(...bars.slice(2).map(({y,diameter},i)=>y-bars[i].y-(diameter+bars[i].diameter)/2));
  const group=i=>[hoops[i],...ties[i]],shift=[0,...offsets];
  const far=2*s-2*tol+min(...shift)-advance-db;
@@ -203,7 +277,7 @@ export function beamAudit39(axis,colB,B,H,floor=2){
  return {axis,floor,B,H,hoop,...schedule,interval,local,edge,coverAt5:edge-tol,firstMax,maxSupport,adjacent,
   internal,jig,supportAt2,phases,face,supportGap,far,width,height,reserve,contacts:n*7,crossTies:n*3,
   unbound5,coverAt7:edge-7,adjacent7,
-  closure:min(...covered.map(h=>h.closure)),cut:group(0).map(p=>p.centerlineLength),
+  closure,cut,inspection,
   status:'OK',fabricationApproved:false};
 }
 // Each X/Y pair bearing in the same layer is tied at the actual 3-D

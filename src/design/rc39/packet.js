@@ -3,7 +3,7 @@
 import {stableHash} from '../../core/stableHash.js';
 import {C39,need} from './model.js';
 import {C38} from '../rc31/rc38Model.js';
-export const archive39='8f0a46b48b67dbbc8df63e509588c8082b69d158dc355af5ac383eed4069246d';
+export const archive39='7642e215813217a7b2c581f405c3658ab9174452c22d1b217fd0e8ca36c43881';
 export const routes39=['direct','sway'];
 const {max}=Math;
 const pick=(v,names)=>Object.fromEntries(names.split(' ').map(k=>[k,v[k]]));
@@ -54,7 +54,8 @@ export function snapshot39(r){
   cage:{...pick(cage,'clearance pitch confinement tolerance statuses'),
    panels:cage.panels.map(p=>pick(p,'floor nx ny checks nominalAxial nominalTies clear tieError independent5 independent5Failures unresolved'))},
   anchors:{...pick(a,'counts integrity companionSchedule nativeStraightIntegrity fieldStatus'),
-   beam:pick(a.beam,'minClearAt5 supportAt2 coverAt5 localPitch firstMax crossingClearAt5 unbound5 extra2 minClosure'),
+   beam:{...pick(a.beam,'minClearAt5 supportAt2 coverAt5 localPitch firstMax crossingClearAt5 unbound5 extra2 minClosure'),
+    inspection:a.beam.sections[0].inspection},
    ends:pick(a.ends,'hook straight through compression lengthOnlyAt25 datumRequired freeEndAt5 freeEndAt25 freeOrthogonalAt5')},
   columns,mat:{...pick(mat,'reference geometry checks loads maximum over groundVerified open status'),
    square:pick(square,'maximum over loads'),service:service.rectangle},
@@ -79,9 +80,19 @@ export function validate39({data:d,digest}){
   d.designTransferAllowed===false&&d.groundVerified===false&&d.fieldVerified===false&&
   d.appliedToModel===false&&d.fabricationApproved===false&&d.sourceRowsReclassified===0&&
   d.kdsRatioRuling===false&&d.depthRuling===false&&d.mat.groundVerified===false&&
+  d.cage.panels.length===18&&new Set(d.cage.panels.map(p=>[p.floor,p.nx,p.ny].join(':'))).size===18&&
+  d.cage.panels.every(p=>p.checks===1200&&p.tieError===5&&p.unresolved===0&&p.independent5Failures===0&&
+   p.independent5>=d.cage.clearance.required&&p.clear>=d.cage.clearance.required)&&
+  d.cage.clearance.required>=26.6666666&&d.cage.clearance.station>=d.cage.clearance.required&&
+  d.cage.clearance.independent5<d.cage.clearance.required&&d.cage.statuses.independent5==='NG'&&
   d.cage.statuses.asBuilt==='NOT_CHECKED'&&d.anchors.fieldStatus==='NOT_CHECKED'&&
   d.lengths.waiverApplied===false&&d.external?.sourceHash===C39&&d.external.sha256===archive39&&
+  d.anchors.beam.inspection?.status==='NOT_CHECKED'&&d.anchors.beam.inspection.actualRibGapRequired===true&&
+  d.anchors.beam.minClosure>d.anchors.beam.inspection.closureRelative&&d.anchors.beam.minClearAt5>=d.cage.clearance.required&&
   d.supplement?.source===C39&&d.supplement.applied===false&&
+  d.supplement.material?.adopted===false&&d.supplement.material.overBox===408&&
+  d.supplement.thick?.length===2&&d.supplement.thick.every((t,i)=>t.h===940+20*i&&t.adopted===false&&
+   t.above29<0&&t.oldHoopGap<0&&t.margin50>0&&t.tail>t.pitch)&&
   routes39.every(k=>d.strength[k].dense?.applied===false&&d.strength[k].dense.qualified===false&&
    d.strength[k].dense.designTransferAllowed===false&&d.strength[k].dense.depth===437&&
    d.strength[k].dense.floors.length===3&&d.strength[k].dense.floors.every((z,i)=>z.count===1200&&

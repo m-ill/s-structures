@@ -1,6 +1,7 @@
 import {bentBarPath3d} from '../rc/bentBarPath3d.js';
 import {segmentClosest} from '../rc/repeatedPathDistance.js';
 import {arcBarContactCoverage} from '../rc/arcBarContactCoverage.js';
+import {selfGap39} from './self.js';
 import {gap,line,self} from '../rc31/rc38Paths.js';
 import {jointBeams39} from '../rc39/anchor.js';
 
@@ -43,7 +44,7 @@ export function cage39(){
   credit:{outer:2*As,fullDepth:4*As,perAxis:4,centerExcluded:true,fyMax:500,
    slope,slopeLimit,edgeStem,outerReach:B/2+corner-5,edgeReach:B/2+P-5,projectedFullDepth:As*(2+2*cos(slope)**2),
    projectedMinimum:2*As*(cos(atan2(2,2*x0-2))**2+cos(slopeLimit)**2),conditional:true,criterion:'D16_STANDARD_HOOK_AND_FULL_DEPTH'},
-  firstPanel:[-335,-201,-67,67,201,335],panel:[-345,-207,-69,69,207,345],embed:[45,185,325,430,535],
+  firstPanel:[-343.5,-206.1,-68.7,68.7,206.1,343.5],panel:[-345,-207,-69,69,207,345],embed:[45,185,325,430,535],
   first:26,embedDepth:705,roofCover:45,roofEndError:3,roofHead:120,roofStation:415};
 }
 const plus=(p,q,k=1)=>p.map((x,i)=>x+k*q[i]);
@@ -172,7 +173,7 @@ function contactProof(reverse,assemblyError){
   check(ids[0]!==ids[1]&&near(bends[0]+bends[1],required)&&bends.every(h=>near(h,90)||near(h,135)),'BEND');
   const hookLengths=[pp[0].length,pp[4].length];
   check(min(...hookLengths)-(p.role==='hoop'?5:1)>=max(75,6*D)-1e-8&&min(pp[1].radius,pp[3].radius)>=2.5*D,'HOOK');
-  check(self(p)>minimumGap,'SELF_CLEARANCE');
+  check(self(p)>minimumGap&&selfGap39(p).low>2*assemblyError,'SELF_CLEARANCE');
   for(const [k,axis] of axes.entries()){
    const side=ids.indexOf(k);
    if(side===-1){minOther=min(minOther,gap(p,axis).low);continue}
@@ -332,7 +333,9 @@ function panelProof(floor,nx,ny,stations,forms,height,beamHeight){
  const bars=columns39().map(({y,z,diameter})=>line([-600,y,z],[600,y,z],diameter));
  let longitudinal=Infinity,transverse=Infinity,extended=Infinity,checks=0;
  let independent5Failures=0,unresolved=0,control=null,positions=0;
- const tieError=floor===1?3:5;
+ // The beam and station may independently move 5 mm. The separate
+ // station-to-station pitch increase still must not exceed 3 mm.
+ const tieError=5;
  for(const [i,beam] of beams.entries()){
   const zb=beam.points[0][0];
   check(beam.points.every(p=>near(p[0],zb)),'SLOPING_BEAM');
@@ -394,7 +397,7 @@ export function cageCheck39({hX=[695,745,755],hY=[690,685,690],dense=false}={}){
    stacked:min(...phases.map(p=>p.nominal-12),...panels.map(p=>p.stacked)),
    stackedTwo:min(...phases.map(p=>p.nominal-14),...panels.map(p=>p.stacked-2)),
    allContacts:0,aggregate13:4*13/3,parallelMinimum:25},
-  tolerance:{jig:assemblyError,final:5,firstPanel:3,raftPitch:1,panelPitch:3},
+  tolerance:{jig:assemblyError,final:5,firstPanel:5,raftPitch:1,panelPitch:3},
   statuses:{geometry:'OK',asBuilt:'NOT_CHECKED',fabricationApproved:false,
    independent5:'NG',allCrossings:'NG',shearCredit:'CONDITIONAL',confinementCredit:'CONDITIONAL',slabDetail:'NOT_CHECKED'}};
 }

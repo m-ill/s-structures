@@ -148,13 +148,37 @@ def column_hoop():
     return area, perimeter, 397.2*(math.cos(math.atan2(1, x-1))**2+math.cos(angle)**2), 397.2, 100, 100
 
 
-def beam_hoop(bars, pitch):
-    R, w = 33.355, 145.43
-    u = R-math.sqrt((R-(9.53+12.7)/2)**2-(R-(9.53+15.9)/2)**2)
+def beam_hoop(bars, pitch, first_x):
+    # Tangency with the D16 side and the D13 corner. The S-shaped return
+    # on BX1 moves 3.2 laterally and 11 axially. Credit the narrower
+    # projected loop for area and over-bound the perimeter separately.
+    R = 3.5*9.53
+    side = (58.5 if first_x else 60)+(9.53+15.9)/2
+    extra = 3.2 if first_x else 0
+    corner = side+extra
+    horizontal = R-(9.53+15.9)/2-extra
+    u = R-math.sqrt((R-(9.53+12.7)/2)**2-horizontal**2)
     h = bars[-1][0]-bars[0][0]+2*u
-    area = h*w-(4-math.pi)*R*R
-    perimeter = 2*(w+h)-(8-2*math.pi)*R
+    area = 2*side*h-(4-math.pi)*R*R
+    perimeter = 2*(2*corner+h)-(8-2*math.pi)*R+8*extra+(11 if first_x else 0)
+    if first_x:
+        eq(area, 83792.0003383)
+        eq(perimeter, 1467.01216777)
+        eq(695/2-h/2-9.53/2-5, 40.23086954)
+        eq(250/2-corner-9.53/2-5, 40.82)
     return area, perimeter, 142.66, 142.66, pitch+10, pitch+21
+
+
+def beam_layout(name, bars):
+    first = name[2] == '1'
+    x = name[1] == 'X'
+    dz = 58.5 if x and first else 60
+    outer, inner = ((277.95, 145.35) if first else (279.35, 145.95)) if x else (
+        (265.25, 129.45) if first else (266.65, 130.05))
+    rows = (-outer, -inner, -7.95 if x else 7.95, inner, outer)
+    expected = {(y, z, 'D13' if abs(y) == outer else 'D16') for y in rows for z in (-dz, dz)}
+    actual = {(round(v['y']*1000, 7), round(v['z']*1000, 7), v['designation']) for v in bars}
+    require(actual == expected, (name, 'beam grid'))
 
 
 def resistance(B, d, V, T, hoop):
@@ -201,6 +225,12 @@ def positions(model, raw):
     mats = keyed(model['materials'])
     det = keyed(model['designDetails']['reinforcement'], 'memberId')
     joints = keyed(model['designDetails']['connections'], 'nodeId')
+    require(len(joints) == 18, 'joints')
+    for node, j in joints.items():
+        pitch = 137.4 if node[1] == '1' else 138
+        eq(j['reinforcement']['spacing']*1000, pitch)
+        for end in ('jointFirstStart', 'jointFirstEnd'):
+            eq(1000*j[end], 500*j['jointPanelHeight']-2.5*pitch)
     inputs = keyed(raw['columns']+raw['beams'])
     require(len(members) == 39 and det.keys() == inputs.keys() == members.keys(), 'members')
     out = {}
@@ -233,6 +263,7 @@ def positions(model, raw):
         require(Counter(v['designation'] for v in bars) == expect, name)
         for v in bars:
             eq(1e6*v['area'], sizes[v['designation']])
+            eq(1000*v['diameter'], {'D29': 28.6, 'D25': 25.4, 'D16': 15.9, 'D13': 12.7}[v['designation']])
         loads = [v for v in model['loads'] if v.get('member') == name]
         require(all(v['type'] == 'udl' and v['dir'] == '-z' for v in loads), name)
         require(bool(loads) != column, name)
@@ -243,13 +274,14 @@ def positions(model, raw):
                 expected = {(326.6, 326.6): 'D29', (154.5, 326.6): 'D25', (0, 249): 'D25'}
                 require(expected.get(pair) == v['designation'], name)
         else:
-            require(all(abs(abs(v['z'])-.06) < 1e-9 for v in bars), name)
+            beam_layout(name, bars)
         for axis in ('X', 'Y') if column else (name[1],):
             depths = [(-v['z'] if column and axis == 'Y' else v['y'], v['area']) for v in bars]
             sides = tuple(section(depths, H, s) for s in (-1, 1))
             if column:
                 require(sides[0] == sides[1], name)
-            hoop = column_hoop() if column else beam_hoop(sides[0], q['stirrups']['spacing']*1000)
+            hoop = column_hoop() if column else beam_hoop(
+                sides[0], q['stirrups']['spacing']*1000, name.startswith('BX1'))
             out[name, axis] = (B, H, 1000*L, sides, hoop, loads)
     return out
 
@@ -271,6 +303,13 @@ def cases(raw, native, sections):
     labels = {f'{combo}|{round(100*e)}' for combo, e in combos.values()}
     require(len(labels) == len(combos) == 100 and labels == native['cases'].keys(), 'case keys')
     require(len(observed) == 200*len(sections) == 11400, 'case count')
+    for r in raw['beamActions']:
+        combo, e = combos[r['i']]
+        name = r['id']
+        bending = native['cases'][combo+'|'+str(round(100*e))][r['route']]['ends'][name]
+        span = 4.6 if name[1] == 'X' else 3.4
+        eq(max(abs(bending[0]), abs(bending[1])), 0, 1e-8)
+        eq(abs(bending[3]-bending[2])/span+r['w']*span/2, r['Vu'])
     return combos
 
 
@@ -387,6 +426,18 @@ def evaluate(rows, column, raw, model, sections, combos):
         if column:
             depth_sensitivity(out, row, sides[0], P, B, H, V, T, hoop)
             eq(ratios['threshold'], row['threshold'], 1e-10)
+        else:
+            # Also put the full closure interval on both vertical legs.
+            # The 95% trial is a loss-of-credit counterexample, not a
+            # KDS factor, as-built proof or replacement for the main test.
+            area, perim, av, closed, _, st = hoop
+            for label, factor in [('fullInterval', 1.), ('credit95', .95)]:
+                trial = (area, perim, factor*av, factor*closed, st, st)
+                ratio = resistance(B, lower, V, T, trial)['ratio']
+                check = out.setdefault(label, dict(over=0, ratio=0))
+                check['over'] += ratio > 1
+                if ratio > check['ratio']:
+                    check.update(ratio=ratio, critical=[name, row['i'], row['route']])
         require(all(v < 1 for k, v in ratios.items() if k != 'closedOnly'), (name, ratios))
         out['closedOnlyNG'] += ratios['closedOnly'] > 1
         out['minD'] = min(out['minD'], lower)
@@ -399,6 +450,15 @@ def evaluate(rows, column, raw, model, sections, combos):
         require(counters['old25']['over'] > 0 and counters['shift25']['over'] > 0, counters)
         require(counters['same25']['over'] == 0, counters)
         out['counterexamples'] = counters
+        for option in ('fy400', 'fy400Minus13', 'fixed437'):
+            for mode in ('nominalVe', 'boundVe'):
+                trial = out['depthSensitivity'][option][mode]
+                require(trial['overByFloor'] == [0, 2400, 2400], (option, mode))
+    else:
+        require(out['fullInterval']['over'] == 0 and out['credit95']['over'] > 0, 'closure interval')
+        eq(out['fullInterval']['ratio'], .954231603)
+        eq(out['stress'], .799455965)
+        eq(out['flow'], .824276375)
     return out
 
 
@@ -408,12 +468,19 @@ def audit(directory, action_file):
     raw = read(action_file)
     require(raw['schema'] == 'C39' and len(book['pages']) == 1, 'schema')
     require(raw['source'] == native['sourceHash'] ==
-            '012047c881846560bce017b1b48305055979a6cbea8e3952b6f3baddac3946f1', 'C39 identity')
+            '960f63a3a64465842c4d345c699fcf5a587c3da05a429939081bc3b98161eadb', 'C39 identity')
     require(len(raw['rows']) == 7200 and len(raw['beamActions']) == 4200, 'actions')
     model = book['pages'][0]['model']
     sections = positions(model, raw)
     combos = cases(raw, native, sections)
-    result = {'source': raw['source']}
+    acceptance = {}
+    for (name, axis), (_, _, _, _, hoop, _) in sections.items():
+        key = 'column' if name[0] == 'C' else name[:3]
+        area, perimeter, _, _, s, st = hoop
+        limits = dict(minArea=area-5*perimeter, maxPerimeter=perimeter+10*math.pi,
+                      shearPitch=s, closurePitch=st)
+        require(limits == acceptance.setdefault(key, limits), key)
+    result = {'source': raw['source'], 'acceptance': acceptance}
     for key, rows in [('columns', raw['rows']), ('beams', raw['beamActions'])]:
         result[key] = evaluate(rows, key == 'columns', raw, model, sections, combos)
     return result

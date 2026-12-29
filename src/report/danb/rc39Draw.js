@@ -277,9 +277,9 @@ export function plans39(panels){
    s+=dot(a,b,5,white,ink,2)+label('N'+k+p.nx+p.ny,a-11,b+5,12,ink,'end')+
     label(p.clear.toFixed(2),a+10,b+5,12,teal,'start',800);
   }
-  s+=label('독립 ±5  ·  '+min(...panels.filter(v=>v.floor===k).map(v=>v.independent5)).toFixed(2),x+114,209,13,k===1?rust:gray);
+  s+=label('보–횡근 ±5  ·  '+(min(...panels.filter(v=>v.floor===k).map(v=>v.nominalTies))-10).toFixed(2),x+114,209,13,teal);
  }
- return mini('층별 패널의 지그 적용 최소 간격과 독립 오차',224,s);
+ return mini('패널 간격 하한과 보–횡근의 독립 오차',224,s);
 }
 
 export function barsPlot39(title,items,unit='검토비',digits=3){
@@ -307,4 +307,25 @@ export function reach39(rows){
    line(x(need),y-14,x(need),y+14,ink,2.8)+label((v>need?'+':'')+(v-need).toFixed(2),750,y+5,14,c,'end',700);
  }
  return mini('정착 소요 길이와 실제 확보 가능한 길이의 비교',rows.length*45+58,s);
+}
+
+// Normal section through the two nonintersecting bars at N100.
+// Draft and revision use the same IDs as the 3-D clearance ledger.
+export function change39(){
+ const g=cage39(),b=jointBeams39(g.width,g.cover,0,0,1)[2];
+ const s=cageStations39().filter(x=>x.floor===1&&x.zone==='panel')[1];
+ const t=cagePaths39(s.reverse,s.z-3600)[6];
+ const show=(x,title,bar,tie,c)=>{
+  const r=b.diameter/2,R=t.diameter/2,k=2.48;
+  const L=x+30,U=L+(bar-tie-10)*k,d=bar-tie-10-r-R;
+  return label(title,x+8,20,14,ink,'start',700)+
+   dot(L,52,k*R,teal)+dot(U,52,k*r,blue)+
+   dimension(L+k*R,U-k*r,52,n(d),c)+
+   label('보 '+signed(bar),x+183,45,13,ink,'start')+
+   label('횡근 '+signed(tie),x+183,65,13,ink,'start')+
+   label((d>80/3?'여유 ':'미달 ')+abs(d-80/3).toFixed(3),x+367,54,15,c,'end',750);
+ };
+ return mini('N100 · 보 주근 3과 2단 횡근 7, 각 5 mm 접근 시 순간격',86,
+  show(5,'초안 · N100 보 3 / 2단 횡근 7',-141.95,-193.05,rust)+line(384,6,384,80,rule)+
+  show(390,'보완 후 · 각각 5 mm 접근할 때',b.points[0][0],t.plane,teal));
 }

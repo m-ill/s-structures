@@ -16,7 +16,7 @@ const max=(rows,f)=>Math.max(...rows.map(f));
 const read=f=>readFileSync(f,'utf8').replaceAll('\r','').trim();
 const src='src/design/rc39/reference.js';
 
-export function build39(r,py,transfer,plate,mesh,rows,rigid,dense){
+export function build39(r,py,transfer,plate,mesh,rows,rigid,dense,mat,foundation){
  const archived=readFileSync('verification/evidence/rc39/solvers.json');
  assert.equal(createHash('sha256').update(archived).digest('hex'),archive39);
  const ext=JSON.parse(archived);
@@ -90,8 +90,31 @@ export function build39(r,py,transfer,plate,mesh,rows,rigid,dense){
   const {rods,addedKg,floors}=dense.trials[n],v=floors[1];
   return {n,rods,addedKg,s:v.limit,shear:v.peak.shear,flow:v.peak.flow,ng:v.ng.shear};
  });
- assert.deepEqual(spacing.map(t=>t.ng),[2400,1088,0,0]);
- const proof={diaphragm,spacing,example:example39,source:C39,applied:false,extra,examples,allPu:py.columns.PuAll10,
+ assert.deepEqual(spacing.map(t=>t.ng),[2400,832,0,0]);
+ for(const v of [mat,foundation]){
+  assert.equal(v.source,C39);assert.equal(v.status,'REVIEW_REQUIRED');
+  for(const k of ['adopted','designTransferAllowed','fabricationApproved'])assert.equal(v[k],false);
+  assert.equal(v.sourceRowsReclassified,0);
+ }
+ assert.equal(mat.loadModelUpdated,false);assert.equal(foundation.groundVerified,false);
+ assert.equal(mat.crosscheck.checks,60);
+ const {overBox,overNom,minPitch,minUpperPitch,all,upAll}=mat.seventy.rerun[0];
+ assert.deepEqual([overBox,overNom,mat.seventy.panel,mat.seventy.pier100],[408,32,false,false]);
+ near(denseTrial.floors[1].limit,mat.dense[1]);
+ const material={adopted:false,overBox,overNom,minPitch,minUpperPitch,all,upAll,smax:mat.seventy.smax,
+  panel:mat.seventy.panel141,shaft:mat.seventy.shaft100};
+ const thick=foundation.tests.filter(t=>t.mode==='six').map(t=>{
+  const b=t.rect.detail,g=v=>Math.max(...v.gross,v.reduced);
+  const {above29,oldHoopGap,hoopGap,tip29,e29}=b;
+  assert.deepEqual([t.plate.rectangle.states,t.plate.square.states],[200,200]);
+  return {h:t.H,adopted:false,above29,oldHoopGap,hoopGap,tip29,e29,
+   tail:b.unbracedTail,pitch:b.tiePitchUpper,margin50:Math.min(...b.extensions.map(x=>x.margin50)),
+   rectangle:g(t.plate.rectangle),square:g(t.plate.square)};
+ });
+ const {fullInterval,credit95}=py.beams;
+ assert.deepEqual([fullInterval.over,credit95.over],[0,4]);
+ for(const s of r.detail.anchors.beam.sections)assert.deepEqual(s.inspection,r.detail.anchors.beam.sections[0].inspection);
+ const proof={diaphragm,spacing,material,thick,fullInterval,credit95,example:example39,source:C39,applied:false,extra,examples,allPu:py.columns.PuAll10,
   mesh:{runs:mesh.scaled.all.runs,pairs:mesh.scaled.basic.pairs,zones:mesh.scaled.all.intervals,
    minCertifiedNM:mesh.scaled.all.minCertified*1e9},
   plate:[...e.gross,e.reduced].map(({n,factor,peak})=>({n,factor,peak}))};
@@ -115,7 +138,7 @@ if(import.meta.main){
  const out=review39({progress:(k,i)=>{if(i%25===0)console.log(k,i);}});
  writeNative39(join(path,'replay'),out.model,out.native);
  const r=out.result;
- const packet=build39(r,file('robust'),file('transfer'),JSON.parse(read(join(path,'plate.log')).split('\n').at(-1)),mesh39(),out.rows,file('diaphragm'),file('dense'));
+ const packet=build39(r,file('robust'),file('transfer'),JSON.parse(read(join(path,'plate.log')).split('\n').at(-1)),mesh39(),out.rows,file('diaphragm'),file('dense'),file('material'),file('thick'));
  if(mode==='--generate')writeRef39(packet);
  const {reference39}=await import('../../src/design/rc39/reference.js');
  match39(r,validate39(reference39));

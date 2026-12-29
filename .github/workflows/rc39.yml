@@ -26,6 +26,9 @@ jobs:
             /.gitattributes
             /src/
             /package.json
+            /server/staticAssets.mjs
+            /tests/publication-zip.py
+            /tools/publication_zip.py
             /tools/elastic/rc31-book.py
             /tools/elastic/rc35-*.py
             /tools/elastic/rc36-*.py
@@ -34,6 +37,7 @@ jobs:
             /tools/elastic/rc39-*.py
             /tools/elastic/rc38-*.py
             /reports/rc39/
+            /docs/checks/rc39-joints.html
             /verification/evidence/rc35/additional.json
             /verification/evidence/rc39/
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -43,6 +47,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
+      - name: Check lossless preview compression
+        run: python -I -B -S tests/publication-zip.py
       - name: Check source, the three mesh sizes, the design alternatives and DANB report
         run: |
           for file in src/ui/rc39/*.js src/design/rc39/*.js src/report/danb/rc39*.js tools/elastic/rc39-*.mjs; do node --check "$file"; done
@@ -55,10 +61,13 @@ jobs:
           run_node tools/elastic/rc39-native.mjs "$proof/book"
           python -I -B -S tools/elastic/rc39-solver.py "$proof/book" --verify verification/evidence/rc39/solvers.json
           run_node tools/elastic/rc39-cage-check.mjs
+          run_node tools/elastic/rc39-joints.mjs --check
           run_node tools/elastic/rc39-anchor-check.mjs "$proof/book"
           run_node tools/elastic/rc39-foundation-check.mjs "$proof/book" --plate | tee "$proof/plate.log"
+          run_node tools/elastic/rc39-thick.mjs "$proof/book" --plate > "$proof/thick.json"
           run_node tools/elastic/rc39-diaphragm.mjs --check --output "$proof/diaphragm.json"
           run_node tools/elastic/rc39-shear.mjs "$proof/actions"
+          run_node tools/elastic/rc39-material.mjs "$proof/actions/raw.json" > "$proof/material.json"
           python -I -B -S tools/elastic/rc39-robust.py "$proof/book" "$proof/actions/raw.json" > "$proof/robust.json"
           python -I -B -S tools/elastic/rc39-dense.py "$proof/actions/raw.json" > "$proof/dense.json"
           python -I -B -S tools/elastic/rc39-transfer.py "$proof/actions" --native "$proof/book/native.json" > "$proof/transfer.json"

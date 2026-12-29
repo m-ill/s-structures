@@ -18,7 +18,7 @@ import {bars39,beamSchedule39} from './anchor.js';
 export function need(ok,issue){
  if(!ok)throw Error('RC39_'+issue);
 }
-export const C39='012047c881846560bce017b1b48305055979a6cbea8e3952b6f3baddac3946f1';
+export const C39='960f63a3a64465842c4d345c699fcf5a587c3da05a429939081bc3b98161eadb';
 export const detail39=Object.freeze({colB:900,cover:45.25,roofHead:120,embed:705,top:45});
 export const dims39=Object.freeze([[250,695,265,690],[265,745,250,685],[250,755,295,690]].map(Object.freeze));
 const mm=x=>Math.round(x*1e9)/1e12;
@@ -92,8 +92,8 @@ export function trial39(){
   j.jointWidth=j.jointDepth=mm(colB);j.jointCover=mm(cover);
   j.jointPanelHeight=mm(heights.get(j.nodeId));
   const first=j.nodeId[1]==='1';
-  Object.assign(j.reinforcement,product('D16'),{spacing:first?.134:.138});
-  j.jointFirstStart=j.jointFirstEnd=j.jointPanelHeight/2-(first?.335:.345);
+  Object.assign(j.reinforcement,product('D16'),{spacing:first?.1374:.138});
+  j.jointFirstStart=j.jointFirstEnd=j.jointPanelHeight/2-(first?.3435:.345);
  });
  stageAll(m,'foundations','foundation-record',f=>{
   f.columnWidth=f.columnDepth=mm(colB);f.columnEmbedmentLength=mm(embed);f.columnDevelopmentAbove=.75;

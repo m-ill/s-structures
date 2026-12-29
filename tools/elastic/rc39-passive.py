@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = "012047c881846560bce017b1b48305055979a6cbea8e3952b6f3baddac3946f1"
+SOURCE = "960f63a3a64465842c4d345c699fcf5a587c3da05a429939081bc3b98161eadb"
 
 # Read member maps, local elastic matrices and signed reference forces from
 # the actual application. No temporary Book and no replacement input model.
@@ -153,7 +153,7 @@ def screen(data):
             .9**4/3.6*np.sqrt(1+P/(810*np.sqrt(40)/3)), (B*H)**2/(2*(B+H))]
         ratio = T/threshold
         need(max(ratio) < 1, "conditional torsion threshold")
-# Independent sign check. A point on the boundary attains its
+        # Independent sign check. A point on the boundary attains its
         # predicted torque. Relax the final-work sign and exhibit a point
         # above one threshold under the same equilibrium constraints.
         offset = t0+c@centre

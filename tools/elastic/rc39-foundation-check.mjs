@@ -7,35 +7,79 @@ import {frameHash} from '../../src/design/rc31/analysis.js';
 import {baseSection} from '../../src/design/rc31/rc34BaseStrength.js';
 import {studyCases} from '../../src/design/rc31/rc35Models.js';
 import {foundation39,serviceFoundation39} from '../../src/design/rc39/foundation.js';
+import {cage39,cagePaths39,cageStations39} from '../../src/design/rc39/cage.js';
 import {comparePlate39} from './rc39-foundation-ritz.mjs';
 import {soil39,plate39} from '../../src/design/rc39/foundationField.js';
 
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' != '+b);
 const signs=[-1,1];
 
-// A measured total tip tolerance is tighter than the default 50 mm.
-// Check a flat D29 end against both actual bottom grids, not only in elevation.
+// First-floor beam-panel offsets are measured from floor elevation 3600.
+// Mat tie coordinates are absolute depths below the fixed base.
+function verifyTies(g){
+ const s=cageStations39(),cage=cage39();
+ const panel=s.filter(v=>v.zone==='panel'&&v.floor===1);
+ assert.deepEqual(cage.firstPanel,[-343.5,-206.1,-68.7,68.7,206.1,343.5]);
+ assert.equal(panel.length,cage.firstPanel.length);
+ for(const [i,p]of panel.entries()){
+  near(p.z-3600,cage.firstPanel[i]);
+  if(i)near(p.z-panel[i-1].z,137.4);
+ }
+ const embed=s.filter(v=>v.zone==='embed').reverse();
+ assert.deepEqual(embed.map(p=>-p.z),[45,185,325,430,535]);
+ assert.equal(g.levels.length,embed.length);
+ near(g.embedment*1000,cage.embedDepth);
+ near(g.tieDepth,.0318);
+ const depths=g.layers.flatMap(a=>[a.top,a.bottom]);
+ let gap=Infinity;
+ for(const [i,v]of embed.entries()){
+  near(1000*g.levels[i],-v.z);
+  const paths=cagePaths39(v.reverse,v.z);
+  assert.equal(paths.length,10);
+  for(const p of paths)for(const z of depths)
+   gap=Math.min(gap,Math.abs(z+p.plane/1000)-(p.diameter/1000+g.bar.diameter)/2);
+ }
+ near(gap,g.hoopGap);
+ near(gap-2*g.placement.vertical,.03455);
+ near(gap-g.placement.depth-g.placement.vertical,.02655);
+ assert.ok(gap-g.placement.depth-g.placement.vertical<g.clearance);
+}
+
+// Total endpoint error, including installation. Test both D25 and D29.
 function measuredTips(model,g){
- const low=g.embedment-.040,high=g.embedment+.040,p=g.placement;
- near(g.h,.840);near(low,.665);near(g.h-high,.095);
- assert.ok(low-g.columnLd>=.010&&low-.005-g.columnLd<.010&&low<g.sensitivity125.length);
- let n=0;
+ const low=g.embedment-.025,high=g.embedment+.025,p=g.placement;
+ near(g.h,.840);near(low,.680);near(g.h-high,.110);
+ near(g.embedment-.040-g.columnLd,.013823784218);
+ assert.ok(g.embedment-.045-g.columnLd<.010);
+ near(g.sensitivity125.length,.813970269727);
+ near(g.sensitivity125.margin,-.158970269727);
+ assert.ok(g.sensitivity125.length>g.h-.075);
+ const count={D25:0,D29:0};
  for(const f of model.designDetails.foundations){
   const node=model.nodes.find(v=>v.id===f.nodeId);
-  for(const b of baseSection(model,f).bars)if(b.designation==='D29'){
-   for(const {axis,lines,bottom} of g.layers){
+  const bars=baseSection(model,f).bars;
+  for(const b of bars){
+   const large=b.designation==='D29',d=b.diameter;
+   const sep=Math.min(...bars.filter(a=>a!==b).map(a=>Math.hypot(
+    Math.max(0,Math.abs(a.x-b.x)-2*p.column),Math.max(0,Math.abs(a.y-b.y)-2*p.column))));
+   assert.ok(sep-.0286>.0429&&sep>=5*d);
+   const ld=.9*d*400/(2.5*Math.sqrt(40));
+   near(low-ld,large?.028823784218:.101682661509);
+   near(low-1.25*ld,large?-.133970269727:-.042896673114);
+   near(f.columnDevelopmentAbove-1.25*ld,large?-.063970269727:.027103326886);
+   for(const {axis,lines,bottom}of g.layers){
     const x=axis==='X'?node.y-3.4+b.y:node.x-2.3+b.x;
-    const gap=Math.min(...lines.map(a=>Math.abs(a-x)))-p.horizontal-p.column-b.diameter/2;
-    for(const z of [low,high]){
+    const gap=Math.min(...lines.map(a=>Math.abs(a-x)))-p.horizontal-p.column-d/2;
+    for(const z of [low,high,g.embedment-.040,g.embedment+.040]){
      const clear=Math.hypot(gap,Math.max(0,bottom-p.vertical-z))-g.bar.diameter/2;
-     assert.ok(clear>=b.diameter&&clear>=g.clearance);
-     if(z===high)near(clear,.02955);
+     assert.ok(clear>=d&&clear>=g.clearance);
+     if(large&&z===high)near(clear,.02955);
     }
-    n++;
+    count[b.designation]++;
    }
   }
  }
- assert.equal(n,48);
+ assert.deepEqual(count,{D25:144,D29:48});
 }
 
 function replay(model,native,{geometry:g,loads:r}){
@@ -86,6 +130,7 @@ function replay(model,native,{geometry:g,loads:r}){
 
 export function checkFoundation39(model,native,result=foundation39(model,native)){
  assert.equal(result.sourceHash,frameHash(model));
+ assert.equal(result.sourceHash,'960f63a3a64465842c4d345c699fcf5a587c3da05a429939081bc3b98161eadb');
  assert.equal(result.reference.extensionCount,6);
  assert.ok(result.reference.extension>1&&result.reference.partial>0);
  for(const alt of [result,result.square]){
@@ -101,6 +146,7 @@ export function checkFoundation39(model,native,result=foundation39(model,native)
   const p=g.placement;
   assert.ok(p.jig3Gap>=g.clearance&&p.gap29>=.0286&&p.jig3Pitch<=.3&&
    p.clear5<g.clearance&&p.clear10<p.clear5&&p.window5>1&&p.pitch5>.3);
+  verifyTies(g);
   measuredTips(model,g);
   near(g.columnLd,.9*.0286*400/(2.5*Math.sqrt(40)));
   for(const {axis,lines}of g.layers){
@@ -119,6 +165,7 @@ export function checkFoundation39(model,native,result=foundation39(model,native)
    near(e.ld,.9*.0191*400*.8*(i?1.3:1)/((.0725-.006)/(.0191*2)*Math.sqrt(40)));
    near(e.available,Math.min((g.B-4.6)/2,(g.L-6.8)/2)-.01-.14-.05-(g.column+e.d+.013)/2);
    near(e.ratio,(g.h+e.ld)/e.available);
+   near(e.deepestMargin+.025,i?.066497347151:.236382574732);
    assert.ok(e.deepestMargin>0&&e.margin>0&&e.ratio25<e.ratio);
   }
   replay(model,native,alt);

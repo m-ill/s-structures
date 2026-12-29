@@ -15,6 +15,7 @@ const TOP_LEVEL_ASSETS = new Map([
   ['/src/ui/rc36/index.html', 'src/ui/rc36/index.html'],
   ['/src/ui/rc37/index.html', 'src/ui/rc37/index.html'],
   ['/src/ui/rc38/index.html', 'src/ui/rc38/index.html'],
+  ['/src/ui/rc39/index.html', 'src/ui/rc39/index.html'],
   ['/web-asset-manifest.json', 'web-asset-manifest.json'],
   ['/assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/SStructuresSans.ttf'],
   ['/assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/OFL.txt'],

@@ -7,7 +7,12 @@ import {need} from './model.js';
 const {min,max,abs,sqrt}=Math;
 export function dense39(){
  const {stations,pitch,clearance,panels,geometry}=cageCheck39({dense:true});
- const levels=[26,3265,3935,6255,6945,9255];
+ const levels=[stations.find(s=>s.zone==='shaft').z];
+ for(const floor of [1,2,3]){
+  const panel=stations.filter(s=>s.zone==='panel'&&s.floor===floor);
+  need(panel.length===6,'DENSE_PANEL');
+  levels.push(panel[0].z,panel.at(-1).z);
+ }
  const floors=[1,2,3].map((floor,i)=>{
   const slice=stations.filter(h=>h.z>=levels[2*i]&&h.z<=levels[2*i+1]);
   const intervals=slice.length-1,nominal=(slice.at(-1).z-slice[0].z)/intervals;

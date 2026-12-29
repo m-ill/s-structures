@@ -95,6 +95,7 @@ function start(full){
 
 function bind(){
  d=validate39(reference39);
+ if(/^#N[123][01][012]$/.test(location.hash))state.node=location.hash.slice(1);
  $('metrics').innerHTML=metrics(d);
  $('tabs').addEventListener('click',({target})=>{if(target.dataset.tab)show(target.dataset.tab);});
  $('report').onclick=()=>{show('paper');$('tabs').scrollIntoView({block:'start'});};

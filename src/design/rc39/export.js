@@ -37,6 +37,7 @@ export function coordinates39(d){
  return {source:C39,schema:'rc39-geometry-review-v1',...blocked37,status:'REVIEW_REQUIRED',
   note:'검산용 기준 좌표. 실측·제작·가공 지시 전송 금지.',units:'mm except mat (m)',
   columns:g.columns,columnStationLevels:cageStations39(),
+  tolerance:d.cage.tolerance,beamInspection:d.anchors.beam.inspection,
   denseAlternative:{applied:false,qualified:false,designTransferAllowed:false,levels:cageStations39(true)},panelAxes:['height','X','Y'],
   templates:[false,true].map(reverse=>({reverse,paths:paths(cagePaths39(reverse))})),
   joints:d.cage.panels.map(({floor,nx,ny})=>({node:'N'+floor+nx+ny,

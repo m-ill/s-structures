@@ -17,7 +17,7 @@ def run(data):
     import numpy as np
     from scipy.optimize import linprog
 
-    check(data["source"] == "012047c881846560bce017b1b48305055979a6cbea8e3952b6f3baddac3946f1"
+    check(data["source"] == "960f63a3a64465842c4d345c699fcf5a587c3da05a429939081bc3b98161eadb"
           and data["designTransfer"] is False and data["conditional"] is True, "C39 identity")
     # Absolute face actions, no cycle parametrization or polygon enumeration.
     # Six nodes per floor. A column of A maps each signed face action

@@ -136,6 +136,9 @@ function hashFile(path) {
 
 function isPublicFile(path) {
   if (DANB_REPORT_ASSETS.includes(path)) return true;
+  // Match the explicit review pages accepted by server/staticAssets.mjs.
+  if (['src/ui/rc35/index.html', 'src/ui/rc36/index.html', 'src/ui/rc37/index.html',
+       'src/ui/rc38/index.html', 'src/ui/rc39/index.html'].includes(path)) return true;
   if (['assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json', 'src/agentHarness/check.mjs', 'src/agentHarness/install.mjs'].includes(path)) return true;
   if (!path.includes('/')) return /^(index|app|m3|help|manual|guide)\.html$/i.test(path);
   return path.startsWith('src/') && ['.js', '.css', '.wasm'].includes(extname(path).toLowerCase());

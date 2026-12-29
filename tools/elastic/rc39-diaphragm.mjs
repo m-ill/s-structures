@@ -21,7 +21,7 @@ const plus=(p,q,k=1)=>p.map((x,i)=>x+k*q[i]);
 const prod=(a,b)=>sum(a,(t,i)=>t*b[i]);
 const near=(x,y=0,t=1e-7)=>assert(abs(x-y)<t,JSON.stringify({x,y,t}));
 const zero=(x,t)=>near(norm(x),0,t);
-const source='012047c881846560bce017b1b48305055979a6cbea8e3952b6f3baddac3946f1';
+const source='960f63a3a64465842c4d345c699fcf5a587c3da05a429939081bc3b98161eadb';
 const d=437,offset=.45;
 
 // Unlike the sequential condensation in the frame analysis, eliminate
@@ -375,9 +375,13 @@ function main(){
  assert.equal(Object.keys(result.witness).length,24);
  // The deliberately enlarged external action cannot inherit the
  // nominal argument; keep the failing perturbation in the evidence.
- for(const t of Object.values(result.routes)){
+ // Fix both reference values per path. X1/Y1 now use the realigned
+ // cage. Their face bounds change even with unchanged frame loads.
+ const peaks={direct:[291.26447461,414.09790721],sway:[291.50974167,413.44004953]};
+ for(const [route,t] of Object.entries(result.routes)){
   assert(t[0].withPerturbation>nominal.yieldMoment&&t[2].offsetUnproved>0);
-  assert(t[1].shear>291&&t[1].shear<292&&t[1].twist>412&&t[1].twist<414);
+  near(t[1].shear,peaks[route][0],1e-5);
+  near(t[1].twist,peaks[route][1],1e-5);
  }
  return result;
 }

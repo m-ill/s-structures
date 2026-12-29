@@ -25,7 +25,7 @@ const button=(id,label)=>'<button id="'+id+'">'+label+'</button>';
 
 export function metrics(d){
  const v=d.cage.clearance,a=d.comparison.direct,m=d.mat.geometry.bottom;
- return metric('접합부 간격',d.cage.panels.length+' / 18곳','지그 사용 · 최소 '+f(v.panel,2)+' mm','good')+
+ return metric('접합부 간격',d.cage.panels.length+' / 18곳','보–기둥망 최소 '+f(v.panel,2)+' mm','good')+
   metric('직접해 1.4배 초과',a.before.basic.over+' → '+a.after.basic.over+'쌍','기본 18조합 · 702쌍','bad')+
   metric('기둥 전단·비틀림',f(worst(d,'column','stress'),4),'예상강도 기준 · 조건부')+
   metric('하부근 연장 여유','+'+mm(m.deepestMargin)+' mm','전면기초 최심층 · 지반 미확인');
@@ -40,16 +40,17 @@ export function joint(d,a){
   note('지그 내부 ±1 mm와 최종 이동 5 mm 한도를 함께 지켜야 합니다. 두 오차를 더하면 순간격 조건을 만족하지 못합니다.'),
   title('시공오차와 간격')+table(['항목','최소 또는 상한'],[
    ['G20 요구 순간격',f(c.clearance.required)+' mm'],['조립체 내부',f(c.clearance.station)+' mm'],
-   [a.node+' 지그 적용',f(v.clear)+' mm'],['해당 패널 독립 ±5',f(v.independent5)+' mm'],
+   [a.node+' 보–횡근 ±5',f(v.nominalTies-10)+' mm'],['패널 전체 독립 ±5',f(v.independent5)+' mm'],
    ['조립체 독립 ±5',f(c.clearance.independent5)+' mm'],['지배 횡구속 피치',f(c.pitch.worst)+' mm'],
    ['횡구속 피치 허용',f(q.pitchLimit)+' mm'],['Ash 투영 / 요구',f(q.projectedMinimum,1)+' / '+f(q.need,1)+' mm²']
   ])+sub('접합부 설계비')+table(['방향','전단','휨강도 관계'],linked.map(t=>[t.axis,ratio(t.shear),ratio(t.relation)]))+
-  p('첫 층 패널 횡근에는 별도 3 mm 한도를 적용했습니다. 실측과 정착 확인이 남았습니다.'))+
+  p('패널 횡근의 위치는 ±5 mm, 이웃한 단 사이의 간격 증가는 3 mm 이내입니다. 실측과 정착 확인이 남았습니다.'))+
   card(row(title('18곳 시공오차 비교')+button('layout','배근 좌표 저장'))+
-   p('절점을 고르면 대표 배근도가 바뀝니다. 지그 없이 철근이 각각 5 mm씩 움직이면 첫 층에 미달이 생깁니다.')+
-   dataTable(['절점','공칭 최소 mm','독립 ±5 mm','지그 mm','지그 여유 mm','독립 시 미달 쌍'],
-    panels.map(t=>tr(['<button data-node="'+name(t)+'">'+name(t)+'</button>',f(min(t.nominalAxial,t.nominalTies)),
-     '<span class="'+(t.independent5<c.clearance.required?'bad':'')+'">'+f(t.independent5)+'</span>',f(t.clear),
+   p('보–횡근 21,600쌍에서 각각 ±5 mm로 움직일 때의 간격 미달이 초안 364쌍에서 0쌍으로 줄었습니다. 1층 X보 주근은 중심에서 ±58.5 mm, 패널 횡근 간격은 137.4 mm입니다.')+
+   p('<a id="joints3d" href="'+(location.protocol==='file:'?'rc39-joints.html':'https://m-ill.github.io/s-structures/docs/checks/rc39-joints.html')+'#'+a.node+'" target="_blank" rel="noopener">3D로 '+a.node+'의 간격 확인하기 ↗</a>')+
+   dataTable(['절점','보–축근 mm','보–횡근 mm','독립 ±5 mm','여유 mm','미달 쌍'],
+    panels.map(t=>tr(['<button data-node="'+name(t)+'">'+name(t)+'</button>',f(t.nominalAxial),f(t.nominalTies),
+     '<span class="'+(t.independent5<c.clearance.required?'bad':'')+'">'+f(t.independent5)+'</span>',
      f(t.clear-c.clearance.required),t.independent5Failures],t===v)).join('')));
 }
 
@@ -63,8 +64,9 @@ export function beam(d,a){
   ].map(([k,v])=>[k,f(v.required,1),f(v.available,1),ratio(v.ratio)]))+
   sub('보 횡보강')+table(['구분','검토값'],[
    ['후프와 연결철근',num(n.hoops)+'조 · '+num(n.crossTies)+'본'],['최소 피복',f(b.coverAt5)+' mm'],
-   ['최소 순간격',f(b.minClearAt5)+' mm'],['지지 간격 상한',f(b.supportAt2)+' mm']
-  ])+p('내부 지그 ±2 mm와 완성 후 5 mm를 동시에 적용했습니다. 굽힘 방향과 리브는 제작 확인이 필요합니다.'))+
+   ['최소 순간격',f(b.minClearAt5)+' mm'],['지지 간격 상한',f(b.supportAt2)+' mm'],
+   ['135° / 90° 꼬리 길이','80 ±5 / 57.7 ±0.3 mm'],['폐합부 상대변위','1 mm 이내']
+  ])+p('지그 내부 ±2 mm와 최종 이동 5 mm를 함께 제한합니다. 1층 X보는 굽힘 구간을 10 mm 앞당겨 후프 자체 간섭을 피했습니다. 리브와 실제 가공 치수는 미확인입니다.'))+
   card(title('기둥선 6개 · 연속근 '+o.count+'본')+
    table(['제품','개수','일반 인장 mm','기초 여유 mm','지붕 여유 mm','기초 1.25배 여유 mm'],o.groups.map(g=>
     [g.designation,g.count,f(g.ld),f(g.baseMargin),f(g.roofMargin),f(g.extendedBaseMargin)]))+
@@ -96,6 +98,10 @@ export function shear(d,a){
     [t.n,f(t.s),ratio(t.shear),num(t.ng),num(t.addedKg)]))+
    p('32구간에서 철근 분담비가 1에 가까워 33구간을 검토했습니다. 추가 자중과 기둥 단부·패널의 간격 일치 요구는 미확인입니다.')+
    note('동시 탄성 토크에 비틀림 무시 조건을 적용하고 4가닥 전단 기여를 인정하면 전단 단독 초과는 4,800행에서 0행으로 줄어듭니다. 합성식을 유지하면 4,800행이 남습니다. 배근 좌표에 대안을 분리해 저장합니다.'))+
+  card(title('재료와 시공오차를 바꾼 경우')+
+   table(['보 전단 감도','최대비','초과 행'],[[ '국소 최장 간격을 전체에 적용',d.supplement.fullInterval],
+    ['같은 조건에서 유효면적 95%',d.supplement.credit95]].map(([k,u])=>[k,ratio(u.ratio),u.over]))+
+   p('기둥 콘크리트를 70 MPa로 가정해 고정 축력에서 단면 평형을 다시 풀었습니다. 2층 33구간에서 공칭 '+d.supplement.material.overNom+'행, 좌표 ±5 mm 상한 '+d.supplement.material.overBox+'행이 초과합니다. 현재 횡구속량도 부족해 채택을 보류했습니다.'))+
   card(title('강막과 변형 적합을 고려한 추가 비교')+
    table(['층','전단 kN','토크 kN·m','합성비','추가 종근 mm²'],d.supplement.diaphragm.map((t,i)=>
     [i+1,f(t.shear,2),f(t.twist,2),ratio(t.stress),num(Math.ceil(t.addLongitudinal))]))+
@@ -115,7 +121,12 @@ export function mat(d){
   sub('배치와 접촉')+table(['검토 항목','값'],[['수평 ±3 최소 간격',mm(p0.jig3Gap)+' mm'],['수평 ±5 간격',mm(p0.clear5)+' mm'],
    ['지압 범위',f(t.minGrossKPa,1)+' ~ '+f(t.maxGrossKPa,1)+' kPa'],['필요 마찰계수',f(t.requiredFriction,4)],
    ['띠 전단비',ratio(m.checks.stripShear)],['2방향 전단비',ratio(m.checks.punching)]])+
-  p('계수하중에 대한 평면 지압입니다. 해당 부지의 허용 지내력, 침하, 부력, 마찰과 균열폭은 확인이 필요합니다.'));
+  p('계수하중에 대한 평면 지압입니다. 해당 부지의 허용 지내력, 침하, 부력, 마찰과 균열폭은 확인이 필요합니다.'))+
+  card(title('D29 정착을 늘린 별도 전면기초 대안')+
+   table(['두께 mm','매입 mm','하단 여유 mm','망 여유 mm','직사각 판 검토비','정사각 판 검토비'],
+   d.supplement.thick.map(v=>[v.h,v.e29,f(v.tip29,2),f(v.margin50,2),ratio(v.rectangle),ratio(v.square)]))+
+   p('D13·D16 혼합망과 6단 후프 가정입니다. 하단은 1.25배 정착길이와 총오차 ±25 mm, 망은 끝 오차 ±50 mm 감도입니다. 5단을 유지하면 3.85 mm 간섭이 발생합니다.')+
+   note('6단으로 바꾸더라도 후프 아래 비구속 구간과 D29 상부 연속길이 검토가 남습니다. 지반 확인 전까지 모든 전면기초 대안의 설계 적용을 보류합니다.'));
 }
 
 export function tipValue(d,x){

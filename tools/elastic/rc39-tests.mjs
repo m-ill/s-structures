@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {resolvePublicAsset} from '../../server/staticAssets.mjs';
 import {stableHash} from '../../src/core/stableHash.js';
 import {C39,trial39} from '../../src/design/rc39/model.js';
 import {validate39,match39} from '../../src/design/rc39/packet.js';
@@ -54,11 +55,11 @@ export function verifyReview39({result:r,rows,native}){
  }
  const pairs=r.comparison.direct.change.basic;
  eq([pairs.kept,pairs.removed,pairs.added,pairs.clearBoth],[686,4,0,12]);
- near(b.column.stress.ratio,.99224407366);near(a.beam.stress.ratio,.799210816);
+ near(b.column.stress.ratio,.99224407366);near(a.beam.stress.ratio,.799455965);
  assert.equal(tipMin(r),true);
  const g=r.strength.geometry.find(t=>t.id==='C211'&&t.axis==='X');
  const u=b.column.stress.at;
- near(b.dense.floors[1].ratio,.9670611031968);
+ near(b.dense.floors[1].ratio,.9639592090922);
  near(b.dense.floors[1].combined,1.26053246);
  near(r.detail.columns.groups[1].measured25Margin,28.823784);
  assert.throws(()=>denseRow39(b.dense,g,u,{torsion:{neglectPermitted:true,T:1,limit:1,ratio:1}},1),/DENSE_SCOPE/);
@@ -72,7 +73,14 @@ export function verifyReview39({result:r,rows,native}){
  assert.throws(()=>match39(bad,d),/REPLAY/);
  const sample={...rows.direct[0],member:'=A1'};
  assert.ok(csv39([sample],'direct').includes("'=A1"));
- assert.equal(r.detail.cage.panels.reduce((s,q)=>s+q.independent5Failures,0),364);
+ const {cage,anchors}=r.detail;
+ assert.equal(cage.panels.reduce((s,q)=>s+q.independent5Failures+q.unresolved,0),0);
+ for(const p of cage.panels){
+  near(p.independent5,26.85);near(p.nominalTies-10,p.floor===1?26.9:27.2);
+ }
+ near(anchors.beam.minClearAt5,26.927639512);near(anchors.beam.coverAt5,40.230869538);
+ assert(anchors.beam.unbound5<cage.clearance.required);
+ near(cage.clearance.minimum,26.75979854);near(cage.clearance.independent5,18.75979854);
  assert.equal(r.detail.cage.statuses.asBuilt,'NOT_CHECKED');
  assert.equal(r.strength.qualifiedShear,false);
  assert.equal(r.strength.combinedReserve,'CONDITIONAL');
@@ -89,16 +97,26 @@ function tipMin(r){
 }
 
 if(import.meta.main){
+ for(const version of [35,36,37,38,39]){
+  const path='/src/ui/rc'+version+'/index.html';
+  assert.match(resolvePublicAsset(process.cwd(),path)?.contentType??'',/^text\/html/,path);
+ }
  // A separate on-demand download on Pages, excluded from the small local ZIPs.
  const printout=new URL('../../reports/rc39/rc39-danb.pdf',import.meta.url);
  if(existsSync(printout)||process.argv.includes('--require-pdf')){
   const bytes=readFileSync(printout);
-  eq(createHash('sha256').update(bytes).digest('hex'),'d83f956ed04167ec08e6bb18fb7bfaf65074aab9926381c6ff3f848bf9cf374b');
+  eq(createHash('sha256').update(bytes).digest('hex'),'4bc42a04bc71a5026e003ddbf9ea6216cf22a6b412809b2700c75e930cb53168');
  }
  const d=validate39(reference39),k=coordinates39(d);
+ eq(k.beamInspection.tail135,[75,80,85]);eq(k.beamInspection.tail90,[57.4,57.7,58]);
+ eq(k.beamInspection.closureRelative,1);
  eq([k.joints.length,k.columnStationLevels.length,k.spans.length],[18,110,6]);
  eq([k.denseAlternative.applied,k.denseAlternative.qualified,k.denseAlternative.levels.length],[false,false,124]);
  assert(k.denseAlternative.levels.every((t,i)=>t.reverse===!!(i%2)));
+ reject(z=>{z.cage.panels[0].independent5Failures=1;});
+ reject(z=>{z.cage.panels[0].tieError=3;});reject(z=>{z.cage.panels[0].unresolved=1;});
+ reject(z=>{z.anchors.beam.inspection.status='OK';});reject(z=>{z.supplement.material.adopted=true;});
+ reject(z=>{z.supplement.thick[0].adopted=true;});
  reject(z=>{z.strength.direct.dense.qualified=true;});
  reject(z=>{z.strength.sway.dense.floors[1].combinedOver=0;});
  eq([k.designTransferAllowed,k.fabricationApproved,k.appliedToModel],[false,false,false]);
@@ -116,9 +134,9 @@ if(import.meta.main){
  reject(x=>x.kdsRatioRuling=true);reject(x=>x.external.nominal.direct--);
  reject(x=>x.sourceRowsReclassified=1);reject(x=>x.strength.sway.column.stress=0,false);
  const paper=report39(),body=paper.pages.join('');
- eq([paper.template,paper.status,paper.pages.length,paper.sourceHash],[DANB_TEMPLATE,'REVIEW_REQUIRED',17,C39]);
+ eq([paper.template,paper.status,paper.pages.length,paper.sourceHash],[DANB_TEMPLATE,'REVIEW_REQUIRED',18,C39]);
  assert.doesNotMatch(body,/undefined|NaN|Infinity|file:|[a-z]:\\|<script/i);
- for(const term of ['686','2,400','26.760','211.38','0.99224','C211','강막','33구간','4,800','28.82','기초','지그','설계 보류'])assert(body.includes(term),term);
+ for(const term of ['686','2,400','26.760','211.38','0.99224','C211','강막','33구간','4,800','28.82','364','57.7','408','940','960','기초','지그','설계 보류'])assert(body.includes(term),term);
  for(const divisions of [4,16]){
   const t=review39({divisions,full:false});
   eq(t.result.strength,null);
@@ -129,5 +147,5 @@ if(import.meta.main){
     eq(a.after[tag][key],b.after[tag][key]);
   }
  }
- console.log('C39: 18 panels, negative cases, 17-page DANB output, 4- and 16-division runs verified');
+ console.log('C39: 18 panels, negative cases, 18-page DANB output, 4- and 16-division runs verified');
 }

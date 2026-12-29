@@ -1,5 +1,6 @@
 // Isolated C39 UI only. No chat, production project, credential or download.
 import {createServer} from 'node:http';
+import {resolvePublicAsset} from '../../server/staticAssets.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -8,15 +9,15 @@ const [entry,exe,dir,mode,...other]=process.argv.slice(2);
 assert.ok(dir&&!other.length&&(!mode||mode==='--full'),'PLAYWRIGHT_ENTRY BROWSER NEW_OUTPUT [--full]');
 const {chromium}=await import(pathToFileURL(resolve(entry)));
 await mkdir(dir);
-const root=resolve('.'),mime={html:'text/html',js:'text/javascript',css:'text/css',woff2:'font/woff2',txt:'text/plain'};
+const root=resolve('.');
 const requests=[];
 const server=createServer(async(req,res)=>{
  try{
-  const path=req.url.split('?')[0],type=mime[path.split('.').at(-1)];
-  if(!/^\/(src|assets\/fonts\/danb)\/[a-zA-Z0-9_./-]+$/.test(path)||path.includes('..')||!type)throw Error('path');
-  const b=await readFile(join(root,path));
+  const path=req.url.split('?')[0],asset=resolvePublicAsset(root,path);
+  if(!asset||!/^\/(src|assets\/fonts\/danb)\//.test(path))throw Error('path');
+  const b=await readFile(asset.filePath);
   requests.push(path);
-  res.setHeader('Content-Type',type);res.end(b);
+  res.setHeader('Content-Type',asset.contentType);res.end(b);
  }catch{res.writeHead(404);res.end();}
 });
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
@@ -49,14 +50,17 @@ try{
  const layout=JSON.parse(await download('layout'));
  assert.equal(layout.joints.length,18);assert.equal(layout.denseAlternative.levels.length,124);
  assert.equal(layout.denseAlternative.applied,false);
+ assert.deepEqual(layout.beamInspection.tail90,[57.4,57.7,58]);
+ assert.match(await page.textContent('#view'),/364/);
  for(const node of await page.locator('#node option').allTextContents()){
   await page.selectOption('#node',node);
-  assert.ok((await page.textContent('#view svg')).includes(node));await check();
+  assert.ok((await page.textContent('#view svg')).includes(node));
+  assert.ok((await page.getAttribute('#joints3d','href')).endsWith('rc39-joints.html#'+node));await check();
  }
- await tab('beam');await page.selectOption('#floor','3');await page.selectOption('#axis','Y');await check();
+ await tab('beam');assert.match(await page.textContent('#view'),/57\.7/);await page.selectOption('#floor','3');await page.selectOption('#axis','Y');await check();
  await tab('shear');await page.selectOption('#trial','allSteel');await check();await snap('shear');
  const trial=await page.textContent('#view');
- for(const term of ['0.9671','1.2605','1,088','4,800'])assert.ok(trial.includes(term),term);
+ for(const term of ['0.9640','1.2605','832','4,800','408'])assert.ok(trial.includes(term),term);
  await tab('mat');await page.fill('#tip','40');assert.match(await page.textContent('#embed'),/13.82/);
  await page.fill('#tip','25');assert.match(await page.textContent('#embed'),/28.82/);
  await page.fill('#tip','55');assert.match(await page.textContent('#embed'),/50 mm/);
@@ -76,6 +80,7 @@ try{
  if(mode==='--full')await click('#run');
  await click('#report');await page.waitForSelector('#print:enabled');
  assert.ok((await download('html')).includes('data:font/woff2;base64,'));
+ assert.match(await page.textContent('#paperText'),/18쪽/);
  await check();await snap('paper');
  if(mode==='--full'){
   await page.waitForFunction(()=>!document.querySelector('#run').disabled,null,{timeout:900000});

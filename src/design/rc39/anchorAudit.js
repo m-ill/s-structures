@@ -167,7 +167,7 @@ function jointSchedule(model,options){
   const column=details.reinforcement.find(r=>r.memberId===j.columnMemberId);
   const section=resolveSectionRecord(model,model.members.find(m=>m.id===j.columnMemberId).secId);
   need(near(j.jointCover*1000,cover)&&near(j.reinforcement.diameter*1000,15.9)&&
-   near(j.reinforcement.spacing*1000,f===1?134:138)&&j.barProductGrade==='SD500S'&&
+   near(j.reinforcement.spacing*1000,f===1?137.4:138)&&j.barProductGrade==='SD500S'&&
    resolveMaterialRecord(model,j.jointMaterialId).strength.concrete.fck===40&&
    near(column.cover*1000,cover)&&near(section.params.B,colB)&&near(section.params.H,colB)&&
    (f!==3||near(column.endExtension*1000,panelH/2+roofHead)),'PANEL_DATUM');

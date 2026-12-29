@@ -16,7 +16,7 @@ const members=sectionMembers(model,'D16'),probe=sectionProbe(),cases=studyCases(
 const beams=[...members.values()].filter(m=>!m.column).map(m=>({
  id:m.id,nodes:m.nodes,L:m.clear,axis:m.axis,B:m.B,H:m.H,sec:probe(m,0)[m.axis]}));
 const columns=[...members.values()].filter(m=>m.column).map(m=>({id:m.id,nodes:m.nodes,L:m.clear,B:m.B,cover:m.cover,tie:m.tie}));
-assert.equal(C39,'012047c881846560bce017b1b48305055979a6cbea8e3952b6f3baddac3946f1');
+assert.equal(C39,'960f63a3a64465842c4d345c699fcf5a587c3da05a429939081bc3b98161eadb');
 import {storyResults} from '../../src/design/rc31/rc35Stories.js';
 import {sections35,effectiveLengths} from '../../src/design/rc31/rc35Limits.js';
 const sections=sections35(model),geometry=effectiveLengths(frame,sections);

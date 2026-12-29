@@ -11,7 +11,7 @@ import struct
 A = runpy.run_path(str(Path(__file__).with_name("rc36-alt.py")))
 V, need = A["V"], A["need"]
 TAG = "C39"
-SOURCE = "012047c881846560bce017b1b48305055979a6cbea8e3952b6f3baddac3946f1"
+SOURCE = "960f63a3a64465842c4d345c699fcf5a587c3da05a429939081bc3b98161eadb"
 A["STUDIES"][TAG] = SOURCE
 METHODS = ("direct", "sway")
 LABELS = ("opensees", "scipy")
@@ -31,7 +31,7 @@ def solve(folder, solver):
         print(TAG, solver, method, V["summary"](out[method]))
 
 
-ARCHIVE = "8f0a46b48b67dbbc8df63e509588c8082b69d158dc355af5ac383eed4069246d"
+ARCHIVE = "7642e215813217a7b2c581f405c3658ab9174452c22d1b217fd0e8ca36c43881"
 EXPECTED_DIRECT, EXPECTED_SWAY = 6302, 3770
 SCALE, DIVISOR = 10**10, 10**11
 EXPECTED = 57600 + 2 * (EXPECTED_DIRECT + EXPECTED_SWAY)

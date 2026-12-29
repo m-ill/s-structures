@@ -9,7 +9,7 @@ import json
 from math import asin, cos, hypot, inf, isfinite, pi, radians, sin, sqrt
 from pathlib import Path
 
-SOURCE = "012047c881846560bce017b1b48305055979a6cbea8e3952b6f3baddac3946f1"
+SOURCE = "960f63a3a64465842c4d345c699fcf5a587c3da05a429939081bc3b98161eadb"
 HEIGHT = (3.6, 3., 3.)
 BOT = (0., .695/2, .745/2)
 TOP = (.695/2, .745/2, .755/2)
@@ -25,6 +25,9 @@ AREA = 12*S25+4*S29
 YIELD = .5*(AREA-sum(BARS))
 YQ = .5*(450*AREA-sum(a*b for a, b in zip(BARS, Z)))
 AOH, PH = 580000., 3050.
+# Lower bound on the projected outer pair plus the two spanning D16
+# cross ties. The centre tie does not contribute to shear resistance.
+AV = 794.38054
 
 
 def need(ok, msg):
@@ -86,9 +89,9 @@ def screen(row, d, V):
     x = .75*2*sqrt(40)/3
     tau = t*PH/(1.7*AOH*AOH)
     at = t*100/(2*.75*.85*AOH*500)
-    available = 4*198.6-2*at
+    available = AV-2*at
     limit = .2*(1-40/250)*40*900*d
-    vs = 4*198.6*500*d/100
+    vs = AV*500*d/100
     pitch = min(d/2, 600)/(2 if vs > sqrt(40)/3*900*d else 1)
     threshold = .75*sqrt(40)/12*(900**4/3600)*sqrt(1+row["Pu"]*1000/(900**2*sqrt(40)/3))
     near(t/threshold, row["threshold"])

@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tarfile
 import zipfile
-import zlib
+import runpy
 from datetime import datetime, timezone
 
 root = pathlib.Path.cwd()
@@ -99,27 +99,10 @@ agent_files = set(json.loads(source['package.json'])['agentRuntimeFiles'])
 if not agent_files or not agent_files.issubset(source):
     raise SystemExit('Missing local agent runtime tools')
 runtime = {k: v for k, v in source.items() if k in agent_files or k.startswith(('src/', 'server/', 'docs/user-manual/', 'docs/elastic/', 'assets/fonts/phase24/', 'assets/fonts/danb/')) or k in {'index.html', 'app.html', 'm3.html', 'help.html', 'manual.html', 'guide.html', 'package.json', 'README.md', 'LICENSE.txt', 'config.sample.json', 'SOURCE-IDENTITY.json', 'docs/WEBMCP.md', 'docs/PUBLICATION.md', 'docs/releases/PHASE21_VALIDATION.md', 'docs/releases/DEVELOPMENT_PREVIEW.md', 'tools/backup-data.mjs', 'tools/restore-data.mjs', 'tools/migrate-state.mjs', 'tools/rc31.mjs', 'tools/elastic/rc31-schedules.mjs'}}
-def write_member(z, info, data):
-    """Keep standard DEFLATE and exact bytes, including all audit files."""
-    if len(data) >= 32 * 1024 and info.filename.endswith(('.json', '.csv', '.html')):
-        # These tables contain many short matches. Test the filtered
-        # strategy for each eligible member instead of dropping evidence.
-        def compressor(strategy):
-            return zlib.compressobj(9, zlib.DEFLATED, -15, 8, strategy)
 
-        def size(strategy):
-            stream = compressor(strategy)
-            return len(stream.compress(data)) + len(stream.flush())
-
-        if size(zlib.Z_FILTERED) < size(zlib.Z_DEFAULT_STRATEGY):
-            with z.open(info, 'w') as member:
-                # CPython zipfile exposes no public strategy argument.
-                # Other writers can still write a standard ZIP unchanged.
-                if hasattr(member, '_compressor'):
-                    member._compressor = compressor(zlib.Z_FILTERED)
-                member.write(data)
-            return
-    z.writestr(info, data, compresslevel=9)
+# Keep the runtime and evidence available together without dropping any files.
+write_member = runpy.run_path(str(pathlib.Path(__file__).with_name('publication_zip.py')))['write_member']
+shared_streams = {}
 
 
 def archive(label, content):
@@ -135,7 +118,7 @@ def archive(label, content):
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             # Passing a ZipInfo bypasses the archive's default compression level.
-            write_member(z, info, data)
+            write_member(z, info, data, runtime, shared_streams)
     with zipfile.ZipFile(target) as z:
         if z.testzip() is not None or set(z.namelist()) != set(content):
             raise ValueError('Corrupt package or file list')

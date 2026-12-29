@@ -7,7 +7,7 @@ import {report39} from '../../src/report/danb/rc39Report.js';
 import {standaloneReport} from '../../src/report/danb/reportKit.js';
 const [entry,exe,dir]=process.argv.slice(2);
 assert(process.argv.length===5,'PLAYWRIGHT_ENTRY BROWSER NEW_DIRECTORY');
-const count=17,name='rc39-danb';
+const count=18,name='rc39-danb';
 const {chromium}=await import(pathToFileURL(resolve(entry)).href);
 const report=report39();
 const source=await standaloneReport(report);

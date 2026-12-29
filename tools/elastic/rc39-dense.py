@@ -8,7 +8,7 @@ import sys
 from itertools import product
 from pathlib import Path
 
-SOURCE = '012047c881846560bce017b1b48305055979a6cbea8e3952b6f3baddac3946f1'
+SOURCE = '960f63a3a64465842c4d345c699fcf5a587c3da05a429939081bc3b98161eadb'
 B, D, FC, FTY, PHI = 900, 437, 40, 500, .75
 DB, AS, SIDE, EDGE = 15.9, 198.6, 396.8, 326.6
 MIN = 4*20/3
@@ -67,7 +67,7 @@ def schedule(n, geom):
     levels = [-535, -430, -325, -185, -45, 26]
     floors = []
     for i, center in enumerate((3600, 6600, 9600)):
-        half = 67 if not i else 69
+        half = 68.7 if not i else 69
         panel = [center+j*half for j in [-5, -3, -1, 1, 3, 5]]
         start, stop = levels[-1], panel[0]
         count = (36 if not i else n)
@@ -77,22 +77,22 @@ def schedule(n, geom):
         levels.extend(panel)
         actual = 100 if not i or n == 26 else pitch+10
         require(pitch+10 <= actual and actual <= D/4, 'pitch')
-        layers = [7.95, 141.95, 126.05, 271.85, 259.15] if not i else [7.95, 145.95, 130.05, 279.35, 266.65]
+        layers = [7.95, 145.35, 129.45, 277.95, 265.25] if not i else [7.95, 145.95, 130.05, 279.35, 266.65]
         # At every X/Y tie plane the distance in height alone bounds the
-        # gap between the horizontal bars. First panel placement ±3 only.
+        # gap between the horizontal bars. Independent ±5 placement, ±6 counterexample.
         bound = min(abs(z-center+off-y)-(DB+db)/2
                     for z, off, (y, db) in product(panel, (-DB/2, DB/2), zip(layers, (DB, DB, DB, 12.7, 12.7))))
-        clear = bound-5-(3 if not i else 5)
-        require(clear >= MIN and (i or bound-10 < MIN), 'panel')
+        clear = bound-10
+        require(clear >= MIN and bound-12 < MIN, 'panel')
         floors.append(dict(start=start, stop=stop, intervals=count, pitch=pitch,
                            limit=actual, gap=pitch-10-2*DB, planeGap=clear,
-                           freePlaneGap=bound-10, reverseFirst=bool(index % 2)))
+                           freePlaneGap=clear, adverse6=bound-12, reverseFirst=bool(index % 2)))
     levels.append(10015)
     first = 26+DB/2+5
     half_pitch = (floors[0]['pitch']-10)/2
     require(first <= half_pitch and 10052.5-3 > levels[-1]+DB+5, 'ends')
     require(max(levels[j]-levels[j-1]+1 for j in range(1, 5)) <= 141, 'embed pitch')
-    require(max(2*h+3 for h in (67, 69)) <= 141, 'panel pitch')
+    require(max(2*h+3 for h in (68.7, 69)) <= 141, 'panel pitch')
     # Four relative X/Y plane choices cover every pair of distinct stations.
     minimum = min(zb-za+b-a-DB-10 for i, za in enumerate(levels)
                   for zb in levels[i+1:] for a, b in product((-DB/2, DB/2), repeat=2))
@@ -136,8 +136,10 @@ def actions(raw):
         require(label == combos.setdefault(i, label) and label[0] and label[1] in (0, -.05, .05), 'label')
         require(all(math.isfinite(row[k]) and row[k] >= 0 for k in ('Pu', 'Vu', 'T', 'Mn', 'Mp')), 'action')
         match(row['L']*1000, LENGTHS[int(name[1])-1])
-        if 'signedV' in row:
-            match(abs(row['signedV']), row['Vu'])
+        match(abs(row['signedV']), row['Vu'])
+        h = 3.6 if name[1] == '1' else 3
+        m0, m1 = row['endMom']
+        match(m1-m0+row['Pu']*row['delta'], h*row['signedV'])
         match(row['d'], 568.16998646)
         match(row['Mn'], row['Mp'], .001)
         match(row['Ve'], max(row['Vu'], (row['Mn']+row['Mp'])/row['L']), .001)
@@ -217,7 +219,7 @@ def audit(raw):
                 peaks[key] = max(peaks.get(key, 0), value)
                 if key in ('shear', 'strict', 'pairOnly', 'oneCT', 'aligned', 'zeroTorque', 'flow', 'residual'):
                     ng[key] = ng.get(key, 0)+int(value > 1)
-    counter = {26: [0, 2400, 2400], 31: [0, 1088, 0], 32: [0, 0, 0], 33: [0, 0, 0]}
+    counter = {26: [0, 2400, 2400], 31: [0, 832, 0], 32: [0, 0, 0], 33: [0, 0, 0]}
     for n, trial in choices.items():
         for i, floor in enumerate(trial['floors']):
             ng = floor['ng']
@@ -225,18 +227,23 @@ def audit(raw):
             require(ng['strict'] == ng['zeroTorque'] == (2400 if i else 0), 'strict stress')
             require(ng['shear'] == counter[n][i], 'pitch counterexample')
             if n >= 32:
-                require(ng['oneCT'] > 0, 'single CT')
+                require(ng['oneCT'] == 2400, 'single CT')
                 require(ng['aligned'] == ng['flow'] == ng['residual'] == 0, 'reserve')
     second = choices[33]['floors'][1]['peak']
     match(second['VeKN'], 1567.7011755, .001)
-    match(second['shear'], .96706110)
+    match(second['shear'], .96395921)
+    match(second['flow'], .96746347)
     match(second['strict'], 1.26053246)
     match(choices[33]['minStationGap'], 28.2)
     require(choices[33]['count'] == 744, 'inventory')
-    require(2310/34-10-2*DB < MIN, '34 intervals must violate G20')
+    match(choices[33]['addedKg'], 1374.560189)
+    for floor, pitch, clear in zip(choices[33]['floors'], (3230.5/36, 2311.5/33, 2310/33), (26.9, 27.2, 27.2)):
+        match(floor['pitch'], pitch)
+        match(floor['planeGap'], clear)
+    require(max(2311.5, 2310)/34-10-2*DB < MIN, '34 intervals must violate G20')
     return dict(source=SOURCE, d=D, Vc=0, rows=7200, geometry=geom, trials=choices,
                 conditional='TORSION_NEGLECT_AND_TWO_FULL_DEPTH_CT', strict='NG',
-                loadModelUpdated=False, designTransferAllowed=False)
+                adopted=False, sourceRowsReclassified=0, loadModelUpdated=False, designTransferAllowed=False)
 
 
 if __name__ == '__main__':

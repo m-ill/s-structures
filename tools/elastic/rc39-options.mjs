@@ -2,6 +2,7 @@
 // or soil check for a different geometry can be reused from the trial.
 import assert from 'node:assert/strict';
 import {trial39,dims39,C39} from '../../src/design/rc39/model.js';
+import {bars39} from '../../src/design/rc39/anchor.js';
 import {baseRcFrame} from '../../src/design/rc31/profile.js';
 import {RC31_PRELIMINARY} from '../../src/design/rc31/model.js';
 import {studyOptions} from '../../src/design/rc31/rc35Models.js';
@@ -16,7 +17,7 @@ const cases=[
  ['C39',900,dims39]
 ];
 function evaluate([name,b,dims]){
- const span=Math.min(...dims.map((p,i)=>(3400-b)/4-(p[3]/2+(i===0?259.15:266.65)+13)));
+ const span=Math.min(...dims.map((p,i)=>(3400-b)/4-(p[3]/2+bars39('Y',i+1).at(-1).y+13)));
  if(span<0)return {name,b,dims,span,selected:false,qualification:false,reason:'CLEAR_SPAN_TRIAL'};
  const model=trial39();
  const cfg={...RC31_PRELIMINARY,...studyOptions('R35'),columnWidth:b/1000,roofHead:.12};

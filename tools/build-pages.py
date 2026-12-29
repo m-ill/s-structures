@@ -39,9 +39,9 @@ roots.update('docs/elastic/RC38-' + name + '.md' for name in (
     'anchors', 'audit-ci', 'mesh', 'official', 'references', 'restraint', 'shear'))
 roots.update('docs/checks/' + name for name in (
     'rc38-complete.html', 'RC38-limits.md', 'RC38-tolerance.md', 'RC38-tolerance-strength.md', 'RC38-transfer.md'))
-roots.add('docs/elastic/RC39.md')
+roots.update({'docs/elastic/RC39.md', 'docs/checks/rc39-joints.html'})
 roots.update('docs/checks/RC39-' + name + '.md' for name in (
-    'anchors', 'cage', 'robust', 'transfer', 'foundation', 'diaphragm', 'dense', 'passive'))
+    'anchors', 'cage', 'robust', 'transfer', 'foundation', 'diaphragm', 'dense', 'passive', 'material', 'thick'))
 extensions = {'.js', '.mjs', '.json', '.html', '.css', '.wasm', '.svg', '.md', '.txt', '.csv'}
 font_assets = {'assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json'}
 font_assets.update('assets/fonts/danb/' + name for name in

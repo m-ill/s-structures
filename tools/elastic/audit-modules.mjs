@@ -23,6 +23,7 @@ for (const directory of ['src', 'server', 'desktop', 'tests', 'tools', 'verifica
 const src = [...modules.keys()].filter(file => file.startsWith('src/')).sort(byName);
 const ui = src.filter(file => file.startsWith('src/ui/'));
 const srcFiles = [...deploymentFiles].sort(byName);
+const nestedPages = new Set(srcFiles.filter(f => f.endsWith('.html')));
 
 function walk(dir) {
   for (const item of readdirSync(path.join(root, dir), { withFileTypes: true })) {
@@ -49,7 +50,7 @@ function link(file, route, specifier) {
   if (dest.startsWith('../')) return;
   const owned = file.startsWith('src/') || pages.includes(file) || /^(desktop|server)\//.test(file);
   if (owned && !exists(dest)) missing.push({ file, route, specifier, dest });
-  if (!modules.has(dest)) return;
+  if (!modules.has(dest) && !nestedPages.has(dest)) return;
   if (!outgoing.has(file)) outgoing.set(file, new Set());
   if (!incoming.has(dest)) incoming.set(dest, new Set());
   outgoing.get(file).add(dest);
@@ -82,8 +83,14 @@ function parse(file, source) {
   }
 }
 for (const [file, source] of modules) parse(file, source);
-for (const file of pages) {
+// Only a real edge from another page or module makes a nested page
+// reachable. Merely being present in the release is not an entry point.
+for (const file of [...pages, ...nestedPages]) {
   const html = text(file);
+  for (const m of html.matchAll(/<a\b[^>]*?href\s*=\s*['"]([^'"]+\.html(?:[?#][^'"]*)?)['"]/gi)) {
+    const dest = path.join(path.dirname(file), m[1].split(/[?#]/)[0]);
+    if (nestedPages.has(dest) || /^src\/ui\//.test(dest)) link(file, 'navigation', m[1]);
+  }
   for (const m of html.matchAll(/<link\b[^>]*?href\s*=\s*['"]([^'"]+\.css(?:\?[^'"]*)?)['"]/gi)) {
     link(file, 'stylesheet', m[1]);
   }
