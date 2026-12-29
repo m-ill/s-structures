@@ -58,6 +58,7 @@ def solve(model, case, div, second, *, rigid=True, mixed_beams=False):
     spans, elements = {}, {}
     next_node = len(nodes) + 1
     etag = 0
+    raised = all(m["matId"] == "RC39-FC69p2@1" for m in model["members"])
     for i, m in enumerate(model["members"], 1):
         name = m["id"]
         s = sections[m["secId"]]
@@ -65,7 +66,7 @@ def solve(model, case, div, second, *, rigid=True, mixed_beams=False):
         mat = material["elastic"]
         fc = material["strength"]["concrete"]["fck"]
         # The C39 grade sensitivity has two explicit trial records, distinct from the legacy materials.
-        alternate = (69.2, "RC39-FC69p2@1") if name.startswith(("C2", "C3")) else (49.5, "RC39-FC49p5@1")
+        alternate = (69.2, "RC39-FC69p2@1") if raised or name.startswith(("C2", "C3")) else (49.5, "RC39-FC49p5@1")
         zoned = (fc, m["matId"]) == alternate
         need(zoned or not m["matId"].startswith("RC39-FC"), "unexpected zoned grade")
         increment = min(6, fc / 10) if zoned else 4

@@ -1,4 +1,4 @@
-// Independent DANB studies. Pages 7 and 9 identify separate models.
+// Independent DANB studies. Pages 7, 9 and 10 identify separate models.
 // The reference analysis, quantities and approval state are frozen.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -383,6 +383,38 @@ function pairStudy(h,hooks,r){
   flag('중심선과 단면 조건의 계산 결과다. 슬래브, 결속 접촉, 추가 철근 중량, 현장 형상과 지반은 미확인이다. 설계·제작·시공 승인을 보류한다.');
 }
 
+function raisedStudy(v,prior){
+ const c=v.cage,[a,b,t]=v.stories;
+ assert.equal(v.basis,C39);
+ assert.equal(v.schema,'C39-raised-strength-1');
+ assert.ok(v.source!==prior.source&&!v.adopted&&!v.designTransferAllowed&&!v.fabricationApproved&&!v.sourceRowsReclassified);
+ assert.deepEqual([a.s,b.s,t.s],[98,78.5,80]);
+ assert.ok(v.stories.every(r=>r.fc===69.2&&r.over===0&&r.d===437));
+ const results=[prior.direct,v.direct,prior.sway,v.sway];
+ const cap=139*c.maxPanel/69.2,x=z=>178+(z-97)*135;
+ return head(19,'보와 기둥의 강도를 같이 올린 재해석','미채택 · 기둥선당 124단')+
+  note('7쪽의 보와 1층 기둥도 69.2 MPa로 바꾸고 1층 후프 피치를 98 mm 이내로 제한했다. 패널은 49.5 MPa, 기초 매입부는 40 MPa다. 9쪽의 보망 이동은 적용하지 않았다. 길이 단위 mm.')+
+  table(['부재','피치 상한','축근 위치','횡구속비','전단력 kN','합성 등 최대비','초과'],v.stories.map((r,i)=>
+   [r.story+'층',r.s,'±'+r.delta,fixed(c.shafts[i],5),fixed(r.force,2),fixed(r.peak,5),r.over+' / '+num(r.rows)]))+
+  note('d = 437, Vc = 0, 예상 인장강도 1.25fy, 전단 4지와 비틀림 외곽 2지를 적용했다. 횡구속에는 중앙 연결철근을 포함한 5지를 가정했다. 2층의 최소 전단 여유는 '+fixed(b.side.minReserve,3)+' kN이다.')+
+  chart(129,'1층 후프 단별 위치오차에 따른 최장 피치와 횡구속량 한계',
+   text(16,22,'1층 단별 표고','start',muted)+text(x(cap)-10,22,'횡구속량 한계 '+fixed(cap),'end',muted,12)+
+   text(654,22,'피치 상한','end',muted)+
+   [[4,c.firstAt4],[5,c.firstAt5]].map(([e,s],i)=>{
+    const y=37+i*34,color=i?amber:accent;
+    return text(16,y+14,'각 ±'+e,'start')+bar(x(97),y,405,15,'#e2ebef')+
+     bar(x(97),y,x(s)-x(97),15,color)+text(654,y+13,fixed(s,3),'end',color);
+   }).join('')+bar(x(cap)-1,28,2,66,ink)+[97,98,99,100].map(n=>text(x(n),113,n+'','middle',muted,12)).join(''))+
+  kv([['1층 피치','표고를 각 ±4로 제한하면 '+fixed(c.firstAt4,3)+' 이하다. 각 ±5에서 횡구속량 요구비 '+fixed(c.firstRatio5,5)+', 100에서는 '+fixed(c.firstAt100,5)+'로 초과한다.'],
+   ['패널의 영향','피치 139에서 49.5 MPa를 쓰면 요구비 '+fixed(c.panels,5)+', 69.2 MPa를 쓰면 '+fixed(c.higherGradePanel,5)+'다. 2·3층 전단 위험단면의 내력을 49.5 MPa로 산정하면 '+num(b.side.edgeOver+t.side.edgeOver)+'행 초과다.']])+
+  head(20,'단부 초과와 전체 길이 초과의 구분','기본 18조합 및 전체 100조건')+
+  table(['해석','대안','전 길이 기본','전 길이 전체','단부 초과','기둥 5% 초과'],results.map(([p,q],i)=>
+   [i<2?'직접 2차':'횡변위 확대',i%2?'10쪽':'7쪽',p.over,num(q.over),q.endOver+'점',q.over5+'점']))+
+  flag('단부와 기둥 5% 초과는 없어졌다. 전 길이 초과는 7쪽보다 늘었고 직접 2차 기본 686쌍은 그대로다. 2층 d를 436으로 줄이면 '+b.side.depthOver+'행, 순높이를 6 줄이면 '+b.side.shortOver+'행이 초과한다.')+
+  note('별도 모델 '+v.source.slice(0,20)+'…  /  OpenSees와 SciPy에서 각각 77,744개를 대조했다. 부재의 강성은 절점 사이에서 일정하다. 패널 강도 경계와 지점의 실제 강성은 반영하지 않았다.')+
+  flag('재료 공급, 경계부의 강도와 시공 순서, 첫 후프, 보 강도와 정착, 접합부 및 기초의 재설계는 남는다. 원안의 설계·제작 이관은 계속 보류한다.');
+}
+
 const run=(file,...args)=>{
  const script=fileURLToPath(new URL(file,import.meta.url));
  const cwd=fileURLToPath(new URL('../../',import.meta.url));
@@ -409,15 +441,17 @@ export function field39(dir,actionFile,out=null){
  assert.equal(a.summary[1].all.tracked,d.comparison.direct.after.all.columns);
  const h=run('rc39-heights.mjs'),hooks=run('rc39-hook-levels.mjs');
  const relocated=JSON.parse(readFileSync(new URL('../../verification/evidence/rc39/relocated.json',import.meta.url)));
+ const raised=run('rc39-grades.mjs','--raised');
  const content=[endReview(a,d),cageStudy(j,d),hookStudy(t),matStudy(g),
-  shapeStudy(arcs,bowed),stackedStudy(mixed),gradeStudy(grades),heightStudy(h),pairStudy(h,hooks,relocated)];
+  shapeStudy(arcs,bowed),stackedStudy(mixed),gradeStudy(grades),heightStudy(h),pairStudy(h,hooks,relocated),raisedStudy(raised,grades)];
  const pages=framePages(content,C39);
- assert.equal(pages.length,9);
+ assert.equal(pages.length,10);
  const body=pages.join('');
  assert.doesNotMatch(body,/NaN|undefined|Infinity|file:\/\//);
- for(const txt of ['미채택','4,800행','1.4265','0.0931','61.5±4','7,200점','308','211.38','41.50','80쌍','1.0561','526.33','2.429','0.99774','77,528','2.183','49.75','66,224','0.86484','7.65'])assert.ok(body.includes(txt),txt);
+ for(const txt of ['미채택','4,800행','1.4265','0.0931','61.5±4','7,200점','308','211.38','41.50','80쌍','1.0561','526.33','2.429','0.99774','77,528','2.183','49.75','66,224','0.86484','7.65','0.99773','77,744','97.736','1.00210'])assert.ok(body.includes(txt),txt);
  const report={ok:true,template:DANB_TEMPLATE,title:'시공오차와 횡구속 · 추가 검산 / C39 단비 부록',pages,
-  sourceHash:C39,alternativeHash:grades.source,shiftedModelHash:relocated.source,reviewHash:reference39.digest,contentHash:hash(body),adopted:false,
+  sourceHash:C39,alternativeHash:grades.source,shiftedModelHash:relocated.source,raisedModelHash:raised.source,
+  reviewHash:reference39.digest,contentHash:hash(body),adopted:false,
   status:'REVIEW_REQUIRED',engineeringQualification:'NOT_ESTABLISHED',sourceRowsReclassified:0,
   designTransferAllowed:false,fabricationApproved:false,groundVerified:false};
  if(out)exportField39(out,model,report,t,g,a,j);
@@ -430,8 +464,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  if(mode==='--check'){
   const pdf=readFileSync(new URL('../../reports/rc39/rc39-field.pdf',import.meta.url));
   assert.ok(pdf.length<1024**2&&pdf.toString('ascii',0,5)==='%PDF-');
-  assert.equal(hash(pdf),'9bde7fc45c312381fcf60f41105ba4ef3e3f080c4e42b28bed2bf801841701ba');
-  assert.equal(summary.contentHash,'94e1b2ecfc75b258d963f7cffd8b89d126befab7cab39f476b8b62bd5745b1f7');
+  assert.equal(hash(pdf),'e11757bd486d9e604db0f0697d0b2debad1bee082f8a6825f90cb5dcf259602f');
+  assert.equal(summary.contentHash,'45acb9f7e05eb927125d89400d95edb3b85b41ec8232fa2312e7fba19c7d406b');
  }
  console.log(JSON.stringify({...summary,pages:pages.length}));
 }

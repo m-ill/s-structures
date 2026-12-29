@@ -69,6 +69,9 @@ jobs:
           run_node tools/elastic/rc39-grades.mjs --output "$proof/graded.json"
           run_node tools/elastic/rc39-grades.mjs --replay "$proof/zoned"
           python -I -B -S tools/elastic/rc39-grades.py "$proof/zoned" --verify verification/evidence/rc39/grades.json
+          run_node tools/elastic/rc39-grades.mjs --raised --output "$proof/raised.json"
+          run_node tools/elastic/rc39-grades.mjs --raised --replay "$proof/frame69"
+          python -I -B -S tools/elastic/rc39-grades.py "$proof/frame69" --raised --verify verification/evidence/rc39/raised.json
           run_node tools/elastic/rc39-diaphragm.mjs --check --output "$proof/diaphragm.json"
           run_node tools/elastic/rc39-shear.mjs "$proof/actions"
           run_node tools/elastic/rc39-relocated.mjs --check

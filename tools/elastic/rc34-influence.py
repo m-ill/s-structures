@@ -55,7 +55,7 @@ def read_book(path):
     return common["book_model"](path, {"sourceHash": digest}, version), digest
 
 
-def element(m, coords, material, section):
+def element(m, coords, material, section, *, raised=False):
     """Recreate the rectangular section properties from the dimensions."""
     ident = m["id"]
     col = ident.startswith("C")
@@ -65,7 +65,7 @@ def element(m, coords, material, section):
     p = material["elastic"]
     fc = material["strength"]["concrete"]["fck"]
     # The C39 grade sensitivity has two explicit trial records, distinct from the legacy materials.
-    alternate = (69.2, "RC39-FC69p2@1") if ident.startswith(("C2", "C3")) else (49.5, "RC39-FC49p5@1")
+    alternate = (69.2, "RC39-FC69p2@1") if raised or ident.startswith(("C2", "C3")) else (49.5, "RC39-FC49p5@1")
     zoned = (fc, m["matId"]) == alternate
     need(zoned or not m["matId"].startswith("RC39-FC"), "unexpected zoned grade")
     increment = min(6, fc / 10) if zoned else 4
@@ -170,9 +170,10 @@ class Frame:
         self.data = {}
         materials = {f"{r['id']}@{r['version']}": r for r in model["materials"]}
         sections = {f"{r['id']}@{r['version']}": r for r in model["sections"]}
+        raised = all(m["matId"] == "RC39-FC69p2@1" for m in self.members.values())
         for k, m in self.members.items():
             ids = np.r_[self.idx[m["n1"]], self.idx[m["n2"]]]
-            km, R, *rest = element(m, self.coords, materials[m["matId"]], sections[m["secId"]])
+            km, R, *rest = element(m, self.coords, materials[m["matId"]], sections[m["secId"]], raised=raised)
             self.K[np.ix_(ids, ids)] += R.T @ km @ R
             self.data[k] = (ids, km, R, *rest)
         tied = set()

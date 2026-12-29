@@ -18,25 +18,25 @@ import {writeNative39} from './rc39-native.mjs';
 import {ledger39} from '../../src/design/rc39/ledger.js';
 
 const {abs,min,max,PI,sqrt}=Math;
-const grade=[49.5,69.2,69.2],pitch=[100,78.5,80],tol=[5,2.5,5],d=437;
-function frame(replay){
+const panelGrade=49.5,tol=[5,2.5,5],d=437;
+function frame(replay,{raised,grade}){
  const m=trial39();
  assert.equal(frameHash(m),C39);
  const tag=fc=>'RC39-FC'+String(fc).replace('.','p');
- for(const fck of new Set(grade)){
+ for(const fck of new Set([...grade,panelGrade])){
   const E=Math.round(8500*Math.cbrt(fck+min(6,max(4,fck*.1))));
   stage(m,{type:'material-record',id:tag(fck),name:'가정 '+String(fck).replace('.','p'),
    version:1,kind:'concrete',fck,E,nu:.2,density:2.4,basisStatus:'assumed',product:'concrete',grade:String(fck),
    sourceReference:'RC39-MIX',edition:'pilot-1',sourceNote:'별도 검산. 설계 전송 금지.'},[]);
  }
- for(const r of m.members)r.matId=tag(grade[/^C[23]/.test(r.id)?1:0])+'@1';
+ for(const r of m.members)r.matId=tag(r.id[0]==='C'?grade[Number(r.id[1])-1]:grade[0])+'@1';
  // Scalar details describe the closed outer pair. Additional links and
  // their conditional projections are checked separately in the schedule.
  const joints=m.designDetails.connections;
  const columns=m.designDetails.reinforcement.filter(r=>r.memberId.startsWith('C'));
  assert.deepEqual([joints.length,columns.length],[18,18]);
  for(const a of joints){
-  a.jointMaterialId=tag(grade[0])+'@1';
+  a.jointMaterialId=tag(panelGrade)+'@1';
   a.sourceNote='별도 강도 비교. 49.5 MPa 패널. 외곽 폐합 2지만 표기. 추가 연결철근은 별도 좌표 검토. 전송 금지.';
   assert.equal(a.reinforcement.legs,2);
  }
@@ -50,7 +50,7 @@ function frame(replay){
  const valid=validateModel(m);
  assert(valid.ok,JSON.stringify(valid).slice(0,500));
  const source=frameHash(m),states=[];
- assert.equal(source,'4447a41f6b62a9f90b87cbba937a635a95d546c5faaa1c0389817af1416d3fcc');
+ assert.equal(source,raised?'82ad787cd3ea616123220d05ab76cba6bd5c219616340e367e9705b336e2e881':'4447a41f6b62a9f90b87cbba937a635a95d546c5faaa1c0389817af1416d3fcc');
  const ledger=replay?ledger39(m):null;
  const res=frameScope(m,source,{observe:args=>{
   ledger?.observe(args);
@@ -77,19 +77,20 @@ function frame(replay){
   return {over,intervals,endOver,faceOver,peakOver,over5};
  });
  const direct=compact('direct'),sway=compact('sway');
- assert.deepEqual([...direct,...sway].map(r=>Object.values(r)),[
+ assert.deepEqual([...direct,...sway].map(r=>Object.values(r)),raised?[
+  [686,1140,0,0,0,0],[3796,6302,0,0,0,0],[432,580,0,0,0,0],[2636,3770,0,0,0,0]]:[
   [686,1136,0,0,0,0],[3784,6234,0,0,0,16],[428,576,0,0,0,0],[2624,3730,4,0,0,8]]);
  if(replay)writeNative39(replay,m,ledger.finish(res));
  return {states,source,direct,sway};
 }
-function confinement(){
+function confinement({grade,pitch,raised}){
  const gauge=cageCheck39({dense:true}),a=gauge.confinement,available=a.projectedMinimum;
  // Do not infer the width from absolute cover alone. The two straight
  // tangents on either side must also meet the measured width cap.
  const width=795.6;
  const coeff=max(.09,.3*(900**2/a.adverseCore-1))*width/fy;
  const ratio=(fc,s)=>s*fc*coeff/available;
- const panels=ratio(grade[0],139);
+ const panels=ratio(panelGrade,139);
  const stations=cageStations39(true);
  const upper=[1,2,3].map(f=>stations.filter(r=>r.floor===f&&r.zone==='panel').map(r=>r.z));
  const intervals=[[],[],[]];
@@ -106,16 +107,20 @@ function confinement(){
  assert.deepEqual(upper.map(a=>a.length),[6,6,6]);
  const unrestrained=max(...intervals[1])+10;
  assert(abs(unrestrained-(2311.5/33+10))<1e-8&&unrestrained>pitch[1]);
- assert(max(...intervals[0])+10<=pitch[0]&&max(...intervals[2])+10<=pitch[2]+1e-8);
- const minPanel=grade[1]/1.4,maxPanel=grade[0]/panels;
- assert(minPanel<=grade[0]&&maxPanel>=grade[0]&&minPanel>49&&maxPanel<50);
+ const first=max(...intervals[0]),firstE=raised?4:5;
+ assert(first+2*firstE<=pitch[0]&&max(...intervals[2])+10<=pitch[2]+1e-8);
+ if(raised)assert(first+10>pitch[0]&&ratio(grade[0],first+10)>1&&ratio(grade[0],100)>1);
+ const minPanel=grade[1]/1.4,maxPanel=panelGrade/panels;
+ assert(minPanel<=panelGrade&&maxPanel>=panelGrade&&minPanel>49&&maxPanel<50);
  const shafts=grade.map((fc,i)=>ratio(fc,pitch[i]));
  const base=ratio(40,141);
  assert(max(...shafts,panels,base)<1&&available>986&&Av>794&&credit.centerExcluded);
- assert(ratio(grade[1],139)>1&&ratio(grade[0],140)>1);
+ assert(ratio(grade[1],139)>1&&ratio(panelGrade,140)>1);
  assert(a.pitchLimit>=141);
- return {width,available,panels,shafts,base,unrestrained,minPanel,maxPanel,higherGradePanel:ratio(grade[1],139),
-  widerPanelPitch:ratio(grade[0],140),upperRatio:grade[1]/grade[0]};
+ return {width,available,panels,shafts,base,unrestrained,minPanel,maxPanel,
+  ...(raised?{firstE,firstAt4:first+8,firstAt5:first+10,firstRatio5:ratio(grade[0],first+10),
+   firstAt100:ratio(grade[0],100)}:{}),higherGradePanel:ratio(grade[1],139),
+  widerPanelPitch:ratio(panelGrade,140),upperRatio:grade[1]/panelGrade};
 }
 function spot(law,r,fc,shift){
  // Compare analytical integration against the independent numerical
@@ -126,12 +131,15 @@ function spot(law,r,fc,shift){
  return [abs(response.N+r.P),abs(abs(response.Mz)-M)];
 }
 
-export function grades39(file,replay){
- const {states,source,direct,sway}=frame(replay);
- const cage=confinement(),test=[],detail=[];
+export function grades39(file,replay,raised=false){
+ assert.equal(typeof raised,'boolean');
+ const grade=[raised?69.2:panelGrade,69.2,69.2],pitch=[raised?98:100,78.5,80];
+ const setup={raised,grade,pitch};
+ const {states,source,direct,sway}=frame(replay,setup);
+ const cage=confinement(setup),test=[],detail=[];
  const stories=grade.map((fc,i)=>{
   const limit=tol[i],law=profile(fc,false,limit),free=profile(fc),ss=pitch[i];
-  const panelLaw=profile(grade[0],false,limit),panelLoose=profile(grade[0]),mat=profile(40);
+  const panelLaw=profile(panelGrade,false,limit),panelLoose=profile(panelGrade),mat=profile(40);
   const side={edgeOver:0,edgePeak:0,depthOver:0,shortOver:0,threeOver:0,minReserve:Infinity,driftUpper:0,axial:0,lowOver:0,lowPeak:0};
   const matches=states.filter(t=>t.index===i);
   let over=0,baseOver=0,freeOver=0,pitchOver=0,peak=0,maxBefore=0,stress=0,steel=0,force=0,threshold=0,measured=0;
@@ -160,7 +168,7 @@ export function grades39(file,replay){
     over+=+(t.vTotal>1);baseOver+=+(b.vTotal>1);freeOver+=+(w.vTotal>1);pitchOver+=+(h.vTotal>1);
     peak=max(peak,t.vTotal);maxBefore=max(maxBefore,b.vTotal);force=max(force,v);stress=max(stress,t.vS);
     steel=max(steel,t.vF,t.vR);measured=max(measured,t.dAll);
-    const lowerFc=i===0?40:grade[0];
+    const lowerFc=i===0?40:panelGrade;
     const low=inv(u,v,ss,d,lowerFc),both=inv(u,max(V,2*edge.best/r.L),ss,d,lowerFc);
     const three=ss*(v*1000/(phi*fy*d)+u.q)/(3*198.6);
     const cap=min(900*d*sqrt((phi*2*sqrt(fc)/3)**2-u.tau**2),phi*fy*d*(Av/ss-u.q),phi*.2*(1-fc/250)*fc*900*d)/1000;
@@ -188,7 +196,7 @@ export function grades39(file,replay){
    baseOver,freeOver,pitchOver,maxBefore,side};
  });
  assert(test.length===18&&test.every(r=>r.every(v=>v<.01)));
- const summary={schema:'C39-zoned-strength-1',basis:C39,source,direct,sway,cage,stories,
+ const summary={schema:raised?'C39-raised-strength-1':'C39-zoned-strength-1',basis:C39,source,direct,sway,cage,stories,
   integration:{count:test.length,axial:max(...test.map(v=>v[0])),moment:max(...test.map(v=>v[1]))},
   designTransferAllowed:false,fabricationApproved:false,engineeringQualification:'NOT_ESTABLISHED',
   adopted:false,sourceRowsReclassified:0};
@@ -199,7 +207,9 @@ export function grades39(file,replay){
  return summary;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const [flag,out,...more]=process.argv.slice(2);
+ const args=process.argv.slice(2),raised=args[0]==='--raised';
+ if(raised)args.shift();
+ const [flag,out,...more]=args;
  assert(!more.length&&(flag===undefined||['--replay','--output'].includes(flag)&&out));
- console.log(JSON.stringify(flag==='--replay'?grades39(null,out):grades39(out)));
+ console.log(JSON.stringify(flag==='--replay'?grades39(null,out,raised):grades39(out,null,raised)));
 }
