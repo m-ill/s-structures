@@ -105,6 +105,7 @@ function bind(){
   catch(e){alertUser(e.message);}
  };
  $('pdf').hidden=location.hostname!=='m-ill.github.io';
+ $('fieldPdf').hidden=$('pdf').hidden;
  $('packet').onclick=()=>save('검토기록.json',JSON.stringify(reference39,null,2));
  $('quick').onclick=()=>{show('moment');start(false);};
  $('run').onclick=()=>start(true);

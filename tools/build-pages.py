@@ -41,7 +41,8 @@ roots.update('docs/checks/' + name for name in (
     'rc38-complete.html', 'RC38-limits.md', 'RC38-tolerance.md', 'RC38-tolerance-strength.md', 'RC38-transfer.md'))
 roots.update({'docs/elastic/RC39.md', 'docs/checks/rc39-joints.html'})
 roots.update('docs/checks/RC39-' + name + '.md' for name in (
-    'anchors', 'cage', 'robust', 'transfer', 'foundation', 'diaphragm', 'dense', 'passive', 'material', 'thick'))
+    'anchors', 'cage', 'robust', 'transfer', 'foundation', 'diaphragm', 'dense', 'passive', 'material', 'thick',
+    'axes', 'jig', 'tail', 'grid'))
 extensions = {'.js', '.mjs', '.json', '.html', '.css', '.wasm', '.svg', '.md', '.txt', '.csv'}
 font_assets = {'assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json'}
 font_assets.update('assets/fonts/danb/' + name for name in
@@ -51,7 +52,7 @@ rc34_pdfs = {'verification/evidence/rc34/' + name for name in ('three-storey-dan
 review_pdfs = rc34_pdfs | {'verification/evidence/rc35/r35-danb.pdf', 'verification/evidence/rc36/rc36-danb.pdf'}
 review_pdfs.add('verification/evidence/rc37/rc37-danb.pdf')
 review_pdfs.add('verification/evidence/rc38/rc38-danb.pdf')
-review_pdfs.add('reports/rc39/rc39-danb.pdf')
+review_pdfs.update({'reports/rc39/rc39-danb.pdf', 'reports/rc39/rc39-field.pdf'})
 review_assets = review_pdfs | {
     'reports/opensees/' + name for name in
     ('index.html', 'report.js', 'report.css', 'report.pdf', 'report.tex', 'cases.json')

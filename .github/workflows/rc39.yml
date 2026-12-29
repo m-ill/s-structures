@@ -67,6 +67,8 @@ jobs:
           run_node tools/elastic/rc39-thick.mjs "$proof/book" --plate > "$proof/thick.json"
           run_node tools/elastic/rc39-diaphragm.mjs --check --output "$proof/diaphragm.json"
           run_node tools/elastic/rc39-shear.mjs "$proof/actions"
+          run_node tools/elastic/rc39-field.mjs "$proof/book" "$proof/actions/raw.json" --check
+          run_node tools/elastic/rc39-field.mjs "$proof/book" "$proof/actions/raw.json" --ledger "$proof/measurements"
           run_node tools/elastic/rc39-material.mjs "$proof/actions/raw.json" > "$proof/material.json"
           python -I -B -S tools/elastic/rc39-robust.py "$proof/book" "$proof/actions/raw.json" > "$proof/robust.json"
           python -I -B -S tools/elastic/rc39-dense.py "$proof/actions/raw.json" > "$proof/dense.json"

@@ -13,10 +13,26 @@ import {resistance39,reserve39} from '../../src/design/rc39/bounds.js';
 import {coordinates39,csv39} from '../../src/design/rc39/export.js';
 import {report39} from '../../src/report/danb/rc39Report.js';
 import {jointDiagram39,beamDiagram39} from '../../src/report/danb/rc39Draw.js';
+import {development} from '../../src/design/rc31/rc34BaseStrength.js';
 import {DANB_TEMPLATE} from '../../src/report/danb/reportKit.js';
 
 const eq=assert.deepStrictEqual;
 const near=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-6);
+// Equivalent representations at the D19 threshold must use the same
+// size factor. The independent values make both sides of the cut observable.
+function diameterBoundary(){
+ const bars=[['D16',15.9,198.6,.8],['D19',19.1,286.5,.8],['D25',25.4,506.7,1]];
+ for(const [designation,mm,area,gamma] of bars)for(const top of [false,true]){
+  const db=Number((mm/1000).toFixed(4)),cover=.03;
+  const expected=.9*db*400*gamma*(top?1.3:1)/(Math.sqrt(40)*Math.min(2.5,cover/db));
+  for(const diameter of [db,mm/1000]){
+   const result=development({designation,diameter,area:area/1e6},40,cover,top);
+   assert.ok(Math.abs(result-expected)<1e-12,[designation,diameter,top,result,expected]);
+  }
+ }
+ assert.throws(()=>development({designation:'D19',diameter:.0222,area:.0002865},40,.03),/BAR_DIAMETER/);
+}
+diameterBoundary();
 function reject(edit,rehash=true){
  const clone=structuredClone(reference39);
  edit(clone.data);

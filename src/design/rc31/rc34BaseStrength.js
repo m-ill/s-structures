@@ -21,7 +21,8 @@ export function development(bar,fc,c,top=false) {
   const [size,area]={D13:[.0127,.0001267],D16:[.0159,.0001986],D19:[.0191,.0002865],D25:[.0254,.0005067],D29:[.0286,.0006424]}[bar.designation];
   matchBase(db,size,'BAR_DIAMETER');
   matchBase(bar.area,area,'BAR_AREA');
-  const gamma=db>.0191?1:.8;
+  // Use the validated nominal size. 19.1 / 1000 rounds one ULP above .0191.
+  const gamma=size>.0191?1:.8;
   const tension=.9*db*400*gamma*(top?1.3:1)/(Math.sqrt(fc)*Math.min(2.5,c/db));
   return Math.max(.3,tension,.25*db*400/Math.sqrt(fc),.043*db*400);
 }
