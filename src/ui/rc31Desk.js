@@ -52,6 +52,7 @@ export function openRc31(target){
  <main><aside>
  <b>독립 검증 예제</b><p>기둥 18개 · 보 21개<br>접합부 18곳 · 독립기초 6곳</p>
  <small>현재 작업은 그대로 두고 별도 모델을 만듭니다. 토질·재료·하중은 예제의 가정값입니다.</small>
+ <a id="rc39" href="${new URL('./rc39/index.html',import.meta.url).href}" target="_blank" rel="noopener noreferrer" style="display:block;color:#006d67;font-size:13px;font-weight:700;margin:8px 0">C39 · 배근 공차와 전단·기초 검토 · 단비 계산서 ↗</a>
  <a id="rc38" href="${new URL('./rc38/index.html',import.meta.url).href}" target="_blank" rel="noopener noreferrer" style="display:block;color:#006d67;font-size:13px;font-weight:700;margin:8px 0">C38 · 접합부 재배근과 1.4배 추적 · 단비 계산서 ↗</a>
  <a id="rc37" href="${new URL('./rc37/index.html',import.meta.url).href}" target="_blank" rel="noopener noreferrer" style="display:block;color:#006d67;font-size:13px;font-weight:700;margin:8px 0">1.4배 판정 · 접합부 18곳 · 단비 계산서 ↗</a>
  <button id="rc35">횡구속 · 2차 해석 비교</button>

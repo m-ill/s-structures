@@ -1,0 +1,66 @@
+name: RC39 reinforcement and elastic design checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
+jobs:
+  rc39:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    # Bash with -e and pipefail also surfaces an earlier native command failure on Windows.
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 60
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /src/
+            /package.json
+            /tools/elastic/rc31-book.py
+            /tools/elastic/rc35-*.py
+            /tools/elastic/rc36-*.py
+            /tools/elastic/rc38-mesh.mjs
+            /tools/elastic/rc39-*.mjs
+            /tools/elastic/rc39-*.py
+            /tools/elastic/rc38-*.py
+            /reports/rc39/
+            /verification/evidence/rc35/additional.json
+            /verification/evidence/rc39/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Check source, the three mesh sizes, the design alternatives and DANB report
+        run: |
+          for file in src/ui/rc39/*.js src/design/rc39/*.js src/report/danb/rc39*.js tools/elastic/rc39-*.mjs; do node --check "$file"; done
+          node --no-maglev --single-threaded-gc tools/elastic/rc39-tests.mjs --require-pdf
+          node --no-maglev --single-threaded-gc tools/elastic/rc39-options.mjs
+      - name: Replay signed external results, inspect the cage and check the full strength ledger
+        run: |
+          proof="$(mktemp -d)"
+          run_node() { node --no-maglev --single-threaded-gc "$@"; }
+          run_node tools/elastic/rc39-native.mjs "$proof/book"
+          python -I -B -S tools/elastic/rc39-solver.py "$proof/book" --verify verification/evidence/rc39/solvers.json
+          run_node tools/elastic/rc39-cage-check.mjs
+          run_node tools/elastic/rc39-anchor-check.mjs "$proof/book"
+          run_node tools/elastic/rc39-foundation-check.mjs "$proof/book" --plate | tee "$proof/plate.log"
+          run_node tools/elastic/rc39-diaphragm.mjs --check --output "$proof/diaphragm.json"
+          run_node tools/elastic/rc39-shear.mjs "$proof/actions"
+          python -I -B -S tools/elastic/rc39-robust.py "$proof/book" "$proof/actions/raw.json" > "$proof/robust.json"
+          python -I -B -S tools/elastic/rc39-dense.py "$proof/actions/raw.json" > "$proof/dense.json"
+          python -I -B -S tools/elastic/rc39-transfer.py "$proof/actions" --native "$proof/book/native.json" > "$proof/transfer.json"
+          run_node tools/elastic/rc39-reference.mjs --check "$proof"
+          python -I -B -S tools/elastic/rc39-solver.py "$proof/replay" --verify verification/evidence/rc39/solvers.json

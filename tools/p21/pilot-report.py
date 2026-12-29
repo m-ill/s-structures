@@ -293,21 +293,24 @@ class Pages:
         self.text(R, 481, 'SHA-256   ' + row['sha256'][:12], 8.4, MUTED, align='right', font='Courier')
 
 
-def compact_captures(canvas):
+def compact_captures(canvas, compact=False):
     """Repack full-resolution RGB data, without changing a pixel or page."""
     images = [obj for obj in canvas._doc.idToObject.values() if isinstance(obj, PDFImageXObject)]
     check(len(images) == 4, 'Capture count')
+    if compact:
+        # Optional build-time optimization. Readers still need only FlateDecode.
+        import zopfli.zlib
     for obj in images:
         check((obj.width, obj.height) == (1536, 960) and tuple(obj._filters) == ('FlateDecode',),
               'Unexpected capture encoding')
         pixels = zlib.decompress(obj.streamContent)
         check(len(pixels) == 1536 * 960 * 3, 'Expected full RGB capture')
-        packed = zlib.compress(pixels, 9)
+        packed = zopfli.zlib.compress(pixels, numiterations=5) if compact else zlib.compress(pixels, 9)
         check(zlib.decompress(packed) == pixels, 'Capture pixel change')
         obj.streamContent = packed
 
 
-def build(pilot, evidence, output, ci_dir=None):
+def build(pilot, evidence, output, ci_dir=None, *, compact=False):
     check(not output.exists(), 'Use a new output path')
     summary, captures, ci, ci_rows, browsers, node, defaults, native, proj = validate(pilot, evidence, ci_dir)
     p = Pages(output, summary['candidate'], captures)
@@ -495,7 +498,7 @@ def build(pilot, evidence, output, ci_dir=None):
                '판정하지 않았다. 외부 비교 2건, 독립 파일럿 5건과 최종 구조설계 검토는 별도로 남는다.'], True)
     p.text(L, 749, '검증 자료     verification/evidence/phase21/current/', 10, TEAL, True)
     check(p.number == 7, 'Page count')
-    compact_captures(p.doc)
+    compact_captures(p.doc, compact)
     p.doc.save()
 
 
@@ -505,5 +508,7 @@ if __name__ == '__main__':
     parser.add_argument('evidence', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--ci', type=Path, help='Directory with the six validation ZIPs')
+    parser.add_argument('--compact', action='store_true',
+                        help='Lossless extra compression of full RGB images (optional build dependency zopfli)')
     args = parser.parse_args()
-    build(args.pilot, args.evidence, args.output, args.ci)
+    build(args.pilot, args.evidence, args.output, args.ci, compact=args.compact)

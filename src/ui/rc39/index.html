@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300665e'/%3E%3Cpath d='M7 10l9-5 9 5-9 5-9-5zm0 6 9 5 9-5M7 22l9 5 9-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+ <title>3층 RC 골조 · 배근 공차와 2차 효과 | S-Structures</title>
+ <link rel="stylesheet" href="./review.css">
+ <script type="module" src="./main.js"></script>
+</head>
+<body>
+ <a class="skip" href="#view">결과로 이동</a>
+ <header><div class="width row">
+   <a class="brand" href="../../../index.html" aria-label="S-Structures 홈">
+    <svg width="33" height="33" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+     <rect width="32" height="32" rx="8" fill="#00665e"/>
+     <path d="M7 10l9-5 9 5-9 5-9-5zm0 6 9 5 9-5M7 22l9 5 9-5M7 10v12m18-12v12" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>S-Structures
+   </a>
+  <span class="trail">탄성설계 &nbsp; / &nbsp; 3층 RC &nbsp; / &nbsp; C39</span>
+  <a class="history" href="../rc38/index.html">이전 검토</a>
+  <button id="packet">검토 기록 저장</button>
+  <button class="primary" id="report">단비 계산서</button>
+ </div></header>
+ <main class="width">
+  <div class="title row">
+   <div><span class="tag">합성 골조 · 재해석</span><h1>배근 공차와 2차 효과</h1></div>
+   <span class="hold">설계 보류</span>
+  </div>
+  <p class="lead">기둥 18개와 보 21개를 100개 하중·편심 조건으로 검토했습니다. 현재 프로젝트에는 적용되지 않습니다.</p>
+  <div class="metrics" id="metrics"></div>
+  <nav id="tabs" aria-label="검토 항목">
+   <button data-tab="joint">접합부 18곳</button>
+   <button data-tab="beam">철근 정착</button>
+   <button data-tab="shear">전단·비틀림</button>
+   <button data-tab="mat">기초 하부근</button>
+   <button data-tab="moment">1.4배 추적</button>
+   <button data-tab="paper">계산서</button>
+  </nav>
+  <div id="error" role="alert" hidden></div>
+  <section id="view" tabindex="-1" aria-label="검토 결과"></section>
+  <section id="paper" hidden>
+   <div class="row tools"><strong>단비 구조계산서 · C39</strong>
+    <a id="pdf" href="../../../reports/rc39/rc39-danb.pdf" target="_blank" rel="noopener" hidden>PDF 열기</a>
+    <button id="html" disabled>HTML 저장</button><button class="primary" id="print" disabled>인쇄 / PDF</button>
+   </div>
+   <p id="paperText" role="status">단비 양식과 글꼴을 준비합니다.</p>
+   <div id="paperBox"><iframe id="preview" title="단비 계산서 미리 보기"></iframe></div>
+  </section>
+  <section class="tools row" id="replay">
+   <div><strong>동일 입력 재검산</strong><p id="message" role="status">공개 검산 기록을 표시합니다.</p></div>
+   <progress id="progress" max="100" value="0" hidden></progress>
+   <button id="quick">변경 원장 계산</button><button id="run">강도 포함 재검산</button><button id="stop" hidden>중지</button>
+  </section>
+  <footer>합성 예제의 검토 기록입니다. 설계·제작·시공 전송은 차단됩니다. <a href="../../../docs/elastic/RC39.md">계산 근거</a></footer>
+ </main>
+</body>
+</html>

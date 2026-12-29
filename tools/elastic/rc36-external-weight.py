@@ -30,7 +30,7 @@ def near(metrics, name, error, limit=1e-6):
     metrics[name] = max(metrics.get(name, 0.0), abs(float(error)))
 
 
-def column_weights(model):
+def column_weights(model, *, roof_head=0.06):
     """Match every point load before redistributing the two half weights."""
     area = {
         s["id"] + "@" + str(s["version"]): s["properties"]["A"]
@@ -51,7 +51,8 @@ def column_weights(model):
         required[a].append(h * unit / 2)
         required[b].append(h * unit / 2)
         if m["id"].startswith("C3"):
-            required[b].append(0.06 * unit)
+            need(roof_head in (0.06, 0.12), "roof projection")
+            required[b].append(roof_head * unit)
     provided = defaultdict(list)
     for r in model["loads"]:
         if r["case"] == "D" and r["type"] == "nodal":

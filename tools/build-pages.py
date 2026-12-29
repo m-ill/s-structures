@@ -39,6 +39,9 @@ roots.update('docs/elastic/RC38-' + name + '.md' for name in (
     'anchors', 'audit-ci', 'mesh', 'official', 'references', 'restraint', 'shear'))
 roots.update('docs/checks/' + name for name in (
     'rc38-complete.html', 'RC38-limits.md', 'RC38-tolerance.md', 'RC38-tolerance-strength.md', 'RC38-transfer.md'))
+roots.add('docs/elastic/RC39.md')
+roots.update('docs/checks/RC39-' + name + '.md' for name in (
+    'anchors', 'cage', 'robust', 'transfer', 'foundation', 'diaphragm', 'dense', 'passive'))
 extensions = {'.js', '.mjs', '.json', '.html', '.css', '.wasm', '.svg', '.md', '.txt', '.csv'}
 font_assets = {'assets/fonts/phase24/SStructuresSans.ttf', 'assets/fonts/phase24/OFL.txt', 'assets/fonts/phase24/provenance.json'}
 font_assets.update('assets/fonts/danb/' + name for name in
@@ -48,6 +51,7 @@ rc34_pdfs = {'verification/evidence/rc34/' + name for name in ('three-storey-dan
 review_pdfs = rc34_pdfs | {'verification/evidence/rc35/r35-danb.pdf', 'verification/evidence/rc36/rc36-danb.pdf'}
 review_pdfs.add('verification/evidence/rc37/rc37-danb.pdf')
 review_pdfs.add('verification/evidence/rc38/rc38-danb.pdf')
+review_pdfs.add('reports/rc39/rc39-danb.pdf')
 review_assets = review_pdfs | {
     'reports/opensees/' + name for name in
     ('index.html', 'report.js', 'report.css', 'report.pdf', 'report.tex', 'cases.json')
@@ -79,6 +83,8 @@ required = {
     'src/report/danb/rc31Report.js', 'docs/elastic/RC31.md',
     'src/ui/rc36/index.html', 'src/ui/rc36/worker.js', 'src/ui/rc36/main.js', 'src/ui/rc36/example.js',
     'src/design/rc31/rc36Review.js', 'src/report/danb/rc36Report.js',
+    'src/ui/rc39/index.html', 'src/ui/rc39/worker.js', 'src/ui/rc39/main.js', 'src/ui/rc39/views.js',
+    'src/ui/rc39/review.css', 'src/design/rc39/reference.js', 'src/report/danb/rc39Report.js',
     'src/ui/rc38/index.html', 'src/ui/rc38/worker.js', 'src/ui/rc38/main.js', 'src/ui/rc38/views.js',
     'src/design/rc31/rc38Review.js', 'src/design/rc31/rc38Reference.js', 'src/report/danb/rc38Report.js',
     'src/ui/rc37/index.html', 'src/ui/rc37/worker.js', 'src/ui/rc37/main.js',

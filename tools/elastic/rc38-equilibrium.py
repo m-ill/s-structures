@@ -98,11 +98,11 @@ def roots(first, second, q, length):
     return out
 
 
-def column(first, second, length, p, exact, ends):
-    # Pinned square C800 section, E in kN/m². Axial force comes from
+def column(first, second, length, p, exact, ends, width):
+    # Square column from the sealed Book, E in kN/m². Axial force comes from
     # tributary gravity and the beam end shears above this column.
-    ei = .70*30008000*.8**4/12
-    s = 30008000/2.4*.8**2*5/6
+    ei = .70*30008000*width**4/12
+    s = 30008000/2.4*width**2*5/6
     need(0 < p < s, "compression range")
     if exact:
         wave = length*math.sqrt(p/(ei*(1-p/s)))
@@ -165,11 +165,16 @@ def supports(case, mode, gravity, total, xyz, lengths, note):
         note("globalKN" if j < 3 else "globalKNm", math.fsum(t[j] for t in terms))
 
 
-def audit(model, cases, name, run):
+def audit(model, cases, name, run, *, inventory=(3498, 3728, 2798)):
     xyz = {n["id"]: tuple(n[j] for j in "xyz") for n in model["nodes"]}
     lengths = {e["id"]: math.dist(xyz[e["n1"]], xyz[e["n2"]]) for e in model["members"]}
     beams = {e["id"]: (e["n1"], e["n2"], lengths[e["id"]]) for e in model["members"]
              if e["id"].startswith("B")}
+    sections = {s["id"] + "@" + str(s["version"]): s["params"] for s in model["sections"] if "params" in s}
+    columns = [sections[e["secId"]] for e in model["members"] if e["id"].startswith("C")]
+    width = columns[0]["B"]/1000
+    need(width in (.8, .9) and len(columns) == 18 and
+         all(p["B"] == p["H"] == width*1000 for p in columns), "square column inventory")
     peak = defaultdict(float)
     counts = defaultdict(int)
 
@@ -207,14 +212,14 @@ def audit(model, cases, name, run):
                     if mode == "direct" and e not in beams:
                         p = sum(gravity["N"+str(f)+e[2:]] for f in range(int(e[1]), 4))
                         for pair in data:
-                            note("columnKNm", column(first, second, lengths[e], p, name == "scipy", pair))
+                            note("columnKNm", column(first, second, lengths[e], p, name == "scipy", pair, width))
                         counts["columns"] += len(data)
                     else:
                         expected = roots(first, second, w[e] if i else 0, lengths[e])
                         for a, b in zip(expected, data, strict=True):
                             note("rootM", a[0]-b[0], a[1]-b[1])
                         counts[mode] += len(data)
-    need(not zones and counts == dict(direct=3498, sway=3728, columns=2798), "coverage")
+    need(not zones and counts == dict(zip(("direct", "sway", "columns"), inventory, strict=True)), "coverage")
     return dict(peak)
 
 

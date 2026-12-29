@@ -49,12 +49,16 @@ METHODS = ("direct", "sway")
 AXES = ("My", "Mz")
 
 
+def roof_height(trial):
+    return 0.12 if trial == "C39" else 0.06
+
+
 def model_from(folder, trial):
     version = "rc35-column-study-v1" if trial == "R35" else "rc34-column-study-v1"
     model = BOOK["book_model"](folder / "test-book.json", {"sourceHash": STUDIES[trial]}, version)
     V["originals"](model)
     V["faces"](model)
-    W["column_weights"](model)
+    W["column_weights"](model, roof_head=roof_height(trial))
     return model
 
 
@@ -122,9 +126,9 @@ def multipliers(pc, first):
     return {k: 1 / (1 - sums[k[0]] / (0.75 * v)) for k, v in pc.items()}
 
 
-def supports(model, forces, dead):
+def supports(model, forces, dead, *, trial=None):
     """Include the base halves of the column nodal weights in the reaction."""
-    weights = W["column_weights"](model)
+    weights = W["column_weights"](model, roof_head=roof_height(trial))
     out = {}
     for m in model["members"]:
         k = m["id"]
@@ -135,12 +139,12 @@ def supports(model, forces, dead):
     return out
 
 
-def state(model, dead, first, direct, sway):
+def state(model, dead, first, direct, sway, *, trial=None):
     result = {}
     for mode, actions in (("first", first), ("direct", direct), ("sway", sway)):
         result[mode] = dict(
             ends={k: W["actions"](v, v) for k, v in actions.items()},
-            supports=supports(model, actions, dead),
+            supports=supports(model, actions, dead, trial=trial),
         )
     return result
 
@@ -179,7 +183,7 @@ def opensees(folder, trial, model, out):
         }
         change, *_ = transfer["compatibility"](shifted, released, multipliers(pc, one), cmp)
         amplified = {k: [x + y for x, y in zip(one[k], v, strict=True)] for k, v in change.items()}
-        record = state(model, case["factors"]["D"], one, two, amplified)
+        record = state(model, case["factors"]["D"], one, two, amplified, trial=trial)
         for mode, values in (("first", first), ("direct", second)):
             for base, f in values["supports"].items():
                 cmp.vector("base" + mode, f, record[mode]["supports"][base])
@@ -253,7 +257,7 @@ def scipy(folder, trial, model, out):
                 v = change[k]
             amplified[k] = first[k] + v
         need(tag not in out["cases"], "duplicate combination")
-        out["cases"][tag] = state(model, frame.cases[cid]["factors"]["D"], first, direct, amplified)
+        out["cases"][tag] = state(model, frame.cases[cid]["factors"]["D"], first, direct, amplified, trial=trial)
         for k in frame.members:
             L = frame.data[k][3]
             a = response["fields"](first[k], L, udl[k], 0.0)

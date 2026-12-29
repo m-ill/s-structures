@@ -209,6 +209,8 @@ function contrast(a,b,same=false){
   maxRootShift:max(...rootShift),maxBoundaryShift:max(...boundShift),maxPeakShift:max(...peakShift),
   deltaAtRoot,disjointExample:example};
 }
+// Also used by RC39 on a separately authenticated Book.
+export {run as directStudy,commonProof,stats as meshStats,subset as meshSubset};
 function commonProof(runs,ledger){
  const base=runs[0],keys=new Set(),clear=new Set();
  let sumShared=0,sumWidth=0,smallest=null,minShared=Infinity,smallestAmount=Infinity;

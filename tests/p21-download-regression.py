@@ -259,7 +259,10 @@ class RegressionDownloads(unittest.TestCase):
             'assets/fonts/danb/regular.woff2': b'wOF2-fixture',
             'assets/fonts/danb/OFL.txt': b'License fixture',
         }
-        source = {**runtime, 'tools/dev-only.mjs': b'export const dev = true;',
+        sample = json.dumps([hashlib.sha256(str(i).encode()).hexdigest()
+                             for i in range(2000)]).encode()
+        audit = 'verification/evidence/deflate-sample.json'
+        source = {**runtime, audit: sample, 'tools/dev-only.mjs': b'export const dev = true;',
                   'tools/elastic/rc34-check-page.mjs': b'// Check 34',
                   'tools/elastic/rc35-check-page.mjs': b'// Check 35',
                   'reports/rc34/index.html': b'<!doctype html><title>34</title>',
@@ -293,6 +296,10 @@ class RegressionDownloads(unittest.TestCase):
         for kind, expected in [('source', source), ('runtime', runtime)]:
             with zipfile.ZipFile(self.out / f's-structures-{kind}.zip') as z:
                 self.assertCountEqual(z.namelist(), [*expected, 'PACKAGE-MANIFEST.json', 'SOURCE-IDENTITY.json'])
+                if kind == 'source':
+                    self.assertEqual(z.read(audit), sample)
+                    self.assertEqual(z.getinfo(audit).compress_type, zipfile.ZIP_DEFLATED)
+                    self.assertLess(z.getinfo(audit).compress_size, len(zlib.compress(sample, 9)) - 6)
                 for name, data in expected.items():
                     self.assertEqual(z.read(name), data, name)
         self.assertTrue(all(not (repo / name).exists() for name in absent))
