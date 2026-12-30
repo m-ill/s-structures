@@ -1,6 +1,9 @@
 // Fast, mandatory deployment checks. Full engineering qualification is separate.
 import {spawnSync} from 'node:child_process';
 const checks = [
+  // Check the actual checkout before spending time on UI and packaging. The
+  // mutation tests below exercise the verifier with its recorded inputs only.
+  'tools/check-p21-release-gate.mjs',
   'tests/report-agent-portability.mjs',
   'tests/p11-m6-dual-pdf-export.mjs',
   'tests/agent-harness.mjs',

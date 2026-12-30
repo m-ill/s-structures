@@ -1,7 +1,7 @@
 """Build a Korean software test record from the four original browser sessions.
 
-Usage: python tools/p21/pilot-report.py <pilot-directory> <evidence-directory> <new-output.pdf> [--ci <zip-directory>]
-Requires Python 3.11+, ReportLab, Node.js, Git, the original PNGs and six GitHub validation ZIPs.
+Usage: python tools/p21/pilot-report.py <pilot-directory> <evidence-directory> <new-output.pdf> [--ci <zip-directory>] [--compact]
+Requires Python 3.11+, ReportLab with Pillow, Node.js, Git, the original PNGs and six GitHub validation ZIPs.
 By default the ZIPs are read from tmp/p21/gh-<workflow-run-id>.
 """
 from argparse import ArgumentParser
@@ -190,7 +190,10 @@ def validate(pilot, evidence, ci_dir):
 
 
 class Pages:
-    def __init__(self, path, commit, captured):
+    def __init__(self, path, commit, captured, compact=False):
+        self.parts = 4 if compact else 1
+        self.frames = set()
+        self.capture_keys = set()
         self.doc = Canvas(str(path), pagesize=A4, invariant=1, pageCompression=1)
         self.doc.setTitle('S-Structures | Phase 21 개발판 검증 기록')
         self.doc.setAuthor('S-Structures')
@@ -279,6 +282,7 @@ class Pages:
 
     def screen(self, session, step, label):
         path, row = self.captured[session, step]
+        self.frames.add((session, step))
         h = A * 960 / 1536
         self.box(L-1, 141, A+2, h+2, LINE)
         # Binary Flate is lossless. Avoid a second ASCII85 envelope around
@@ -286,34 +290,53 @@ class Pages:
         previous = rl_config.useA85
         try:
             rl_config.useA85 = False
-            self.doc.drawImage(str(path), L, H-142-h, A, h, preserveAspectRatio=True)
+            # Shorter rows let the 32 KiB DEFLATE window find repeated UI
+            # details further up the screen. Partition only the stored RGB
+            # stream. The four pages still show the complete 1536 x 960 frame.
+            from PIL import Image
+            from reportlab.lib.utils import ImageReader
+            with Image.open(path) as original:
+                check(original.size == (1536, 960) and original.mode == 'RGB', 'Expected RGB capture')
+                width = original.width // self.parts
+                for i in range(self.parts):
+                    band = original.crop((i * width, 0, (i + 1) * width, original.height))
+                    self.capture_keys.add(sha256(band.tobytes()).digest())
+                    self.doc.drawImage(ImageReader(band), L + A * i / self.parts,
+                                       H - 142 - h, A / self.parts, h)
         finally:
             rl_config.useA85 = previous
         self.text(L, 481, label, 9.2, MUTED)
         self.text(R, 481, 'SHA-256   ' + row['sha256'][:12], 8.4, MUTED, align='right', font='Courier')
 
 
-def compact_captures(canvas, compact=False):
+def compact_captures(pages, compact=False):
     """Repack full-resolution RGB data, without changing a pixel or page."""
-    images = [obj for obj in canvas._doc.idToObject.values() if isinstance(obj, PDFImageXObject)]
-    check(len(images) == 4, 'Capture count')
+    images = [obj for obj in pages.doc._doc.idToObject.values() if isinstance(obj, PDFImageXObject)]
+    check(len(pages.frames) == 4, 'Capture count')
+    check(len(images) == len(pages.capture_keys) > 0, 'Capture stream count')
+    remaining = pages.capture_keys.copy()
+    width = 1536 // pages.parts
     if compact:
         # Optional build-time optimization. Readers still need only FlateDecode.
         import zopfli.zlib
     for obj in images:
-        check((obj.width, obj.height) == (1536, 960) and tuple(obj._filters) == ('FlateDecode',),
+        check((obj.width, obj.height) == (width, 960) and tuple(obj._filters) == ('FlateDecode',),
               'Unexpected capture encoding')
         pixels = zlib.decompress(obj.streamContent)
-        check(len(pixels) == 1536 * 960 * 3, 'Expected full RGB capture')
+        check(len(pixels) == width * 960 * 3, 'Expected full RGB capture')
+        key = sha256(pixels).digest()
+        check(key in remaining, 'Unexpected capture pixels')
+        remaining.remove(key)
         packed = zopfli.zlib.compress(pixels, numiterations=5) if compact else zlib.compress(pixels, 9)
         check(zlib.decompress(packed) == pixels, 'Capture pixel change')
         obj.streamContent = packed
+    check(not remaining, 'Missing capture pixels')
 
 
 def build(pilot, evidence, output, ci_dir=None, *, compact=False):
     check(not output.exists(), 'Use a new output path')
     summary, captures, ci, ci_rows, browsers, node, defaults, native, proj = validate(pilot, evidence, ci_dir)
-    p = Pages(output, summary['candidate'], captures)
+    p = Pages(output, summary['candidate'], captures, compact)
     cases = {r['caseId']: r for r in proj['rows']}
     sessions = summary['counts']
     review, pdf = proj['review']['summary'], proj['review']['capability']['pdf']
@@ -498,7 +521,7 @@ def build(pilot, evidence, output, ci_dir=None, *, compact=False):
                '판정하지 않았다. 외부 비교 2건, 독립 파일럿 5건과 최종 구조설계 검토는 별도로 남는다.'], True)
     p.text(L, 749, '검증 자료     verification/evidence/phase21/current/', 10, TEAL, True)
     check(p.number == 7, 'Page count')
-    compact_captures(p.doc, compact)
+    compact_captures(p, compact)
     p.doc.save()
 
 
