@@ -44,7 +44,8 @@ function collect(row,out) {
     const {id,status,reason}=problem;
     if(!['NG','NOT_CHECKED'].includes(status))return;
     const key=JSON.stringify([row.id,id,combo,status]);
-    const ratio=Number.isFinite(problem.ratio)?problem.ratio:null;
+    // A reference value on an unresolved comparison is not progress.
+    const ratio=status==='NG'&&Number.isFinite(problem.ratio)?problem.ratio:null;
     const prev=out.get(key);
     if(!prev||prev.ratio!==null&&(ratio===null||prev.ratio<ratio))out.set(key,{
       memberId:row.id,id,status,comboId:combo,reason:reason??null,ratio});
@@ -67,7 +68,7 @@ export function finishRow(spec,result,extra=[]) {
     ratio:governing?.ratio??null,forceRatio:result.forceRatio??null,governing:governing?.id??null,
     quantities:quantities(spec,result),
     ...(spec.material==='rc'?{states:result.states??[],centroidDepth:result.centroidDepth??null,
-      omissions:result.omissions??[]}:{} )};
+      ...(result.strainAudit?{strainAudit:result.strainAudit}:{}),omissions:result.omissions??[]}:{} )};
 }
 
 export function rating(rows,price,extra=[]) {

@@ -104,9 +104,12 @@ export function recoverRay(section,bars,law,N,y,z,start,response) {
  if(balanced)roots.push(original??start);
  const m=r=>hypot(r.My,r.Mz);
  const best=roots.reduce((a,b)=>m(a)<=m(b)?a:b);
- const strains=roots.map(r=>r.et);
- return {...best,rayRecovery:Object.freeze({method:'local-section-equilibrium',initiallyBalanced:balanced,
+ const strainPoints=roots.every(r=>finite(r.et))?roots.map(({theta,c,et})=>({theta,c,et})):null;
+ const low=strainPoints?.reduce((a,b)=>a.et<=b.et?a:b);
+ // Keep the verified points available for a strain-boundary refinement.
+ // The root of lowest capacity need not have the lowest tensile strain.
+ return {...best,...(low?{strainPoints}:{}),rayRecovery:Object.freeze({method:'local-section-equilibrium',initiallyBalanced:balanced,
   attempted:masks.length,stalled,verified:roots.length,initialCapacity:m(start),capacityMin:m(best),capacityMax:max(...roots.map(m)),
-  ...(strains.every(finite)?{minTensionStrain:Math.min(...strains)}:{}),
+  ...(low?{minTensionStrain:low.et,minStrainPoint:Object.freeze({theta:low.theta,c:low.c})}:{}),
   axialError:abs(best.N-N),directionError:abs(best.My*z-best.Mz*y)/m(best)})};
 }

@@ -1,14 +1,16 @@
-// Service-combination allowable-stress comparisons. Never feed factored
-// strength combinations to this adapter or infer a missing steel capacity.
+// Service-combination allowable stresses and a separate KDS torque check.
+// Never feed factored forces to the allowable-stress adapter.
 import {SECTIONS_CATALOG,materialOf,sectionOf} from '../../core/catalogs.js';
 import {resolveSectionRecord} from '../../materials/registry.js';
 import {checkSteelMember} from '../steel.js';
 import {requireInput} from './input.js';
+import {reviewSteelTorsion} from './steelTorsionReview.js';
 
 export function steelShape(model, member, sectionId) {
   const raw=resolveSectionRecord(model,sectionId);
   requireInput(raw?.shape===member.shape,'DESIGN_STEEL_SHAPE',sectionId);
   const section=sectionOf(model,sectionId);
+  requireInput(section.params,'DESIGN_STEEL_SECTION_INVALID',sectionId);
   const {B,H,D,t,tw,tf}=section.params;
   const info={sectionId,b:B??D,h:H??D,tw:tw??t,tf:tf??t,area:section.A};
   requireInput([info.b,info.h,info.tw,info.tf,section.A,member.density].every(x=>Number.isFinite(x)&&x>0),
@@ -29,14 +31,15 @@ export function steelChoices(model,spec,explicit) {
 
 export const steelQuantity=spec=>({steelKg:spec.area*spec.length*spec.density*1000,concreteM3:0});
 
-export function evaluateSteel(model,spec,rows,onForce) {
+export function evaluateSteel(model,spec,rows,onForce,allRows=rows) {
   const {id,sectionId,materialId,length:L}=spec;
   const member=model.members.find(m=>m.id===id);
   const section=sectionOf(model,sectionId), material=materialOf(model,materialId);
   const results=new Map(), problems=new Map();
-  const record=(key,status,ratio,demand,capacity,unit,at,reason=null)=>{
-    const check={id:key,status,ratio,demand,capacity,unit,at,reason};
-    if(Number.isFinite(ratio))onForce?.(ratio,at,key);
+  const record=(key,status,ratio,demand,capacity,unit,at,reason=null,torsion=null,failedLimits=null)=>{
+    const check={id:key,status,ratio,demand,capacity,unit,at,reason,...(torsion?{torsion}:{})};
+    if(failedLimits?.length)check.failedLimits=failedLimits;
+    if(status!=='NOT_CHECKED'&&Number.isFinite(ratio))onForce?.(ratio,at,key,failedLimits);
     const prev=results.get(key);
     const severity={NG:3,NOT_CHECKED:2,OK:1};
     if(!prev||severity[status]>severity[prev.status]||
@@ -47,8 +50,9 @@ export function evaluateSteel(model,spec,rows,onForce) {
         problems.set(part,{id:key,status,ratio,reason,comboId:at?.comboId??null,x:at?.x??null});
     }
   };
-  if(!rows.length) record('steel-service','NOT_CHECKED',null,null,null,'',null,'SERVICE_COMBINATION_REQUIRED');
-  for(const d of rows) {
+  const service=rows.filter(d=>!d.comboType||d.comboType==='service');
+  if(!service.length) record('steel-service','NOT_CHECKED',null,null,null,'',null,'SERVICE_COMBINATION_REQUIRED');
+  for(const d of service) {
     const demand={L,ax:{x:[0,0,spec.kind==='column'?1:0]},Nmax:Math.abs(d.N),
       Vymax:Math.abs(d.Vy),Vzmax:Math.abs(d.Vz),Mymax:Math.abs(d.My),Mzmax:Math.abs(d.Mz)};
     const r=checkSteelMember(member,demand,section,material,model.designParams);
@@ -64,8 +68,10 @@ export function evaluateSteel(model,spec,rows,onForce) {
         bad?null:c.id==='steel-interaction'?c.ratio:c.demand,bad?null:c.capacity,unit,d,
         bad?'STEEL_CAPACITY_REQUIRED':null);
     }
-    if(Math.abs(d.T)>1e-8) record('steel-torsion','NOT_CHECKED',null,Math.abs(d.T),null,'kN·m',d,'STEEL_TORSION_REVIEW');
   }
+  reviewSteelTorsion(spec,section,material,model,
+    service.concat(allRows.filter(d=>d.comboType==='strength')),
+    (c,d)=>record(c.id,c.status,c.ratio,c.demand,c.capacity,c.unit,d,c.reason,c.torsion,c.failedLimits));
   const checks=[...results.values()];
   const ratios=checks.map(c=>c.ratio).filter(Number.isFinite);
   const ratio=ratios.length?Math.max(...ratios):null;

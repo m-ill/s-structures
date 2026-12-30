@@ -3,15 +3,20 @@ import {requireInput} from './input.js';
 import {compareDesign,objective} from './score.js';
 import {solve} from './state.js';
 import {scanCatalog} from './catalogReview.js';
+import {sweepColumns} from './columnSweep.js';
 
-export const limited=(history,review)=>review?review.scope==='nearby'||!review.enumerated:history.some(h=>h.search.some(x=>(!x.complete&&x.reason!=='LOCKED')||x.weightEligible>x.weightTried));
+export const limited=(history,review,columns)=>review?review.scope==='nearby'||!review.enumerated:
+  !!columns?.partial||columns?.previousStop==='ITERATION_LIMIT'||history.some(h=>h.search.some(x=>(!x.complete&&x.reason!=='LOCKED')||x.weightEligible>x.weightTried));
 
 // Only the order/price of the search changes. Keep member grouping, baseline
 // weights, input actions, service limits, locks and catalogs identical. Do not
 // splice a row from one solution into another redistributed structure.
 export function goalPaths(env,initial,iterate,notify) {
   const {settings}=env;
-  const search=(path,start,progress)=>scanCatalog(path,start,iterate(path,start,progress),progress);
+  const search=(path,start,progress)=>{
+    const pass=iterate(path,start,progress);
+    return scanCatalog(path,start,sweepColumns(path,start,pass,progress),progress);
+  };
   if(!settings.compareGoals)return search(env,initial,notify);
   const objectives=new Set([settings.goal,'balanced','concrete','steel']);
   const trials=[];
@@ -34,7 +39,7 @@ export function goalPaths(env,initial,iterate,notify) {
     const eligible=env.native&&!fresh.evaluation.failures.size&&!b.excluded.length&&settings.deflectionLimit!==null;
     const better=!winner||eligible&&compareDesign(winner.current.evaluation,fresh.evaluation).accept;
     const item={goal,eligible,selected:false,summary:b.summary,stop:attempt.stop,
-      truncated:limited(attempt.history,attempt.catalogReview),solves:path.solves+1,
+      truncated:limited(attempt.history,attempt.catalogReview,attempt.columnReview),solves:path.solves+1,
       ...(attempt.catalogReview?{catalogReview:attempt.catalogReview}:{}),searchScore:a.summary.objective,
       layoutHash:stableHash(fresh.specs),problems:b.problems.slice(0,8),problemCount:b.problems.length};
     trials.push(item);

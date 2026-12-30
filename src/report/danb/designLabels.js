@@ -1,3 +1,4 @@
+import {designReason} from './designReasons.js';
 export const label=(id)=>({
   CATALOG_PITCH_CONFLICT:'후보 범위에서 최소·최대 간격 충돌',CRACK_SPACING_NONPOSITIVE_LIMIT:'균열 간격 상한 0 이하',
   FLEXURAL_BAR_SPACING_EXCEEDED:'보 주근 간격 상한 초과',BEAM_SKIN_SPACING_EXCEEDED:'표피철근 간격 상한 초과',
@@ -5,7 +6,7 @@ export const label=(id)=>({
   'rc-crack':'보 주근 균열 제어 간격',BEAM_CRACK_SPACING_NOT_SELECTED:'보 균열 제어 간격 별도',
   'rc-skin':'표피 철근',BEAM_SKIN_SPACING_REVIEW_REQUIRED:'표피 철근의 간격·응력 확인 필요',
   BEAM_SKIN_REINFORCEMENT_REQUIRED:'표피 철근 배치 필요',
-  'rc-cover':'피복','rc-spacing':'철근 순간격','rc-ties':'횡철근','rc-bend':'모서리 굽힘',
+  'rc-cover':'피복','rc-spacing':'철근 순간격','rc-ties':'외곽 띠 지름·간격','rc-axial-bound':'휨 동시 축력 상한비','rc-bend':'모서리 굽힘',
   'rc-reinforcement-ratio':'주근량·최소휨','rc-section-strength':'축력·양축 휨','rc-shear-y':'전단 Y',
   'rc-shear-z':'전단 Z','rc-torsion':'비틀림 한계','rc-beam-end-spacing':'보 단부 간격',
   'steel-axial':'축력','steel-flexure-z':'강축 휨','steel-flexure-y':'약축 휨','steel-shear-y':'전단 Y',
@@ -46,7 +47,7 @@ export const label=(id)=>({
   RC_STABILITY_AND_LONG_TERM:'장주·장기 검토 별도',ANCHORAGE_JOINTS_AND_FOUNDATIONS:'정착·접합부·기초 별도',
   STEEL_ALLOWABLE_PRELIMINARY:'강재 허용응력 예비 비교',BEAM_END_PITCH_NOT_SELECTED:'단부 간격 제약 미선택',
   BEAM_END_SPACING_EXCEEDED:'단부 후프 간격 초과',STEEL_TORSION_REVIEW:'비틀림 검토 필요',
-}[id]??id??'—');
+}[id]??designReason(id)??id??'—');
 export const dim=s=>s.material==='steel'?s.sectionId:s.b+' × '+s.h;
 export const bars=s=>s.material==='steel'?s.shape+' · '+s.tw+'/'+s.tf:
   'D'+s.diameter+' · '+s.top+'/'+s.bottom+(s.side?' + '+s.side+'×2':'');

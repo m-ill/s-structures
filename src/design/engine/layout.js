@@ -1,3 +1,5 @@
+import {columnHints,pairFaces,combinationCount,boundColumnHints} from './columnCatalog.js';
+import {columnStrainQualified} from '../rc/kdsStrain.js';
 import {storedSeed} from './stored.js';
 import {stableHash} from '../../core/stableHash.js';
 import {requireInput,validateRc,RC_KEYS,SEED_KEYS} from './input.js';
@@ -16,11 +18,32 @@ function initialSpec(model,m,rule,input) {
   const base=pick(m,basic);
   if (m.shape&&['H','BOX','PIPE'].includes(m.shape)) {
     requireInput(!rule.seed,'DESIGN_SEED_STEEL',m.id);
+    requireInput(!rule.deepBeam,'DESIGN_DEEP_MEMBER',m.id);
+    requireInput(!rule.warping||m.shape==='H','DESIGN_WARPING_MEMBER',m.id);
+    requireInput(!rule.fabrication||m.shape==='BOX'||m.shape==='PIPE'&&rule.fabrication!=='built-up',
+      'DESIGN_FABRICATION_MEMBER',m.id);
+    if(m.shape==='H')base.warping=rule.warping??'unknown';
+    else base.fabrication=rule.fabrication??'unknown';
     return {...base,material:'steel',basis:'provided',...pick(m,['shape','fy','density','materialId']),
       ...steelShape(model,m,m.sectionId)};
   }
   const {basis,stored,locked}=input.native?storedSeed(m,model,input.settings):{basis:'schedule'};
-  const clearLength=input.native?(rule.clearLength??stored?.clearLength):m.clearLength;
+  requireInput(!rule.warping,'DESIGN_WARPING_MEMBER',m.id);
+  requireInput(!rule.fabrication,'DESIGN_FABRICATION_MEMBER',m.id);
+  let clearLength=input.native?(rule.clearLength??stored?.clearLength):m.clearLength;
+  if(rule.deepBeam){
+    requireInput(m.kind==='beam','DESIGN_DEEP_MEMBER',m.id);
+    const {load,supportMm}=rule.deepBeam;
+    const clear=m.length-(load==='cantilever-uniform'?0:supportMm/1000);
+    requireInput(clear>=.01&&(clearLength===undefined||Math.abs(clearLength-clear)<1e-8),
+      'DESIGN_DEEP_SPAN',m.id);
+    clearLength=clear;
+    base.deepBeam={...rule.deepBeam};
+  }
+  if(m.kind==='column'){
+    const blocked=model?.meta?.sstructuresDesignAssumptions?.members?.some(r=>r.id===m.id&&r.initialQualified===false);
+    base.initialColumnQualified=!blocked&&columnStrainQualified(m,m.demands);
+  }
   const spec={...base,basis,storedLock:!!locked,...(clearLength===undefined?{}:{clearLength}),material:'rc',b:m.b,h:m.h,fc:m.fc,...(input.native?
     {...defaults(m),...input.seed,...rule.seed,...stored,...(clearLength===undefined?{}:{clearLength})}:pick(m,[...SEED_KEYS,'centroidDepth','legs']))};
   validateRc(spec);
@@ -78,7 +101,17 @@ export function createLayout(model,initial,input) {
     g.symmetric=g.properties.material==='rc'&&g.properties.kind==='column'&&
       g.members.every(i=>specs[i].top===specs[i].bottom)&&
       !('top' in g.locks||'bottom' in g.locks||input.catalog.column?.top||input.catalog.column?.bottom);
-    g.count=g.keys.reduce((n,k)=>n*(g.symmetric&&k==='bottom'?1:c[k].length),1);
+    // A frozen layout is reproducible even when the input has unequal faces.
+    if(g.properties.kind==='column'&&g.properties.material==='rc'&&input.settings.columnSearch==='perimeter'&&
+      !g.fixed&&mode!=='section'){
+      // Pairing generates new cages. An as-read unequal cage is still a
+      // legitimate incumbent when it met the independent face constraints.
+      g.retained=new Map(g.members.map(i=>specs[i]).filter(s=>s.top!==s.bottom&&
+        g.keys.every(k=>c[k].includes(s[k]))).map(s=>[s.id,layoutKey(s)]));
+      pairFaces(g,input.catalog.column);
+      boundColumnHints(g,specs,input.catalog.column);
+    }
+    g.count=combinationCount(g);
     requireInput(g.count<=250000,'DESIGN_CATALOG_LIMIT',g.name);
   }
   return {specs,groups:[...groups.values()]};
@@ -107,6 +140,8 @@ function buildCatalog(model,g,specs,{catalog,settings}) {
       for(const key of ['top','bottom'])hints[key].push(...hintCounts);
       if(first.kind==='beam')hints.diameter.push(29,32);
     }
+    if(first.kind==='column'&&settings.columnSearch==='perimeter')columnHints(hints,k=>
+      Object.hasOwn(g.locks,k)?[g.locks[k]]:catalog.column?.[k]??dims(k));
     if(first.kind==='beam'&&settings.crackEnvironment){
       const depth=Math.max(...values('h'));
       if(depth+step*span>900)hints.side=[100,140].map(p=>Math.min(20,Math.ceil(depth/p)));
@@ -149,6 +184,7 @@ export function withLayout(spec,change) {
 }
 
 export function outsideCatalog(group,spec) {
+  if(group.retained?.get(spec.id)===layoutKey(spec))return false;
   return group.keys.some(k=>!group.catalog[k].includes(spec[k]))||
     group.symmetric&&spec.top!==spec.bottom&&!group.fixed;
 }

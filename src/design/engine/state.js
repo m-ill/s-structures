@@ -1,3 +1,4 @@
+import {columnLateral} from './columnLateral.js';
 import {stableHash} from '../../core/stableHash.js';
 import {analyzeFrame} from './frame.js';
 import {evaluateSection,beamEndSpacing} from './section.js';
@@ -27,13 +28,14 @@ export function localRow(env,g,spec,m,context,extra=[]) {
       const old=peaks.get(at.comboId);
       if(!old||old.value<value)peaks.set(at.comboId,{value,at:{...at,sourceCheck:check}});
     }
-    if(spec.material==='rc'){
+    if(spec.material==='rc'||check.startsWith('steel-torsion')){
       if(value>1)violation(check,at.comboId,'capacity',value);
       if(failedLimits)for(const part of failedLimits)violation(check,at.comboId,part.reason,part.ratio);
     }
   };
-  const r=spec.material==='rc'?evaluateSection(spec,cuts,{context,crackEnvironment:env.settings.crackEnvironment,onForce}):
-    evaluateSteel(env.model,spec,cuts,onForce);
+  const r=spec.material==='rc'?evaluateSection(spec,cuts,{context,crackEnvironment:env.settings.crackEnvironment,
+    columnStrain:env.settings.columnStrain,initialColumnQualified:spec.initialColumnQualified,onForce}):
+    evaluateSteel(env.model,spec,cuts,onForce,m.demands);
   if(spec.material==='rc'&&spec.kind==='beam'&&env.settings.beamEndSpacing)extra.push(beamEndSpacing(spec));
   if(outsideCatalog(g,spec))extra.push({id:'catalog',status:'NG',ratio:null,reason:'OUTSIDE_CATALOG'});
   if(peaks)for(const {value,at} of peaks.values())
@@ -78,7 +80,10 @@ export function solve(env,specs,frame=null) {
       const extra=env.native?serviceChecks(m,s,env.settings):[];
       if(different)extra.push({id:'group',status:'NG',ratio:null,reason:'GROUP_NOT_UNIFORM'});
       const result=localRow(env,g,s,m,context,extra);
-      rows[i]={...result,group:g.name,actionCount:actions(m,s).length,actionHash:stableHash(m.demands),serviceHash:stableHash(m.serviceByCombo??[]),
+      rows[i]={...result,group:g.name,actionCount:actions(m,s).length,
+        ...(s.material==='rc'&&s.kind==='column'?{columnLateral:columnLateral(s)}:{}),
+        ...(s.material==='steel'?{strengthCount:m.demands.filter(d=>d.comboType==='strength').length}:{}),
+        actionHash:stableHash(m.demands),serviceHash:stableHash(m.serviceByCombo??[]),
         links:m.detailChannels??[],serviceBasis:m.serviceBasis??null};
     }
   }
@@ -93,6 +98,15 @@ export function solve(env,specs,frame=null) {
   const evaluation=rating(rows,env.price,project);
   // Comparison maps are per-solve state. Keep the grouped verdicts in
   // the report, and the exact rejected component in the search history.
+  const columns=rows.filter(r=>r.columnLateral);
+  if(columns.length)Object.assign(evaluation.summary,{
+    columnCount:columns.length,
+    lateralReview:columns.filter(r=>r.columnLateral.requiresAdditionalReview).length,
+    lateralUnknown:columns.filter(r=>r.columnLateral.requiresAdditionalReview===null).length,
+    conditionalColumns:columns.filter(r=>r.strainAudit?.formerFailures>0).length,
+    conditionalCombinations:columns.reduce((n,r)=>n+(r.strainAudit?.formerCombinations??0),0),
+    conditionalStates:columns.reduce((n,r)=>n+(r.strainAudit?.formerFailures??0),0)
+  });
   const snapshot={rows:rows.map(({limits,...r})=>r),summary:evaluation.summary,analysis:frame.summary,excluded:frame.excluded,
     projectChecks:project.flatMap(p=>p.checks),problems:[...evaluation.failures.values()]};
   return {snapshot,frame,data,evaluation,specs};

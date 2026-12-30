@@ -44,7 +44,9 @@ function stageReinforcement(model,row,ref) {
     memberRole:s.kind==='beam'?'flexural-member':'compression-member',reinforcementForm:'single-deformed',
     concreteWeight:'normal',cover:s.cover/1000,aggregateMaxSize:s.aggregate/1000,
     strengthStandard:'KDS-142020-2022',detailingStandard:'KDS-142020-2022',
-    shearStandard:'KDS-142022-2022',shearScope:'ordinary-prismatic-no-opening',torsionStandard:'KDS-142022-2022',
+    // Do not tag a D-region as an ordinary shear span in the older book path.
+    ...(s.deepBeam?{}:{shearStandard:'KDS-142022-2022',shearScope:'ordinary-prismatic-no-opening'}),
+    torsionStandard:'KDS-142022-2022',
     spacingStandard:'KDS-142050-2022',coverStandard:'KDS-142050-2022',coverExposure:'indoor',
     chlorideExposure:'none',fireCoverRequired:0,abrasionCoverRequired:0,
     coverExternalReference:'실내 가정. 내화·마모 및 노출조건 별도 확인 필요.'};
@@ -62,7 +64,14 @@ function reviewSettings(result) {
   if(options.comboTypes)analysis.comboTypes=structuredClone(options.comboTypes);
   const verify={...structuredClone(settings),mode:'evaluate',independentLayout:false};
   delete verify.compareGoals;
-  return {analysis,settings:verify};
+  delete verify.refineNearby;
+  const members=[];
+  for(const {id,spec:s} of result.after.rows){
+    if(s.deepBeam)members.push({id,deepBeam:{...s.deepBeam}});
+    if(s.warping&&s.warping!=='unknown')members.push({id,warping:s.warping});
+    if(s.fabrication&&s.fabrication!=='unknown')members.push({id,fabrication:s.fabrication});
+  }
+  return {analysis,settings:verify,...(members.length?{members}:{})};
 }
 
 export function proposalLimit(result) {
@@ -83,8 +92,8 @@ export function proposedModel(request,result) {
   const model=frame.model,ref=materialWriter(model);
   for(const row of result.after.rows)if(row.spec.material==='rc')stageReinforcement(model,row,ref);
   const geometry=new Map(frame.members.map(m=>[m.id,geometryHash(m)]));
-  const members=specs.filter(s=>s.material==='rc').map(({id,tolerance,clearLength})=>({
-    id,geometry:geometry.get(id),tolerance,...(clearLength===undefined?{}:{clearLength})}));
+  const members=specs.filter(s=>s.material==='rc').map(({id,tolerance,clearLength,initialColumnQualified})=>({
+    id,geometry:geometry.get(id),tolerance,...(initialColumnQualified===false?{initialQualified:false}:{}),...(clearLength===undefined?{}:{clearLength})}));
   const record={version:1,members,review:reviewSettings(result)};
   model.meta={...model.meta,sstructuresDesignAssumptions:{...record,checksum:stableHash(record)}};
   model.projectName=String(result.name).slice(0,72)+' · 단면 검토안';
@@ -103,8 +112,8 @@ function designParams(model) {
 export function verifyProposal(model,request,result) {
   verifyDesign(result,request);
   requireInput(designParams(model)===designParams(request.model),'DESIGN_COPY_INPUT');
-  const {analysis,settings}=reviewRequest(model);
-  requireInput(stableHash({analysis,settings})===stableHash(reviewSettings(result)),'DESIGN_COPY_INPUT');
+  const {analysis,settings,members}=reviewRequest(model);
+  requireInput(stableHash({analysis,settings,...(members?{members}:{})})===stableHash(reviewSettings(result)),'DESIGN_COPY_INPUT');
   const check=analyzeFrame(model,[],analysis);
   requireInput(stableHash(check.summary.combinations)===stableHash(result.after.analysis.combinations),
     'DESIGN_COPY_RESPONSE');
@@ -118,6 +127,8 @@ export function verifyProposal(model,request,result) {
     requireInput(m.materialId===source.matId&&s.kind===m.kind&&m.length===s.length&&
       (s.material==='rc'?s.fc===m.fc:s.sectionId===m.sectionId&&s.fy===m.fy),'DESIGN_COPY_INPUT',r.id);
     if(s.material!=='rc')continue;
+    const scope=model.meta?.sstructuresDesignAssumptions?.members?.find(x=>x.id===r.id);
+    requireInput(!!scope&&(scope.initialQualified===false)===(s.initialColumnQualified===false),'DESIGN_COPY_INPUT',r.id);
     const stored=storedSeed(m,model,{}).stored;
     const properties=['top','bottom','side','diameter','tie','cover','spacing','fy','fyt','tolerance','aggregate','clearLength'];
     requireInput(stored&&properties.every(k=>s[k]===stored[k]||Math.abs(s[k]-stored[k])<1e-8),

@@ -64,6 +64,9 @@ function iterate(env,initial,progress) {
     const step={iteration,search:[],attempts:[]},sets=[],weights=[];
     history.push(step);
     for(const group of env.groups) {
+      // Fixed actions are separable. Search paired column groups once in
+      // price order, after the ordinary beam and unpaired-group passes.
+      if(!env.native&&group.perimeter)continue;
       progress({phase:'group',iteration,group:group.name,index:step.search.length+1,total:env.groups.length});
       const {stats,options,weightOptions}=findOptions(env,current,group);
       step.search.push(stats);
@@ -122,7 +125,7 @@ export function runDesign(request,{onProgress=()=>{}}={}) {
   const sourceHash=stableHash(request);
   onProgress({phase:'initial'});
   const {env,initial}=prepare(request);
-  const {current,history,stop,comparison,catalogReview}=goalPaths(env,initial,iterate,onProgress);
+  const {current,history,stop,comparison,catalogReview,columnReview}=goalPaths(env,initial,iterate,onProgress);
   onProgress({phase:'replay'});
   env.context={};
   const replay=solve(env,current.specs);
@@ -136,12 +139,15 @@ export function runDesign(request,{onProgress=()=>{}}={}) {
   if(env.settings.deflectionLimit===null)missing.push('DEFLECTION_LIMIT_NOT_SET');
   if(env.settings.maxMovementMm===null)missing.push('MOVEMENT_LIMIT_NOT_SET');
   if(after.rows.some(r=>r.spec.material==='rc'))missing.push('RC_STABILITY_AND_LONG_TERM','ANCHORAGE_JOINTS_AND_FOUNDATIONS');
+  if(after.rows.some(r=>r.spec.kind==='column'&&r.spec.material==='rc'))missing.push('COLUMN_LATERAL_SUPPORT');
+  if(after.rows.some(r=>r.strainAudit?.combined))missing.push('COLUMN_PM_SCOPE');
+  if(after.rows.some(r=>r.omissions?.includes('deep-lateral-stability')))missing.push('DEEP_STABILITY_AND_DETAIL');
   if(after.rows.some(r=>r.spec.material==='steel'))missing.push('STEEL_ALLOWABLE_PRELIMINARY');
   if(!env.settings.crackEnvironment&&after.rows.some(r=>r.spec.material==='rc'&&r.spec.kind==='beam'))missing.push('BEAM_CRACK_SPACING_NOT_SELECTED');
   if(!env.settings.beamEndSpacing&&after.rows.some(r=>r.spec.material==='rc'&&r.spec.kind==='beam'))missing.push('BEAM_END_PITCH_NOT_SELECTED');
   if(after.rows.some(r=>r.links.length))missing.push('LINKED_DETAIL_REVIEW');
-  const truncated=comparison?comparison.trials.some(t=>t.truncated):limited(history,catalogReview);
-  const status=ng?'NG':!env.native||unchecked||after.excluded.length||env.settings.deflectionLimit===null?'NOT_CHECKED':'OK';
+  const truncated=comparison?comparison.trials.some(t=>t.truncated):limited(history,catalogReview,columnReview);
+  const status=ng?'NG':!env.native||unchecked||after.excluded.length||after.summary.conditionalColumns||env.settings.deflectionLimit===null?'NOT_CHECKED':'OK';
   const conflicts=env.groups.flatMap(g=>{
     if(g.members.some(i=>initial.specs[i].centroidDepth!==undefined))return [];
     const conflict=pitchConflict(initial.specs[g.members[0]],g.catalog,env.settings.crackEnvironment);
@@ -152,8 +158,10 @@ export function runDesign(request,{onProgress=()=>{}}={}) {
     scope:env.native?'elastic-frame-member-comparison':'fixed-action-section-comparison',
     sourceSections:[...new Set(initial.specs.map(s=>s.basis))],
     analysisOptions:env.analysis,solves:env.solves,replayed:true,changed,stop,history,
-    ...(comparison?{comparison}:{}),...(catalogReview?{catalogReview}:{}),
+    ...(columnReview?{columnReview}:{}),...(comparison?{comparison}:{}),...(catalogReview?{catalogReview}:{}),
     groups:env.groups.map(g=>({name:g.name,locks:g.locks,catalog:g.catalog,
+      ...(g.perimeter?{pairedFaces:true,combinations:g.count,retainedUnequal:[...g.retained.keys()]}:{}),
+      ...(g.hintsBeforeLimit?{hintsBeforeLimit:g.hintsBeforeLimit}:{}),
       ids:g.members.map(i=>initial.specs[i].id)})),before,after};
   return {...result,proof:proofHash(result)};
 }

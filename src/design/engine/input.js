@@ -1,6 +1,7 @@
 // Units at this boundary: member length and station x in m, section and bar
 // dimensions in mm, stress in MPa, force in kN and moment in kN m. A demand
 // always describes one cut of a single combination, in the native frame axes.
+import {validDeepBeam} from './deepInput.js';
 import {rebarCatalogProduct} from '../../materials/rebarProductCatalog.js';
 
 export const DESIGN_VERSION='sstructures-design-v1';
@@ -8,6 +9,7 @@ export const RC_KEYS=['b','h','diameter','top','bottom','side','tie','spacing','
 export const SEED_KEYS=['fy','fyt','aggregate','tolerance',...RC_KEYS.slice(2)];
 export const DEFAULTS=Object.freeze({
   mode:'both',goal:'balanced',grouping:'section',step:50,span:1,target:1,
+  columnSearch:'standard',columnStrain:'conservative',
   maxTrials:12,maxIterations:3,crackEnvironment:null,beamEndSpacing:false,independentLayout:false,adjustCover:true,maxMovementMm:null,deflectionLimit:250
 });
 export function requireInput(ok, code, detail='') {
@@ -45,11 +47,13 @@ export function validateRc(spec) {
 }
 
 function validateSettings(input={}) {
-  keys(input,[...Object.keys(DEFAULTS),'prices','compareGoals','refineNearby'],'settings');
+  keys(input,[...Object.keys(DEFAULTS),'prices','compareGoals','refineNearby','fixedColumnTrials'],'settings');
   const s={...DEFAULTS,...input};
   requireInput(['both','section','reinforcement','evaluate'].includes(s.mode)&&
     ['balanced','cost','steel','concrete'].includes(s.goal)&&['section','member'].includes(s.grouping),
     'DESIGN_POLICY_INVALID');
+  requireInput(['standard','perimeter'].includes(s.columnSearch)&&
+    ['conservative','combined'].includes(s.columnStrain),'DESIGN_COLUMN_POLICY');
   requireInput(integer(s.step,5,500)&&integer(s.span,0,4)&&within(s.target,.1,1)&&
     integer(s.maxTrials,1,2000)&&integer(s.maxIterations,1,20)&&
     (s.maxMovementMm===null||within(s.maxMovementMm,.01,10000))&&
@@ -83,6 +87,9 @@ export function designInput(request) {
   if (request.name!==undefined) requireInput(label(request.name),'DESIGN_NAME_INVALID');
   const settings=validateSettings(request.settings);
   requireInput(settings.compareGoals===undefined||typeof settings.compareGoals==='boolean','DESIGN_POLICY_INVALID');
+  if(settings.fixedColumnTrials!==undefined)requireInput(!native&&settings.columnSearch==='perimeter'&&
+    ['both','reinforcement'].includes(settings.mode)&&integer(settings.fixedColumnTrials,1,25000),
+    'DESIGN_COLUMN_TRIALS');
   requireInput(settings.refineNearby===undefined||typeof settings.refineNearby==='boolean','DESIGN_POLICY_INVALID');
   requireInput(!(settings.compareGoals||settings.refineNearby)||(native&&settings.mode!=='evaluate'),'DESIGN_COMPARISON_SCOPE');
   requireInput(native?request.actionScope===undefined:request.actionScope==='strength-cuts-mm-m-kN-MPa',
@@ -101,7 +108,12 @@ export function designInput(request) {
   requireInput(Array.isArray(members),'DESIGN_MEMBERS_REQUIRED');
   const rules=new Map();
   for(const rule of members) {
-    keys(rule,['id','group','seed','locks','locked','clearLength'],'members');
+    keys(rule,['id','group','seed','locks','locked','clearLength','warping','fabrication','deepBeam'],'members');
+    if(Object.hasOwn(rule,'deepBeam'))requireInput(validDeepBeam(rule.deepBeam),'DESIGN_DEEP_INVALID',rule.id);
+    if(Object.hasOwn(rule,'warping'))requireInput(native&&
+      ['free','restrained','fixed-free','free-fixed','unknown'].includes(rule.warping),'DESIGN_WARPING_MEMBER',rule.id);
+    if(Object.hasOwn(rule,'fabrication'))requireInput(native&&
+      ['erw','saw','built-up','nominal','unknown'].includes(rule.fabrication),'DESIGN_FABRICATION_MEMBER',rule.id);
     requireInput(label(rule.id)&&!rules.has(rule.id),'DESIGN_MEMBER_ID_INVALID',rule.id);
     if (rule.group!==undefined) requireInput(label(rule.group),'DESIGN_GROUP_INVALID',rule.id);
     if(rule.clearLength!==undefined)requireInput(native&&within(rule.clearLength,.01,1000),'DESIGN_CLEAR_LENGTH',rule.id);

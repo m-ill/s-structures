@@ -1,6 +1,8 @@
 import {dimensions,depths,inputIssue} from './sectionLayout.js';
 import {crackScreen} from './sectionCrack.js';
 import {layoutLimits} from './sectionDetail.js';
+import {deepInputIssue} from './deepActions.js';
+import {prepareDeepScreen} from './deepShear.js';
 
 const finite=x=>Number.isFinite(x)&&Math.abs(x)<1e80;
 export function validDemand(t,length){
@@ -22,10 +24,11 @@ export function prepareSectionScreen(demands,options={}){
   end=Math.max(end,t.x);compression=Math.max(compression,-t.N);
   rows.push({N:t.N,Vy:Math.abs(t.Vy),Vz:Math.abs(t.Vz),T:Math.abs(t.T),My:Math.abs(t.My),Mz:t.Mz});
  }
+ const deepScreen=prepareDeepScreen(demands.map(t=>({...t})));
  return s=>{
   const g=dimensions(s);
   if(g.reason)return no(g.reason);
-  const issue=inputIssue(s);
+  const issue=inputIssue(s)??deepInputIssue(s);
   if(issue||end>s.length+1e-9)return no(issue??'DEMAND_POSITION_INVALID',g.quantity);
   const {b,h,fc,fy,fyt,tolerance:t,aggregate,spacing}=s;
   const ag=b*h,column=s.kind==='column'||compression>=.1*fc*ag/1000;
@@ -53,7 +56,9 @@ export function prepareSectionScreen(demands,options={}){
     return Math.max(V/(v+.75*vs),r);
    };
   };
-  const vy=shear(b,h,d.y,s.legs??2),vz=shear(h,b,d.z,2);
+  const deep=deepScreen(s,g,d);
+  const vy=deep?.skip.includes('y')?noShear:shear(b,h,d.y,s.legs??2);
+  const vz=deep?.skip.includes('z')?noShear:shear(h,b,d.z,2);
   const pc=.52*(.85*fc*(ag-g.area)+fy*g.area)/1000,pt=.85*g.area*fy/1000;
   const torsion=.75*root/12*(ag/1e6)**2/(2*(b+h)/1000)*1000;
   const bend=(bars,depth,width)=>{
@@ -62,7 +67,7 @@ export function prepareSectionScreen(demands,options={}){
   };
   const top=bend(s.top+s.side*.5,d.y,b),bottom=bend(s.bottom+s.side*.5,d.y,b);
   const weak=bend(s.side+2+(s.top+s.bottom-4)*.125,d.z,h);
-  let score=0,limit=0;
+  let score=0,limit=deep?.score??0;
   for(const r of rows){
    const n=r.N>0?r.N/pt:-r.N/pc;
    const moment=r.My/weak+Math.abs(r.Mz)/(r.Mz>0?bottom:top);
@@ -71,13 +76,14 @@ export function prepareSectionScreen(demands,options={}){
     r.T?quotient(r.T,torsion*Math.sqrt(Math.max(0,axialFactor))):0);
    score=Math.max(score,moment+(r.N>0?n:n*n));
   }
-  const deep=(s.clearLength??s.length)*1000<=4*Math.max(h,b);
   const skin=s.kind==='beam'&&h>900&&!options.crackEnvironment;
-  return {...g.quantity,score:Math.max(score,limit),detailRatio,feasible:limit<=1&&!deep&&!skin,
-   reason:deep?'DEEP_MEMBER_REQUIRES_SEPARATE_RULE':skin?'BEAM_SKIN_SPACING_REVIEW_REQUIRED':
+  return {...g.quantity,score:Math.max(score,limit),detailRatio,feasible:limit<=1&&!deep?.reason&&!skin,
+   reason:deep?.reason?deep.reason:skin?'BEAM_SKIN_SPACING_REVIEW_REQUIRED':
     limit>1?'SECTION_STRENGTH_SCREEN':null};
  };
 }
+
+const noShear=()=>0;
 
 export function screenSection(spec,demands,options){
  return prepareSectionScreen(demands,options)(spec);

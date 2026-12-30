@@ -1,4 +1,5 @@
 import {createKdsSectionEvaluator} from '../rc/kdsStrength.js';
+import {strainScope} from '../rc/kdsStrain.js';
 import {kdsMemberShear} from '../rc/kdsShear.js';
 import {kdsTorsionThreshold} from '../rc/kdsTorsion.js';
 import {kdsFlexuralMinimum} from '../rc/kdsDetailing.js';
@@ -27,12 +28,13 @@ function utilization(row,limits){
 
 // Keep only calculation data, never a governing location or a verdict
 // from another candidate. Cache keys include all inputs to the PM kernel.
-export function strength(s,g,bars,inset,context){
+export function strength(s,g,bars,inset,context,audit){
  const key=context&&typeof context==='object'?context:{};
  if(!contexts.has(key))contexts.set(key,{kernel:createKdsSectionEvaluator({reuseSaturatedCompression:true}),cache:new Map()});
  const {kernel,cache}=contexts.get(key);
- const section={B:s.b/1000,H:s.h/1000},material={fc:s.fc,fy:s.fy,Es:200000};
- const profile=[s.b,s.h,s.fc,s.fy,s.diameter,s.top,s.bottom,s.side,inset].join('/')+'/';
+ const section={kind:s.kind,B:s.b/1000,H:s.h/1000},material={fc:s.fc,fy:s.fy,Es:200000};
+ const {combined,limitKN}=strainScope(section,s.fc,audit);
+ const profile=[s.b,s.h,s.fc,s.fy,s.diameter,s.top,s.bottom,s.side,inset,s.kind,combined,limitKN].join('/')+'/';
  // Use the exact sum and unit conversion order of measureSectionSteel
  // and evaluateKdsSection at the pure tensile limit.
  const tension=.85*bars.reduce((area,bar)=>area+bar.area,0)*s.fy*1000;
@@ -40,14 +42,27 @@ export function strength(s,g,bars,inset,context){
   const k=profile+N+'/'+My+'/'+Mz;
   if(cache.has(k))return cache.get(k);
   const r=N>tension?{ratio:N/tension,capacity:tension,status:'NG',phi:.85,reason:'TENSION_AXIAL_CAP_EXCEEDED'}:
-   kernel(section,bars,material,{N,My,Mz,signConvention:'solver-native'});
+   kernel(section,bars,material,{N,My,Mz,signConvention:'solver-native'},audit);
   if(!Number.isFinite(r.ratio)||!Number.isFinite(r.capacity))return missing(id,r.reason??'SECTION_SOLUTION_REQUIRED');
   const moment=Math.hypot(My,Mz),axial=moment<=1e-9||N>tension||r.reason==='TIED_AXIAL_CAP_EXCEEDED';
   const row={id,status:r.status,reason:r.reason??(r.status==='NG'?'SECTION_CAPACITY_EXCEEDED':null),
    ratio:r.ratio,demand:axial?Math.abs(N):moment,capacity:r.capacity,unit:axial?'kN':'kN.m',
-   phi:r.phi??null,tensionStrain:r.rayRecovery?.minTensionStrain??r.tensionStrain??null,
-   minStrain:r.minStrain??null,ductilityRequired:!axial&&-N<.1*s.fc*s.b*s.h/1000,
+   phi:r.phi??null,tensionStrain:r.minimumTensionStrain??null,capacityStrain:r.tensionStrain??null,
+   minStrain:r.minStrain??null,ductilityRequired:r.ductilityRequired??false,strainRule:r.strainRule??null,
+   axialLimitKN:limitKN,neutralAxis:r.neutralAxis?Object.freeze({...r.neutralAxis}):null,
+   strainAxis:r.strainAxis?Object.freeze({...r.strainAxis}):null,strainBoundary:r.strainBoundary??null,
+   roots:axial?0:r.rayRecovery?.verified??1,
    nominal:r.nominal?Object.freeze({...r.nominal}):null};
+  // At nonzero moment the P-M solver reports Mu / (φMn at Nu).
+  // Keep that ratio, and a separate axial reference for reserve targets.
+  if(!axial&&N!==0){
+   const limit=r.centricCapacityKN??(N<0?r.axialCapKN:tension);
+   if(Number.isFinite(limit)&&limit>0){
+    row.axialCapacity=limit;
+    row.axialRatio=Math.abs(N)/limit;
+   }
+  }
+  if(r.axialEquilibrium)row.axialEquilibrium=Object.freeze({...r.axialEquilibrium});
   if(r.ratio>1&&r.reason==='MINIMUM_TENSION_STRAIN_NOT_SATISFIED')row.reason='SECTION_CAPACITY_EXCEEDED';
   const result=utilization(row,r.reason==='MINIMUM_TENSION_STRAIN_NOT_SATISFIED'?
    [[row.minStrain,row.tensionStrain,'strain',r.reason]]:[]);
@@ -87,7 +102,9 @@ export function torsion(s,{N,T}){
 
 export function shear(s,g,d,axis,spacing,row,interaction){
  const y=axis==='y',id='rc-shear-'+axis,h=y?s.h:s.b,bw=y?s.b:s.h;
- if((s.clearLength??s.length)*1000<=4*h)return missing(id,'DEEP_MEMBER_REQUIRES_SEPARATE_RULE');
+ // Section dispatches short members to the complete per-combination
+ // truss pass in deepShear. A single ordinary cut is insufficient.
+ if((s.clearLength??s.length)*1000<=4*h)return missing(id,'DEEP_CUTS_REQUIRED');
  const legs=y?s.legs??2:2;
  const args={fck:s.fc,fy:s.fyt,bw,h,d,Ag:s.b*s.h,Av:legs*g.tie.areaMm2,
   s:spacing,N:row.N,V:Math.abs(y?row.Vy:row.Vz)};

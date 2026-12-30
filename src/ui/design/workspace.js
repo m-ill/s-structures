@@ -2,6 +2,8 @@ import {stableHash} from '../../core/stableHash.js';
 import {reviewRequest} from '../../design/engine/stored.js';
 import {verifyDesign} from '../../design/engine/index.js';
 import {designInput} from '../../design/engine/input.js';
+import {editRule} from './rulePanel.js';
+import {designExample} from './examples.js';
 import {panel} from './panel.js';
 import {demoRequest,importRequest} from './project.js';
 import {fill,displayFields,requestFrom,setMemberRule} from './form.js';
@@ -29,6 +31,14 @@ const messages={
   FRAME_METHOD_UNSUPPORTED:'1차 탄성 또는 직접 2차 해석 설정이 필요합니다.',
   FRAME_SOLVE_FAILED:'안정성, 지지 조건과 절점 연결 상태를 확인하세요.',
   DESIGN_EXISTING_DETAIL_REVIEW:'여러 구간 또는 복합 상세가 있습니다. 별도 배근을 가정하려면 제약에서 별도 대안 검토를 선택하세요.',
+  DESIGN_COLUMN_TRIALS:'고정 설계력 기둥 후보 한도는 대칭 탐색에서 1~25,000개로 설정합니다.',
+  DESIGN_COLUMN_POLICY:'기둥 탐색과 인장변형률 설정을 확인하세요.',
+  DESIGN_COLUMN_FACE_CONFLICT:'대칭 기둥의 상하 주근 수 목록과 잠금에 공통값이 없습니다.',
+  DESIGN_WARPING_MEMBER:'H형강의 뒴 조건만 입력할 수 있습니다.',
+  DESIGN_FABRICATION_MEMBER:'강관 형상에 맞는 제작법을 선택하세요.',
+  DESIGN_DEEP_MEMBER:'깊은 보 하중 경로는 RC 보에서만 지정할 수 있습니다.',
+  DESIGN_DEEP_INVALID:'깊은 보의 방향, 하중, 지점 및 정착값을 확인하세요.',
+  DESIGN_DEEP_SPAN:'지점 폭과 부재 순경간이 맞지 않습니다.',
   DESIGN_CATALOG_LIMIT:'후보 수가 많습니다. 치수 단계나 후보 규격을 줄여 주세요.',
   DESIGN_CATALOG_INVALID:'후보 목록의 단위·범위·중복과 철근 호칭을 확인하세요.',
   DESIGN_GROUP_CONFLICT:'그룹 안의 재료 또는 역할이 다릅니다.',
@@ -63,7 +73,7 @@ export function designWorkspace(target) {
     get('run').hidden=active;
     get('stop').hidden=!active;
     get('setup').inert=get('content').inert=active;
-    for(const key of ['live','demo','import','request'])get(key).disabled=active;
+    for(const key of ['live','demo','examples','import','request'])get(key).disabled=active;
   }
   function stop(){
     serial++;
@@ -110,9 +120,17 @@ export function designWorkspace(target) {
         '대상과 자중 처리 방식을 확인하세요. 단면 변경 후 전체 골조를 다시 해석합니다.');
     }
   }
+  function collapseSettings(hide){
+    get('app').classList.toggle('collapse-setup',hide);
+    get('toggleSetup').textContent=hide?'조건 펼치기':'조건 접기';
+    get('toggleSetup').setAttribute('aria-expanded',String(!hide));
+  }
+  get('toggleSetup').onclick=()=>collapseSettings(!get('app').classList.contains('collapse-setup'));
   function select(type,source,readError){
+    collapseSettings(false);
     stop();
     kind=type;liveSession=session();
+    if(type!=='examples')get('examples').value='';
     form=null;
     reset();
     for(const k of ['live','demo','import'])get(k).setAttribute('aria-pressed',String(type===k));
@@ -138,12 +156,13 @@ export function designWorkspace(target) {
   function progress(p){
     const prefix=p.path?p.path+'/'+p.paths+' · '+label(p.goal)+' · ':'';
     status(prefix+(p.phase==='path'?'같은 입력에서 탐색을 시작합니다.':p.phase==='initial'?'입력안과 하중조합을 계산하고 있습니다.':
+      p.phase==='columns'?'기둥 '+p.index+' / '+p.total+' · '+p.group+(p.checked?' · 정밀 검토 '+p.checked+'개':' · 배치 검토'):
       p.phase==='group'?p.iteration+'회차 · '+p.group+' · 단면과 배근 검토 '+p.index+' / '+p.total:
       p.geometries?'지정 후보 전체 골조 대조 · 단면 조합 '+p.geometry+' / '+p.geometries:
       p.phase==='recheck'?'선정한 대안의 자중과 전체 부재를 다시 확인하고 있습니다.':'최종 배치와 기록을 다시 계산하고 있습니다.'));
   }
   function run(){
-    if(record){reset();return;}
+    if(record){collapseSettings(false);reset();return;}
     try{
       fresh();
       const req=requestFrom(get,form);
@@ -165,11 +184,13 @@ export function designWorkspace(target) {
           status(label(r.status)+' · '+label(r.stop)+(r.truncated&&r.stop!=='SEARCH_LIMIT'?' · 정밀 후보 일부 검토':'')+
             (r.catalogReview?' · '+r.catalogReview.checked+'개 계산, '+r.catalogReview.feasible+'개 충족':r.settings.refineNearby?' · 주변 비교 미적용':'')+
             (r.comparison?' · '+r.comparison.trials.length+'개 목표 교차검토':'')+
+            (r.after.summary.lateralReview?' · 횡지지 확인 '+r.after.summary.lateralReview+'개':'')+
+            (r.after.summary.conditionalColumns?' · 저압축 조건부 '+r.after.summary.conditionalColumns+'개':'')+
             (r.mode==='fixed'?' · 전체 모델 재해석 필요':' · 최종 배치 재계산 일치')+' · 부재명을 눌러 상세 확인',r.status==='OK'?'ok':'wait');
         }catch(e){problem(e);}
       };
       job.postMessage(req);
-    }catch(e){stop();problem(e);}
+    }catch(e){stop();collapseSettings(false);problem(e);}
   }
   const saveJson=(data,name)=>download(target,JSON.stringify(data,null,2),'application/json;charset=utf-8','S-Structures-'+name+'.json');
   async function output(action) {
@@ -204,6 +225,11 @@ export function designWorkspace(target) {
   get('stop').onclick=()=>{stop();status('계산을 중단했습니다. 입력을 보존했습니다.');};
   get('close').onclick=()=>dialog.close();
   for(const k of ['live','demo'])get(k).onclick=()=>select(k);
+  get('examples').onchange=()=>{
+    const type=get('examples').value;
+    if(!type)return;
+    try{select('examples',designExample(type));}catch(error){select('examples',null,error);}
+  };
   get('import').onclick=()=>get('file').click();
   get('file').onchange=async()=>{
     const file=get('file').files[0],stamp=++serial;
@@ -226,12 +252,20 @@ export function designWorkspace(target) {
   };
   get('content').onclick=e=>{
     if(e.target.dataset.row!==undefined)view('members',+e.target.dataset.row);
+    if(!record&&e.target.dataset.rule!==undefined){
+      const i=+e.target.dataset.rule;
+      editRule(get('rulePanel'),form,i,()=>{
+        view();
+        const button=get('content').querySelector('[data-rule="'+i+'"]');
+        if(button)button.focus();
+      });
+    }
     if(e.target.hasAttribute('data-back'))view();
   };
   for(const k of ['members','audit'])get(k).onclick=()=>view(k);
   get('query').oninput=get('filter').onchange=()=>view();
   for(const k of ['request','ledger','book','report','html','print'])get(k).onclick=()=>output(k);
-  function release(){stop();paper.clear();form=record=null;}
+  function release(){get('rulePanel').close();stop();paper.clear();form=record=null;}
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   dialog.addEventListener('close',release);
   return {open(){if(!dialog.open){dialog.showModal();select('live');}},

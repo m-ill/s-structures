@@ -39,6 +39,7 @@ export async function writeReview(request,folder) {
     scope:result.scope,status:result.status,designTransferAllowed:false,changed:result.changed,
     solves:result.solves,before:result.before.summary,after:result.after.summary,
     missing:result.missing,truncated:result.truncated,stop:result.stop,
+    ...(result.columnReview?{columnReview:result.columnReview}:{}),
     ...(result.catalogReview?{catalogReview:result.catalogReview}:{}),
     ...(result.comparison?{comparison:result.comparison}:{}),
     reportPages:report.pages.length,book:copy.book?'review.book.json':null,copyLimit:copy.limit??null};

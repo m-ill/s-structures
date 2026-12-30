@@ -21,6 +21,14 @@ function options(select,values,active) {
 export function displayFields(get) {
   get('crossField').hidden=get('weightField').hidden||get('mode').value==='evaluate';
   get('prices').hidden=get('goal').value!=='cost';
+  const varies=['both','reinforcement'].includes(get('mode').value);
+  get('columnSearch').disabled=!varies;
+  get('fixedBudget').hidden=!get('weightField').hidden||!varies||get('columnSearch').value!=='perimeter';
+  get('columnHelp').textContent=!varies?'주근 수를 바꾸려면 배근 변경을 선택하세요.':
+    get('columnSearch').value==='perimeter'?
+    (get('mode').value==='both'?'폭·높이는 아래 증분과 단계에 따릅니다. ':'단면은 고정합니다. ')+
+    '상하 각 면은 모서리를 포함하고 측면은 중간근만 셉니다. 정밀 후보 한도가 작으면 결과가 제한됩니다.':
+    '상하 대칭을 선택하면 주근 개수를 넓혀 목표값이 낮은 후보부터 검토합니다.';
   get('weightHelp').textContent=({
     add:'원래 고정하중에 부재 자중이 없을 때 선택합니다.',delta:'고정하중에 원래 자중이 들어 있을 때 선택합니다. 차이만 더합니다.',
     native:'기존 모델에서 계산하는 자중을 새 단면으로 다시 산정합니다.'
@@ -40,6 +48,8 @@ export function fill(get,source) {
   get('serviceFields').hidden=fixed;
   get('rcFields').hidden=!members.length;
   get('seedBlock').hidden=fixed;
+  get('columnBlock').hidden=!members.some(m=>m.kind==='column');
+  get('columnBlock').open=!get('columnBlock').hidden&&(config.columnSearch==='perimeter'||config.columnStrain==='combined');
   get('linked').hidden=!rows.some(m=>m.detailChannels?.length);
   get('deadLabel').hidden=weight.deadCases.length<=1;
   options(get('weight'),[...weight.enabled?[]:[['','자중 처리 선택']],...weight.choices.map(v=>[v,label(v)])],
@@ -61,7 +71,8 @@ export function fill(get,source) {
     comboFields.append(field);
   }
   get('comboOptions').hidden=!comboFields.childElementCount;
-  for(const key of ['mode','goal','grouping',...numbers])get(key).value=config[key]??'';
+  for(const key of ['mode','goal','grouping','columnSearch','columnStrain',...numbers])get(key).value=config[key]??'';
+  get('fixedColumnTrials').value=config.fixedColumnTrials??'';
   get('crackEnvironment').value=config.crackEnvironment??'';
   get('compareGoals').checked=config.compareGoals===true;
   get('refineNearby').checked=config.refineNearby===true;
@@ -90,7 +101,10 @@ function number(get,k,optional=false) {
 export function requestFrom(get,form){
   const {source,rules,fixed,inventory}=form;
   const settings={...source.settings};
-  for(const k of ['mode','goal','grouping'])settings[k]=get(k).value;
+  for(const k of ['mode','goal','grouping','columnSearch','columnStrain'])settings[k]=get(k).value;
+  if(fixed&&!get('fixedBudget').hidden&&get('fixedColumnTrials').value.trim())
+    settings.fixedColumnTrials=number(get,'fixedColumnTrials');
+  else delete settings.fixedColumnTrials;
   settings.crackEnvironment=get('crackEnvironment').value||null;
   for(const k of flags)settings[k]=get(k).checked;
   if(!fixed&&settings.mode!=='evaluate'&&get('compareGoals').checked)settings.compareGoals=true;

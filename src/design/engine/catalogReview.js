@@ -40,7 +40,8 @@ export function scanCatalog(env,initial,pass,notify) {
   if(!groups.length||groups.length>16)return pass;
   const explicit=groups.every(g=>{
     const kind=g.properties.material==='steel'?'steel':g.properties.kind;
-    return g.keys.every(k=>Object.hasOwn(g.locks,k)||env.catalog[kind]?.[k]);
+    const specified=k=>Object.hasOwn(g.locks,k)||env.catalog[kind]?.[k];
+    return g.keys.every(k=>specified(k)||g.perimeter&&['top','bottom'].includes(k)&&(specified('top')||specified('bottom')));
   });
   const count=list=>list.reduce((n,g)=>n*g.count,1);
   const shapes=list=>list.reduce((n,g)=>n*(g.properties.material==='steel'?g.catalog.sectionId.length:
@@ -112,7 +113,7 @@ export function scanCatalog(env,initial,pass,notify) {
   }
   requireInput(index===geometries&&report.checked+report.errors===total,'DESIGN_CATALOG_COUNT_MISMATCH');
   report.enumerated=!report.errors;
-  report.conclusive=report.enumerated&&!report.unchecked;
+  report.conclusive=report.enumerated&&!report.unchecked&&!groups.some(g=>g.hintsBeforeLimit);
   report.solves=env.solves-start;
   report.replaced=best.specs.some((s,i)=>!sameLayout(s,pass.current.specs[i]));
   if(report.replaced) {

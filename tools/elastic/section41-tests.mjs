@@ -17,7 +17,14 @@ const context={};
 const run=(s,forces=[d],options={context})=>{
  const r=evaluateSection(s,forces,options);
  assert.equal(r.designTransferAllowed,false);
- assert.equal(r.checks.length,s?.kind==='beam'&&s.h>900?10:9);
+ const axial=r.checks.filter(v=>v.id==='rc-axial-bound');
+ assert.ok(axial.length<=1);
+ if(axial.length){
+  const a=axial[0];
+  assert.ok(a.at.N!==0&&Math.hypot(a.at.My,a.at.Mz)>1e-9);
+  close(a.ratio,Math.abs(a.at.N)/a.capacity);
+ }
+ assert.equal(r.checks.length-axial.length,s?.kind==='beam'&&s.h>900?10:9);
  assert.deepEqual(JSON.parse(JSON.stringify(r)),r);
  for(const v of r.checks)if(v.status==='OK'&&v.ratio!==null)assert.ok(v.ratio<=1);
  return r;

@@ -15,6 +15,7 @@ export function neighborhood(groups,specs,maxTrials,maxGeometries) {
   });
   const subset=groups.map((g,i)=>({...g,count:1,catalog:Object.fromEntries(
     g.keys.map(k=>[k,[ordered[i][k][0]]]))}));
+  for(const g of subset)if(g.symmetric)g.catalog.bottom=g.catalog.top.slice();
   let total=1,geometries=1;
   // Spread the first changes across groups and both geometry and steel.
   // Keep every combination of the retained choices, not a diagonal sample.

@@ -1,8 +1,10 @@
 import {memberForceFromRecovery} from '../../solver/memberForceField.js';
 import {normalizedQuadraticRoots} from '../../core/normalizedQuadraticRoots.js';
 import {materialOf,sectionOf} from '../../core/catalogs.js';
+import {hWarpingPeakCuts} from './steelWarping.js';
 import {steelAllowables} from '../steel.js';
 import {ensure} from './frameInput.js';
+import {deepLoadShape} from './deepActions.js';
 
 const channels=['N','Vy','Vz','Tq','My','Mz'];
 const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
@@ -78,11 +80,21 @@ export function frameDemands(row,result,comboId,comboType,model) {
  }
  const points=[...boundaries].sort((a,b)=>a-b);
  for(let i=1;i<points.length;i++)addExtrema(input,points[i-1],points[i],cuts,allow);
- return [...cuts].sort((a,b)=>a-b).flatMap(x=>
+ const recover=()=>[...cuts].sort((a,b)=>a-b).flatMap(x=>
   (jumps.has(x)?['left','right']:['point']).map(side=>{
    const f=memberForceFromRecovery(input,x,side);
    ensure(channels.every(k=>Number.isFinite(f[k])),'FRAME_FORCE_INVALID',row.id);
    const {N,Vy,Vz,Tq:T,My,Mz}=f;
-   return {comboId,comboType,x,side,N,Vy,Vz,T,My,Mz,signConvention:'solver-native',axes:'member-local'};
+   return {comboId,comboType,x,side,N,Vy,Vz,T,My,Mz,signConvention:'solver-native',axes:'member-local',
+    ...(x===0&&row.fc&&row.kind==='beam'&&comboType==='strength'?{deepLoadShape:deepLoadShape(input)}:{})};
   }));
+ const rows=recover();
+ // The same simultaneous forces must be available to every supported
+ // warping case, including peaks away from the plotting grid.
+ if(row.shape==='H'&&rows.some(d=>Math.abs(d.T)>1e-8)){
+  const peaks=hWarpingPeakCuts(row,sectionOf(model,row.sectionId),materialOf(model,row.materialId),rows);
+  for(const x of peaks)cuts.add(x);
+  if(peaks.length)return recover();
+ }
+ return rows;
 }

@@ -31,10 +31,14 @@ jobs:
             /tools/elastic/frame41*.mjs
             /tools/elastic/section41*.mjs
             /tools/elastic/design*.mjs
+            /tools/elastic/design42-steeltorsion42-reference.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24.16.0'
           package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
       - name: Check sections, redistribution, proposals and DANB report
         run: |
           out="$(mktemp -d)"
@@ -47,3 +51,9 @@ jobs:
           done
           run_node tools/elastic/design-project.mjs --example "$out/project"
           run_node tools/elastic/design41-tests.mjs "$out/project"
+      - name: Compare column catalogs, strain limits, deep beam paths and torsion
+        run: |
+          for suite in columns column-oracle frames strain42 lateral42 deep42 steeltorsion42 examples; do
+            node --no-maglev --single-threaded-gc "tools/elastic/design42-$suite.mjs"
+          done
+          python -I -B -S tools/elastic/design42-steeltorsion42-reference.py

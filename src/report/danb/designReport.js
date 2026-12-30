@@ -1,6 +1,7 @@
 import {DANB_TEMPLATE,cover,header,note,keyValues,table,appendTable,framePages} from './reportKit.js';
 import {verifyDesign} from '../../design/engine/index.js';
 import {dim,bars,ties,label,fmt,ratio,scopeLine,serviceReference,catalogTable} from './designLabels.js';
+import {designTables,columnTables} from './designAudit.js';
 import {appendSections} from './designShapes.js';
 
 function firstPage(r) {
@@ -26,6 +27,7 @@ function firstPage(r) {
     header(2,'물량 비교','대상 부재에 한함')+table(['구분','입력안','검토안','증감','단위'],qty)+
     note('철근량은 직선 주근과 횡철근 추정량입니다. 정착·이음·별도 보조띠·가공 손실은 제외합니다. 가정 배근을 썼다면 입력 물량도 가정값입니다.')+
     note('불충족과 미검토 건수는 부재·검토항목·조합으로 구분합니다. 피복 등 고정 항목은 한 번 셉니다. 사용자가 선택한 항목 외의 필수 검토는 다음 장에 별도 표기합니다.')+
+    (final.columnCount?note('기둥 '+final.columnCount+'개 중 외곽 띠만 가정한 횡지지 추가 확인 '+final.lateralReview+'개, 치수 미산정 '+final.lateralUnknown+'개. 저압축 P–M 적용에 따라 최소 변형률 미달을 참고로 전환한 기둥 '+final.conditionalColumns+'개, 부재·조합 '+final.conditionalCombinations+'건, 배치 '+final.conditionalStates+'개 상태입니다. 별도 확인은 위 미검토 건수에서 제외합니다.',true):'')+
     note('자동 설계 승인과 시공용 출력은 지원하지 않습니다. 설계자가 하중·적용 기준·배근 위치와 별도 검토 항목을 확인해야 합니다.',true);
 }
 
@@ -44,7 +46,7 @@ function assumptions(r){
       ['최대 변위',w?fmt(a.maxDisplacementMm)+' mm · 사용 조합 '+fmt(a.maxServiceDisplacementMm)+' mm':'모델 미제공'],
       ['사용성 제약',w?['상대변위 '+(s.deflectionLimit?'L/'+s.deflectionLimit:'미설정'),
         '사용조합 전체 변위 '+(s.maxMovementMm?s.maxMovementMm+' mm':'미설정')].join(' · '):'원 모델에서 별도 검토'],
-      ['최적화 조건','목표 강도비 '+s.target+' · 단면 증분 '+s.step+' mm · 그룹당 RC 정밀 후보 '+s.maxTrials+'개 · 최대 '+s.maxIterations+'회'],
+      ['최적화 조건','목표 강도비 '+s.target+' · 단면 증분 '+s.step+' mm · 그룹당 RC 정밀 후보 '+s.maxTrials+(s.fixedColumnTrials?'개 / 기둥 '+s.fixedColumnTrials:'')+'개 · 최대 '+s.maxIterations+'회'],
       ['목표 함수',s.goal==='balanced'?'입력 대비 콘크리트 체적과 금속 중량의 비율을 같은 비중으로 평균합니다.':
         s.goal==='cost'?'단가 가정 · 콘크리트 '+price.concrete+' 원/m³, 철근 '+price.rebar+' 원/kg, 강재 '+price.steel+' 원/kg':
           label(s.goal)+'을 먼저 줄인 뒤 나머지 물량을 비교합니다.'],
@@ -52,13 +54,13 @@ function assumptions(r){
     ])+
     header(null,'해석 및 설계자가 확인할 항목')+
     (rc?note('RC 직사각형 · 보통중량 실내 가정, 한 면 한 줄의 동일 지름 주근과 외곽 띠를 검토합니다. 단면과 주근 지름을 바꾸면 중심 좌표를 다시 산정합니다. 시공 여유는 피복·철근 간격·띠 간격과 안쪽 이동에 반영합니다. 모든 비대칭 오차를 포함하지 않습니다.',true)+
-      note('축력·양축 휨은 KDS 14 20 20(2022), 강도감소계수는 KDS 14 20 10, 전단과 비틀림 한계는 KDS 14 20 22(2022), 피복·간격은 KDS 14 20 50 적용 항목을 사용했습니다. 비틀림 한계 초과 시 보강 상세 확인이 필요합니다.')+
+      note('축력·양축 휨은 KDS 14 20 20(2022), 강도감소계수는 KDS 14 20 10, 전단과 비틀림 한계는 KDS 14 20 22(2022), 피복·간격은 KDS 14 20 50 적용 항목을 사용했습니다. 휨 강도비는 동일 축력에서 산정하며 축력 상한비를 추가로 비교합니다. RC 비틀림 한계 초과 시 보강이 필요합니다.')+
       note(s.beamEndSpacing?'보 단부 후프의 간격 상한을 전 구간에 적용했습니다. KDS 14 20 80의 구조시스템 적용성, 첫 후프 위치와 내진 상세는 별도입니다.':'내진 단부 후프 간격 추가 제약을 사용하지 않았습니다.')+
       note(s.crackEnvironment?'보 주근·표피철근 간격 · KDS 14 20 20 4.2.3, 응력 2fy/3, '+
         (s.crackEnvironment==='dry'?'건조환경':'그 외 환경')+' 가정. 양 측면 전 높이 균등 배치와 시공 여유를 적용했습니다.':
         '보의 균열 제어 간격을 검토하지 않았습니다. 노출 환경을 확인하세요.')+
-      note('별도 확인 · 횡구속과 장주 판정, 2차효과 증폭 한계, 균열폭 및 장기 처짐, 정착·이음과 보조띠, 접합부, 기초와 지반, 집중하중 근방 불연속 구역. 순경간이 없으면 부재 길이로 깊은보를 선별합니다.'): '')+
-    (steel?note('강재 · 사용 조합에 대한 기존 허용응력 예비 검토입니다. 동시 축력·휨, 전단, 세장비, 탄성 횡좌굴을 비교합니다. 강종·지지 길이·국부좌굴·비틀림·접합부와 기준별 최종 강도는 별도 검토합니다.',true):'')+
+      note('별도 확인 · 횡구속과 장주 판정, 2차효과 증폭 한계, 균열폭 및 장기 처짐, 정착·이음과 보조띠, 접합부, 기초와 지반, 그 밖의 불연속 구역. 깊은 보 전단은 KDS 14 20 22 및 24의 적용 항목과 선언한 하중 경로로 검토합니다. 순경간이 없으면 부재 길이를 사용합니다.'): '')+
+    (steel?note('강재 · 사용 조합은 허용응력 예비 비교입니다. 비틀림 강도조합은 KDS 14 31 10(2024) 4.4.3의 적용 항목을 별도로 확인합니다. 강종·지지 길이·뒴 경계·제작·좌굴·접합부와 최종 강도는 별도 검토합니다.',true):'')+
     note('모델 하중 생성, 현장 조건과 지진 질량 갱신은 별도 확인합니다. 부재 상대변위는 사용 조합의 변형 형상 표본입니다. 표의 수치는 반올림하고 판정에는 원래 값을 사용합니다.')+
     note('기준 원문 · 국가건설기준센터 www.kcsc.re.kr · 적용 판본과 해당 사업의 요구사항은 발행 전에 다시 확인하세요.');
 }
@@ -83,7 +85,7 @@ export function designReport(input) {
     }
   };
   const layouts=after.rows.flatMap((row,i)=>[before.rows[i],row].map((a,j)=>[
-    a.id,j?'검토':'입력',dim(a.spec),bars(a.spec),ties(a.spec),ratio(a.forceRatio),label(a.status)]));
+    a.id,j?'검토':'입력',dim(a.spec),bars(a.spec),ties(a.spec),ratio(a.forceRatio),a.status==='OK'&&a.strainAudit?.formerFailures?'조건부 충족':label(a.status)]));
   add(3,'부재별 단면 및 배근','mm',['부재','구분','규격','주근 또는 형강','횡철근','강도비','검토'],layouts,
     '주근은 D호칭 · 상부/하부 + 한쪽 측면×2, 횡철근은 다리 수·D호칭·간격입니다. 강재는 형상과 복부/플랜지 두께입니다. 강도비 외에 배치와 상세 조건도 확인하세요.',2);
   appendSections(pages,r);
@@ -104,6 +106,8 @@ export function designReport(input) {
       const {comboId,span,basis,x}=c.at;
       return [r.id,comboId,span.n1+' – '+span.n2,fmt(span.length),serviceReference(basis),fmt(x),fmt(c.demand,5),fmt(c.capacity,5)];
     })),'한 직선의 분할 부재는 지점 사이 전체 길이로 한계를 계산합니다. 위치는 각 부재의 시작점 기준이며 절점이 공유되면 양쪽 부재에 같은 값이 표시될 수 있습니다.');
+  spare=0;
+  for(const args of designTables(r))add(null,...args);
   add(7,'지배 단면의 동시 설계력','kN · kN·m',['부재','항목','조합','위치 m','N','Vy','Vz','T','My','Mz'],
     rows.flatMap(r=>r.checks.filter(c=>Number.isFinite(c.at?.N)).map(c=>[r.id,label(c.id),c.at.comboId,
       fmt(c.at.x),...['N','Vy','Vz','T','My','Mz'].map(k=>fmt(c.at[k]))])),
@@ -142,6 +146,7 @@ export function designReport(input) {
     r.history.flatMap(h=>h.attempts.flatMap(a=>a.groups.map(g=>[h.iteration,g+(a.phase==='weight'?' · 자중':''),a.accept?'채택':'보류',label(a.reason),
       a.problem?.memberId,label(a.problem?.id),fmt(a.objective,5)]))),
     '새로운 불충족, 미검토 또는 기존 문제의 악화가 있으면 해당 변경 묶음을 되돌립니다.');
+  for(const args of columnTables(r))add(null,...args);
   const review=catalogTable(r);
   if(review)add(null,'지정 후보 전체 골조 대조',label(r.stop),review.head,[review.values],review.caption);
   return {ok:true,template:DANB_TEMPLATE,title:'단면·배근 검토 계산서',sourceId:r.proof,
