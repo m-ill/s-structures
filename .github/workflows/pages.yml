@@ -73,7 +73,8 @@ jobs:
           RUN_ID: ${{ steps.candidate.outputs.id }}
         run: python tools/p21/download-regression.py "$RUN_ID" "$RUNNER_TEMP/p21"
       - name: Prepare the release-only ZIP compressor
-        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary=:all: -r tools/p21/preview-compression.txt
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary=:all: -r tools/p21/preview-compression.txt
       - name: Verify both current regression reports and package the checked preview
         env:
           SSTRUCTURES_PACK_ZOPFLI: '1'

@@ -60,7 +60,9 @@ function reviewSettings(result) {
     if(w.unitWeightKNm3!==null)analysis.unitWeightKNm3=w.unitWeightKNm3;
   }
   if(options.comboTypes)analysis.comboTypes=structuredClone(options.comboTypes);
-  return {analysis,settings:{...structuredClone(settings),mode:'evaluate',independentLayout:false}};
+  const verify={...structuredClone(settings),mode:'evaluate',independentLayout:false};
+  delete verify.compareGoals;
+  return {analysis,settings:verify};
 }
 
 export function proposalLimit(result) {

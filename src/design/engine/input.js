@@ -45,7 +45,7 @@ export function validateRc(spec) {
 }
 
 function validateSettings(input={}) {
-  keys(input,[...Object.keys(DEFAULTS),'prices'],'settings');
+  keys(input,[...Object.keys(DEFAULTS),'prices','compareGoals'],'settings');
   const s={...DEFAULTS,...input};
   requireInput(['both','section','reinforcement','evaluate'].includes(s.mode)&&
     ['balanced','cost','steel','concrete'].includes(s.goal)&&['section','member'].includes(s.grouping),
@@ -82,6 +82,8 @@ export function designInput(request) {
     (native?record(request.model):Array.isArray(request.schedule)),'DESIGN_SOURCE_REQUIRED');
   if (request.name!==undefined) requireInput(label(request.name),'DESIGN_NAME_INVALID');
   const settings=validateSettings(request.settings);
+  requireInput(settings.compareGoals===undefined||typeof settings.compareGoals==='boolean','DESIGN_POLICY_INVALID');
+  requireInput(!settings.compareGoals||(native&&settings.mode!=='evaluate'),'DESIGN_COMPARISON_SCOPE');
   requireInput(native?request.actionScope===undefined:request.actionScope==='strength-cuts-mm-m-kN-MPa',
     'DESIGN_ACTION_BASIS_REQUIRED');
   if(!native) {

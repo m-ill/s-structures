@@ -19,6 +19,7 @@ function options(select,values,active) {
 }
 
 export function displayFields(get) {
+  get('crossField').hidden=get('weightField').hidden||get('mode').value==='evaluate';
   get('prices').hidden=get('goal').value!=='cost';
   get('weightHelp').textContent=({
     add:'원래 고정하중에 부재 자중이 없을 때 선택합니다.',delta:'고정하중에 원래 자중이 들어 있을 때 선택합니다. 차이만 더합니다.',
@@ -62,6 +63,7 @@ export function fill(get,source) {
   get('comboOptions').hidden=!comboFields.childElementCount;
   for(const key of ['mode','goal','grouping',...numbers])get(key).value=config[key]??'';
   get('crackEnvironment').value=config.crackEnvironment??'';
+  get('compareGoals').checked=config.compareGoals===true;
   for(const key of flags)get(key).checked=config[key]===true;
   for(const [k,id] of Object.entries(rates))get(id).value=config.prices?.[k]??'';
   for(const [k,v] of Object.entries(seed))get(k).value=source.seed?.[k]??v;
@@ -90,6 +92,8 @@ export function requestFrom(get,form){
   for(const k of ['mode','goal','grouping'])settings[k]=get(k).value;
   settings.crackEnvironment=get('crackEnvironment').value||null;
   for(const k of flags)settings[k]=get(k).checked;
+  if(!fixed&&settings.mode!=='evaluate'&&get('compareGoals').checked)settings.compareGoals=true;
+  else delete settings.compareGoals;
   for(const k of numbers)settings[k]=number(get,k,['maxMovementMm','deflectionLimit'].includes(k));
   if(settings.goal==='cost'){
     settings.prices={};

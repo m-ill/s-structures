@@ -119,11 +119,22 @@ export function designReport(input) {
     ['그룹','조합 수','주근','띠','피복 mm','최소 mm','최대 mm','부족 mm'],
     (r.conflicts??[]).map(c=>[c.group,c.pairs,'D'+c.diameter,'D'+c.tie,fmt(c.cover),fmt(c.low),fmt(c.high),fmt(c.gap)]),
     '실내 최소 피복과 배치 여유를 반영한 모든 주근·띠 조합에서 허용 구간이 없습니다. 차이가 가장 작은 조합을 표시합니다. 입력한 환경, 철근응력과 별도 균열 검증 가능성을 확인하세요.');
-  add(10,'탐색 기록','후보 수',['회차','그룹','열거','비용 제외','정밀','변경 후보','상태'],
-    r.history.flatMap(h=>h.search.map(s=>[h.iteration,s.group,s.enumerated,s.dominated,s.exact,s.eligible,label(s.reason)])),
-    '선별 점수는 검토 순서에만 사용합니다. 반복·정밀검토 한도 또는 추가 개선 없음은 전역 최적해나 해 없음의 증명이 아닙니다.');
-  add(null,'변경안 재검토','전체 범위',['회차','그룹','결정','사유','관련 부재','관련 항목','목표값'],
-    r.history.flatMap(h=>h.attempts.flatMap(a=>a.groups.map(g=>[h.iteration,g,a.accept?'채택':'보류',label(a.reason),
+  const cp=r.comparison;
+  if(cp)add(10,'목표별 대안 교차검토',label(cp.requested)+' 기준',
+    ['탐색 기준','콘크리트 m³','철근 kg','강재 kg','목표값 '+({balanced:'지수',concrete:'m³',steel:'kg',cost:'원'})[cp.requested],'불충족','미검토','선택'],
+    cp.trials.map(t=>[label(t.goal),fmt(t.summary.concreteM3,3),fmt(t.summary.rebarKg),fmt(t.summary.steelKg),
+      fmt(t.summary.objective,5),t.summary.ng,t.summary.unchecked,t.selected?(t.eligible?'선택':'지정 목표 유지'):t.eligible?'비교':'보류']),
+    '동일한 입력과 한도로 탐색한 전체 배치를 요청 목표로 다시 평가합니다. 적격 대안이 없으면 지정한 탐색 경로를 유지합니다. 다음 표는 선택된 '+label(cp.chosen)+' 탐색의 기록입니다.');
+  add(cp?null:10,'탐색 기록','후보 수',['회차','그룹','열거','비용 제외','정밀','변경 후보','자중 시도/대상','상태'],
+    r.history.flatMap(h=>h.search.map(s=>[h.iteration,s.group,s.enumerated,s.dominated,s.exact,s.eligible,(s.weightTried??0)+'/'+(s.weightEligible??0),label(s.reason)])),
+    '선별 점수는 검토 순서만 정합니다. 자중 감소 후보는 각 회차에서 최대 2개까지 전체 재해석합니다. 전역 최적성은 확인하지 않았습니다.');
+  add(null,'자중 감소 후보 재해석','전체 골조',['회차','그룹','단면 mm','기존력 기준','재해석 후','자중 증감 kN','결정'],
+    r.history.flatMap(h=>h.attempts.filter(a=>a.phase==='weight').map(a=>[
+      h.iteration,a.groups[0],a.change.b+'×'+a.change.h,fmt(a.localPeak,5),fmt(a.actualPeak,5),
+      fmt(a.deltaKN,4),a.accept?'채택':label(a.reason)])),
+    '축력·휨비와 목표 강도비에 대한 비율 중 큰 값을 비교합니다. 실제 채택은 전체 재해석 후 부재, 상세와 사용성 검토에 따릅니다.');
+  add(null,'변경안 재검토',cp?label(cp.chosen)+' 경로':'전체 범위',['회차','그룹','결정','사유','관련 부재','관련 항목','목표값'],
+    r.history.flatMap(h=>h.attempts.flatMap(a=>a.groups.map(g=>[h.iteration,g+(a.phase==='weight'?' · 자중':''),a.accept?'채택':'보류',label(a.reason),
       a.problem?.memberId,label(a.problem?.id),fmt(a.objective,5)]))),
     '새로운 불충족, 미검토 또는 기존 문제의 악화가 있으면 해당 변경 묶음을 되돌립니다.');
   return {ok:true,template:DANB_TEMPLATE,title:'단면·배근 검토 계산서',sourceId:r.proof,

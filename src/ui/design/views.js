@@ -76,20 +76,34 @@ export function detail(r,i) {
 }
 
 export function audit(r) {
-  const a=r.after.analysis,w=a.selfWeight;
+  const a=r.after.analysis,w=a.selfWeight,comp=r.comparison;
+  const unit={balanced:'지수',concrete:'m³',steel:'kg',cost:'원'}[r.settings.goal];
+  const weights=r.history.flatMap(h=>h.attempts.filter(x=>x.phase==='weight').map(x=>
+    line([h.iteration,x.groups[0],x.change.b+'×'+x.change.h,fmt(x.localPeak,5),fmt(x.actualPeak,5),
+      fmt(x.deltaKN,4),x.accept?'채택':label(x.reason)])));
   return '<article><div class="bar">'+back+'<h2>검토 기록</h2></div>'+
     note(scopeLine(r)+' '+label(r.stop)+(r.truncated?' · 정밀검토 범위를 제한했습니다.':' · 선언한 범위에서 비교했습니다.'))+
     (w?'<p>'+esc(label(w.mode)+' · '+w.caseId+' · '+fmt(w.beforeKN)+' → '+fmt(w.afterKN)+' kN · 전체 계산 '+r.solves+'회')+'</p>':'')+
     '<div class="chips">'+[...a.warnings,...r.missing].map(x=>'<span>'+esc(label(x))+'</span>').join('')+'</div>'+
-    '<h3>불충족과 확인 필요</h3>'+table(['부재','검토','조합','상태','사유'],r.after.problems.map(p=>
-      line([p.memberId,label(p.id),p.comboId,label(p.status),label(p.reason)])))+
+    (r.after.problems.length?'<h3>불충족과 확인 필요</h3>'+table(['부재','검토','조합','상태','사유'],r.after.problems.map(p=>
+      line([p.memberId,label(p.id),p.comboId,label(p.status),label(p.reason)]))):
+      '<p>선택한 검토 범위에서 불충족과 미검토 항목이 없습니다.</p>')+
     (r.conflicts?.length?'<h3>후보 범위에서 최소·최대 중심 간격 충돌</h3>'+
       table(['그룹','주근·띠 조합 수','주근','띠','피복 mm','최소 mm','최대 mm','부족 mm'],r.conflicts.map(c=>
         line([c.group,c.pairs,'D'+c.diameter,'D'+c.tie,fmt(c.cover),fmt(c.low),fmt(c.high),fmt(c.gap)])))+
       note('실내 피복을 만족하는 조합 중 간격 차이가 가장 작은 경우입니다. 노출 조건, 사용하중 철근응력과 대체 균열 검증 방법을 확인하세요.'):'')+
-    '<h3>탐색과 재검토</h3>'+table(['회차','그룹','열거','정밀','후보','판단'],r.history.flatMap(h=>
-      h.search.map(g=>line([h.iteration,g.group,g.enumerated,g.exact,g.eligible,label(g.reason)]))))+
+    (comp?'<h3>목표별 대안 교차검토</h3>'+
+      note('전체 배치를 '+label(comp.requested)+' 기준으로 다시 평가했습니다. 선택한 탐색 경로는 '+label(comp.chosen)+'입니다.')+
+      table(['탐색 기준','콘크리트 m³','철근 kg','강재 kg','요청 목표값 '+unit,'불충족 / 미검토','선택'],comp.trials.map(t=>
+        line([label(t.goal),fmt(t.summary.concreteM3,3),fmt(t.summary.rebarKg),fmt(t.summary.steelKg),
+          fmt(t.summary.objective,5),t.summary.ng+' / '+t.summary.unchecked,
+          t.selected?(t.eligible?'선택':'원래 경로 유지'):t.eligible?'비교':'보류']))):'')+
+    (weights.length?'<h3>자중 감소 후보 재해석</h3>'+
+      table(['회차','그룹','단면 mm','기존력 기준','재해석 후','자중 증감 kN','결정'],weights)+
+      note('수치는 배근 검토의 축력·휨비와 목표 강도비에 대한 비율 중 큰 값입니다. 판정은 모든 검토 항목에 따릅니다.'):'')+
+    '<h3>탐색과 재검토</h3>'+table(['회차','그룹','열거','정밀','후보','자중 재해석/대상','판단'],r.history.flatMap(h=>
+      h.search.map(g=>line([h.iteration,g.group,g.enumerated,g.exact,g.eligible,(g.weightTried??0)+'/'+(g.weightEligible??0),label(g.reason)]))))+
     table(['회차','그룹','결정','사유','영향 부재'],r.history.flatMap(h=>h.attempts.map(a=>
-      line([h.iteration,a.groups.join(', '),a.accept?'채택':'보류',label(a.reason),a.problem?.memberId]))))+
+      line([h.iteration,a.groups.join(', ')+(a.phase==='weight'?' · 자중':''),a.accept?'채택':'보류',label(a.reason),a.problem?.memberId]))))+
     note('입력 '+r.sourceHash+' · 결과 '+r.proof)+'</article>';
 }

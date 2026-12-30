@@ -56,7 +56,7 @@ function collect(row,out) {
 export function finishRow(spec,result,extra=[]) {
   const checks=[...result.checks,...extra];
   requireInput(result.checks.length&&checks.every(c=>['NG','OK','NOT_CHECKED','N_A'].includes(c.status)&&
-    (c.status!=='OK'||!Number.isFinite(c.ratio)||c.ratio<=1)),'DESIGN_CHECK_INCONSISTENT',spec.id);
+    (c.status!=='OK'||c.ratio===null||Number.isFinite(c.ratio)&&c.ratio<=1)),'DESIGN_CHECK_INCONSISTENT',spec.id);
   const problems=result.problems??[];
   const incomplete=problems.some(p=>p.status==='NOT_CHECKED')||!!result.incomplete||result.status==='NOT_CHECKED'||checks.some(c=>c.status==='NOT_CHECKED');
   const failed=problems.some(p=>p.status==='NG')||result.status==='NG'||checks.some(c=>c.status==='NG');

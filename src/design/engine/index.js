@@ -7,6 +7,8 @@ import {sectionEstimate} from './section.js';
 import {steelQuantity} from './steel.js';
 import {compareDesign,quantities,total,objective} from './score.js';
 import {changedSpecs,findOptions,planKey} from './search.js';
+import {goalPaths,limited} from './goalPaths.js';
+import {weightTrials} from './weightTrials.js';
 import {solve,frameBinding} from './state.js';
 
 export {DESIGN_VERSION,DEFAULTS} from './input.js';
@@ -19,7 +21,7 @@ function prepare(request) {
   const {specs,groups}=createLayout(model,base,input);
   const basis=total(specs.map(s=>quantities(s,s.material==='rc'?sectionEstimate(s):steelQuantity(s))));
   const price=objective(input.settings,basis);
-  const env={...input,context:{},model,base,groups,price,binding:frameBinding(base),solves:input.native?1:0};
+  const env={...input,context:{},model,base,groups,basis,price,binding:frameBinding(base),solves:input.native?1:0};
   return {env,initial:solve(env,specs,base)};
 }
 
@@ -43,7 +45,14 @@ function tryBatch(env,prior,batch,seen,events) {
     return null;
   }
   const decision=compareDesign(prior.evaluation,next.evaluation);
-  events.push({groups,...decision,resize,...next.snapshot.summary});
+  const event={groups,...decision,resize,...next.snapshot.summary};
+  if(batch.length===1&&batch[0].reason==='WEIGHT_RECHECK') {
+    const group=batch[0].group,low=prior.snapshot.analysis.selfWeight;
+    event.deltaKN=next.snapshot.analysis.selfWeight.afterKN-low.afterKN;
+    event.actualPeak=group.members.reduce((worst,i)=>next.snapshot.rows[i].checks.reduce(
+      (p,c)=>['rc-section-strength','reserve'].includes(c.id)&&Number.isFinite(c.ratio)?Math.max(p,c.ratio):p,worst),0);
+  }
+  events.push(event);
   return decision.accept?next:null;
 }
 
@@ -52,15 +61,25 @@ function iterate(env,initial,progress) {
   let current=initial,stop='ITERATION_LIMIT';
   if(env.settings.mode==='evaluate')return {current,stop:'EVALUATED',history};
   for(let iteration=1;iteration<=env.settings.maxIterations;iteration++) {
-    const step={iteration,search:[],attempts:[]},sets=[];
+    const step={iteration,search:[],attempts:[]},sets=[],weights=[];
     history.push(step);
     for(const group of env.groups) {
       progress({phase:'group',iteration,group:group.name,index:step.search.length+1,total:env.groups.length});
-      const {stats,options}=findOptions(env,current,group);
+      const {stats,options,weightOptions}=findOptions(env,current,group);
       step.search.push(stats);
+      weights.push(...weightOptions);
       if(options.length)sets.push(options);
     }
+    const recheck=()=>{
+      if(weights.length)progress({phase:'recheck',iteration,groups:weights.length});
+      const trial=weightTrials(env,current,weights,seen,step.attempts,tryBatch);
+      for(const a of step.attempts)if(a.phase==='weight')
+        step.search.find(g=>g.group===a.groups[0]).weightTried++;
+      return trial;
+    };
     if(!sets.length) {
+      const trial=recheck();
+      if(trial){current=trial;continue;}
       stop=step.search.every(x=>x.reason==='LOCKED')?'LOCKED':
         step.search.some(x=>!x.complete&&x.reason!=='LOCKED')?'SEARCH_LIMIT':'NO_LOCAL_GAIN';
       break;
@@ -79,6 +98,7 @@ function iterate(env,initial,progress) {
       }
       if(accepted!==current)next=accepted;
     }
+    if(!next)next=recheck();
     if(!next) {
       stop=log.every(a=>a.reason==='REPEATED_LAYOUT')?'REPEATED_LAYOUT':'NO_GLOBAL_GAIN';
       break;
@@ -102,7 +122,7 @@ export function runDesign(request,{onProgress=()=>{}}={}) {
   const sourceHash=stableHash(request);
   onProgress({phase:'initial'});
   const {env,initial}=prepare(request);
-  const {current,history,stop}=iterate(env,initial,onProgress);
+  const {current,history,stop,comparison}=goalPaths(env,initial,iterate,onProgress);
   onProgress({phase:'replay'});
   env.context={};
   const replay=solve(env,current.specs);
@@ -120,7 +140,7 @@ export function runDesign(request,{onProgress=()=>{}}={}) {
   if(!env.settings.crackEnvironment&&after.rows.some(r=>r.spec.material==='rc'&&r.spec.kind==='beam'))missing.push('BEAM_CRACK_SPACING_NOT_SELECTED');
   if(!env.settings.beamEndSpacing&&after.rows.some(r=>r.spec.material==='rc'&&r.spec.kind==='beam'))missing.push('BEAM_END_PITCH_NOT_SELECTED');
   if(after.rows.some(r=>r.links.length))missing.push('LINKED_DETAIL_REVIEW');
-  const truncated=history.some(h=>h.search.some(x=>!x.complete&&x.reason!=='LOCKED'));
+  const truncated=comparison?comparison.trials.some(t=>t.truncated):limited(history);
   const status=ng?'NG':!env.native||unchecked||after.excluded.length||env.settings.deflectionLimit===null?'NOT_CHECKED':'OK';
   const conflicts=env.groups.flatMap(g=>{
     if(g.members.some(i=>initial.specs[i].centroidDepth!==undefined))return [];
@@ -132,6 +152,7 @@ export function runDesign(request,{onProgress=()=>{}}={}) {
     scope:env.native?'elastic-frame-member-comparison':'fixed-action-section-comparison',
     sourceSections:[...new Set(initial.specs.map(s=>s.basis))],
     analysisOptions:env.analysis,solves:env.solves,replayed:true,changed,stop,history,
+    ...(comparison?{comparison}:{}),
     groups:env.groups.map(g=>({name:g.name,locks:g.locks,catalog:g.catalog,
       ids:g.members.map(i=>initial.specs[i].id)})),before,after};
   return {...result,proof:proofHash(result)};

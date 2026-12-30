@@ -58,11 +58,31 @@ function shortlist(env,state,g,limit,service,stats,ceiling) {
   return [...take];
 }
 
+// Match the current RC dead-load basis (including any slab deduction).
+// Density and span are invariant within each member. Require a reduction
+// on every member, separately from the gross concrete and objective tests.
+function lighterMember(m,s,weight) {
+  const slab=s.kind==='beam'?weight.beamSlabMm:0;
+  const unit=weight.unitWeightKNm3??m.density*9.80665;
+  const current=unit*(m.area-m.b*slab/1e6)*m.length;
+  const proposed=unit*(s.b*(s.h-slab)/1e6)*s.length;
+  return Number.isFinite(current)&&Number.isFinite(proposed)&&proposed>0&&compareCost([proposed],[current])<0;
+}
+
+function strengthOnly(evaluation) {
+  if(!evaluation.failures.size)return false;
+  for(const p of evaluation.failures.values()) {
+    if(p.status!=='NG'||!Number.isFinite(p.ratio)||!['rc-section-strength','reserve'].includes(p.id))return false;
+  }
+  return true;
+}
+
 export function findOptions(env,state,g) {
   const {name,members}=g,{specs,snapshot,data}=state;
   const stats={group:name,enumerated:0,invalid:0,unchanged:0,dominated:0,exact:0,eligible:0,refused:0,
-    complete:false,firstConflict:null,leaders:[]};
-  if(g.fixed) return {stats:{...stats,reason:'LOCKED'},options:[]};
+    complete:false,firstConflict:null,leaders:[],weightCandidates:0,weightEligible:0,weightTried:0};
+  const weightOptions=[];
+  if(g.fixed) return {stats:{...stats,reason:'LOCKED'},options:[],weightOptions};
   // An unmodified/locked neighbour may govern a continuous frame. A more
   // expensive local section can then be the least-cost *feasible* project.
   const joints=new Set(members.flatMap(i=>[data[i].n1,data[i].n2]));
@@ -75,7 +95,12 @@ export function findOptions(env,state,g) {
   const enforce=members.some(i=>snapshot.rows[i].checks.some(c=>c.id==='group'));
   const ceiling=!service&&!enforce&&!before.failures.size?before.cost:null;
   const list=shortlist(env,state,g,env.settings.maxTrials,service,stats,ceiling);
-  const kept=[];
+  const kept=[],weight=snapshot.analysis?.selfWeight;
+  // A partial lock is already enforced by the catalog. A group mismatch,
+  // service problem, or missing check must never open this extra path.
+  const canRecheck=env.native&&ceiling&&['native','add','delta'].includes(weight?.mode)&&
+    snapshot.projectChecks.every(c=>c.status==='OK')&&
+    members.every(i=>specs[i].material==='rc'&&snapshot.rows[i].status==='OK'&&!snapshot.rows[i].incomplete);
   for(const item of list) {
     const next=members.map(i=>withLayout(specs[i],item.change));
     const rows=next.map((s,j)=>localRow(env,g,s,data[members[j]],context));
@@ -93,6 +118,14 @@ export function findOptions(env,state,g) {
     }else{
       stats.refused++;
       if(decision.problem)stats.firstConflict??=decision.problem;
+      // Preserve shortlist order and the normal rejection. Only a fresh
+      // whole-frame analysis can establish whether this change is usable.
+      if(canRecheck&&resize&&compareCost(evaluation.cost,before.cost)<0&&
+         evaluation.summary.concreteM3<before.summary.concreteM3&&strengthOnly(evaluation)&&
+         next.every((s,j)=>lighterMember(data[members[j]],s,weight))) {
+        stats.weightEligible++;
+        if(weightOptions.length<2)weightOptions.push({order:item.order,change:item.change,group:g,next,evaluation,resize,reason:'WEIGHT_RECHECK'});
+      }
     }
   }
   stats.complete=!stats.invalid&&stats.exact+stats.unchanged+stats.dominated===stats.enumerated;
@@ -129,7 +162,8 @@ export function findOptions(env,state,g) {
   }
   stats.leaders=selected.map(v=>({change:v.change,reason:v.reason,...v.evaluation.summary}));
   stats.reason=!stats.enumerated?'NO_CANDIDATES':selected.length?'PROPOSED':stats.complete?'NO_LOCAL_GAIN':'SEARCH_LIMIT';
-  return {stats,options:selected};
+  stats.weightCandidates=weightOptions.length;
+  return {stats,options:selected,weightOptions};
 }
 
 export function changedSpecs(specs,batch) {

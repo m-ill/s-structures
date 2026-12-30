@@ -16,6 +16,8 @@ export const label=(id)=>({
   EVALUATED:'현황 검토',LOCKED:'잠금 유지',NO_LOCAL_GAIN:'현재 수요에서 추가 개선 없음',
   NO_GLOBAL_GAIN:'재검토 후 변경 보류',REPEATED_LAYOUT:'동일안 재방문',ITERATION_LIMIT:'반복 한도',
   SEARCH_LIMIT:'정밀검토 한도',PROPOSED:'후보 선정',NO_CANDIDATES:'후보 없음',
+  BETTER_ALTERNATIVE:'다른 대안 우선',WEIGHT_NOT_REDUCED:'자중 감소 없음',
+  DESIGN_COMPARISON_SCOPE:'골조의 단면 또는 배근 변경을 선택하세요.',
   PARTIAL:'일부 개선',RESOLVED:'범위 내 해소',LOWER_OBJECTIVE:'목표값 감소',
   NEW_PROBLEM:'새 문제 발생',WORSE_PROBLEM:'기존 문제 악화',NO_GAIN:'개선 없음',
   balanced:'물량 균형',cost:'입력 단가',steel:'강재·철근 중량',concrete:'콘크리트 체적',

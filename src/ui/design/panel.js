@@ -24,7 +24,7 @@ input[type=checkbox]{margin:0 5px 0 0;vertical-align:-2px;accent-color:#145c83}
 textarea{resize:vertical;font:12px/1.45 Consolas,monospace}
 .pair{display:grid;grid-template-columns:1fr 1fr;align-items:start}
 small,.muted{display:block;font-size:12px;color:#526b7e;word-break:keep-all;overflow-wrap:anywhere}
-small{margin-top:5px}#project{overflow-wrap:anywhere}
+small{margin-top:5px}#project{word-break:keep-all;overflow-wrap:anywhere}
 #runbar{padding:12px 15px;border-top:1px solid #d5dfe7;background:white}
 #run{width:100%;padding:10px}#stop{width:100%;color:#932c1a;padding:9px}
 #workspace{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;min-width:0}
@@ -85,6 +85,8 @@ header h1{font-size:14px}nav{order:3;width:100%}#metrics small{font-size:10px}#s
 <option value="concrete">콘크리트 체적</option><option value="cost">재료비</option></select></label>
 <div id="prices" hidden><label>콘크리트 (원/m³)<input type="number" id="priceConcrete" min=".01" step="any"></label>
 <div class="pair"><label>철근 (원/kg)<input type="number" id="priceRebar" min=".01" step="any"></label><label>강재 (원/kg)<input type="number" id="priceSteel" min=".01" step="any"></label></div></div>
+<div id="crossField"><label><input type="checkbox" id="compareGoals">목표별 대안 교차검토</label>
+<small>목표마다 같은 한도로 3회 탐색합니다. 재료비를 선택하면 단가를 포함해 4회 탐색합니다.</small></div>
 <label>부재 묶기<select id="grouping"><option value="section">같은 규격과 재료</option><option value="member">부재별 검토</option></select></label>
 <small>오른쪽 표에서 같은 그룹명을 입력하면 하나의 규격으로 탐색합니다.</small>
 <div id="rcFields">
