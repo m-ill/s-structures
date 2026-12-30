@@ -1,7 +1,8 @@
 import { materialOf, sectionOf } from '../../core/catalogs.js';
 import { needsGeometricReanalysis } from '../../core/elasticPrestress.js';
 import { buildAnalysisCriteriaTrace, resolveCriterion } from '../../core/model.js';
-import { AXIS, dirVec, memberAxes } from '../linear3dElement.js';
+import { AXIS, memberAxes } from '../linear3dElement.js';
+import { forEachFloorForce } from './floorLoads.js';
 import { comboSnapshot, makeEnvelope } from '../linear3dPost.js';
 import { normalizePDeltaMethod } from './method.js';
 import { PDELTA_SECOND_ORDER_VERSION, runSecondOrderPDelta } from './secondOrder.js';
@@ -334,12 +335,17 @@ export function buildPDeltaDesignSummary(model, combos = [], byCombo = {}, setti
   const rows = [];
   const storyRows = [];
   const memberForceRows = [];
+  const floorLoadIssues = [];
 
   for (const combo of combos || []) {
     const item = byCombo?.[combo.id];
     const result = item?.result || null;
     const firstOrder = item?.linear || null;
-    const comboStoryRows = pDeltaDesignStoryRows(model, result, combo, { thetaCaution, thetaRequire, thetaStrong });
+    const issues = [];
+    const comboStoryRows = pDeltaDesignStoryRows(model, result, combo, {
+      thetaCaution, thetaRequire, thetaStrong, floorLoadIssues: issues,
+    });
+    for (const issue of issues) floorLoadIssues.push({ comboId: combo.id, ...issue });
     storyRows.push(...comboStoryRows);
     memberForceRows.push(...pDeltaDesignMemberForceRows(model, firstOrder, result, combo));
 
@@ -350,34 +356,38 @@ export function buildPDeltaDesignSummary(model, combos = [], byCombo = {}, setti
         comboName: combo.name || combo.id,
         direction: '-',
         governingStory: '-',
-        maxTheta: 0,
-        maxBDelta: 1,
-        maxPDeltaShear: 0,
-        maxPDeltaMoment: 0,
+        maxTheta: null,
+        maxBDelta: null,
+        maxPDeltaShear: null,
+        maxPDeltaMoment: null,
         converged: !!item?.converged,
         iterationCount: item?.iterations?.length || 0,
         status: item?.converged ? 'N/A' : 'NG',
         statusLegacy: item?.converged ? 'N/A' : 'NG',
-        reason: item?.converged ? 'NO_LATERAL_STORY_SHEAR' : item?.reason || 'PDELTA_NOT_CONVERGED',
+        reason: issues.length ? 'PDELTA_FLOOR_LOAD_INVALID'
+          : item?.converged ? 'NO_LATERAL_STORY_SHEAR' : item?.reason || 'PDELTA_NOT_CONVERGED',
       });
     }
     for (const direction of directions) {
-      const directionalRows = comboStoryRows.filter((row) => row.direction === direction);
+      // Keep every raw drift and PΔ moment for diagnostics. Only stories
+      // with a denominator enter the extrema of the stability screen.
+      const directionalRows = comboStoryRows.filter((row) => row.direction === direction && row.theta != null);
       const governing = directionalRows.reduce((best, row) => (
         !best || row.theta > best.theta ? row : best
       ), null);
       const status = !item?.converged
         ? 'NG'
-        : pDeltaDesignStatus(governing?.theta || 0, thetaCaution, thetaRequire, thetaStrong);
+        : governing ? pDeltaDesignStatus(governing.theta, thetaCaution, thetaRequire, thetaStrong) : 'N/A';
       rows.push({
         comboId: combo.id,
         comboName: combo.name || combo.id,
         direction,
         governingStory: governing?.storyId || '-',
-        maxTheta: governing?.theta || 0,
-        maxBDelta: governing?.bDelta || 1,
-        maxPDeltaShear: Math.max(0, ...directionalRows.map((row) => row.pDeltaShear)),
-        maxPDeltaMoment: Math.max(0, ...directionalRows.map((row) => row.pDeltaMoment)),
+        ...(!governing ? { reason: 'NO_LATERAL_STORY_SHEAR' } : {}),
+        maxTheta: governing?.theta ?? null,
+        maxBDelta: governing?.bDelta ?? null,
+        maxPDeltaShear: governing ? Math.max(...directionalRows.map((row) => row.pDeltaShear)) : null,
+        maxPDeltaMoment: governing ? Math.max(...directionalRows.map((row) => row.pDeltaMoment)) : null,
         converged: !!item?.converged,
         iterationCount: item?.iterations?.length || 0,
         status,
@@ -386,15 +396,19 @@ export function buildPDeltaDesignSummary(model, combos = [], byCombo = {}, setti
     }
   }
 
-  const governing = rows.reduce((best, row) => (
+  const applicable = rows.filter((row) => row.maxTheta != null);
+  const governing = applicable.reduce((best, row) => (
     !best || row.maxTheta > best.maxTheta ? row : best
   ), null);
   const status = worstStatus(rows.map((row) => row.status));
   const statusLegacy = pDeltaLegacyStatus(status);
-  const designEligibility = pDeltaThetaDesignEligibility(rows, status, direct);
+  const designEligibility = floorLoadIssues.length
+    ? { eligible: false, status: 'blocked', reason: 'PDELTA_FLOOR_LOAD_INVALID', source: 'pdelta-theta-screening' }
+    : pDeltaThetaDesignEligibility(rows, status, direct);
   return {
     version: 'pdelta-design-summary-v1',
     correctnessVersion: PDELTA_DESIGN_SUMMARY_CORRECTNESS_VERSION,
+    ...(floorLoadIssues.length ? { floorLoadIssues } : {}),
     method: direct
       ? 'direct-geometric-stiffness-combination-final'
       : 'legacy-equivalent-load-iteration-diagnostic',
@@ -410,10 +424,12 @@ export function buildPDeltaDesignSummary(model, combos = [], byCombo = {}, setti
       rowCount: rows.length,
       storyRowCount: storyRows.length,
       memberForceRowCount: memberForceRows.length,
-      maxTheta: governing?.maxTheta || 0,
-      maxBDelta: governing?.maxBDelta || 1,
-      maxPDeltaShear: Math.max(0, ...rows.map((row) => row.maxPDeltaShear)),
-      maxPDeltaMoment: Math.max(0, ...rows.map((row) => row.maxPDeltaMoment)),
+      maxTheta: governing?.maxTheta ?? null,
+      // At theta >= 1 the amplification is undefined. Do not substitute
+      // a finite amplification from a different, less critical story.
+      maxBDelta: governing?.maxBDelta ?? null,
+      maxPDeltaShear: governing ? Math.max(...applicable.map((row) => row.maxPDeltaShear)) : null,
+      maxPDeltaMoment: governing ? Math.max(...applicable.map((row) => row.maxPDeltaMoment)) : null,
       governing,
       status,
       statusLegacy,
@@ -807,7 +823,8 @@ export function pDeltaDesignStoryRows(model, result, combo, options = {}) {
   if (!result?.ok) return [];
   const levels = uniqueSorted((model.nodes || []).map((node) => Number(node.z) || 0));
   if (levels.length < 2) return [];
-  const shears = storyShearVectors(model, combo?.factors || {}, levels);
+  const shears = storyShearVectors(model, combo?.factors || {}, levels, options.floorLoadIssues);
+  if (options.floorLoadIssues?.length) return [];
   const rows = [];
   for (let index = 1; index < levels.length; index += 1) {
     const bottomZ = levels[index - 1];
@@ -829,9 +846,12 @@ export function pDeltaDesignStoryRows(model, result, combo, options = {}) {
       const storyShear = Math.abs(storyShearSigned);
       const pDeltaMoment = gravityLoad * storyDrift;
       const pDeltaShear = pDeltaMoment / height;
-      const theta = storyShear > 1e-12 ? pDeltaShear / storyShear : 0;
+      // With no horizontal force the drift may still be nonzero, for
+      // example from temperature or pure couples. Theta is undefined.
+      const theta = storyShear > 1e-12 ? pDeltaShear / storyShear : null;
       if (!(storyDrift > 1e-12 || storyShear > 1e-12 || pDeltaShear > 1e-12)) continue;
-      const status = pDeltaDesignStatus(theta, options.thetaCaution, options.thetaRequire, options.thetaStrong);
+      const status = theta == null ? 'N/A'
+        : pDeltaDesignStatus(theta, options.thetaCaution, options.thetaRequire, options.thetaStrong);
       rows.push({
         comboId: combo.id,
         comboName: combo.name || combo.id,
@@ -849,8 +869,9 @@ export function pDeltaDesignStoryRows(model, result, combo, options = {}) {
         pDeltaMoment,
         pDeltaShear,
         theta,
-        bDelta: theta < 1 ? 1 / (1 - theta) : null,
-        requiresSecondOrder: theta >= nonnegativeNumber(options.thetaRequire, 0.1),
+        ...(theta == null ? { reason: 'NO_LATERAL_STORY_SHEAR' } : {}),
+        bDelta: theta != null && theta < 1 ? 1 / (1 - theta) : null,
+        requiresSecondOrder: theta != null && theta >= nonnegativeNumber(options.thetaRequire, 0.1),
         status,
         statusLegacy: pDeltaLegacyStatus(status),
       });
@@ -987,8 +1008,8 @@ export function storyCompressionLoad(model, result, bottomZ, topZ) {
 }
 
 
-export function storyShearVectors(model, factors = {}, levels = []) {
-  const floorLoads = lateralFloorLoads(model, factors);
+export function storyShearVectors(model, factors = {}, levels = [], issues) {
+  const floorLoads = lateralFloorLoads(model, factors, issues);
   const shears = new Map();
   for (const topZ of levels.slice(1)) {
     const shear = { x: 0, y: 0 };
@@ -1005,55 +1026,25 @@ export function storyShearVectors(model, factors = {}, levels = []) {
 }
 
 
-export function lateralFloorLoads(model, factors = {}) {
-  const nodes = Object.fromEntries((model.nodes || []).map((node) => [node.id, node]));
-  const members = Object.fromEntries((model.members || []).map((member) => [member.id, member]));
+export function lateralFloorLoads(model, factors = {}, issues) {
+  const levels = uniqueSorted((model.nodes || []).map(node => Number(node.z) || 0));
   const loadsByZ = new Map();
-  const add = (z, x, y) => {
-    if (!(Number.isFinite(z) && (Math.abs(x) > 1e-12 || Math.abs(y) > 1e-12))) return;
-    const key = nearestLevelKey(model, z);
+  forEachFloorForce(model, factors, (node, [hx, hy], force) => {
+    const x = hx * force;
+    const y = hy * force;
+    if (x === 0 && y === 0) return;
+    const key = nearestLevelKey(model, Number(node.z) || 0, levels);
     const row = loadsByZ.get(key) || { x: 0, y: 0 };
     row.x += x;
     row.y += y;
     loadsByZ.set(key, row);
-  };
-  for (const load of model.loads || []) {
-    const scale = Number(factors[load.case || 'LC1'] ?? 0);
-    if (!scale) continue;
-    const direction = dirVec(load);
-    const hx = Number(direction[0]) || 0;
-    const hy = Number(direction[1]) || 0;
-    if (Math.hypot(hx, hy) <= 1e-12) continue;
-    if (load.type === 'nodal') {
-      const node = nodes[load.node];
-      if (!node) continue;
-      add(Number(node.z) || 0, hx * Number(load.P || 0) * scale, hy * Number(load.P || 0) * scale);
-    } else if (load.type === 'point') {
-      const member = members[load.member];
-      const a = member ? nodes[member.n1] : null;
-      const b = member ? nodes[member.n2] : null;
-      if (!a || !b) continue;
-      const t = Math.max(0, Math.min(1, Number(load.t ?? load.at ?? 0.5)));
-      const p = Number(load.P || 0) * scale;
-      add(Number(a.z) || 0, hx * p * (1 - t), hy * p * (1 - t));
-      add(Number(b.z) || 0, hx * p * t, hy * p * t);
-    } else if (load.type === 'udl') {
-      const member = members[load.member];
-      const a = member ? nodes[member.n1] : null;
-      const b = member ? nodes[member.n2] : null;
-      if (!a || !b) continue;
-      const length = Math.hypot((b.x || 0) - (a.x || 0), (b.y || 0) - (a.y || 0), (b.z || 0) - (a.z || 0));
-      const total = Number(load.w || 0) * length * scale;
-      add(Number(a.z) || 0, hx * total * 0.5, hy * total * 0.5);
-      add(Number(b.z) || 0, hx * total * 0.5, hy * total * 0.5);
-    }
-  }
+  }, issues);
   return loadsByZ;
 }
 
 
-export function nearestLevelKey(model, z) {
-  const levels = uniqueSorted((model.nodes || []).map((node) => Number(node.z) || 0));
+export function nearestLevelKey(model, z, knownLevels) {
+  const levels = knownLevels ?? uniqueSorted((model.nodes || []).map((node) => Number(node.z) || 0));
   if (!levels.length) return Number(z.toFixed(8));
   return levels.reduce((best, level) => (
     Math.abs(level - z) < Math.abs(best - z) ? level : best

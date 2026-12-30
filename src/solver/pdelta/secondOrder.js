@@ -1010,12 +1010,12 @@ function recoverConsistentMemberResult(member, md, D, loads, stationCount, geome
   recovered.constitutiveStationEndClosure = evaluateStationEndClosure(
     recovered.structuralEnd,
     recovered.constitutiveStations,
-    { basis: 'secondOrderStructuralEnd' },
+    { basis: 'secondOrderStructuralEnd', spanLoads: recovered.forceRecoveryInput.spanLoads },
   );
   recovered.stationEndClosure = evaluateStationEndClosure(
     equilibriumEnd,
     recovered.equilibriumStations,
-    { basis: 'secondOrderEquilibriumEnd' },
+    { basis: 'secondOrderEquilibriumEnd', spanLoads: recovered.forceRecoveryInput.spanLoads },
   );
   recovered.globalEnd = matVec(matTrans(md.T), totalEnd);
   if (md.offsetKinematics?.applied) recovered.offset = buildMemberOffsetRecoveryTrace(md.offsetKinematics, totalEnd);

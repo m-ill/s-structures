@@ -55,6 +55,18 @@ export function buildFoundationEndActionContract(input = {}) {
 export function evaluateStationEndClosure(endAction, stations = {}, options = {}) {
   const end = actionVector(endAction, 'FOUNDATION_CLOSURE_END_ACTION_INVALID');
   const tolerance = positiveTolerance(options.tolerance, 1e-10);
+  // Station 0 uses the right-hand cut. An applied load exactly there has
+  // already crossed the cut, while the end action is on its other side.
+  // The final station includes loads at L, as does the j-end action.
+  const start = [0, 0, 0, 0, 0, 0];
+  for (const load of options.spanLoads || []) {
+    if (load.a !== 0) continue;
+    if (load.type === 'point') {
+      for (let k=0; k<3; k++) start[k] += load.q[k];
+    } else if (load.type === 'moment') {
+      start[load.axis === 'x' ? 3 : load.axis === 'y' ? 4 : 5] += load.M;
+    }
+  }
   const residuals = {};
   let maximumAbsoluteResidual = 0;
   let maximumRelativeResidual = 0;
@@ -68,7 +80,7 @@ export function evaluateStationEndClosure(endAction, stations = {}, options = {}
       continue;
     }
     const actual = [Number(values[0]), Number(values.at(-1))];
-    const expected = [iSign * end[iDof], jSign * end[jDof]];
+    const expected = [iSign * (end[iDof] + start[iDof]), jSign * end[jDof]];
     if (actual.some((value) => !Number.isFinite(value))) {
       available = false;
       residuals[quantity] = Object.freeze({ available: false, start: null, finish: null });
@@ -93,6 +105,7 @@ export function evaluateStationEndClosure(endAction, stations = {}, options = {}
   return Object.freeze({
     version: FOUNDATION_RECOVERY_VERSION,
     basis: options.basis || 'equilibriumEnd',
+    ...(start.some(v => v !== 0) ? { startPointActions: Object.freeze(start) } : {}),
     status: !available ? 'NOT_AVAILABLE' : qualified ? 'PASS' : 'FAIL',
     available,
     qualified,

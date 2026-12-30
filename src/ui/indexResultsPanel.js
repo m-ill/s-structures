@@ -271,7 +271,6 @@ function renderPDelta(pDelta) {
         formatForce(row.maxPDeltaShear),
         formatMoment(row.maxPDeltaMoment),
         statusPill(row.status),
-        row.incompleteCheckCount,
       ]), { rawColumns: new Set([7]) })}
       <h4>Story Stability Table</h4>
       ${renderTable(['Combo', 'Dir', 'Story', 'P', 'Drift', 'V', 'PΔ shear', 'theta', 'BΔ'], pDelta.design.storyRows.slice(0, 12).map((row) => [
@@ -638,11 +637,11 @@ function formatRatio(value) {
 }
 
 function formatForce(value) {
-  return Number.isFinite(Number(value)) ? `${format(value, 2)} kN` : '-';
+  return value != null && Number.isFinite(Number(value)) ? `${format(value, 2)} kN` : '-';
 }
 
 function formatMoment(value) {
-  return Number.isFinite(Number(value)) ? `${format(value, 2)} kN-m` : '-';
+  return value != null && Number.isFinite(Number(value)) ? `${format(value, 2)} kN-m` : '-';
 }
 
 function formatLength(value) {

@@ -4,7 +4,7 @@ export function advancedTraceSummary(pDelta, modal, responseSpectrum, unilateral
     pDeltaComboCount: pDelta.combos.length,
     pDeltaDesignStatus: pDelta.design?.summary?.statusLegacy || pDelta.design?.summary?.status || 'N/A',
     pDeltaDesignTier: pDelta.design?.summary?.status || 'N/A',
-    pDeltaMaxTheta: pDelta.design?.summary?.maxTheta || 0,
+    pDeltaMaxTheta: pDelta.design?.summary?.maxTheta ?? null,
     modeCount: modal.summary.modeCount,
     firstPeriod: modal.summary.firstPeriod,
     rsaDirectionCount: responseSpectrum.directions.length,

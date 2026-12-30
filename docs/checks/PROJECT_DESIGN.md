@@ -1,6 +1,6 @@
 # 골조 단면·배근 설계 검산
 
-2026년 12월 30일 · [사용 방법과 계산 범위](../elastic/PROJECT_DESIGN.md) · [이전 체크포인트](RC40-checkpoint.md)
+2026년 12월 30일 · [사용 방법과 계산 범위](../elastic/PROJECT_DESIGN.md) · [후속 기둥·깊은 보·비틀림 검산](DESIGN42.md) · [이전 체크포인트](RC40-checkpoint.md)
 
 ## 원표와 제품 계산의 대조
 

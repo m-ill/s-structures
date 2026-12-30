@@ -105,6 +105,6 @@ verifyDesign(result, request);
 
 ## 근거와 시험
 
-[실제자료 비교와 한계](https://github.com/m-ill/s-structures/blob/main/docs/checks/PROJECT_DESIGN.md) · [도입 전 체크포인트](https://github.com/m-ill/s-structures/blob/main/docs/checks/RC40-checkpoint.md)
+[기둥·깊은 보·강재 비틀림 검산](https://github.com/m-ill/s-structures/blob/main/docs/checks/DESIGN42.md) · [실제자료 비교와 한계](https://github.com/m-ill/s-structures/blob/main/docs/checks/PROJECT_DESIGN.md) · [도입 전 체크포인트](https://github.com/m-ill/s-structures/blob/main/docs/checks/RC40-checkpoint.md)
 
 적용한 조항의 판본은 [KDS 14 20 20](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2020%3A2022-01-11), [KDS 14 20 22](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2022%3A2022-01-11), [KDS 14 20 30](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2030%3A2021-02-18), [KDS 14 20 50](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2050%3A2022-01-11), [KDS 14 20 80](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2080%3A2021-02-18)에서 확인한다. 해당 사업의 발주 조건과 적용판을 별도로 확인한다.

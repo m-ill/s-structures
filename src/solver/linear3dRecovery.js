@@ -19,6 +19,7 @@ import {
   evaluateStationEndClosure,
   foundationSpanLoad,
   recoverWinklerLineResult,
+  winklerReactionAt,
 } from './foundation/index.js';
 
 export function recoverMemberResult(member, md, D, loads, stationCount) {
@@ -69,10 +70,10 @@ export function recoverMemberResult(member, md, D, loads, stationCount) {
   const equilibriumStations = recoverMemberStations(endActionContract.equilibriumEnd, spanLoads, L, stationCount);
   const { xs, N, Vy, Vz, Tq, My, Mz } = equilibriumStations;
   const constitutiveStationEndClosure = evaluateStationEndClosure(structuralEnd, constitutiveStations, {
-    basis: 'structuralEnd',
+    basis: 'structuralEnd', spanLoads,
   });
   const stationEndClosure = evaluateStationEndClosure(endActionContract.equilibriumEnd, equilibriumStations, {
-    basis: 'equilibriumEnd',
+    basis: 'equilibriumEnd', spanLoads,
   });
   const { shape, dmaxM, recoveryTrace } = recoverMemberShape(
     dl,
@@ -85,6 +86,7 @@ export function recoverMemberResult(member, md, D, loads, stationCount) {
     endActionContract.equilibriumEnd,
     md.timoshenko,
     md.taper,
+    (md.fixedEndLoads || []).reduce((sum, load) => sum + (load.recovery?.initialStrain?.curvatureZ ?? 0), 0),
   );
   const foundation = recoverWinklerLineResult(md.foundation, dl, stationCount, ax);
 
@@ -192,6 +194,41 @@ export function recoverMemberStations(endForces, spanLoads, L, stationCount) {
   return { xs, N, Vy, Vz, Tq, My, Mz };
 }
 
+// Integrate the product of a linear load and the axial Green function on
+// each side of x. Both functions are linear on each integration interval.
+function linearAxialLoad(load, x, L) {
+  const {a,b,q1,q2} = load;
+  if (!(b>a) || (!q1[0] && !q2[0])) return 0;
+  const piece = (l,r,p,q,g,h) => (r-l) * (p*(2*g+h) + q*(g+2*h)) / 6;
+  const u = Math.min(b,Math.max(a,x));
+  const s = (u-a)/(b-a);
+  const q = q1[0]*(1-s) + q2[0]*s;
+  return piece(a,u,q1[0],q,a,u) * ((L-x)/L) +
+    piece(u,b,q,q2[0],L-u,L-b) * (x/L);
+}
+
+// Add the zero-end solution of -EA u'' = q to the two solved translations.
+// This retains nodal motion (including uniform temperature), releases and
+// prescribed support displacement. Tapered members use force integration.
+function recoverAxialDisplacement(dl, loads, EA, L, xi) {
+  if (xi===0) return dl[0];
+  if (xi===1) return dl[6];
+  const x = xi*L;
+  let extra = 0;
+  for (const load of loads) {
+    if (load.type==='udl') {
+      const scale = load.shape==='asc' ? (1+xi)/6 :
+        load.shape==='desc' ? (2-xi)/6 : .5;
+      extra += load.q[0] * x * (L-x) * scale;
+    } else if (load.type==='point') {
+      extra += load.q[0] * Math.min(x,load.a) * ((L-Math.max(x,load.a))/L);
+    } else if (load.type==='distributed-linear') {
+      extra += linearAxialLoad(load,x,L);
+    }
+  }
+  return dl[0]*(1-xi) + dl[6]*xi + (extra===0 ? 0 : extra/EA);
+}
+
 export function recoverMemberShape(
   dl,
   spanLoads,
@@ -203,10 +240,11 @@ export function recoverMemberShape(
   endForces = null,
   timoshenko = null,
   taper = null,
+  initialCurvatureZ = 0,
 ) {
   if(taper?.ok&&Array.isArray(endForces))return recoverTaperedShape(dl,endForces,spanLoads,ax,material,L,stationCount,timoshenko,taper);
   if (timoshenko?.enabled === true && Array.isArray(endForces)) {
-    return recoverTimoshenkoShape(dl, endForces, spanLoads, ax, material, section, L, stationCount, timoshenko);
+    return recoverTimoshenkoShape(dl, endForces, spanLoads, ax, material, section, L, stationCount, timoshenko, initialCurvatureZ);
   }
   const EIz = material.E * section.Iz;
   const EIy = material.E * section.Iy;
@@ -216,7 +254,7 @@ export function recoverMemberShape(
   for (let i = 0; i < stationCount; i += 1) {
     const xi = i / (stationCount - 1);
     const x = xi * L;
-    const u = dl[0] * (1 - xi) + dl[6] * xi;
+    const u = recoverAxialDisplacement(dl, spanLoads, material.E*section.A, L, xi);
     const H1 = 1 - 3 * xi * xi + 2 * xi ** 3;
     const H2 = L * xi * (1 - xi) * (1 - xi);
     const H3 = 3 * xi * xi - 2 * xi ** 3;
@@ -233,8 +271,8 @@ export function recoverMemberShape(
         const c = fixedFixedPointDeflectionFunction(load.a, x, L);
         v += (load.q[1] * c) / EIz;
         w += (load.q[2] * c) / EIy;
-      } else if (load.type === 'distributed-linear') {
-        const c = integrateDistributedLinearDeflection(load, x, L);
+      } else if (load.type === 'distributed-linear' || load.type === 'foundation-distributed') {
+        const c = integrateLineDeflection(load, x, L);
         v += c[1] / EIz;
         w += c[2] / EIy;
       } else if (load.type === 'moment') {
@@ -260,7 +298,7 @@ export function recoverMemberShape(
   };
 }
 
-function recoverTimoshenkoShape(dl, endForces, spanLoads, ax, material, section, L, stationCount, timoshenko) {
+function recoverTimoshenkoShape(dl, endForces, spanLoads, ax, material, section, L, stationCount, timoshenko, initialCurvatureZ) {
   const EIz = material.E * section.Iz;
   const EIy = material.E * section.Iy;
   const GAy = material.G * section.Ay;
@@ -273,8 +311,10 @@ function recoverTimoshenkoShape(dl, endForces, spanLoads, ax, material, section,
   for (let i = 0; i < stationCount; i += 1) {
     const xi = i / (stationCount - 1);
     const x = xi * L;
-    const u = dl[0] * (1 - xi) + dl[6] * xi;
-    let v = dl[1] + dl[5] * x;
+    const u = recoverAxialDisplacement(dl, spanLoads, material.E*section.A, L, xi);
+    // M/EI is the mechanical curvature only. A through-depth temperature
+    // gradient also has a stress-free curvature from the factored load.
+    let v = dl[1] + dl[5] * x + initialCurvatureZ * x * x / 2;
     let w = dl[2] - dl[4] * x;
     forEachRecoveryInterval(spanLoads, x, (a, b) => {
       integrateGaussPhysical(a, b, (s, weight) => {
@@ -295,6 +335,7 @@ function recoverTimoshenkoShape(dl, endForces, spanLoads, ax, material, section,
       formulation: 'timoshenko',
       method: 'moment-curvature-plus-shear-strain-force-integration',
       shearStrainIncluded: true,
+      ...(initialCurvatureZ ? { initialCurvatureZ } : {}),
       phiY: timoshenko.phiY,
       phiZ: timoshenko.phiZ,
       shearAreaY: timoshenko.shearAreaY,
@@ -319,23 +360,26 @@ function forEachRecoveryInterval(spanLoads, x, fn) {
   for (let i = 0; i < sorted.length - 1; i += 1) fn(sorted[i], sorted[i + 1]);
 }
 
-
-
-
-
-
-
-function integrateDistributedLinearDeflection(load, x, L) {
-  const lo = Math.max(0, Number(load.a) || 0);
-  const hi = Math.min(Number(load.b) || 0, L);
+function integrateLineDeflection(load, x, L) {
+  const soil = load.type === 'foundation-distributed';
+  const lo = soil ? 0 : Math.max(0, Number(load.a) || 0);
+  const hi = soil ? L : Math.min(Number(load.b) || 0, L);
   const out = [0, 0, 0];
   if (!(hi > lo)) return out;
-  integrateGaussPhysical(lo, hi, (s, weight) => {
-    const q = interpolateLoad(load, s);
+  // The point-load kernel switches cubic polynomials at the observation
+  // station. Split there for both the linear load and the cubic reaction
+  // field used by the Winkler matrix. This recovers the deformation from
+  // the solved reactions without introducing another foundation stiffness.
+  const add = (s, weight) => {
+    const q = soil ? winklerReactionAt(load.foundation, load.localDisplacements, s/L) : interpolateLoad(load, s);
     const c = fixedFixedPointDeflectionFunction(s, x, L);
-    out[1] += q[1] * c * weight;
-    out[2] += q[2] * c * weight;
-  });
+    out[1] += (soil ? q.localY : q[1]) * c * weight;
+    out[2] += (soil ? q.localZ : q[2]) * c * weight;
+  };
+  if (lo < x && x < hi) {
+    integrateGaussPhysical(lo, x, add);
+    integrateGaussPhysical(x, hi, add);
+  } else integrateGaussPhysical(lo, hi, add);
   return out;
 }
 
