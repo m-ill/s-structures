@@ -1,885 +1,53 @@
 {
   "version": "p21-capture-qa-v1",
-  "candidate": "86e69be8d1a9ffb89452dc9c66acfb5f9d3d1210",
+  "candidate": "2bb6aad87db471191c4ffdc01e2a712e2b1e5e4b",
   "paritySha256": "6dcc4fae994b62bad38f883f49cfe2edd891e9bddc21395acd066981b77d6ce0",
-  "pdfSha256": "d301a74f1dd818842610dabe2e41044e2369d1a867857f897b4c2e1a5a0849bf",
+  "pdfSha256": "c3cca37a8e8f9a495f5d019c5fcfb518a55effc77291cfe5b500afaa70a47afd",
   "rendered": [
     {
       "page": 1,
-      "pngSha256": "4db71f8dc9f552a309a8cb713fb5da99b4e40394b677d12924f807f2f2e3d115",
+      "pngSha256": "72906b6080e052863e70b3776c1436465ccab390842198f99a32a319ec12c5d7",
       "textCharacters": 853,
       "visualReview": "PASS"
     },
     {
       "page": 2,
-      "pngSha256": "ec0b6fb3d1ed86c907fa06b0d63a54d9c63b95a25ead7b2c0434c960ee25f14c",
+      "pngSha256": "ca42f88b3b426d4393ca19240fce6ec6f68c59dbc36497e951ede8c7e36ff247",
       "textCharacters": 656,
       "visualReview": "PASS"
     },
     {
       "page": 3,
-      "pngSha256": "ae73d4d602078875320084a6b81dbe6e4c5f4dcc8d0bc2ce23776b8cc2d0da96",
+      "pngSha256": "9d8fa7fc7b1c233aab1d09dccf30444934ecdc0c62dd4cc41e254c256c3f7910",
       "textCharacters": 634,
       "visualReview": "PASS"
     },
     {
       "page": 4,
-      "pngSha256": "bda22ef22e78962359c7b83c4a427a0fb6af40b41fb89572d3e0c14b489d3da0",
+      "pngSha256": "8b64b83df59e1d34dc29aaf3626da4b6cc55e4765e6ea458b085c55efde0454d",
       "textCharacters": 584,
       "visualReview": "PASS"
     },
     {
       "page": 5,
-      "pngSha256": "acf17428e7f0f67be199987dbdec3f3c4c6f476b51ded94e216db647caa22ea7",
+      "pngSha256": "13e57281963972e8aec096f1820fbe056480f5d1b84c49f256b3cd3bc1c8e400",
       "textCharacters": 706,
       "visualReview": "PASS"
     },
     {
       "page": 6,
-      "pngSha256": "75819513c220d6ef8968ec06e320b36dd4903d0071c695f3d57750a304b3f528",
+      "pngSha256": "3ffe9d2e2e2d0c0a3ea2ccf290127dd328e956c101879702ac9d8a32c1f47481",
       "textCharacters": 1103,
       "visualReview": "PASS"
     },
     {
       "page": 7,
-      "pngSha256": "3453ab49c5c92b73ab607dfd0ad1fea73b0c8d3ed60fdc1648dce5b6b928fbb5",
+      "pngSha256": "0869b624afcec7a5d6c78a29c993c55e3fcfc745747c66f25ed362a0d33ed4bf",
       "textCharacters": 1006,
       "visualReview": "PASS"
     }
   ],
   "sessions": {
-    "chrome-ui": {
-      "environment": {
-        "channel": "chrome",
-        "route": "ui",
-        "headless": true,
-        "host": "Playwright Chromium",
-        "webMCPFlag": null,
-        "viewport": {
-          "width": 1536,
-          "height": 960
-        },
-        "os": "win32",
-        "release": "10.0.19045",
-        "arch": "x64",
-        "backend": "CPU",
-        "node": "v24.16.0",
-        "checkpoint": "product bridge",
-        "projectId": "P21-RECONSTRUCTION-V1",
-        "version": "159.0.8154.113"
-      },
-      "entries": [
-        {
-          "stepId": "import",
-          "action": "설계 Book 가져오기",
-          "expected": "24절점 · 39부재 · 138하중",
-          "actual": {
-            "nodes": 24,
-            "members": 39,
-            "loads": 138
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": null,
-          "method": null,
-          "comboId": null,
-          "caseId": null,
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              2.154405080296102,
-              3.1290338854327397,
-              4.4358968196486295
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "modeling",
-          "managedBytes": 188508260,
-          "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:13:42.286Z",
-          "screenshotPath": "01-import.png",
-          "sha256": "60179bbee1f1a3f4d3b96935bd4e9f57d03e6f0b09a88702b9671253341c9733"
-        },
-        {
-          "stepId": "basis",
-          "action": "기본설정 조회",
-          "expected": "입력 유지",
-          "actual": "화면 열림",
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": null,
-          "method": null,
-          "comboId": null,
-          "caseId": null,
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              2.154405080296102,
-              3.1290338854327397,
-              4.4358968196486295
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 188508260,
-          "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:13:42.633Z",
-          "screenshotPath": "02-basis.png",
-          "sha256": "28bf11fe26ca352827c811271d8bc2f2f35216a5e78b23a5fb0ddb73b1c33c90"
-        },
-        {
-          "stepId": "loads",
-          "action": "하중·질량 조회",
-          "expected": "입력 유지",
-          "actual": "화면 열림",
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": null,
-          "method": null,
-          "comboId": null,
-          "caseId": null,
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              2.154405080296102,
-              3.1290338854327397,
-              4.4358968196486295
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 188508260,
-          "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:13:42.914Z",
-          "screenshotPath": "03-loads.png",
-          "sha256": "219dd279c59fad2476a4153efa0604552a71a5fe278a7dda65db357e05533ab5"
-        },
-        {
-          "stepId": "combinations",
-          "action": "하중조합 조회",
-          "expected": "입력 유지",
-          "actual": "화면 열림",
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": null,
-          "method": null,
-          "comboId": null,
-          "caseId": null,
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              2.154405080296102,
-              3.1290338854327397,
-              4.4358968196486295
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 188508260,
-          "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:13:43.183Z",
-          "screenshotPath": "04-combinations.png",
-          "sha256": "5662baac5c5084fa3b08368e3ab7f265534d87a77ec47aaf4791faec9d2cf21e"
-        },
-        {
-          "stepId": "validation",
-          "action": "모델검증 조회",
-          "expected": "입력 유지",
-          "actual": "화면 열림",
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": null,
-          "method": null,
-          "comboId": null,
-          "caseId": null,
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              2.154405080296102,
-              3.1290338854327397,
-              4.4358968196486295
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 188508260,
-          "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:13:43.447Z",
-          "screenshotPath": "05-validation.png",
-          "sha256": "02bce1f772d4369a009d6cf7d54a22d122ad653d3daaa1545e0f8b66e58e3f20"
-        },
-        {
-          "stepId": "first-order",
-          "action": "first-order 해석",
-          "expected": "20개 완료",
-          "actual": {
-            "count": 20
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G2:2026-12-29T04:14:09.226Z:20",
-          "method": "off",
-          "comboId": "ULS-G2",
-          "caseId": "A-ULS-G2",
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 207173340,
-          "peakManagedBytes": 221905094,
-          "timestamp": "2026-12-29T04:14:10.849Z",
-          "screenshotPath": "06-first-order.png",
-          "sha256": "6672f066772c72ad3e1f87d26f10bd16dcd2a6ffe5bc9c2de158d4eb99e3a758"
-        },
-        {
-          "stepId": "direct-x",
-          "action": "direct-x 해석",
-          "expected": "1개 완료",
-          "actual": {
-            "count": 1
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-29T04:14:12.160Z:21",
-          "method": "direct",
-          "comboId": "MAX-EX-P",
-          "caseId": "A-DIRECT-X",
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 223949710,
-          "peakManagedBytes": 245837028,
-          "timestamp": "2026-12-29T04:14:13.704Z",
-          "screenshotPath": "07-direct-x.png",
-          "sha256": "9050aa584c66fac854f855d1c59351282997f01ec0e352e16caf2b5ebaead65c"
-        },
-        {
-          "stepId": "direct-y",
-          "action": "direct-y 해석",
-          "expected": "1개 완료",
-          "actual": {
-            "count": 1
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-29T04:14:14.892Z:22",
-          "method": "direct",
-          "comboId": "MAX-EY-P",
-          "caseId": "A-DIRECT-Y",
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 240035810,
-          "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-29T04:14:16.497Z",
-          "screenshotPath": "08-direct-y.png",
-          "sha256": "9854c2c379caba8462b1f33ed59ec04a9abe16cdd03e4e2e7cdcbaed06d59b0a"
-        },
-        {
-          "stepId": "A-D-ONLY",
-          "action": "결과 케이스 선택",
-          "expected": {
-            "comboId": "D-ONLY",
-            "unit": "mm"
-          },
-          "actual": {
-            "value": 1.391,
-            "unit": "mm"
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-D-ONLY:2026-12-29T04:13:45.292Z:1",
-          "method": "off",
-          "comboId": "D-ONLY",
-          "caseId": "A-D-ONLY",
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 239315082,
-          "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-29T04:14:18.139Z",
-          "screenshotPath": "09-A-D-ONLY.png",
-          "sha256": "ca23de017fbb7d6c5b5c1fbeb1994d069a01068bd00c92df7c313f0d522f8d52"
-        },
-        {
-          "stepId": "A-ULS-G1",
-          "action": "결과 케이스 선택",
-          "expected": {
-            "comboId": "ULS-G1",
-            "unit": "mm"
-          },
-          "actual": {
-            "value": 1.947,
-            "unit": "mm"
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G1:2026-12-29T04:14:07.912Z:19",
-          "method": "off",
-          "comboId": "ULS-G1",
-          "caseId": "A-ULS-G1",
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 239315084,
-          "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-29T04:14:18.395Z",
-          "screenshotPath": "10-A-ULS-G1.png",
-          "sha256": "204bc32ea3b1d9acfe3f74ce1e73d4eb1219a4b0c8967f8d4832fede8ec170e5"
-        },
-        {
-          "stepId": "A-MAX-EX-P",
-          "action": "결과 케이스 선택",
-          "expected": {
-            "comboId": "MAX-EX-P",
-            "unit": "mm"
-          },
-          "actual": {
-            "value": 9.426,
-            "unit": "mm"
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EX-P:2026-12-29T04:13:47.846Z:3",
-          "method": "off",
-          "comboId": "MAX-EX-P",
-          "caseId": "A-MAX-EX-P",
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 239335854,
-          "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-29T04:14:18.645Z",
-          "screenshotPath": "11-A-MAX-EX-P.png",
-          "sha256": "1f54947181d8450ce7e75c3405b0e4b3075071b25d3ca12785196d79f99692c9"
-        },
-        {
-          "stepId": "A-DIRECT-X",
-          "action": "결과 케이스 선택",
-          "expected": {
-            "comboId": "MAX-EX-P",
-            "unit": "component amplification"
-          },
-          "actual": {
-            "value": 1.116,
-            "unit": "component amplification"
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-29T04:14:12.160Z:21",
-          "method": "direct",
-          "comboId": "MAX-EX-P",
-          "caseId": "A-DIRECT-X",
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 240035484,
-          "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-29T04:14:18.912Z",
-          "screenshotPath": "12-A-DIRECT-X.png",
-          "sha256": "84651d87722905bbafb1bf3559bb294b6542b01e5093add956edea2195165e8b"
-        },
-        {
-          "stepId": "A-MAX-EY-P",
-          "action": "결과 케이스 선택",
-          "expected": {
-            "comboId": "MAX-EY-P",
-            "unit": "mm"
-          },
-          "actual": {
-            "value": 7.642,
-            "unit": "mm"
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EY-P:2026-12-29T04:13:50.246Z:5",
-          "method": "off",
-          "comboId": "MAX-EY-P",
-          "caseId": "A-MAX-EY-P",
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 239336174,
-          "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-29T04:14:19.157Z",
-          "screenshotPath": "13-A-MAX-EY-P.png",
-          "sha256": "fd5491f4126372dd50393de7cf1e8282a1c6cbcf06bc0188328c8834b3ead244"
-        },
-        {
-          "stepId": "A-DIRECT-Y",
-          "action": "결과 케이스 선택",
-          "expected": {
-            "comboId": "MAX-EY-P",
-            "unit": "component amplification"
-          },
-          "actual": {
-            "value": 1.009,
-            "unit": "component amplification"
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-29T04:14:14.892Z:22",
-          "method": "direct",
-          "comboId": "MAX-EY-P",
-          "caseId": "A-DIRECT-Y",
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 240035810,
-          "peakManagedBytes": 261925748,
-          "timestamp": "2026-12-29T04:14:19.430Z",
-          "screenshotPath": "14-A-DIRECT-Y.png",
-          "sha256": "a3b103694e660905dd882f1c10dbe0e78581db8c9535afc0004743b2cce9ede1"
-        },
-        {
-          "stepId": "review",
-          "action": "예비검토 실행",
-          "expected": "조합별 완료 기록 1개",
-          "actual": {
-            "selected": 20
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": null,
-          "method": null,
-          "comboId": null,
-          "caseId": null,
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 364201508,
-          "peakManagedBytes": 931088076,
-          "timestamp": "2026-12-29T04:14:26.786Z",
-          "screenshotPath": "15-review.png",
-          "sha256": "8c116e1746d592aa5c9845887c643768d1ae3b928c20bac198edaf6855fa535a"
-        },
-        {
-          "stepId": "report",
-          "action": "원본 파일 저장",
-          "expected": "HTML · JSON · CSV 전체 해시 검증",
-          "actual": {
-            "html": {
-              "version": "p21-text-artifact-v1",
-              "format": "html",
-              "encoding": "UTF-8",
-              "offsetUnit": "UTF-16-code-unit",
-              "totalCharacters": 10764301,
-              "byteLength": 11921540,
-              "sha256": "fcbede4659838939035d9ec369630a56d633c7b748bf67ec06544d22dd73be21",
-              "reportSnapshotHash": "8200752a6c78ec39d290c82177d4d657bae31ece5d7192396e09bb20fba0e2e1",
-              "completeness": "complete"
-            },
-            "json": {
-              "version": "p21-text-artifact-v1",
-              "format": "json",
-              "encoding": "UTF-8",
-              "offsetUnit": "UTF-16-code-unit",
-              "totalCharacters": 68051275,
-              "byteLength": 68947895,
-              "sha256": "e098ce3fe04318021dc1b6df0da34fade80362504ad877a6b2c9a28b8af8d080",
-              "reportSnapshotHash": "8200752a6c78ec39d290c82177d4d657bae31ece5d7192396e09bb20fba0e2e1",
-              "completeness": "complete"
-            },
-            "csv": {
-              "version": "p21-text-artifact-v1",
-              "format": "csv",
-              "encoding": "UTF-8",
-              "offsetUnit": "UTF-16-code-unit",
-              "totalCharacters": 43238637,
-              "byteLength": 44043645,
-              "sha256": "d7ea11fad2adc38b26bc7c22b576691db030d79155f675a1fa85b1e635354730",
-              "reportSnapshotHash": "8200752a6c78ec39d290c82177d4d657bae31ece5d7192396e09bb20fba0e2e1",
-              "completeness": "complete"
-            }
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "design-1",
-          "method": null,
-          "comboId": null,
-          "caseId": null,
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 754519500,
-          "peakManagedBytes": 931088076,
-          "timestamp": "2026-12-29T04:14:39.057Z",
-          "screenshotPath": "16-report.png",
-          "sha256": "a74b43a827ee9e4be277587875b6e1c1db5748b0b9a3129212f027d7d08d93b1"
-        },
-        {
-          "stepId": "product-pdf",
-          "action": "제품 PDF 내보내기",
-          "expected": "예비검토 PDF 다운로드",
-          "actual": {
-            "status": "blocked",
-            "code": "PDF_PAGE_LIMIT",
-            "disabled": true,
-            "minimumPages": 1336
-          },
-          "status": "BLOCKED",
-          "defectId": "product-pdf",
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "design-1",
-          "method": null,
-          "comboId": null,
-          "caseId": null,
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 754519500,
-          "peakManagedBytes": 931088076,
-          "timestamp": "2026-12-29T04:14:39.190Z",
-          "screenshotPath": "17-product-pdf.png",
-          "sha256": "a74b43a827ee9e4be277587875b6e1c1db5748b0b9a3129212f027d7d08d93b1"
-        },
-        {
-          "stepId": "save",
-          "action": "IndexedDB 저장",
-          "expected": "영속 저장 및 읽기 검사",
-          "actual": {
-            "ok": true,
-            "projectId": "P21-RECONSTRUCTION-V1",
-            "sha256": "338daae70674ebe5b327a3a65e70cebf29fffa568d42882b8c5c6308ff283797",
-            "byteLength": 337136343,
-            "savedAt": "2026-12-29T04:14:39.610Z",
-            "durable": true,
-            "designRunIds": [
-              "design-1"
-            ],
-            "interruptedJobs": []
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "design-1",
-          "method": null,
-          "comboId": null,
-          "caseId": null,
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              5.605333900278887,
-              5.109361442951076,
-              4.437463974912661
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.14161704165202
-          },
-          "view": "elastic",
-          "managedBytes": 754519500,
-          "peakManagedBytes": 931088076,
-          "timestamp": "2026-12-29T04:15:18.331Z",
-          "screenshotPath": "18-save.png",
-          "sha256": "a74b43a827ee9e4be277587875b6e1c1db5748b0b9a3129212f027d7d08d93b1"
-        },
-        {
-          "stepId": "restore",
-          "action": "새 문서에서 복원",
-          "expected": "입력 · 해석 · 예비검토 · 파일 전체 일치",
-          "actual": {
-            "sha256": "338daae70674ebe5b327a3a65e70cebf29fffa568d42882b8c5c6308ff283797",
-            "cases": 22,
-            "files": [
-              "html",
-              "json",
-              "csv"
-            ]
-          },
-          "status": "PASS",
-          "defectId": null,
-          "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "design-1",
-          "method": null,
-          "comboId": null,
-          "caseId": null,
-          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
-          "units": {
-            "length": "m",
-            "force": "kN",
-            "moment": "kN.m",
-            "stress": "N/mm2",
-            "displacement": "mm"
-          },
-          "camera": {
-            "target": [
-              2.1404698362849124,
-              3.1776362436282883,
-              4.445130864706553
-            ],
-            "yaw": -1.05,
-            "pitch": 0.42,
-            "dist": 27.648
-          },
-          "view": "elastic",
-          "managedBytes": 864062750,
-          "peakManagedBytes": 893355748,
-          "timestamp": "2026-12-29T04:15:58.897Z",
-          "screenshotPath": "19-restore.png",
-          "sha256": "d84ae2489bf8afcc2ab72fe499120d64e60ca608b6f24ee1ccbe5cac2cad371d"
-        }
-      ]
-    },
     "msedge-ui": {
       "environment": {
         "channel": "msedge",
@@ -938,9 +106,9 @@
           "view": "modeling",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:13:42.353Z",
+          "timestamp": "2026-12-30T05:44:25.915Z",
           "screenshotPath": "01-import.png",
-          "sha256": "e6047384df3f0ee5d54120480426f0c949b15b6677235c3989af396c45e95a02"
+          "sha256": "6a99fe1831d627dbfa84d986b6684b0c12be77e2edfa5e7cea0aeb7a7a86283a"
         },
         {
           "stepId": "basis",
@@ -975,9 +143,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:13:42.698Z",
+          "timestamp": "2026-12-30T05:44:26.145Z",
           "screenshotPath": "02-basis.png",
-          "sha256": "54ec30cdd97abab4b098fe45b686c325fc772f146a19546dab7914868c69760e"
+          "sha256": "f32e8e19ac86578f4db6b5228ed9233a989b8915f9e57da82b20920d9741b1a8"
         },
         {
           "stepId": "loads",
@@ -1012,9 +180,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:13:42.979Z",
+          "timestamp": "2026-12-30T05:44:26.331Z",
           "screenshotPath": "03-loads.png",
-          "sha256": "788996fc3392f09abfeff7082bc81aae40b9aa1cbeafa46dbeeafd03ed589ada"
+          "sha256": "ae5bef3d081af80c524ecf0f319a96e848a11e4df90930b5d35ba49f588ed2a9"
         },
         {
           "stepId": "combinations",
@@ -1049,9 +217,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:13:43.267Z",
+          "timestamp": "2026-12-30T05:44:26.519Z",
           "screenshotPath": "04-combinations.png",
-          "sha256": "720bd8e133158b18a8648124c6c5962dd5e4af90262735570c12b62269331e89"
+          "sha256": "7f3c4c4aa107401ae609a5bd5dcc76504d1200d925b265de5ef604e11a3a7b64"
         },
         {
           "stepId": "validation",
@@ -1086,9 +254,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:13:43.546Z",
+          "timestamp": "2026-12-30T05:44:26.705Z",
           "screenshotPath": "05-validation.png",
-          "sha256": "aac43acbdf36784e98974cfa2b07617285cef1fccf72339f12ea59399e96916a"
+          "sha256": "5b5fb6def0af1f197695a03ecb1984a895d5188160a5f7da7d2359c702eb15f8"
         },
         {
           "stepId": "first-order",
@@ -1100,7 +268,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G2:2026-12-29T04:14:09.712Z:20",
+          "runId": "A-ULS-G2:2026-12-30T05:44:42.731Z:20",
           "method": "off",
           "comboId": "ULS-G2",
           "caseId": "A-ULS-G2",
@@ -1125,9 +293,9 @@
           "view": "elastic",
           "managedBytes": 207173900,
           "peakManagedBytes": 221905654,
-          "timestamp": "2026-12-29T04:14:11.362Z",
+          "timestamp": "2026-12-30T05:44:43.727Z",
           "screenshotPath": "06-first-order.png",
-          "sha256": "710d8c8076fd248220e847e2d279bb1763ac0e03b4c6b19dfc43abaf5cc9c09b"
+          "sha256": "d05a77ec38955f45fb8ccb75abf54b8099826e94f5724710d10b5d5b6a09b362"
         },
         {
           "stepId": "direct-x",
@@ -1139,7 +307,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-29T04:14:12.650Z:21",
+          "runId": "A-DIRECT-X:2026-12-30T05:44:44.596Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -1164,9 +332,9 @@
           "view": "elastic",
           "managedBytes": 223950298,
           "peakManagedBytes": 245837616,
-          "timestamp": "2026-12-29T04:14:14.221Z",
+          "timestamp": "2026-12-30T05:44:45.598Z",
           "screenshotPath": "07-direct-x.png",
-          "sha256": "74d9d1cc069d356a19b767ac4144dc9e22a1f06952e831649b350540137b7832"
+          "sha256": "5d3f32c683b877f8a0370e5fdcd4697bc8f70723283f83f838ea66c2e9a91877"
         },
         {
           "stepId": "direct-y",
@@ -1178,7 +346,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-29T04:14:15.436Z:22",
+          "runId": "A-DIRECT-Y:2026-12-30T05:44:46.445Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -1203,9 +371,9 @@
           "view": "elastic",
           "managedBytes": 240036426,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-29T04:14:17.022Z",
+          "timestamp": "2026-12-30T05:44:47.431Z",
           "screenshotPath": "08-direct-y.png",
-          "sha256": "7927ffc1ad956a9f76ff1515c10f647a6a6efed6636d41fde538e1e6a1f090fe"
+          "sha256": "b6600b100a607951dce8d2946df74dbe3f71753d7ecfc4aa033f52c20e4fd742"
         },
         {
           "stepId": "A-D-ONLY",
@@ -1221,7 +389,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-D-ONLY:2026-12-29T04:13:45.478Z:1",
+          "runId": "A-D-ONLY:2026-12-30T05:44:27.857Z:1",
           "method": "off",
           "comboId": "D-ONLY",
           "caseId": "A-D-ONLY",
@@ -1246,9 +414,9 @@
           "view": "elastic",
           "managedBytes": 239315698,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-29T04:14:18.716Z",
+          "timestamp": "2026-12-30T05:44:48.572Z",
           "screenshotPath": "09-A-D-ONLY.png",
-          "sha256": "eb01f86954d8490f19754d610f78031ea135d72aec5fb12a4f4bf48eee3326e4"
+          "sha256": "3442b8cd1577a2035526d4eca363f1e6fb85e1a77ad1785eb608e314e66b0703"
         },
         {
           "stepId": "A-ULS-G1",
@@ -1264,7 +432,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G1:2026-12-29T04:14:08.377Z:19",
+          "runId": "A-ULS-G1:2026-12-30T05:44:41.916Z:19",
           "method": "off",
           "comboId": "ULS-G1",
           "caseId": "A-ULS-G1",
@@ -1289,9 +457,9 @@
           "view": "elastic",
           "managedBytes": 239315700,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-29T04:14:18.979Z",
+          "timestamp": "2026-12-30T05:44:48.779Z",
           "screenshotPath": "10-A-ULS-G1.png",
-          "sha256": "01b9ad40ab2072af0686d10f858a8a53e29980f97a8e856d707bf02862e889b7"
+          "sha256": "4d60fb068f562b7d64b2f51064fd9979739271c7757113cc00fb429226ce29ac"
         },
         {
           "stepId": "A-MAX-EX-P",
@@ -1307,7 +475,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EX-P:2026-12-29T04:13:48.014Z:3",
+          "runId": "A-MAX-EX-P:2026-12-30T05:44:29.450Z:3",
           "method": "off",
           "comboId": "MAX-EX-P",
           "caseId": "A-MAX-EX-P",
@@ -1332,9 +500,9 @@
           "view": "elastic",
           "managedBytes": 239336470,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-29T04:14:19.224Z",
+          "timestamp": "2026-12-30T05:44:48.981Z",
           "screenshotPath": "11-A-MAX-EX-P.png",
-          "sha256": "49a592525147b9a689e8a18a7be6a66b2aadb47875ef7ed5fe3d1fbaf8614d70"
+          "sha256": "2ecd6fea40606aa18cf948019db5f9de17273140872187b5304ef875017e2fc6"
         },
         {
           "stepId": "A-DIRECT-X",
@@ -1350,7 +518,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-29T04:14:12.650Z:21",
+          "runId": "A-DIRECT-X:2026-12-30T05:44:44.596Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -1375,9 +543,9 @@
           "view": "elastic",
           "managedBytes": 240036100,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-29T04:14:19.515Z",
+          "timestamp": "2026-12-30T05:44:49.186Z",
           "screenshotPath": "12-A-DIRECT-X.png",
-          "sha256": "a9c81d05188099be08e15ab439842c3a7618f57c9348b5a8ebfc7cea5276506f"
+          "sha256": "b55979d893b0664a3e87dd584d6415bcfb5c1ce09d5262bdaa9ee4bb4471e971"
         },
         {
           "stepId": "A-MAX-EY-P",
@@ -1393,7 +561,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EY-P:2026-12-29T04:13:50.421Z:5",
+          "runId": "A-MAX-EY-P:2026-12-30T05:44:30.980Z:5",
           "method": "off",
           "comboId": "MAX-EY-P",
           "caseId": "A-MAX-EY-P",
@@ -1418,9 +586,9 @@
           "view": "elastic",
           "managedBytes": 239336790,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-29T04:14:19.778Z",
+          "timestamp": "2026-12-30T05:44:49.373Z",
           "screenshotPath": "13-A-MAX-EY-P.png",
-          "sha256": "fd5491f4126372dd50393de7cf1e8282a1c6cbcf06bc0188328c8834b3ead244"
+          "sha256": "50e34bf636395e73f6fbf0feb19cbf32cf0195905729baf03144f081427c0ba6"
         },
         {
           "stepId": "A-DIRECT-Y",
@@ -1436,7 +604,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-29T04:14:15.436Z:22",
+          "runId": "A-DIRECT-Y:2026-12-30T05:44:46.445Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -1461,9 +629,9 @@
           "view": "elastic",
           "managedBytes": 240036426,
           "peakManagedBytes": 261926364,
-          "timestamp": "2026-12-29T04:14:20.046Z",
+          "timestamp": "2026-12-30T05:44:49.583Z",
           "screenshotPath": "14-A-DIRECT-Y.png",
-          "sha256": "7d99d6561e8287c3679c918d0387a8667644653a72c74fa06788d33d90dae87a"
+          "sha256": "fa561f991c154371f30ffe4e6318af0714773e2b785abe78ff9d35a410a60956"
         },
         {
           "stepId": "review",
@@ -1500,9 +668,9 @@
           "view": "elastic",
           "managedBytes": 364202124,
           "peakManagedBytes": 931088692,
-          "timestamp": "2026-12-29T04:14:27.669Z",
+          "timestamp": "2026-12-30T05:44:53.937Z",
           "screenshotPath": "15-review.png",
-          "sha256": "aeceedf66e9090a040a846827e303d36c45d17a68953a9aa4f6b21738bfba6aa"
+          "sha256": "bd9f0705a32d2dc2ba4a880faf5caad757ea3cf47bd4f878622aeec89d7e608d"
         },
         {
           "stepId": "report",
@@ -1516,8 +684,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 10764301,
               "byteLength": 11921540,
-              "sha256": "3e6d27f0ff7146c1245a9961a891d43d68241e2d8753befa6d976f054986639f",
-              "reportSnapshotHash": "460f9ebac7f3c20c0e0ff562fe237b21053ea2e8c93d948e34383e18eaf6a8c8",
+              "sha256": "67b4b21c2dcc6525f56ccbe4fa6e25aa0c4b536aed0b89ba618046889f8dcbfa",
+              "reportSnapshotHash": "83db9597193a4c750dddd7d0d7be3971ad8d4990d5e2651cb0b7a4327b188ed9",
               "completeness": "complete"
             },
             "json": {
@@ -1527,8 +695,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 68051275,
               "byteLength": 68947895,
-              "sha256": "dca851a72d09d0632d70d5cafa7372eb811ba8a9fb6595c82be91495e694a1e5",
-              "reportSnapshotHash": "460f9ebac7f3c20c0e0ff562fe237b21053ea2e8c93d948e34383e18eaf6a8c8",
+              "sha256": "a8c0b3b710caad1161b852dae63346b5c4fea3ca45dc44f703708e75a186dee3",
+              "reportSnapshotHash": "83db9597193a4c750dddd7d0d7be3971ad8d4990d5e2651cb0b7a4327b188ed9",
               "completeness": "complete"
             },
             "csv": {
@@ -1538,8 +706,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 43238637,
               "byteLength": 44043645,
-              "sha256": "5528dcc56880179edd78df4fc1b1e673f6d13d7c25f8c313ab5aa94788e3c817",
-              "reportSnapshotHash": "460f9ebac7f3c20c0e0ff562fe237b21053ea2e8c93d948e34383e18eaf6a8c8",
+              "sha256": "9255cd4d054873aebccfb26f6483dfbe533593e85629c136d89a58e0ae027296",
+              "reportSnapshotHash": "83db9597193a4c750dddd7d0d7be3971ad8d4990d5e2651cb0b7a4327b188ed9",
               "completeness": "complete"
             }
           },
@@ -1571,9 +739,9 @@
           "view": "elastic",
           "managedBytes": 754520116,
           "peakManagedBytes": 931088692,
-          "timestamp": "2026-12-29T04:14:40.496Z",
+          "timestamp": "2026-12-30T05:45:02.035Z",
           "screenshotPath": "16-report.png",
-          "sha256": "4aa5bd338612a94a6c40efc1564ce283a61c18ad22263fe1df5c62a1bd098cb1"
+          "sha256": "c8b6452e8de8d34fe7c594c00b43f4ff1accbc8e44eac86e22a1d24c283b5e9d"
         },
         {
           "stepId": "product-pdf",
@@ -1613,9 +781,9 @@
           "view": "elastic",
           "managedBytes": 754520116,
           "peakManagedBytes": 931088692,
-          "timestamp": "2026-12-29T04:14:40.641Z",
+          "timestamp": "2026-12-30T05:45:02.168Z",
           "screenshotPath": "17-product-pdf.png",
-          "sha256": "4aa5bd338612a94a6c40efc1564ce283a61c18ad22263fe1df5c62a1bd098cb1"
+          "sha256": "c8b6452e8de8d34fe7c594c00b43f4ff1accbc8e44eac86e22a1d24c283b5e9d"
         },
         {
           "stepId": "save",
@@ -1624,9 +792,9 @@
           "actual": {
             "ok": true,
             "projectId": "P21-RECONSTRUCTION-V1",
-            "sha256": "fc328f4c50451fff337ad5f1b0f01c03c1f32a57f6368eed752b1b048e9ff546",
-            "byteLength": 337136339,
-            "savedAt": "2026-12-29T04:14:41.024Z",
+            "sha256": "d31dfdfac61192e5e9806ca7561f8bf75496f9be3815d773ee5aa3cacbe615dd",
+            "byteLength": 337136343,
+            "savedAt": "2026-12-30T05:45:02.409Z",
             "durable": true,
             "designRunIds": [
               "design-1"
@@ -1661,16 +829,16 @@
           "view": "elastic",
           "managedBytes": 754520116,
           "peakManagedBytes": 931088692,
-          "timestamp": "2026-12-29T04:15:22.017Z",
+          "timestamp": "2026-12-30T05:45:38.439Z",
           "screenshotPath": "18-save.png",
-          "sha256": "4aa5bd338612a94a6c40efc1564ce283a61c18ad22263fe1df5c62a1bd098cb1"
+          "sha256": "c8b6452e8de8d34fe7c594c00b43f4ff1accbc8e44eac86e22a1d24c283b5e9d"
         },
         {
           "stepId": "restore",
           "action": "새 문서에서 복원",
           "expected": "입력 · 해석 · 예비검토 · 파일 전체 일치",
           "actual": {
-            "sha256": "fc328f4c50451fff337ad5f1b0f01c03c1f32a57f6368eed752b1b048e9ff546",
+            "sha256": "d31dfdfac61192e5e9806ca7561f8bf75496f9be3815d773ee5aa3cacbe615dd",
             "cases": 22,
             "files": [
               "html",
@@ -1706,19 +874,19 @@
           "view": "elastic",
           "managedBytes": 864062750,
           "peakManagedBytes": 893355748,
-          "timestamp": "2026-12-29T04:16:03.685Z",
+          "timestamp": "2026-12-30T05:46:19.581Z",
           "screenshotPath": "19-restore.png",
-          "sha256": "d1dccd67f47a0b0f036292904d9824b4f8328360d44d3654e76d8e1611b96cde"
+          "sha256": "e7d66dd4fe29be5ff9873d9fb8979b1bd1a4ea04bf8c5c38ad11e36b0ff49352"
         }
       ]
     },
-    "chrome-native": {
+    "chrome-ui": {
       "environment": {
         "channel": "chrome",
-        "route": "native",
+        "route": "ui",
         "headless": true,
-        "host": "Chromium CDP WebMCP",
-        "webMCPFlag": "--enable-blink-features=WebMCP",
+        "host": "Playwright Chromium",
+        "webMCPFlag": null,
         "viewport": {
           "width": 1536,
           "height": 960
@@ -1728,7 +896,7 @@
         "arch": "x64",
         "backend": "CPU",
         "node": "v24.16.0",
-        "checkpoint": "WebMCP",
+        "checkpoint": "product bridge",
         "projectId": "P21-RECONSTRUCTION-V1",
         "version": "159.0.8154.113"
       },
@@ -1770,9 +938,9 @@
           "view": "modeling",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:16:03.602Z",
+          "timestamp": "2026-12-30T05:44:25.865Z",
           "screenshotPath": "01-import.png",
-          "sha256": "6e354a8f80a83b2d9b67776d848e95ae42d6607a16881265001d229c5aa35470"
+          "sha256": "5708e6eb6f734d30a4c26bac7eb90f159057c6309b47f8a6aebcb669881bc3d5"
         },
         {
           "stepId": "basis",
@@ -1807,9 +975,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:16:04.014Z",
+          "timestamp": "2026-12-30T05:44:26.094Z",
           "screenshotPath": "02-basis.png",
-          "sha256": "53aed2af148c42ba680ac2b5336cc4661110faee31669c3cd720eeeaa587310e"
+          "sha256": "479fb74e985ea7ab7c336221c0eddb90e47d16b2c9d77b24a8336791f5bcfa8e"
         },
         {
           "stepId": "loads",
@@ -1844,9 +1012,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:16:04.315Z",
+          "timestamp": "2026-12-30T05:44:26.281Z",
           "screenshotPath": "03-loads.png",
-          "sha256": "219dd279c59fad2476a4153efa0604552a71a5fe278a7dda65db357e05533ab5"
+          "sha256": "2eda9a27ed94c70eccea93e207157f1e3bb3d67a969f34a42eaae2eb3614ebd9"
         },
         {
           "stepId": "combinations",
@@ -1881,9 +1049,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:16:04.629Z",
+          "timestamp": "2026-12-30T05:44:26.467Z",
           "screenshotPath": "04-combinations.png",
-          "sha256": "5662baac5c5084fa3b08368e3ab7f265534d87a77ec47aaf4791faec9d2cf21e"
+          "sha256": "c492ae3637a22041a3f12768ab3d53e242aed8bff52a110952c3e8bc86e2d2f6"
         },
         {
           "stepId": "validation",
@@ -1918,9 +1086,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:16:05.133Z",
+          "timestamp": "2026-12-30T05:44:26.649Z",
           "screenshotPath": "05-validation.png",
-          "sha256": "b8c5bbb5546c9e85e110904adf58e7dfdcdddc6bb4fe6f261e75c34af65c6e94"
+          "sha256": "ecaf91dfd256d36416866f187770a8de6f7e89415420e3554c244851659d0248"
         },
         {
           "stepId": "first-order",
@@ -1932,7 +1100,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G2:2026-12-29T04:16:35.889Z:20",
+          "runId": "A-ULS-G2:2026-12-30T05:44:48.348Z:20",
           "method": "off",
           "comboId": "ULS-G2",
           "caseId": "A-ULS-G2",
@@ -1955,11 +1123,11 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 207192928,
-          "peakManagedBytes": 221924682,
-          "timestamp": "2026-12-29T04:16:37.921Z",
+          "managedBytes": 207173340,
+          "peakManagedBytes": 221905094,
+          "timestamp": "2026-12-30T05:44:49.957Z",
           "screenshotPath": "06-first-order.png",
-          "sha256": "8811bc729c66c1b5594bcd4594d88f00b6bf62cf68013a80adf97314bfec43d2"
+          "sha256": "e35a2f18fdc443b12b7103bafd97602491ac0144893d32c0d66141fecf957dd1"
         },
         {
           "stepId": "direct-x",
@@ -1971,7 +1139,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-29T04:16:39.885Z:21",
+          "runId": "A-DIRECT-X:2026-12-30T05:44:51.221Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -1994,11 +1162,11 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 223977118,
-          "peakManagedBytes": 245864436,
-          "timestamp": "2026-12-29T04:16:42.507Z",
+          "managedBytes": 223949710,
+          "peakManagedBytes": 245837028,
+          "timestamp": "2026-12-30T05:44:52.799Z",
           "screenshotPath": "07-direct-x.png",
-          "sha256": "e84437aaf0ed43e68a3d30d9986dccf03968cb19f57f13a253c8fa33f6f92144"
+          "sha256": "3ccaf39d816d6a877c4dd64debe7b431acf34c99d1db70b6aedba4dcd9ff9497"
         },
         {
           "stepId": "direct-y",
@@ -2010,7 +1178,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-29T04:16:44.451Z:22",
+          "runId": "A-DIRECT-Y:2026-12-30T05:44:53.984Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -2033,11 +1201,11 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 240071038,
-          "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-29T04:16:46.804Z",
+          "managedBytes": 240035810,
+          "peakManagedBytes": 261925748,
+          "timestamp": "2026-12-30T05:44:55.518Z",
           "screenshotPath": "08-direct-y.png",
-          "sha256": "ebf948365cb32e66fe3a37cd165fede2ec9fdbbc5f35afba58483fb5378c0c20"
+          "sha256": "fcd1bb93406727646f3e347ac2b30d1b5f7c551fc2986a962daca8b203c90377"
         },
         {
           "stepId": "A-D-ONLY",
@@ -2053,7 +1221,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-D-ONLY:2026-12-29T04:16:06.870Z:1",
+          "runId": "A-D-ONLY:2026-12-30T05:44:27.763Z:1",
           "method": "off",
           "comboId": "D-ONLY",
           "caseId": "A-D-ONLY",
@@ -2076,11 +1244,11 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 239385632,
-          "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-29T04:17:06.185Z",
+          "managedBytes": 239315082,
+          "peakManagedBytes": 261925748,
+          "timestamp": "2026-12-30T05:44:57.040Z",
           "screenshotPath": "09-A-D-ONLY.png",
-          "sha256": "020b64b441197d1a92a0480e9dfe4bcbd5733916093a1d50e223f220a3436c07"
+          "sha256": "44608b68fd080ce5442ef230931224f28b27f81c2d46f7a387c379a653a39e23"
         },
         {
           "stepId": "A-ULS-G1",
@@ -2096,7 +1264,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G1:2026-12-29T04:16:34.213Z:19",
+          "runId": "A-ULS-G1:2026-12-30T05:44:47.038Z:19",
           "method": "off",
           "comboId": "ULS-G1",
           "caseId": "A-ULS-G1",
@@ -2119,11 +1287,11 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 239385634,
-          "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-29T04:17:06.439Z",
+          "managedBytes": 239315084,
+          "peakManagedBytes": 261925748,
+          "timestamp": "2026-12-30T05:44:57.251Z",
           "screenshotPath": "10-A-ULS-G1.png",
-          "sha256": "e77bbbbdfb38dfc7065c8d6aa95bc10bc56c5195150cf3a610162d99845fe728"
+          "sha256": "4d60fb068f562b7d64b2f51064fd9979739271c7757113cc00fb429226ce29ac"
         },
         {
           "stepId": "A-MAX-EX-P",
@@ -2139,7 +1307,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EX-P:2026-12-29T04:16:09.484Z:3",
+          "runId": "A-MAX-EX-P:2026-12-30T05:44:29.308Z:3",
           "method": "off",
           "comboId": "MAX-EX-P",
           "caseId": "A-MAX-EX-P",
@@ -2162,11 +1330,11 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 239406404,
-          "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-29T04:17:06.688Z",
+          "managedBytes": 239335854,
+          "peakManagedBytes": 261925748,
+          "timestamp": "2026-12-30T05:44:57.465Z",
           "screenshotPath": "11-A-MAX-EX-P.png",
-          "sha256": "85eaf9c38681af41f1f59c0a731184b245f6f5a0619d300cb6fb7fa4a00adbf0"
+          "sha256": "75aa90fba60c5d283c53b567fec4872caf49f2c24a4d18d047b124f845ff1175"
         },
         {
           "stepId": "A-DIRECT-X",
@@ -2182,7 +1350,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-29T04:16:39.885Z:21",
+          "runId": "A-DIRECT-X:2026-12-30T05:44:51.221Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -2205,11 +1373,11 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 240106034,
-          "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-29T04:17:06.960Z",
+          "managedBytes": 240035484,
+          "peakManagedBytes": 261925748,
+          "timestamp": "2026-12-30T05:44:57.709Z",
           "screenshotPath": "12-A-DIRECT-X.png",
-          "sha256": "fca453c308a6c53529f900e0195ef0e0ef7260e825c22f1600ddb9c7c6911ce0"
+          "sha256": "c0bd01958cbcddedc3531c1e385858c2964784fed0b3d07f9f24c76e4b241420"
         },
         {
           "stepId": "A-MAX-EY-P",
@@ -2225,7 +1393,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EY-P:2026-12-29T04:16:12.085Z:5",
+          "runId": "A-MAX-EY-P:2026-12-30T05:44:30.819Z:5",
           "method": "off",
           "comboId": "MAX-EY-P",
           "caseId": "A-MAX-EY-P",
@@ -2248,11 +1416,11 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 239406724,
-          "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-29T04:17:07.214Z",
+          "managedBytes": 239336174,
+          "peakManagedBytes": 261925748,
+          "timestamp": "2026-12-30T05:44:57.920Z",
           "screenshotPath": "13-A-MAX-EY-P.png",
-          "sha256": "71ca270fc08e1b6ce972b08036ee6b072081ed23b55e9c6cf852efb7854a9ee2"
+          "sha256": "b7a20e4faa63eb370dea80b473ba11bf09369fe59f8db706f6cf17b2cc6a4758"
         },
         {
           "stepId": "A-DIRECT-Y",
@@ -2268,7 +1436,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-29T04:16:44.451Z:22",
+          "runId": "A-DIRECT-Y:2026-12-30T05:44:53.984Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -2291,15 +1459,15 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 240106360,
-          "peakManagedBytes": 261960976,
-          "timestamp": "2026-12-29T04:17:07.474Z",
+          "managedBytes": 240035810,
+          "peakManagedBytes": 261925748,
+          "timestamp": "2026-12-30T05:44:58.162Z",
           "screenshotPath": "14-A-DIRECT-Y.png",
-          "sha256": "0babccfa2941bf13f73862d81dd63fdcbea34ba59e7fec962977cd50cd89513d"
+          "sha256": "d9cf8e8153674c97e2c2d5290fad7f0898242607b5f5251b3f07a0e90b52a5bd"
         },
         {
           "stepId": "review",
-          "action": "WebMCP 예비검토",
+          "action": "예비검토 실행",
           "expected": "조합별 완료 기록 1개",
           "actual": {
             "selected": 20
@@ -2307,7 +1475,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "design-1",
+          "runId": null,
           "method": null,
           "comboId": null,
           "caseId": null,
@@ -2330,11 +1498,11 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 754611792,
-          "peakManagedBytes": 931178752,
-          "timestamp": "2026-12-29T04:17:25.068Z",
+          "managedBytes": 364201508,
+          "peakManagedBytes": 931088076,
+          "timestamp": "2026-12-30T05:45:05.182Z",
           "screenshotPath": "15-review.png",
-          "sha256": "ec4085e5ff4176e5f65615d394333c3fada07c7ba6f86f63a88ba7a17752ba61"
+          "sha256": "3ccf99c5b2f7bcd5fa4734695468cc32a184c31e5a9d4cae7a68e44f12ce20b0"
         },
         {
           "stepId": "report",
@@ -2348,8 +1516,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 10764301,
               "byteLength": 11921540,
-              "sha256": "41eaa5ba4dcf53061c7f83d1ed6797eaac55ecfd1ae340eb73ff0116ad16cfae",
-              "reportSnapshotHash": "dfeba9ad901dc35696e93c8969dcd9adde7e795ebbf7ea787c00e770c5f70bd2",
+              "sha256": "9325a01bc7373c2260746769ee902412d8b15135d85e9ae168755f1268d1c619",
+              "reportSnapshotHash": "03e684d277acd8d1a76d9a353fd7ce59bcb358b686d5657159b0340c97502453",
               "completeness": "complete"
             },
             "json": {
@@ -2359,8 +1527,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 68051275,
               "byteLength": 68947895,
-              "sha256": "a88e7629b4b9b57f9a4446078a522005439f0425378325837ce475d842f76806",
-              "reportSnapshotHash": "dfeba9ad901dc35696e93c8969dcd9adde7e795ebbf7ea787c00e770c5f70bd2",
+              "sha256": "b304cff762f0af5378af50b0ac77dae0b6d616f953a6993497cac14154b8ea6b",
+              "reportSnapshotHash": "03e684d277acd8d1a76d9a353fd7ce59bcb358b686d5657159b0340c97502453",
               "completeness": "complete"
             },
             "csv": {
@@ -2370,8 +1538,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 43238637,
               "byteLength": 44043645,
-              "sha256": "d82d580fbe7cd57215cd65ff90606f1a057ab6a781590b1818eaa77d9076645f",
-              "reportSnapshotHash": "dfeba9ad901dc35696e93c8969dcd9adde7e795ebbf7ea787c00e770c5f70bd2",
+              "sha256": "79271dbf5436d4aa5067fbf46f95f16f353cb9c8ff371f602c6fc265b80ebd19",
+              "reportSnapshotHash": "03e684d277acd8d1a76d9a353fd7ce59bcb358b686d5657159b0340c97502453",
               "completeness": "complete"
             }
           },
@@ -2401,11 +1569,11 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 754611792,
-          "peakManagedBytes": 931178752,
-          "timestamp": "2026-12-29T04:24:14.702Z",
+          "managedBytes": 754519500,
+          "peakManagedBytes": 931088076,
+          "timestamp": "2026-12-30T05:45:17.107Z",
           "screenshotPath": "16-report.png",
-          "sha256": "b766f102a13052a155b66238244b35a414bb06687c08a53c1a9528d355ed8ddf"
+          "sha256": "dda8c0395b286509c1b3dd9073ae9aef0033be8a866a732a50eb1844c0f569a7"
         },
         {
           "stepId": "product-pdf",
@@ -2415,7 +1583,7 @@
             "status": "blocked",
             "code": "PDF_PAGE_LIMIT",
             "disabled": true,
-            "reason": "export_report_pdf: PDF_PAGE_LIMIT"
+            "minimumPages": 1336
           },
           "status": "BLOCKED",
           "defectId": "product-pdf",
@@ -2443,11 +1611,11 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 754612212,
-          "peakManagedBytes": 931178752,
-          "timestamp": "2026-12-29T04:24:14.882Z",
+          "managedBytes": 754519500,
+          "peakManagedBytes": 931088076,
+          "timestamp": "2026-12-30T05:45:17.201Z",
           "screenshotPath": "17-product-pdf.png",
-          "sha256": "b766f102a13052a155b66238244b35a414bb06687c08a53c1a9528d355ed8ddf"
+          "sha256": "dda8c0395b286509c1b3dd9073ae9aef0033be8a866a732a50eb1844c0f569a7"
         },
         {
           "stepId": "save",
@@ -2456,9 +1624,9 @@
           "actual": {
             "ok": true,
             "projectId": "P21-RECONSTRUCTION-V1",
-            "sha256": "724901df2bff11e86aac8612cb645c6816d90b63943c376f543a50c66a28c6de",
-            "byteLength": 337136326,
-            "savedAt": "2026-12-29T04:24:15.357Z",
+            "sha256": "275ec51cc00b40d1371098683fa926d5808b992efb660877076b4545f063c839",
+            "byteLength": 337136341,
+            "savedAt": "2026-12-30T05:45:17.577Z",
             "durable": true,
             "designRunIds": [
               "design-1"
@@ -2491,18 +1659,18 @@
             "dist": 27.14161704165202
           },
           "view": "elastic",
-          "managedBytes": 754614330,
-          "peakManagedBytes": 931178752,
-          "timestamp": "2026-12-29T04:24:55.774Z",
+          "managedBytes": 754519500,
+          "peakManagedBytes": 931088076,
+          "timestamp": "2026-12-30T05:45:56.912Z",
           "screenshotPath": "18-save.png",
-          "sha256": "b766f102a13052a155b66238244b35a414bb06687c08a53c1a9528d355ed8ddf"
+          "sha256": "dda8c0395b286509c1b3dd9073ae9aef0033be8a866a732a50eb1844c0f569a7"
         },
         {
           "stepId": "restore",
           "action": "새 문서에서 복원",
           "expected": "입력 · 해석 · 예비검토 · 파일 전체 일치",
           "actual": {
-            "sha256": "724901df2bff11e86aac8612cb645c6816d90b63943c376f543a50c66a28c6de",
+            "sha256": "275ec51cc00b40d1371098683fa926d5808b992efb660877076b4545f063c839",
             "cases": 22,
             "files": [
               "html",
@@ -2536,11 +1704,11 @@
             "dist": 27.648
           },
           "view": "elastic",
-          "managedBytes": 864102680,
-          "peakManagedBytes": 893356980,
-          "timestamp": "2026-12-29T04:26:00.948Z",
+          "managedBytes": 864062750,
+          "peakManagedBytes": 893355748,
+          "timestamp": "2026-12-30T05:46:37.028Z",
           "screenshotPath": "19-restore.png",
-          "sha256": "9932405130b9d30ac009195be1415c59c11003d4165853ba2b16231f3afbfbc4"
+          "sha256": "3dbe85bae59dbd736c237427216d5af885fbee0b0897c38a162e2964f41c2acf"
         }
       ]
     },
@@ -2602,9 +1770,9 @@
           "view": "modeling",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:16:08.556Z",
+          "timestamp": "2026-12-30T05:46:22.344Z",
           "screenshotPath": "01-import.png",
-          "sha256": "809e9b4a92b00deddd9665b1085dca4e05f817de75407c9a8b03454b752f12b1"
+          "sha256": "5708e6eb6f734d30a4c26bac7eb90f159057c6309b47f8a6aebcb669881bc3d5"
         },
         {
           "stepId": "basis",
@@ -2639,9 +1807,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:16:08.966Z",
+          "timestamp": "2026-12-30T05:46:22.590Z",
           "screenshotPath": "02-basis.png",
-          "sha256": "7fb243dba76959dbd84be15f4071fafd3380ef557abb140a83af20c6f39084fb"
+          "sha256": "e0eb370837eccf65627b949ed3ef2f9007997aa66eeb3f7a8c7bf5162aad27d0"
         },
         {
           "stepId": "loads",
@@ -2676,9 +1844,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:16:09.253Z",
+          "timestamp": "2026-12-30T05:46:22.779Z",
           "screenshotPath": "03-loads.png",
-          "sha256": "219dd279c59fad2476a4153efa0604552a71a5fe278a7dda65db357e05533ab5"
+          "sha256": "ae5bef3d081af80c524ecf0f319a96e848a11e4df90930b5d35ba49f588ed2a9"
         },
         {
           "stepId": "combinations",
@@ -2713,9 +1881,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:16:09.538Z",
+          "timestamp": "2026-12-30T05:46:22.964Z",
           "screenshotPath": "04-combinations.png",
-          "sha256": "5662baac5c5084fa3b08368e3ab7f265534d87a77ec47aaf4791faec9d2cf21e"
+          "sha256": "c492ae3637a22041a3f12768ab3d53e242aed8bff52a110952c3e8bc86e2d2f6"
         },
         {
           "stepId": "validation",
@@ -2750,9 +1918,9 @@
           "view": "elastic",
           "managedBytes": 188508260,
           "peakManagedBytes": 189683772,
-          "timestamp": "2026-12-29T04:16:09.816Z",
+          "timestamp": "2026-12-30T05:46:23.148Z",
           "screenshotPath": "05-validation.png",
-          "sha256": "908100574312a2bbcb4999d18cd6a59fcb721faae780328799011df39471e88b"
+          "sha256": "6010640033b05a20fec989410487673a4069c532e8e4c17e2f3a8d90ce1b782a"
         },
         {
           "stepId": "first-order",
@@ -2764,7 +1932,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G2:2026-12-29T04:16:41.074Z:20",
+          "runId": "A-ULS-G2:2026-12-30T05:46:48.434Z:20",
           "method": "off",
           "comboId": "ULS-G2",
           "caseId": "A-ULS-G2",
@@ -2789,9 +1957,9 @@
           "view": "elastic",
           "managedBytes": 207193488,
           "peakManagedBytes": 221925242,
-          "timestamp": "2026-12-29T04:16:43.127Z",
+          "timestamp": "2026-12-30T05:46:50.525Z",
           "screenshotPath": "06-first-order.png",
-          "sha256": "8811bc729c66c1b5594bcd4594d88f00b6bf62cf68013a80adf97314bfec43d2"
+          "sha256": "515ebd8bb2736cd064586ff3ecb2f3a4674d8fb290df0c05506914328dbbc2a8"
         },
         {
           "stepId": "direct-x",
@@ -2803,7 +1971,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-29T04:16:45.064Z:21",
+          "runId": "A-DIRECT-X:2026-12-30T05:46:52.536Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -2828,9 +1996,9 @@
           "view": "elastic",
           "managedBytes": 223977706,
           "peakManagedBytes": 245865024,
-          "timestamp": "2026-12-29T04:16:47.393Z",
+          "timestamp": "2026-12-30T05:46:55.270Z",
           "screenshotPath": "07-direct-x.png",
-          "sha256": "04b743268b491f50ac8d57350dbbd199ce7b6bfdd82c94d4f81e54a54abdd89f"
+          "sha256": "9f16b31ec7a587bc3f4a5cb3ea337f6627789edb49f4d47fd22eeffd868a8450"
         },
         {
           "stepId": "direct-y",
@@ -2842,7 +2010,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-29T04:16:49.346Z:22",
+          "runId": "A-DIRECT-Y:2026-12-30T05:46:57.269Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -2867,9 +2035,9 @@
           "view": "elastic",
           "managedBytes": 240071654,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-29T04:16:51.738Z",
+          "timestamp": "2026-12-30T05:47:00.174Z",
           "screenshotPath": "08-direct-y.png",
-          "sha256": "6421afa139a2d82516c4dd4decb816349a971e23e287d7cea85514470c1e8c19"
+          "sha256": "11fdeed2fa6a8ca2a62c9389d923781d3110d3a02869e6d20c152ee6f138f97f"
         },
         {
           "stepId": "A-D-ONLY",
@@ -2885,7 +2053,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-D-ONLY:2026-12-29T04:16:11.214Z:1",
+          "runId": "A-D-ONLY:2026-12-30T05:46:24.060Z:1",
           "method": "off",
           "comboId": "D-ONLY",
           "caseId": "A-D-ONLY",
@@ -2910,9 +2078,9 @@
           "view": "elastic",
           "managedBytes": 239386248,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-29T04:17:11.458Z",
+          "timestamp": "2026-12-30T05:47:20.040Z",
           "screenshotPath": "09-A-D-ONLY.png",
-          "sha256": "e9eb44201a0bd2047872d6aacb4263a4d51e39c1513c075459febedce0694e7f"
+          "sha256": "244771a04299053148a30a31ba08c225a53498752576db7b279b16cbc552585e"
         },
         {
           "stepId": "A-ULS-G1",
@@ -2928,7 +2096,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-ULS-G1:2026-12-29T04:16:39.434Z:19",
+          "runId": "A-ULS-G1:2026-12-30T05:46:46.746Z:19",
           "method": "off",
           "comboId": "ULS-G1",
           "caseId": "A-ULS-G1",
@@ -2953,9 +2121,9 @@
           "view": "elastic",
           "managedBytes": 239386250,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-29T04:17:11.751Z",
+          "timestamp": "2026-12-30T05:47:20.310Z",
           "screenshotPath": "10-A-ULS-G1.png",
-          "sha256": "e77bbbbdfb38dfc7065c8d6aa95bc10bc56c5195150cf3a610162d99845fe728"
+          "sha256": "a55fd370f94d5fb80070adbefde7fd73991298bd5e82b2c756e602a178c666b2"
         },
         {
           "stepId": "A-MAX-EX-P",
@@ -2971,7 +2139,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EX-P:2026-12-29T04:16:13.798Z:3",
+          "runId": "A-MAX-EX-P:2026-12-30T05:46:25.618Z:3",
           "method": "off",
           "comboId": "MAX-EX-P",
           "caseId": "A-MAX-EX-P",
@@ -2996,9 +2164,9 @@
           "view": "elastic",
           "managedBytes": 239407020,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-29T04:17:12.083Z",
+          "timestamp": "2026-12-30T05:47:20.559Z",
           "screenshotPath": "11-A-MAX-EX-P.png",
-          "sha256": "dbc417dc2b5cea5a2298ecd9ab05084cc844778411f52200b854457f5f70a74d"
+          "sha256": "d0382b44c54352f88a28092ea859886bc329b1b5d01595e1e993cd2d9b229367"
         },
         {
           "stepId": "A-DIRECT-X",
@@ -3014,7 +2182,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-X:2026-12-29T04:16:45.064Z:21",
+          "runId": "A-DIRECT-X:2026-12-30T05:46:52.536Z:21",
           "method": "direct",
           "comboId": "MAX-EX-P",
           "caseId": "A-DIRECT-X",
@@ -3039,9 +2207,9 @@
           "view": "elastic",
           "managedBytes": 240106650,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-29T04:17:12.361Z",
+          "timestamp": "2026-12-30T05:47:20.834Z",
           "screenshotPath": "12-A-DIRECT-X.png",
-          "sha256": "614559eba52dd1826625657505975543e14bcf178c967c0b8f26654a74b305f4"
+          "sha256": "c3495e9724030293870eeb5a2368a1418f7db61469d98f71e55bb5539d76b98d"
         },
         {
           "stepId": "A-MAX-EY-P",
@@ -3057,7 +2225,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-MAX-EY-P:2026-12-29T04:16:16.413Z:5",
+          "runId": "A-MAX-EY-P:2026-12-30T05:46:27.158Z:5",
           "method": "off",
           "comboId": "MAX-EY-P",
           "caseId": "A-MAX-EY-P",
@@ -3082,9 +2250,9 @@
           "view": "elastic",
           "managedBytes": 239407340,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-29T04:17:12.668Z",
+          "timestamp": "2026-12-30T05:47:21.095Z",
           "screenshotPath": "13-A-MAX-EY-P.png",
-          "sha256": "5a12f81dc067bce8188b8d5cec2fcebee26f487ec53d7bb9934ab5b711637261"
+          "sha256": "968dcbcb2c8d6e6c5c85328a8d43791e8f584344d172032151d593d62296ae31"
         },
         {
           "stepId": "A-DIRECT-Y",
@@ -3100,7 +2268,7 @@
           "status": "PASS",
           "defectId": null,
           "projectId": "P21-RECONSTRUCTION-V1",
-          "runId": "A-DIRECT-Y:2026-12-29T04:16:49.346Z:22",
+          "runId": "A-DIRECT-Y:2026-12-30T05:46:57.269Z:22",
           "method": "direct",
           "comboId": "MAX-EY-P",
           "caseId": "A-DIRECT-Y",
@@ -3125,9 +2293,9 @@
           "view": "elastic",
           "managedBytes": 240106976,
           "peakManagedBytes": 261961592,
-          "timestamp": "2026-12-29T04:17:12.953Z",
+          "timestamp": "2026-12-30T05:47:21.360Z",
           "screenshotPath": "14-A-DIRECT-Y.png",
-          "sha256": "256e36bf4f2309edd2f35778e49c036c39b39e4a8260e3eb4f320bd768002675"
+          "sha256": "85a7f673cb8f4cac3bebd6c409c903d05a094911e400d07816a0bb58edd13e7b"
         },
         {
           "stepId": "review",
@@ -3164,9 +2332,9 @@
           "view": "elastic",
           "managedBytes": 754612408,
           "peakManagedBytes": 931179368,
-          "timestamp": "2026-12-29T04:17:31.039Z",
+          "timestamp": "2026-12-30T05:47:39.539Z",
           "screenshotPath": "15-review.png",
-          "sha256": "56e9b5dd0c5ca65d1bf516b73c09f252421ada96369dd0428a5970073ee0b710"
+          "sha256": "264ef07bbbd3019c783151fd52eb666df925fcbff219ec6d7f98cc26be28ab8a"
         },
         {
           "stepId": "report",
@@ -3180,8 +2348,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 10764301,
               "byteLength": 11921540,
-              "sha256": "d841bfdc5dab971e254a92fcdc030c0159dc573e202b7545d3cbff54d669c888",
-              "reportSnapshotHash": "e8e561c26acde892ab8d916926b6720265a306fdb040f58c923aae02b3e33393",
+              "sha256": "b6b846b6159d6f1ad6a185a06766319f420fd7b38fc40e6392139d160c365ec2",
+              "reportSnapshotHash": "44db8f98251fab6942f2bb769d2f9c4391ec6c6ce7a15b882a43c7ff649d6baa",
               "completeness": "complete"
             },
             "json": {
@@ -3191,8 +2359,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 68051275,
               "byteLength": 68947895,
-              "sha256": "a82f534f4afa3bd716b979b8aec634629bdea513beac86b30ccec93760390aa9",
-              "reportSnapshotHash": "e8e561c26acde892ab8d916926b6720265a306fdb040f58c923aae02b3e33393",
+              "sha256": "57a514f20180e4947095c75b7c7636e97f95c38737957fcc07fd1088a656bb85",
+              "reportSnapshotHash": "44db8f98251fab6942f2bb769d2f9c4391ec6c6ce7a15b882a43c7ff649d6baa",
               "completeness": "complete"
             },
             "csv": {
@@ -3202,8 +2370,8 @@
               "offsetUnit": "UTF-16-code-unit",
               "totalCharacters": 43238637,
               "byteLength": 44043645,
-              "sha256": "4e8ad0c41e7a232bac4ed2b510f846672aff2b6252eb56ef569bbf6e8e04aede",
-              "reportSnapshotHash": "e8e561c26acde892ab8d916926b6720265a306fdb040f58c923aae02b3e33393",
+              "sha256": "d66f77e125b1e5874c9edea61f2a5c7062f89ed62d618793155b309fe7600db8",
+              "reportSnapshotHash": "44db8f98251fab6942f2bb769d2f9c4391ec6c6ce7a15b882a43c7ff649d6baa",
               "completeness": "complete"
             }
           },
@@ -3235,9 +2403,9 @@
           "view": "elastic",
           "managedBytes": 754612408,
           "peakManagedBytes": 931179368,
-          "timestamp": "2026-12-29T04:24:24.765Z",
+          "timestamp": "2026-12-30T05:55:00.770Z",
           "screenshotPath": "16-report.png",
-          "sha256": "e974bd5dc1d3e454b86303ba4da5c69bf13e12b64ab9ab5d875046d8a0038123"
+          "sha256": "7e07b1b645cba3bd1559be371d2899cf0bc53e8d066d31ee92ba5cbca533102c"
         },
         {
           "stepId": "product-pdf",
@@ -3277,9 +2445,9 @@
           "view": "elastic",
           "managedBytes": 754612828,
           "peakManagedBytes": 931179368,
-          "timestamp": "2026-12-29T04:24:24.956Z",
+          "timestamp": "2026-12-30T05:55:00.956Z",
           "screenshotPath": "17-product-pdf.png",
-          "sha256": "e974bd5dc1d3e454b86303ba4da5c69bf13e12b64ab9ab5d875046d8a0038123"
+          "sha256": "7e07b1b645cba3bd1559be371d2899cf0bc53e8d066d31ee92ba5cbca533102c"
         },
         {
           "stepId": "save",
@@ -3288,9 +2456,9 @@
           "actual": {
             "ok": true,
             "projectId": "P21-RECONSTRUCTION-V1",
-            "sha256": "6586f090ea8eb06c20252b9d6918498a0a08f71a1f5c6617e287eaf224b22a8c",
-            "byteLength": 337136334,
-            "savedAt": "2026-12-29T04:24:25.396Z",
+            "sha256": "d0d8bd4c951a4f9e92bf76a53cd4ab5f2cad4a0dca24ad0b5b37ae81a25578ca",
+            "byteLength": 337136327,
+            "savedAt": "2026-12-30T05:55:01.424Z",
             "durable": true,
             "designRunIds": [
               "design-1"
@@ -3325,16 +2493,16 @@
           "view": "elastic",
           "managedBytes": 754614946,
           "peakManagedBytes": 931179368,
-          "timestamp": "2026-12-29T04:25:08.569Z",
+          "timestamp": "2026-12-30T05:55:45.412Z",
           "screenshotPath": "18-save.png",
-          "sha256": "e974bd5dc1d3e454b86303ba4da5c69bf13e12b64ab9ab5d875046d8a0038123"
+          "sha256": "7e07b1b645cba3bd1559be371d2899cf0bc53e8d066d31ee92ba5cbca533102c"
         },
         {
           "stepId": "restore",
           "action": "새 문서에서 복원",
           "expected": "입력 · 해석 · 예비검토 · 파일 전체 일치",
           "actual": {
-            "sha256": "6586f090ea8eb06c20252b9d6918498a0a08f71a1f5c6617e287eaf224b22a8c",
+            "sha256": "d0d8bd4c951a4f9e92bf76a53cd4ab5f2cad4a0dca24ad0b5b37ae81a25578ca",
             "cases": 22,
             "files": [
               "html",
@@ -3370,9 +2538,841 @@
           "view": "elastic",
           "managedBytes": 864102680,
           "peakManagedBytes": 893356980,
-          "timestamp": "2026-12-29T04:26:14.292Z",
+          "timestamp": "2026-12-30T05:56:51.537Z",
           "screenshotPath": "19-restore.png",
-          "sha256": "662f1d6c716abf717449ad2439a5921e885b4982c306d9fb74bbb33016e0735d"
+          "sha256": "717f05cc9dc36ec4589724860923e8c767ea7457197e1f8f09392972594a4386"
+        }
+      ]
+    },
+    "chrome-native": {
+      "environment": {
+        "channel": "chrome",
+        "route": "native",
+        "headless": true,
+        "host": "Chromium CDP WebMCP",
+        "webMCPFlag": "--enable-blink-features=WebMCP",
+        "viewport": {
+          "width": 1536,
+          "height": 960
+        },
+        "os": "win32",
+        "release": "10.0.19045",
+        "arch": "x64",
+        "backend": "CPU",
+        "node": "v24.16.0",
+        "checkpoint": "WebMCP",
+        "projectId": "P21-RECONSTRUCTION-V1",
+        "version": "159.0.8154.113"
+      },
+      "entries": [
+        {
+          "stepId": "import",
+          "action": "설계 Book 가져오기",
+          "expected": "24절점 · 39부재 · 138하중",
+          "actual": {
+            "nodes": 24,
+            "members": 39,
+            "loads": 138
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": null,
+          "method": null,
+          "comboId": null,
+          "caseId": null,
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              2.154405080296102,
+              3.1290338854327397,
+              4.4358968196486295
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "modeling",
+          "managedBytes": 188508260,
+          "peakManagedBytes": 189683772,
+          "timestamp": "2026-12-30T05:46:39.811Z",
+          "screenshotPath": "01-import.png",
+          "sha256": "5708e6eb6f734d30a4c26bac7eb90f159057c6309b47f8a6aebcb669881bc3d5"
+        },
+        {
+          "stepId": "basis",
+          "action": "기본설정 조회",
+          "expected": "입력 유지",
+          "actual": "화면 열림",
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": null,
+          "method": null,
+          "comboId": null,
+          "caseId": null,
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              2.154405080296102,
+              3.1290338854327397,
+              4.4358968196486295
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 188508260,
+          "peakManagedBytes": 189683772,
+          "timestamp": "2026-12-30T05:46:40.099Z",
+          "screenshotPath": "02-basis.png",
+          "sha256": "db6390ddb67ea3ec758868e5e486ad592a7e7ac7815e0046568c27c113caf9d2"
+        },
+        {
+          "stepId": "loads",
+          "action": "하중·질량 조회",
+          "expected": "입력 유지",
+          "actual": "화면 열림",
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": null,
+          "method": null,
+          "comboId": null,
+          "caseId": null,
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              2.154405080296102,
+              3.1290338854327397,
+              4.4358968196486295
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 188508260,
+          "peakManagedBytes": 189683772,
+          "timestamp": "2026-12-30T05:46:40.317Z",
+          "screenshotPath": "03-loads.png",
+          "sha256": "ae5bef3d081af80c524ecf0f319a96e848a11e4df90930b5d35ba49f588ed2a9"
+        },
+        {
+          "stepId": "combinations",
+          "action": "하중조합 조회",
+          "expected": "입력 유지",
+          "actual": "화면 열림",
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": null,
+          "method": null,
+          "comboId": null,
+          "caseId": null,
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              2.154405080296102,
+              3.1290338854327397,
+              4.4358968196486295
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 188508260,
+          "peakManagedBytes": 189683772,
+          "timestamp": "2026-12-30T05:46:40.533Z",
+          "screenshotPath": "04-combinations.png",
+          "sha256": "fd4e1158b6cf717d03eb0bb8b131bb7d6bd04e51501f08f3df5a646432fdb55a"
+        },
+        {
+          "stepId": "validation",
+          "action": "모델검증 조회",
+          "expected": "입력 유지",
+          "actual": "화면 열림",
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": null,
+          "method": null,
+          "comboId": null,
+          "caseId": null,
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              2.154405080296102,
+              3.1290338854327397,
+              4.4358968196486295
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 188508260,
+          "peakManagedBytes": 189683772,
+          "timestamp": "2026-12-30T05:46:40.738Z",
+          "screenshotPath": "05-validation.png",
+          "sha256": "3abec03793a115de39605d42648d6a270fc0f6ad532ffbb5e95825045b19c01a"
+        },
+        {
+          "stepId": "first-order",
+          "action": "first-order 해석",
+          "expected": "20개 완료",
+          "actual": {
+            "count": 20
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "A-ULS-G2:2026-12-30T05:47:08.103Z:20",
+          "method": "off",
+          "comboId": "ULS-G2",
+          "caseId": "A-ULS-G2",
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 207192928,
+          "peakManagedBytes": 221924682,
+          "timestamp": "2026-12-30T05:47:10.150Z",
+          "screenshotPath": "06-first-order.png",
+          "sha256": "515ebd8bb2736cd064586ff3ecb2f3a4674d8fb290df0c05506914328dbbc2a8"
+        },
+        {
+          "stepId": "direct-x",
+          "action": "direct-x 해석",
+          "expected": "1개 완료",
+          "actual": {
+            "count": 1
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "A-DIRECT-X:2026-12-30T05:47:12.075Z:21",
+          "method": "direct",
+          "comboId": "MAX-EX-P",
+          "caseId": "A-DIRECT-X",
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 223977118,
+          "peakManagedBytes": 245864436,
+          "timestamp": "2026-12-30T05:47:14.462Z",
+          "screenshotPath": "07-direct-x.png",
+          "sha256": "5ffb7a3b5da14cf7c4fdc8929b887f1d4be82fc6f1043df40d69370b8de78b79"
+        },
+        {
+          "stepId": "direct-y",
+          "action": "direct-y 해석",
+          "expected": "1개 완료",
+          "actual": {
+            "count": 1
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "A-DIRECT-Y:2026-12-30T05:47:16.437Z:22",
+          "method": "direct",
+          "comboId": "MAX-EY-P",
+          "caseId": "A-DIRECT-Y",
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 240071038,
+          "peakManagedBytes": 261960976,
+          "timestamp": "2026-12-30T05:47:18.887Z",
+          "screenshotPath": "08-direct-y.png",
+          "sha256": "11fdeed2fa6a8ca2a62c9389d923781d3110d3a02869e6d20c152ee6f138f97f"
+        },
+        {
+          "stepId": "A-D-ONLY",
+          "action": "결과 케이스 선택",
+          "expected": {
+            "comboId": "D-ONLY",
+            "unit": "mm"
+          },
+          "actual": {
+            "value": 1.391,
+            "unit": "mm"
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "A-D-ONLY:2026-12-30T05:46:41.684Z:1",
+          "method": "off",
+          "comboId": "D-ONLY",
+          "caseId": "A-D-ONLY",
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 239385632,
+          "peakManagedBytes": 261960976,
+          "timestamp": "2026-12-30T05:47:38.604Z",
+          "screenshotPath": "09-A-D-ONLY.png",
+          "sha256": "244771a04299053148a30a31ba08c225a53498752576db7b279b16cbc552585e"
+        },
+        {
+          "stepId": "A-ULS-G1",
+          "action": "결과 케이스 선택",
+          "expected": {
+            "comboId": "ULS-G1",
+            "unit": "mm"
+          },
+          "actual": {
+            "value": 1.947,
+            "unit": "mm"
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "A-ULS-G1:2026-12-30T05:47:06.424Z:19",
+          "method": "off",
+          "comboId": "ULS-G1",
+          "caseId": "A-ULS-G1",
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 239385634,
+          "peakManagedBytes": 261960976,
+          "timestamp": "2026-12-30T05:47:38.869Z",
+          "screenshotPath": "10-A-ULS-G1.png",
+          "sha256": "a6e37d2dc422c03ce859f0d1eac57ed38d322a62324bde91747a0023e8233202"
+        },
+        {
+          "stepId": "A-MAX-EX-P",
+          "action": "결과 케이스 선택",
+          "expected": {
+            "comboId": "MAX-EX-P",
+            "unit": "mm"
+          },
+          "actual": {
+            "value": 9.426,
+            "unit": "mm"
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "A-MAX-EX-P:2026-12-30T05:46:43.280Z:3",
+          "method": "off",
+          "comboId": "MAX-EX-P",
+          "caseId": "A-MAX-EX-P",
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 239406404,
+          "peakManagedBytes": 261960976,
+          "timestamp": "2026-12-30T05:47:39.130Z",
+          "screenshotPath": "11-A-MAX-EX-P.png",
+          "sha256": "1966c20d1ed3e588222864e588b70ce1c5db69018cd72332a0ab8fc25bad0928"
+        },
+        {
+          "stepId": "A-DIRECT-X",
+          "action": "결과 케이스 선택",
+          "expected": {
+            "comboId": "MAX-EX-P",
+            "unit": "component amplification"
+          },
+          "actual": {
+            "value": 1.116,
+            "unit": "component amplification"
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "A-DIRECT-X:2026-12-30T05:47:12.075Z:21",
+          "method": "direct",
+          "comboId": "MAX-EX-P",
+          "caseId": "A-DIRECT-X",
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 240106034,
+          "peakManagedBytes": 261960976,
+          "timestamp": "2026-12-30T05:47:39.405Z",
+          "screenshotPath": "12-A-DIRECT-X.png",
+          "sha256": "8e0d03853f0253f5ab0fa84e7146b83212f06fc96ea33c798ee8f5ae848e9066"
+        },
+        {
+          "stepId": "A-MAX-EY-P",
+          "action": "결과 케이스 선택",
+          "expected": {
+            "comboId": "MAX-EY-P",
+            "unit": "mm"
+          },
+          "actual": {
+            "value": 7.642,
+            "unit": "mm"
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "A-MAX-EY-P:2026-12-30T05:46:44.909Z:5",
+          "method": "off",
+          "comboId": "MAX-EY-P",
+          "caseId": "A-MAX-EY-P",
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 239406724,
+          "peakManagedBytes": 261960976,
+          "timestamp": "2026-12-30T05:47:39.657Z",
+          "screenshotPath": "13-A-MAX-EY-P.png",
+          "sha256": "f0cb93a87ff78dd6d89f8b8191268703b04bed75a655ee2b3300566cad38de39"
+        },
+        {
+          "stepId": "A-DIRECT-Y",
+          "action": "결과 케이스 선택",
+          "expected": {
+            "comboId": "MAX-EY-P",
+            "unit": "component amplification"
+          },
+          "actual": {
+            "value": 1.009,
+            "unit": "component amplification"
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "A-DIRECT-Y:2026-12-30T05:47:16.437Z:22",
+          "method": "direct",
+          "comboId": "MAX-EY-P",
+          "caseId": "A-DIRECT-Y",
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 240106360,
+          "peakManagedBytes": 261960976,
+          "timestamp": "2026-12-30T05:47:39.920Z",
+          "screenshotPath": "14-A-DIRECT-Y.png",
+          "sha256": "85a7f673cb8f4cac3bebd6c409c903d05a094911e400d07816a0bb58edd13e7b"
+        },
+        {
+          "stepId": "review",
+          "action": "WebMCP 예비검토",
+          "expected": "조합별 완료 기록 1개",
+          "actual": {
+            "selected": 20
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "design-1",
+          "method": null,
+          "comboId": null,
+          "caseId": null,
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 754611792,
+          "peakManagedBytes": 931178752,
+          "timestamp": "2026-12-30T05:47:57.620Z",
+          "screenshotPath": "15-review.png",
+          "sha256": "407ef7531fd2cf5a2918843d7b1a8b0cabfef987ddc2220c27a3fe1367c5a662"
+        },
+        {
+          "stepId": "report",
+          "action": "원본 파일 저장",
+          "expected": "HTML · JSON · CSV 전체 해시 검증",
+          "actual": {
+            "html": {
+              "version": "p21-text-artifact-v1",
+              "format": "html",
+              "encoding": "UTF-8",
+              "offsetUnit": "UTF-16-code-unit",
+              "totalCharacters": 10764301,
+              "byteLength": 11921540,
+              "sha256": "a17358ab340aecbef2056d2f9ceec048ed2fcdb6054f5c092fbf8e822b96e004",
+              "reportSnapshotHash": "0cbec788025b705f4dca91c97089ae9d12800ec17d3dad514daa601a21179c0a",
+              "completeness": "complete"
+            },
+            "json": {
+              "version": "p21-text-artifact-v1",
+              "format": "json",
+              "encoding": "UTF-8",
+              "offsetUnit": "UTF-16-code-unit",
+              "totalCharacters": 68051275,
+              "byteLength": 68947895,
+              "sha256": "5ad7c11b6e7076a7b38cde515563bdc1426adb602cb9d554b004bb35ca907e2c",
+              "reportSnapshotHash": "0cbec788025b705f4dca91c97089ae9d12800ec17d3dad514daa601a21179c0a",
+              "completeness": "complete"
+            },
+            "csv": {
+              "version": "p21-text-artifact-v1",
+              "format": "csv",
+              "encoding": "UTF-8",
+              "offsetUnit": "UTF-16-code-unit",
+              "totalCharacters": 43238637,
+              "byteLength": 44043645,
+              "sha256": "1dc24338cfc24037924de3a9ce7f4b93ae9d2495dd456d6cb681773b2bb862d0",
+              "reportSnapshotHash": "0cbec788025b705f4dca91c97089ae9d12800ec17d3dad514daa601a21179c0a",
+              "completeness": "complete"
+            }
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "design-1",
+          "method": null,
+          "comboId": null,
+          "caseId": null,
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 754611792,
+          "peakManagedBytes": 931178752,
+          "timestamp": "2026-12-30T05:55:14.470Z",
+          "screenshotPath": "16-report.png",
+          "sha256": "d852acfd1d88928696dafcc3dc43bfab687733d66c082dfbfe31724f913d6f52"
+        },
+        {
+          "stepId": "product-pdf",
+          "action": "제품 PDF 내보내기",
+          "expected": "예비검토 PDF 다운로드",
+          "actual": {
+            "status": "blocked",
+            "code": "PDF_PAGE_LIMIT",
+            "disabled": true,
+            "reason": "export_report_pdf: PDF_PAGE_LIMIT"
+          },
+          "status": "BLOCKED",
+          "defectId": "product-pdf",
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "design-1",
+          "method": null,
+          "comboId": null,
+          "caseId": null,
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 754612212,
+          "peakManagedBytes": 931178752,
+          "timestamp": "2026-12-30T05:55:14.672Z",
+          "screenshotPath": "17-product-pdf.png",
+          "sha256": "d852acfd1d88928696dafcc3dc43bfab687733d66c082dfbfe31724f913d6f52"
+        },
+        {
+          "stepId": "save",
+          "action": "IndexedDB 저장",
+          "expected": "영속 저장 및 읽기 검사",
+          "actual": {
+            "ok": true,
+            "projectId": "P21-RECONSTRUCTION-V1",
+            "sha256": "5e40c0758786a4f78c63367a4ceb1d898ec96291ecda3f8df9dcc0209c60ed1a",
+            "byteLength": 337136343,
+            "savedAt": "2026-12-30T05:55:15.215Z",
+            "durable": true,
+            "designRunIds": [
+              "design-1"
+            ],
+            "interruptedJobs": []
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "design-1",
+          "method": null,
+          "comboId": null,
+          "caseId": null,
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              5.605333900278887,
+              5.109361442951076,
+              4.437463974912661
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.14161704165202
+          },
+          "view": "elastic",
+          "managedBytes": 754614330,
+          "peakManagedBytes": 931178752,
+          "timestamp": "2026-12-30T05:55:57.359Z",
+          "screenshotPath": "18-save.png",
+          "sha256": "d852acfd1d88928696dafcc3dc43bfab687733d66c082dfbfe31724f913d6f52"
+        },
+        {
+          "stepId": "restore",
+          "action": "새 문서에서 복원",
+          "expected": "입력 · 해석 · 예비검토 · 파일 전체 일치",
+          "actual": {
+            "sha256": "5e40c0758786a4f78c63367a4ceb1d898ec96291ecda3f8df9dcc0209c60ed1a",
+            "cases": 22,
+            "files": [
+              "html",
+              "json",
+              "csv"
+            ]
+          },
+          "status": "PASS",
+          "defectId": null,
+          "projectId": "P21-RECONSTRUCTION-V1",
+          "runId": "design-1",
+          "method": null,
+          "comboId": null,
+          "caseId": null,
+          "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
+          "units": {
+            "length": "m",
+            "force": "kN",
+            "moment": "kN.m",
+            "stress": "N/mm2",
+            "displacement": "mm"
+          },
+          "camera": {
+            "target": [
+              2.1404698362849124,
+              3.1776362436282883,
+              4.445130864706553
+            ],
+            "yaw": -1.05,
+            "pitch": 0.42,
+            "dist": 27.648
+          },
+          "view": "elastic",
+          "managedBytes": 864102680,
+          "peakManagedBytes": 893356980,
+          "timestamp": "2026-12-30T05:57:01.195Z",
+          "screenshotPath": "19-restore.png",
+          "sha256": "fd5926f4093592c7f312ccb574bcff198ea983445dc97bb8e3f21a60ac51a60d"
         }
       ]
     }

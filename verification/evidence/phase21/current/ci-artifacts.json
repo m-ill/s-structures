@@ -1,47 +1,47 @@
 {
-  "workflow": "https://github.com/m-ill/s-structures/actions/runs/52442007138",
-  "commit": "86e69be8d1a9ffb89452dc9c66acfb5f9d3d1210",
+  "workflow": "https://github.com/m-ill/s-structures/actions/runs/52683874692",
+  "commit": "2bb6aad87db471191c4ffdc01e2a712e2b1e5e4b",
   "status": "success",
   "artifacts": {
     "phase19-ubuntu-latest": {
-      "id": 18111333569,
-      "bytes": 324635,
-      "sha256": "e073b8b083abcaf0487fa7c5bda70cf4423219d6638ca616310a88383f90387a",
+      "id": 18213560680,
+      "bytes": 324629,
+      "sha256": "42550f990d591d13c7edadab9369af425a9b49272b2c567ffac47d45eb1f659d",
       "passed": 92,
       "failed": 0
     },
     "phase19-windows-latest": {
-      "id": 18111307752,
-      "bytes": 324617,
-      "sha256": "dc21ac2acbd169c2f531602185ede744bfc35e263148ef4e11918fd64bd8633f",
+      "id": 18212499765,
+      "bytes": 324637,
+      "sha256": "8f07fc8b6c0c2d94226f83621b2e692b6172b6f7a81aef14768e03cb607cc560",
       "passed": 92,
       "failed": 0
     },
     "phase21-ubuntu-latest": {
-      "id": 18111721881,
-      "bytes": 61711,
-      "sha256": "8d2d02b8d5b1734c851117bcfdff8539644d39adf1a9d22daa9dc967dcaee32e",
+      "id": 18212164981,
+      "bytes": 61684,
+      "sha256": "5282e0188f1410f8b9e05c4813836da6c32b8b09f487dd7306b04d33e4ed2962",
       "passed": 142,
       "failed": 0
     },
     "phase21-windows-latest": {
-      "id": 18110044746,
-      "bytes": 61681,
-      "sha256": "120f5dfa5c4b0ae80ec70206cf52bd0498efeaa8b8d60b24ccd04c2c4d99753d",
+      "id": 18213595727,
+      "bytes": 61696,
+      "sha256": "78698e2506199d42bbcad7a9f6951b67be9ea91dadb7408cc4bb6a15aea8bbdc",
       "passed": 142,
       "failed": 0
     },
     "validation-ubuntu-latest": {
-      "id": 18110703265,
-      "bytes": 28661,
-      "sha256": "19e3cf9ae0895e50752f75d8924b20960582a439a9f9a1a919129b124a1dc9d7",
+      "id": 18212629019,
+      "bytes": 28644,
+      "sha256": "6e1bef357189051ba9a7a309a9d03475ce3aac980d7b17ac7baaf4b764094ebb",
       "passed": 58,
       "failed": 0
     },
     "validation-windows-latest": {
-      "id": 18110074384,
+      "id": 18212208518,
       "bytes": 28468,
-      "sha256": "b494c8b603d99415d8ceb0c74ac41d355aaf21abf1da3f2ac071ea6c3b25bcb1",
+      "sha256": "4af1108adfeb96c07cab926d38d12aa61ed11cb385c0f41e13d6cb219af66f88",
       "passed": 58,
       "failed": 0
     }
