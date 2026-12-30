@@ -1,6 +1,6 @@
 {
   "schema": "p21-native-checkpoint-v1",
-  "candidate": "2bb6aad87db471191c4ffdc01e2a712e2b1e5e4b",
+  "candidate": "94da59a9460d5cc1ea217380e27adbec0ac6c26f",
   "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
   "model": {
     "nodes": 24,
@@ -42,64 +42,64 @@
     "code": "PDF_PAGE_LIMIT",
     "automaticFinalPdf": false
   },
-  "reportSnapshotHash": "50d23e031b92014a945064b393b016646f2a7f9e8ef63ce7f9d4a15adbe9e708",
+  "reportSnapshotHash": "f780161ac81b6494ccd1dc1e0dee4e370364e77fad7d697a35ac68af56d699ba",
   "files": {
     "html": {
       "totalCharacters": 10764301,
       "byteLength": 11921540,
-      "sha256": "44b64596b8d7c320d747f79839e662206bb9ccfab7e836b720d5974222d61aea",
+      "sha256": "fc735d452e936b630b5050c1a8bf1d9ae31a943f89ffb51ebf3830195dec2472",
       "completeness": "complete",
-      "headSha256": "7bda3b16fcc681b8de1621aa987d5ff864e0d897a8f3e788b823aa0c34e8faeb",
-      "tailSha256": "6869eccf98baa50a45a897e6f2a013b4195c5ac3266a72b0f1a1a74018987ef1"
+      "headSha256": "d2ea00946212381c398dbf5500552f0962186361c7ea4cf373bb0f01c09f17e2",
+      "tailSha256": "58aada69fc09f5bafba818e3c8af747b30fc5075daa9cdd50ec9e9972f6a9758"
     },
     "json": {
       "totalCharacters": 68051275,
       "byteLength": 68947895,
-      "sha256": "a37e9621d32705f7dfa321b6f976255581a67f7d0ec438639ab9535a44b440aa",
+      "sha256": "7ba9538e0ba2509055fc7fe09737a46277a0fe06002e5fc397970fea128faae9",
       "completeness": "complete",
-      "headSha256": "2e769b9c2da3086f5c87b3f7371fb7a4a8c9cd193121e065a8b7bd1d925fedb9",
-      "tailSha256": "88d655c7bc966e4ac84c262ac1d96f49e29a5cc50aee7d9ddd1a7209b45562f5"
+      "headSha256": "3d96c9dcf7d3e63c193dc6334c2e7f0fda14dd9feb0cca3800cb57a325a2a6f4",
+      "tailSha256": "72bc8212decf74f9f07db0bedfb0c53d51e6a9e5cd4a07ff5c6871e06474d67d"
     },
     "csv": {
       "totalCharacters": 43238637,
       "byteLength": 44043645,
-      "sha256": "e3899a6d5dad743db0b0d55a2dfde4b618283d7420dae9868611e52dd6ababea",
+      "sha256": "c0ec9e7f8bbbca63b9bb6f96a6dc3369ab9a6bfbae5a9e2634bc0a10df861c08",
       "completeness": "complete",
-      "headSha256": "754d3e6c100b1c15dde66996c4415b4ee36ef221902404074134207fdc622113",
-      "tailSha256": "ebcc8ef4bfd9f36312a729914b2af901da752c494f495298436e7013242d41f1"
+      "headSha256": "c258e8371d6b231ab15cb4f53f6c3eea92a509c2382f083ec84b7375d750d23c",
+      "tailSha256": "c3d42c5a8342313f2c565a7d161db2367033458b5c13cdac9e11ece805d44ed7"
     }
   },
   "inputFileSha256": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a",
   "checkpoint": {
     "save": {
-      "ackMs": 6123,
-      "repeatMs": 37,
+      "ackMs": 7003,
+      "repeatMs": 43,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "1051104454d022318a2ed29d4f562ba7a953390f3ee369961b02c5f01e8b42d9",
-      "byteLength": 337136344,
+      "sha256": "628fba2fc5925bb626a0964fe286f50eb5a4123a311ac3898d6f1a027b65a666",
+      "byteLength": 337136342,
       "durable": true,
-      "savedAt": "2026-12-30T05:08:26.910Z"
+      "savedAt": "2026-12-30T08:25:33.142Z"
     },
     "inspected": {
       "afterReload": true,
       "emptyRecords": true,
       "durable": true,
-      "sha256": "1051104454d022318a2ed29d4f562ba7a953390f3ee369961b02c5f01e8b42d9",
-      "byteLength": 337136344
+      "sha256": "628fba2fc5925bb626a0964fe286f50eb5a4123a311ac3898d6f1a027b65a666",
+      "byteLength": 337136342
     },
     "restore": {
-      "ackMs": 46,
-      "repeatMs": 16,
+      "ackMs": 25,
+      "repeatMs": 113,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "1051104454d022318a2ed29d4f562ba7a953390f3ee369961b02c5f01e8b42d9",
+      "sha256": "628fba2fc5925bb626a0964fe286f50eb5a4123a311ac3898d6f1a027b65a666",
       "interruptedJobs": [],
       "designTransferAllowed": false,
       "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330"
@@ -157,7 +157,7 @@
   "consoleErrors": 0,
   "consoleWarnings": 0,
   "verifiedGitObjects": {
-    "src": "bb77005b8a53f9ee943e054f0ed41c5698858eac",
+    "src": "5881309d9e7304e4e143094717a039cc178747d3",
     "server": "e1b1ecdfa1e051b465b363c0e6a2da402912a865",
     "index.html": "cacc0d8794c9d96a3bc2a70ba26e207cda9b7901",
     "package.json": "2e6400bf0f2c2baafdd4c47fff98b29f6000327b"
