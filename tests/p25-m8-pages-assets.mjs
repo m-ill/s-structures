@@ -4,9 +4,20 @@ const script=`
 import sys, hashlib, json
 from pathlib import Path
 sys.path.insert(0, 'tools')
-from pages_asset_validation import validate_pages_assets, PHASE25_REQUIRED, DANB_ASSETS
+from pages_asset_validation import validate_pages_assets, PHASE25_REQUIRED, DANB_ASSETS, DESIGN_GUIDES, validate_design_guides
 files={p.as_posix():p.read_bytes() for p in Path('src').rglob('*') if p.is_file()}
-files.update({name:Path(name).read_bytes() for name in PHASE25_REQUIRED})
+files.update({name:Path(name).read_bytes() for name in PHASE25_REQUIRED | DESIGN_GUIDES |
+              {'docs/checks/RC40-checkpoint.md', 'docs/elastic/RC39.md'}})
+for name in DESIGN_GUIDES:
+    broken=dict(files);del broken[name]
+    try: validate_design_guides(broken)
+    except ValueError as e: assert 'PAGES_DESIGN_GUIDE_MISSING' in str(e) and name in str(e)
+    else: raise AssertionError('missing guide accepted: '+name)
+guide='docs/checks/DESIGN42.md'
+broken=dict(files);broken[guide]+=b'[link](../elastic/absent.md#test)'
+try: validate_design_guides(broken)
+except ValueError as e: assert 'docs/elastic/absent.md' in str(e)
+else: raise AssertionError('unpackaged design link accepted')
 for name in ['index.html','app.html','m3.html','help.html','manual.html','guide.html']:
     files[name]=Path(name).read_bytes()
     assert b'<link rel="icon"' in files[name], 'missing site icon, browser would request /favicon.ico: '+name

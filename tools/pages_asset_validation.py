@@ -85,6 +85,29 @@ def validate_literal_dependencies(files):
     if missing:
         raise ValueError('PAGES_LITERAL_DEPENDENCY_MISSING: ' + ', '.join(sorted(missing)))
 
+# Publish only the public guides, never an entire directory of review files.
+DESIGN_GUIDES = frozenset({
+    'docs/elastic/PROJECT_DESIGN.md', 'docs/checks/PROJECT_DESIGN.md', 'docs/checks/DESIGN42.md',
+    'docs/elastic/COLUMN_SEARCH.md', 'docs/elastic/COLUMN_LATERAL.md', 'docs/elastic/MINIMUM_STRAIN.md',
+    'docs/elastic/DEEP_BEAM.md', 'docs/elastic/STEEL_TORSION.md',
+})
+
+
+def validate_design_guides(files):
+    """Check inline local references in the design guides against packaged bytes."""
+    missing = set(DESIGN_GUIDES - files.keys())
+    for name in DESIGN_GUIDES & files.keys():
+        for link in re.findall(r'\]\(([^)\s]+)\)', files[name].decode('utf-8-sig')):
+            url = urlsplit(link)
+            if url.scheme or url.netloc or not url.path:
+                continue
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(url.path)))
+            if target not in files:
+                missing.add(f'{name} -> {target}')
+    if missing:
+        raise ValueError('PAGES_DESIGN_GUIDE_MISSING: ' + ', '.join(sorted(missing)))
+
+
 PHASE25_REQUIRED = frozenset({
     'src/ui/webmcp/practicalTools.js',
     'src/ui/webmcp/schemas.js',
@@ -134,4 +157,5 @@ def validate_pages_assets(files):
         data = files.get('assets/fonts/danb/' + name)
         if not data or hashlib.sha256(data).hexdigest() != digest:
             raise ValueError('PAGES_DANB_FONT_INVALID: ' + name)
+    validate_design_guides(files)
     validate_html_dependencies(files)
