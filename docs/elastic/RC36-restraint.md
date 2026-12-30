@@ -7,7 +7,7 @@ R35 3층 공개 예제에서 **비횡구속으로 가정하면 기둥 36축 모�
 ## 적용 대상과 근거
 
 - 입력은 [R35 시험안](../../src/design/rc31/rc35Models.js)의 해시 `2398f618080baa8759758a78484564d0c95d5b0ff30d4674f36faedd00847a59`로 고정했다. 18개 기본 강도조합, 편심 16개, 추가 강도조합 42개, 추가 편심 24개를 포함한다. 각 조건은 3층 × 2방향, 층별 6기둥이다. X는 국부 Mz, Y는 국부 My다.
-- 2026-12-26 국가건설기준센터에서 [KDS 14 20 20](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2020) 및 [KDS 14 20 10](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2010)을 조회했다. [기존 대조 자료](../../verification/evidence/phase24/kcsc/)의 2022년판 360개, 2021년판 234개 항목과 본문 및 수식 참조가 일치했다. 적용 범위와 하중의 한계는 [R35 기준 대조](RC35-basis.md)에 따른다.
+- 2026-12-26 국가건설기준센터에서 [KDS 14 20 20](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2020) 및 [KDS 14 20 10](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2010)을 조회했다. [기존 대조 자료](https://github.com/m-ill/s-structures/tree/main/verification/evidence/phase24/kcsc)의 2022년판 360개, 2021년판 234개 항목과 본문 및 수식 참조가 일치했다. 적용 범위와 하중의 한계는 [R35 기준 대조](RC35-basis.md)에 따른다.
 - KDS 14 20 10 4.3.3(1)의 보통중량 콘크리트 가정에서 fck = 40 MPa, fcu = 44 MPa, Ec = 8,500 × 44^(1/3) ≈ 30,008 MPa다. E를 kN/m²로 환산할 때 1,000을 곱했다. KDS 14 20 20 4.4.4의 골조 휨강성은 기둥 0.70EcIg, 보 0.35EcIg다. 축강성에는 Ag를 사용했다.
 - 강체 격막, 고정 기초, 강절점, 등단면 기둥, 부재 중간 횡하중이 없는 모델이다. 횡저항을 직접 담당하는 추가 벽체나 가새가 없어 4.4.1(2)의 기둥 외 횡저항 강성 12배 초과 조건을 입증할 수 없다. 풍·지진의 지속 횡하중을 0으로 두었으므로 βds = 0이다. 이 가정은 개별 조합의 Vu로 지속전단력을 나눠 정한 값이 아니다.
 
@@ -52,7 +52,7 @@ KDS 14 20 20 4.4.1 및 4.4.2(4)에 따라 양축을 각각 계산했다. lu는 �
 4.4.4의 골조 강성과 4.4.6의 Pc 산정 강성은 다르다. 정렬도 k가 부재별로 추정한 길이를 전 골조의 안정성과 대조하기 위해 다음 수치시험을 실시했다.
 
 1. 기둥별 양축에서 π²(0.70EcIg)/(k lu)²를 계산하고 큰 값 하나를 그 기둥의 양축에 동시에 적용한다. 18개 축력의 공통 배수를 늘려 연속 접선강성이 처음 양의 정부호를 잃는 배수를 찾는다. 기둥 내부의 고정단 불안정이 앞서지 않는지 확인한다.
-2. 최초 불안정 배수는 0.492144358이다. EI7·EI8 중 큰 Pc를 사용한 별도 패턴에서는 0.861252626으로 [기존 SciPy 검산](../../verification/evidence/rc35/length-R35.json)과 일치했다. 두 수치는 가상의 동시 압축 패턴에 대한 값이다. 실제 하중조합의 좌굴하중 배수와 구별한다.
+2. 최초 불안정 배수는 0.492144358이다. EI7·EI8 중 큰 Pc를 사용한 별도 패턴에서는 0.861252626으로 [기존 SciPy 검산](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/length-R35.json)과 일치했다. 두 수치는 가상의 동시 압축 패턴에 대한 값이다. 실제 하중조합의 좌굴하중 배수와 구별한다.
 3. 시험을 위해 전자의 배수를 소수 여섯째 자리에서 내린 0.492144로 두고 양의 정부호를 재확인했다. k에 1/√0.492144 ≈ 1.425456을 곱하면 같은 패턴의 골조 강성 기준 축력들이 이 범위 안에 놓인다. 동일한 경계조건에서 어느 한 기둥의 압축력을 줄이면 변위장의 기하강성 저하도 줄어든다. 이 성질은 가정한 탄성 모형에서의 안정성 비교에만 적용된다. 이 배율은 KDS의 지정값이나 설계용 보정계수가 아니다.
 4. 시험 k로 각 층의 δs를 다시 계산하고 기둥 단부 증분을 보 휨·비틀림과 기둥 축변형을 포함한 절점 평형으로 전달했다. EI8에서 최대 δs = 1.014574, 기둥 단부 5% 초과 130개, EI7에서 각각 1.019981, 192개다. 두 시험 모두 다음 보 4단부에서 1.4배를 초과했다.
 
@@ -70,7 +70,7 @@ node --no-maglev --single-threaded-gc tools/elastic/rc36-restraint.mjs --check
 node --no-maglev --single-threaded-gc tools/elastic/rc36-restraint.mjs --raw tmp/rc35
 ```
 
-첫 명령은 공개 예제를 재해석하고 저장소에 포함된 [OpenSees 비교](../../verification/evidence/rc35/opensees-R35.json), [SciPy 비교](../../verification/evidence/rc35/length-R35.json), [5% 초과 단부 식별값](../../verification/evidence/rc35/five-R35.json)을 확인한다. 두 번째 명령은 기존 로컬 R35 산출물이 있는 경우에만 실행한다. OpenSees 및 SciPy의 원자료 세 파일은 공개 기록의 SHA-256과 대조하며 다운로드하지 않는다.
+첫 명령은 공개 예제를 재해석하고 저장소에 포함된 [OpenSees 비교](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/opensees-R35.json), [SciPy 비교](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/length-R35.json), [5% 초과 단부 식별값](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/five-R35.json)을 확인한다. 두 번째 명령은 기존 로컬 R35 산출물이 있는 경우에만 실행한다. OpenSees 및 SciPy의 원자료 세 파일은 공개 기록의 SHA-256과 대조하며 다운로드하지 않는다.
 
 | 대조 대상 | 검토 수 | 최대 절대차 |
 |---|---:|---:|

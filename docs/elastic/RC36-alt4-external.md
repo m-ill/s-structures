@@ -1,6 +1,6 @@
 # ALT4 보 단면 시험안 외부 검산
 
-[배근 검산 별책과 전체 판정](RC36-fit.md) · [R36 기준 검산](RC36.md) · [수치 요약](../../verification/evidence/rc36/ALT4-summary.json) · [100조건 변화](../../verification/evidence/rc36/ALT4-history.json)
+[배근 검산 별책과 전체 판정](RC36-fit.md) · [R36 기준 검산](RC36.md) · [수치 요약](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc36/ALT4-summary.json) · [100조건 변화](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc36/ALT4-history.json)
 
 **ALT4는 미채택 시험안이다.** [R35·ALT3와 같은 해석 조건](RC36-alt-external.md)에서 보 단면과 이에 따른 하중을 변경했다. 고정 지점에 직접 작용하는 자중을 제외한 지진중량 합계는 1,558.938984 kN, 네 방향 밑면전단력의 절댓값은 각각 233.8408476 kN이다.
 

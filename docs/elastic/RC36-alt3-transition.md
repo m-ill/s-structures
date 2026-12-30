@@ -15,7 +15,7 @@
 | 패널 경계의 후프·CT 간격 불일치 | 0 | 0 | 0 |
 | 패널 횡구속량 부족, CT 불인정 | 18 | 18 | 18 |
 
-1·2층을 함께 바꿔도 정해진 내력 민감도 시험의 지배비는 2층만 보강할 때와 같다. [별책](../../verification/evidence/rc36/fit-danb.pdf)은 2층만 보강한 배치를 사용한다. `fitSchedule`은 `1e0fb7a66fed797e0d8ff5d2cb233a8e1c954bc7468d0e8489d9202d8e589680`이다. 기둥과 패널의 간격·위상·가닥 배치를 묶은 식별값이다. 보 순구간 상세는 [보 검산](RC36-beam-stagger.md)의 `compact`에 따로 기록했다.
+1·2층을 함께 바꿔도 정해진 내력 민감도 시험의 지배비는 2층만 보강할 때와 같다. [별책](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc36/fit-danb.pdf)은 2층만 보강한 배치를 사용한다. `fitSchedule`은 `1e0fb7a66fed797e0d8ff5d2cb233a8e1c954bc7468d0e8489d9202d8e589680`이다. 기둥과 패널의 간격·위상·가닥 배치를 묶은 식별값이다. 보 순구간 상세는 [보 검산](RC36-beam-stagger.md)의 `compact`에 따로 기록했다.
 
 ## 비교안과 전이 검토의 출발점
 

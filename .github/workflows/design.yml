@@ -1,0 +1,46 @@
+name: Member design and optimisation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
+jobs:
+  design:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    # Bash with -e and pipefail also surfaces an earlier native command failure on Windows.
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 20
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /src/
+            /package.json
+            /server/staticAssets.mjs
+            /assets/fonts/danb/
+            /tools/elastic/frame41*.mjs
+            /tools/elastic/section41*.mjs
+            /tools/elastic/design*.mjs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Check sections, redistribution, proposals and DANB report
+        run: |
+          out="$(mktemp -d)"
+          run_node() { node --no-maglev --single-threaded-gc "$@"; }
+          for suite in section41-tests section41-crack frame41 frame41-rollback; do
+            run_node "tools/elastic/$suite.mjs"
+          done
+          run_node tools/elastic/design-project.mjs --example "$out/project"
+          run_node tools/elastic/design41-tests.mjs "$out/project"

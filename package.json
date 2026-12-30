@@ -9,7 +9,8 @@
     "tools/publishProposal.mjs",
     "tools/elastic/headless.mjs",
     "tools/elastic/portableResult.mjs",
-    "tools/elastic/eigenResult.mjs"
+    "tools/elastic/eigenResult.mjs",
+    "tools/elastic/design-project.mjs"
   ],
   "scripts": {
     "dev": "node server/main.mjs 5173",

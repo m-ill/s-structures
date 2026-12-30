@@ -23,12 +23,12 @@ export function evaluateKdsSection(section,bars,material,demand) {
 // Evaluation-local reuse. Including ordered coordinates, displaced and active
 // steel areas in the key prevents a splice or torsion allocation crossing over.
 // The footing exception for large layouts also depends on kind and face.
-export function createKdsSectionEvaluator(){
+export function createKdsSectionEvaluator({reuseSaturatedCompression=false}={}){
  const curves=new Map();
- return (section,bars,material,demand)=>evaluate(section,bars,material,demand,curves);
+ return (section,bars,material,demand)=>evaluate(section,bars,material,demand,curves,reuseSaturatedCompression);
 }
 
-function evaluate(section,bars,material,demand,curves) {
+function evaluate(section,bars,material,demand,curves,reuseSaturatedCompression=false) {
  const codeReferences=refs(),base={codeReferences,qualification:'clause-scoped-not-whole-design',designTransferAllowed:false};
  const nc=reason=>({...base,status:'NOT_CHECKED',ratio:null,reason});
  const {fc,fy,Es}=material,law=kdsStressBlock(fc);
@@ -54,7 +54,7 @@ function evaluate(section,bars,material,demand,curves) {
     bars.map(b=>[b.y,b.z,b.area,b.physicalArea??b.area,b.face])]);
   if(!curves.has(key)){
    if(curves.size>=8)curves.delete(curves.keys().next().value);
-   curves.set(key,createAxialCapacityCurve(section,bars,material,law,demand.N,transform));
+   curves.set(key,createAxialCapacityCurve(section,bars,material,law,demand.N,transform,{reuseSaturatedCompression}));
   }
   capacity=curves.get(key)(direction);
  }else capacity=sectionCapacityAtAxial(section,bars,material,law,demand.N,direction,transform);

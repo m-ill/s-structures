@@ -4,7 +4,7 @@
 
 ## 판본과 적용 범위
 
-2026-12-27 KCSC 공개 뷰어의 `getCodeDetailInfo.do` 응답에서 각 행의 `full_content`를 [보관본 24](../../verification/evidence/phase24/kcsc/) 및 [보관본 25](../../verification/evidence/phase25/kcsc/official-20260911/)의 `contents`와 순서대로 대조했다. 아래 판본은 보관본의 버전이며, 비교한 여섯 문서의 2,412개 행이 수식 이미지까지 일치했다.
+2026-12-27 KCSC 공개 뷰어의 `getCodeDetailInfo.do` 응답에서 각 행의 `full_content`를 [보관본 24](https://github.com/m-ill/s-structures/tree/main/verification/evidence/phase24/kcsc) 및 [보관본 25](https://github.com/m-ill/s-structures/tree/main/verification/evidence/phase25/kcsc/official-20260911)의 `contents`와 순서대로 대조했다. 아래 판본은 보관본의 버전이며, 비교한 여섯 문서의 2,412개 행이 수식 이미지까지 일치했다.
 
 | 공개 기준 | 대조한 판과 행 수 | 이 검토에 사용한 범위 |
 |---|---:|---|

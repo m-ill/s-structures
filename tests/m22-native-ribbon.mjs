@@ -327,11 +327,15 @@ assert.equal(document.querySelector('[data-ss-palette-toggle]').classList.contai
 assert.equal(document.querySelector('[data-ss-palette-toggle]').getAttribute('aria-pressed'), 'true');
 assert.equal(document.querySelector('[data-ss-ribbon-items="elastic-combo"]').querySelector('#comboSel') != null, true);
 assert.equal(document.querySelector('[data-ss-ribbon-items="elastic-results"]').querySelectorAll('[data-res]').length, 4);
-assert.equal(document.querySelectorAll('[data-ss-action-proxy]').length, 5);
+assert.equal(document.querySelectorAll('[data-ss-action-proxy]').length, 6);
 const reportButton = document.querySelector('[data-ss-action-proxy="mElasticReport"]');
 assert.ok(reportButton && !reportButton.disabled);
 reportButton.click();
 assert.equal(actionClicks.mElasticReport, 1);
+const optimizeButton = document.querySelector('[data-ss-action-proxy="mProjectDesign"]');
+assert.ok(optimizeButton && !optimizeButton.disabled);
+optimizeButton.click();
+assert.equal(actionClicks.mProjectDesign, 1);
 document.querySelector('[data-ss-action-proxy="mOpenSeesReport"]').click();
 assert.equal(actionClicks.mOpenSeesReport, 1);
 assert.equal(document.getElementById('mOpenSeesReport').getAttribute('href'), './reports/opensees/index.html');

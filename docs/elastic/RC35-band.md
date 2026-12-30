@@ -1,6 +1,6 @@
 # R35 중앙대 최소 개수 지정 시험
 
-[기초판 비교](RC35-support.md)의 3,765 mm 시험안에서 철근 개수는 같게 두면서 중앙대 분포와 접촉압 여유를 함께 늘릴 수 있는지 시험했다. [재현 도구](../../tools/elastic/rc35-band.mjs)는 원래 3층 R35 골조의 6개 고정점 반력을 사용한다. 모든 기초판 변경은 시험용 복제본에만 적용했다. [3,950 mm](../../verification/evidence/rc35/band-R35.json)와 [3,890 mm](../../verification/evidence/rc35/balance-R35.json) 시험의 판정은 `NOT_CHECKED`다. 지반·침하·활동·전도 안전율과 외측 필요 철근량은 별도 확인이 필요하다. 설계 채택이나 시공 승인을 의미하지 않는다.
+[기초판 비교](RC35-support.md)의 3,765 mm 시험안에서 철근 개수는 같게 두면서 중앙대 분포와 접촉압 여유를 함께 늘릴 수 있는지 시험했다. [재현 도구](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-band.mjs)는 원래 3층 R35 골조의 6개 고정점 반력을 사용한다. 모든 기초판 변경은 시험용 복제본에만 적용했다. [3,950 mm](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/band-R35.json)와 [3,890 mm](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/balance-R35.json) 시험의 판정은 `NOT_CHECKED`다. 지반·침하·활동·전도 안전율과 외측 필요 철근량은 별도 확인이 필요하다. 설계 채택이나 시공 승인을 의미하지 않는다.
 
 ## 배치와 검토 범위
 
@@ -85,4 +85,4 @@ node --no-maglev $t check $a "$v/band-R35.json"
 node --no-maglev $t --balance check $b "$v/balance-R35.json"
 ```
 
-요약을 별도로 만들려면 `check` 대신 `compare`와 새 출력 경로를 사용한다. JSON의 `dimensions.minimum`이 N002의 반력, 자중, 지반면 합력과 검토비를 담는다. 외측 필요량의 추가 가정은 별도 [R35 시험](../../tools/elastic/rc35-tests.mjs)에서 재현한다.
+요약을 별도로 만들려면 `check` 대신 `compare`와 새 출력 경로를 사용한다. JSON의 `dimensions.minimum`이 N002의 반력, 자중, 지반면 합력과 검토비를 담는다. 외측 필요량의 추가 가정은 별도 [R35 시험](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-tests.mjs)에서 재현한다.

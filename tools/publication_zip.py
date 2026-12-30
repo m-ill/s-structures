@@ -1,4 +1,5 @@
-"""Lossless size reduction for the publication bundles, using only the standard library."""
+"""Lossless ZIP members. The opt-in release builder also tries Zopfli."""
+import os
 import zlib
 from itertools import groupby
 from heapq import heapify, heappop, heapreplace
@@ -422,6 +423,18 @@ def write_member(z, info, data, runtime, shared_streams):
                 if not table or mem == 9:
                     raw = min(raw, encode(mem, strategy), key=len)
             raw = optimize(data, raw)
+        # Compression runs only in the publication job. Readers need no
+        # codec or extra files. Bound the work to larger text/font streams
+        # and compare against the original lossless result member by member.
+        if (os.environ.get('SSTRUCTURES_PACK_ZOPFLI') == '1'
+                and 16 * 1024 <= len(data) <= 3 * 1024**2
+                and len(raw) * 15 >= len(data)
+                and name.endswith(('.js', '.mjs', '.py', '.md', '.json', '.html',
+                                   '.txt', '.ttf', '.css', '.csv', '.yml', '.svg'))):
+            import zopfli.zlib as encoder
+            candidate = encoder.compress(data, numiterations=3)[2:-4]
+            if len(candidate) < len(raw):
+                raw = verify(candidate, data)
         if cache:
             shared_streams[name] = raw
     # Streams come only from zlib or a byte-verified re-encoding above.

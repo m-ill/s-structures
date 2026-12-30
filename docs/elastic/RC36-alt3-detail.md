@@ -53,4 +53,4 @@
 node --no-maglev --single-threaded-gc tools/elastic/rc36-alt3-detail.mjs --check
 ```
 
-[검산 도구](../../tools/elastic/rc36-alt3-detail.mjs)는 모델 해시, 경로별 이격과 정착, 각 해석 경로의 단면 검토 수와 최대비, 미해결 상세의 부재·위치·간섭을 대조해 JSON으로 출력한다. 명령 성공은 미해결 항목을 포함한 수치 재현을 뜻한다. 별도의 [부재 내부 모멘트 비교](../../src/design/rc31/rc36Alternatives.js)에서 ALT3의 기본 18조합 직접 1.4 초과는 688건이다. 기존 692건의 설계 판정은 유지한다.
+[검산 도구](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc36-alt3-detail.mjs)는 모델 해시, 경로별 이격과 정착, 각 해석 경로의 단면 검토 수와 최대비, 미해결 상세의 부재·위치·간섭을 대조해 JSON으로 출력한다. 명령 성공은 미해결 항목을 포함한 수치 재현을 뜻한다. 별도의 [부재 내부 모멘트 비교](../../src/design/rc31/rc36Alternatives.js)에서 ALT3의 기본 18조합 직접 1.4 초과는 688건이다. 기존 692건의 설계 판정은 유지한다.

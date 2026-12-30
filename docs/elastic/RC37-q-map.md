@@ -4,7 +4,7 @@
 
 ## 판정 단위
 
-[KDS 14 20 20 예제 적용판](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2020%3A2022-01-13)의 [4.4.1~2](../../verification/evidence/phase24/kcsc/142020-text.txt#L221-L237)와 [4.4.5](../../verification/evidence/phase24/kcsc/142020-text.txt#L253-L258)를 [위치별 검토](RC37-scope.md), [비지지길이 검산](RC37-lengths.md)과 함께 적용했다.
+[KDS 14 20 20 예제 적용판](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2020%3A2022-01-13)의 [4.4.1~2](https://github.com/m-ill/s-structures/blob/main/verification/evidence/phase24/kcsc/142020-text.txt#L221-L237)와 [4.4.5](https://github.com/m-ill/s-structures/blob/main/verification/evidence/phase24/kcsc/142020-text.txt#L253-L258)를 [위치별 검토](RC37-scope.md), [비지지길이 검산](RC37-lengths.md)과 함께 적용했다.
 
 - 4.4.1(1)의 횡구속과 k=1을 가정하면 최대 kℓᵤ/r은 16.14815다. 비횡구속 도표로 추정하면 최솟값이 23.04125로 22를 넘는다. 4.4.1(2)의 기둥 외 횡저항 강성비 12 초과는 입증되지 않았다. 설계용 k와 횡구속을 확정하지 않는다.
 - 4.4.2(2)~(4)의 1.4배는 같은 부재·조합·편심률·축·위치에서 탄성 1차와 직접 2차 **총**모멘트의 절댓값을 대조했다. 구속 보도 포함한다. 보 전 위치 비교는 예제의 보수적 검사다. 4.4.4 직접해에 확대계수를 다시 곱하지 않았다.
@@ -49,4 +49,4 @@ node --no-maglev --single-threaded-gc tools/elastic/rc37-q-map.mjs --check
 node --no-maglev --single-threaded-gc tools/elastic/rc37-q-map.mjs --json
 ```
 
-[검산 CLI](../../tools/elastic/rc37-q-map.mjs)는 고정 J37과 100조건의 조합명·편심률·하중계수 해시, 지진력의 실제 작용 편심을 확인하고 8분할 직접해를 다시 계산한다. `--json`은 단부 8곳과 편심 대조, 패널 면 진단, 기둥축 36개의 길이, 층·방향 600행, 부재·조건 3,900행을 표준출력에 담는다. 길이는 m, 힘은 kN, 모멘트는 kN·m다. 기존 판정 변경 0건이며 면제·제작·설계 승인은 없다.
+[검산 CLI](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc37-q-map.mjs)는 고정 J37과 100조건의 조합명·편심률·하중계수 해시, 지진력의 실제 작용 편심을 확인하고 8분할 직접해를 다시 계산한다. `--json`은 단부 8곳과 편심 대조, 패널 면 진단, 기둥축 36개의 길이, 층·방향 600행, 부재·조건 3,900행을 표준출력에 담는다. 길이는 m, 힘은 kN, 모멘트는 kN·m다. 기존 판정 변경 0건이며 면제·제작·설계 승인은 없다.

@@ -2,7 +2,7 @@
 
 [배근 검산 별책과 전체 판정](RC36-fit.md) · [R36 기준 검산](RC36.md)
 
-[별책](../../verification/evidence/rc36/fit-danb.pdf)에서 보 순구간은 `compact`, 기둥 순구간은 [56 / 40 / 38단](RC36-alt3-transition.md)이다. 비교안의 패널 양 끝 28 mm와 별책의 28.5 mm를 각각 검사했다. 보 횡보강과 패널 횡보강의 투영 여유는 동일하다. 패널 최상단과 최하단의 축방향 여유는 후자에서 8.15 mm다. 단면의 40 mm 피복과 구별한다.
+[별책](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc36/fit-danb.pdf)에서 보 순구간은 `compact`, 기둥 순구간은 [56 / 40 / 38단](RC36-alt3-transition.md)이다. 비교안의 패널 양 끝 28 mm와 별책의 28.5 mm를 각각 검사했다. 보 횡보강과 패널 횡보강의 투영 여유는 동일하다. 패널 최상단과 최하단의 축방향 여유는 후자에서 8.15 mm다. 단면의 40 mm 피복과 구별한다.
 
 **1층 보 안에서 연결철근별 시작 위치를 달리하면 14개 지지면의 국소 기하 미충족이 0건이 된다.** 지지면에서 첫 후프 중심선까지의 거리만 보는 경우 현재 순경간 재배치안의 피치와 개수도 유지할 수 있다. 첫 철근 세트의 전체 외곽까지 50 mm 안에 넣는 추가 검산에서는 1층 후프를 X보당 6단, Y보당 3단 늘리고 상부층 개수는 유지했다. 두 방안은 검토용이다. 원안과 [기존 상세 판정](RC36-alt3-detail.md), 2차 해석 NG 692건은 유지한다.
 
@@ -95,7 +95,7 @@ D10과 D13은 기둥 횡보강 변형을 가리킨다. 보에는 두 모델 모�
 node --no-maglev --single-threaded-gc tools/elastic/rc36-beam-stagger.mjs --check
 ```
 
-[독립 검산 도구](../../tools/elastic/rc36-beam-stagger.mjs)는 수치와 미충족 대조군을 함께 검사한다. 1층은 `beamPilot36(model, {layout:'stagger', shear:true})`, 상부층은 `upperPilot36(model, {layout:'baseline'})`로 호출할 수 있다. `shear:false`는 기하만 확인하며 `localNumeric`을 참으로 만들지 않는다. `pilotPanelBoundary36(model)`은 아래의 수정된 D13 입력에만 적용한다.
+[독립 검산 도구](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc36-beam-stagger.mjs)는 수치와 미충족 대조군을 함께 검사한다. 1층은 `beamPilot36(model, {layout:'stagger', shear:true})`, 상부층은 `upperPilot36(model, {layout:'baseline'})`로 호출할 수 있다. `shear:false`는 기하만 확인하며 `localNumeric`을 참으로 만들지 않는다. `pilotPanelBoundary36(model)`은 아래의 수정된 D13 입력에만 적용한다.
 
 | 해시 대상 | frameHash |
 |---|---|

@@ -2,6 +2,7 @@ import { elasticMessage } from './elasticMessages.js';
 import { defaultMassReference, massSourceOptions } from './analysisCaseForm.js';
 import { warningText } from '../report/danb/elasticWarnings.js';
 import { elasticMotion } from './elasticMotion.js';
+import {installDesignLauncher} from './design/launch.js';
 import { deskMarkup } from './elasticDeskView.js';
 import { staticElasticReport, eigenElasticReport, dynamicElasticReport } from '../report/danb/elasticReport.js';
 import { standaloneReport } from '../report/danb/reportKit.js';
@@ -83,6 +84,7 @@ export function installElasticDesk(target, access) {
   const doc = target.document, trigger = doc?.getElementById?.('mElasticReport');
   if (!trigger?.addEventListener) return null;
   let dialog, state;
+  const design=installDesignLauncher(target);
   function open(options={}) {
     if (!dialog) {
       dialog = doc.createElement('dialog');
@@ -100,7 +102,7 @@ export function installElasticDesk(target, access) {
     state.load(options.kind,options.caseId,options.mode);
   }
   trigger.addEventListener('click',open);
-  return {open,dispose(){trigger.removeEventListener?.('click',open);state?.dispose();dialog?.remove();}};
+  return {open,design,dispose(){design.dispose();trigger.removeEventListener?.('click',open);state?.dispose();dialog?.remove();}};
 }
 
 function controls(target,access,dialog,root) {

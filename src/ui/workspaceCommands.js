@@ -10,6 +10,7 @@ const entries = [
   ['응답스펙트럼','탄성해석 계산서','RSA CQC SRSS 동적해석 모드 방향 질량원 지진','responseSpectrum'],
   ['선형 시간이력','탄성해석 계산서','THA 가속도 지반운동 직접적분 모드중첩 감쇠','linearTha'],
   ['해석 케이스','해석 관리','조건 기록 case 조합 동적 좌굴 모드','cases'],
+  ['단면·배근 최적화','일반구조설계','철근 피복 단비 계산서 강재 단면 자중 재해석','projectDesign'],
   ['설계 입력 변경','일반구조설계','재료 단면 배근 접합부 기초 하중 기준','inputs'],
   ['탄성 설계 검토','일반구조설계','보완안 사용성 이음 검토 결과 도면 출력','review'],
   ['실무 워크벤치','프로젝트','작업 이력 상세','workbench'],
@@ -61,6 +62,7 @@ export function installCommandSearch(target,bridge,{closeMenus}) {
         break;
       }
       case 'cases': target.SStructuresAnalysisCenter?.open();break;
+      case 'projectDesign': mode('elastic');bridge.elasticDesk?.design?.open();break;
       case 'inputs': mode('elastic');bridge.designInputPanel?.open();break;
       case 'review': mode('elastic');bridge.designReviewPanel?.open();break;
       case 'workbench': doc.getElementById('ssPhase13WorkspaceOpen')?.click();break;

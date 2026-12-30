@@ -42,7 +42,7 @@ R35와 보 단면 변경안을 같은 조합에서 다시 풀었다. 18개 기�
 
 ## 재현
 
-[rc36-alt.py](../../tools/elastic/rc36-alt.py)는 R35와 각 후보의 Book 형식과 SHA-256을 고정한다. `--test`는 표준 라이브러리로 해시 구분, 부호·단부 판정, 식 적용 실패 사례를 검사한다. 아래 외부 재해석에는 [기존 로컬 해석 환경](RC36-external.md)이 필요하다. Windows PowerShell에서 저장소 루트와 비어 있는 새 작업 경로를 사용한다. Linux에서는 각 `py -3.x`를 해당 환경의 Python 실행 파일로 바꾼다. `-I` 옵션은 사용자 사이트와 PYTHONPATH를 무시하므로 SciPy를 그 환경에 설치해 둔다.
+[rc36-alt.py](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc36-alt.py)는 R35와 각 후보의 Book 형식과 SHA-256을 고정한다. `--test`는 표준 라이브러리로 해시 구분, 부호·단부 판정, 식 적용 실패 사례를 검사한다. 아래 외부 재해석에는 [기존 로컬 해석 환경](RC36-external.md)이 필요하다. Windows PowerShell에서 저장소 루트와 비어 있는 새 작업 경로를 사용한다. Linux에서는 각 `py -3.x`를 해당 환경의 Python 실행 파일로 바꾼다. `-I` 옵션은 사용자 사이트와 PYTHONPATH를 무시하므로 SciPy를 그 환경에 설치해 둔다.
 
 ```powershell
 $work = 'tmp/rc36-alt-new'

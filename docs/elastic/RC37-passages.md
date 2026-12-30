@@ -13,21 +13,21 @@ node --no-maglev --single-threaded-gc tools/elastic/rc37-book.mjs --verify J37 n
 
 - `test-book.json`은 [외부 해석](RC37-solvers.md)에 쓰는 골조 파일이다. 일반 Book으로는 실제 단별 높이와 135°·90° 교대를 지정할 수 없다. 일반 앱만으로 아래 배치를 복원할 수 없다.
 - `j37-confinement.json`은 J37 기둥 18개와 접합부 18곳의 검산용 배치표다. 해석 골조, 정확한 입력 파일 및 배치표의 식별값을 따로 대조한다. 원안이나 다른 실행에서 저장된 파일을 섞지 않는다. 이 파일은 사용자 모델에 자동 적용되지 않으며 가공도가 아니다.
-- [검증기](../../tools/elastic/rc37-companion.mjs)는 모델과 배치표를 새로 만든다. 고정 입력과 동일한지, 구역별 첫 단과 높이·위상·갈고리·주근 쌍이 일치하는지 검사한다. 잘못된 짝, 주근 각도 반전, 단 누락, 설계 승인 값 변조 등을 포함한 15개 반례를 `--check`로 검증한다.
+- [검증기](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc37-companion.mjs)는 모델과 배치표를 새로 만든다. 고정 입력과 동일한지, 구역별 첫 단과 높이·위상·갈고리·주근 쌍이 일치하는지 검사한다. 잘못된 짝, 주근 각도 반전, 단 누락, 설계 승인 값 변조 등을 포함한 15개 반례를 `--check`로 검증한다.
 - `declaration.layout`은 구역명, 첫 위상, 구역 하단 기준의 높이 배열이다. 배열 값에 10⁻⁶ mm를 곱한다. `originsMm`은 기초 지점부터 구역 하단까지의 거리다. `phasesByZone`의 같은 순번으로 `templates`를 선택하면 두 끝 각도와 물림 주근, 실제 높이에 더할 ±15.6 mm가 나온다. 형식 0은 A, 1은 B다. 상세 원장의 수치와 비교할 때 높이 단위를 먼저 맞춘다.
 
 여섯 수직열의 1,010단 중 216단이 패널에 있다. 6,060개 연결철근의 물림 끝 12,120개와 교대 6,024개를 확인한다. 2층 기둥 C201·C211은 39단이어서 N201·N211, C301·C311, N301·N311이 B로 시작한다. 외곽 후프의 중간 굽힘 내반지름은 38.1 mm다. [횡구속 상세와 재료의 제한](RC37-detail.md)도 함께 본다.
 
 ## 배치가 달라지는 두 가지 반례
 
-[독립 복원 검사](../../tools/elastic/rc37-native-difference.mjs)는 일반 Book 저장과 읽기를 실제로 수행하고 별도 배치표 및 반례를 다시 계산한다.
+[독립 복원 검사](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc37-native-difference.mjs)는 일반 Book 저장과 읽기를 실제로 수행하고 별도 배치표 및 반례를 다시 계산한다.
 
 1. 일반 파일의 기본 배치는 양 끝 135°, 중간 굽힘 내반지름 25.4 mm를 쓴다. 기둥은 층별 52·43·43단이고 패널은 균등 12단이다. 이 경로로 조립하면 패널 18곳과 기둥 16곳에 외곽 후프와 연결철근 충돌이 있다. C301·C311은 이 충돌 항목만 검출되지 않았다. 전용 검산실과 부록은 별도 배치표를 사용한다.
 2. 전용 배치에서 B의 좌우 방향만 옮긴 뒤 갈고리 각도를 A로 초기화한 경우를 만들었다. 주근 쌍과 연결철근의 직선 몸통이 일치해도 6개 구역의 짝수 62단에서 CT3·CT6의 꼬리 124가닥이 외곽 후프와 약 4.464 mm 겹친다. 최근접점은 두 직선 안에 있다. 첫 반례와 합산하지 않는다.
 
 ## 원통의 수직 공간
 
-[검산기](../../tools/elastic/rc37-passages.mjs)는 18개 패널 각각에서 국부 y, z를 절댓값 284.8 mm 이내로 제한하고 두 좌표축으로 나눈 네 정사각형을 검사한다. 284.8은 675/2 − 40 − 12.7이다. 시험 원판 전체가 한 사분면에 들어가야 한다. 이 경계는 시험 가정이다. 축을 가로지르는 경로와 경사 진입을 판정할 수 없다.
+[검산기](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc37-passages.mjs)는 18개 패널 각각에서 국부 y, z를 절댓값 284.8 mm 이내로 제한하고 두 좌표축으로 나눈 네 정사각형을 검사한다. 284.8은 675/2 − 40 − 12.7이다. 시험 원판 전체가 한 사분면에 들어가야 한다. 이 경계는 시험 가정이다. 축을 가로지르는 경로와 경사 진입을 판정할 수 없다.
 
 한 패널의 기둥 주근 16개, 보 주근 22개, 외곽 후프, 12단의 두 위상 CT 경로를 함께 투영한다. **지름 50 mm는 민감도 시험값이다.** 실제 장비의 지름, 시공 공차나 다짐 계획을 정하지 않는다. y, z는 중심 좌표, R은 각 사분면에서 가능한 최대 반지름이다. 단위는 mm다.
 
@@ -57,4 +57,4 @@ node --no-maglev --single-threaded-gc tools/elastic/rc37-passages.mjs --json > "
 node --no-maglev --single-threaded-gc tools/elastic/rc37-appendix.mjs --check "$proof"
 ~~~
 
-기존 Playwright, Chrome 또는 Edge가 있다면 [인쇄 도구](../../tools/elastic/rc37-paper.mjs)에 Playwright 모듈, 브라우저 실행 파일, 새 출력 폴더를 차례로 전달하고 `--appendix "$proof"`를 덧붙인다. 글꼴 포함 HTML과 PDF를 만들고 지면 넘침을 확인한다. 웹용 14쪽 판은 명시적으로 열면 저장소의 글꼴을 불러온다.
+기존 Playwright, Chrome 또는 Edge가 있다면 [인쇄 도구](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc37-paper.mjs)에 Playwright 모듈, 브라우저 실행 파일, 새 출력 폴더를 차례로 전달하고 `--appendix "$proof"`를 덧붙인다. 글꼴 포함 HTML과 PDF를 만들고 지면 넘침을 확인한다. 웹용 14쪽 판은 명시적으로 열면 저장소의 글꼴을 불러온다.

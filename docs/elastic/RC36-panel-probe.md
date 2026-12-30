@@ -13,7 +13,7 @@
 
 ## 간섭으로 결정되는 간격의 하한
 
-[독립 검산 도구](../../tools/elastic/rc36-panel-probe.mjs)는 연속적인 높이 구간을 계산한다. 격자점 일부에 철근을 놓아 보는 방식에서 놓칠 수 있는 중간 높이도 포함된다. 모든 수치는 mm이다.
+[독립 검산 도구](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc36-panel-probe.mjs)는 연속적인 높이 구간을 계산한다. 격자점 일부에 철근을 놓아 보는 방식에서 놓칠 수 있는 중간 높이도 포함된다. 모든 수치는 mm이다.
 
 ### 1. 보 주근 높이 주변에 후프 중심을 둘 수 없는 이유
 

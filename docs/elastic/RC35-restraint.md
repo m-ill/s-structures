@@ -100,7 +100,7 @@ G는 적설 유무에 따라 1.2D 또는 1.2D + 0.2S, L은 활하중, E는 해�
 
 ## 재현
 
-저장소 최상위에서 첫 명령을 실행하면 [Node 검산 도구](../../tools/elastic/rc35-restraint.mjs)가 등록된 R35의 100개 조합에서 관련 20개를 선택한다. 적설 유무별로 L과 ±EX의 작용 여부를 달리한 중심 조합 12개와 L 및 ±EX 동시 작용의 편심 조합 8개다. [앱](../../verification/evidence/rc35/review-R35.json), [OpenSees](../../verification/evidence/rc35/opensees-R35.json), [SciPy](../../verification/evidence/rc35/length-R35.json) 전수 요약의 5% 초과 식별 해시를 대조하고 네 표를 다시 계산해 이 문서와 비교한다. `--show`는 해당 네 표만 표준출력으로 내보낸다.
+저장소 최상위에서 첫 명령을 실행하면 [Node 검산 도구](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-restraint.mjs)가 등록된 R35의 100개 조합에서 관련 20개를 선택한다. 적설 유무별로 L과 ±EX의 작용 여부를 달리한 중심 조합 12개와 L 및 ±EX 동시 작용의 편심 조합 8개다. [앱](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/review-R35.json), [OpenSees](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/opensees-R35.json), [SciPy](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/length-R35.json) 전수 요약의 5% 초과 식별 해시를 대조하고 네 표를 다시 계산해 이 문서와 비교한다. `--show`는 해당 네 표만 표준출력으로 내보낸다.
 
 ```powershell
 node --no-maglev tools/elastic/rc35-restraint.mjs

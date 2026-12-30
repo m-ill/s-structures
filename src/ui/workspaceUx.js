@@ -54,6 +54,8 @@ export function installWorkspaceUx(target,bridge){
   more.addEventListener('toggle',()=>{if(more.open)target.SStructuresWebMcp?.render?.();});
   const calculation=content.querySelector('[data-ss-action-proxy="mElasticReport"]');
   if(calculation)elastic.appendChild(calculation);
+  const design=content.querySelector('[data-ss-action-proxy="mProjectDesign"]');
+  if(design)elastic.appendChild(design);
   elastic.appendChild(more);
   const current=el('span','캔버스에는 현재 입력의 간이 결과가 표시됩니다. 회색 버튼은 저장된 해석 결과가 있어야 열립니다.');current.className='ss-work-hint';current.setAttribute('role','note');elastic.appendChild(current);
   for(const b of [...elastic.children].filter(x=>x.tagName==='BUTTON')){b.classList.add('ss-ribbon-command');}

@@ -1,0 +1,4 @@
+# Release builders only (Linux and Windows x64). Not needed for using the app.
+zopfli==0.4.0 \
+    --hash=sha256:18b5f1570f64d4988482e4466f10ef5f2a30f687c19ad62a64560f2152dc89eb \
+    --hash=sha256:f94e4dd7d76b4fe9f5d9229372be20d7f786164eea5152d1af1c34298c3d5975

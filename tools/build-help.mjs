@@ -24,7 +24,11 @@ const archiveFiles = new Set([
 ]);
 
 function renderGuide(source, file, guideIds) {
-  return renderMarkdown(source).replace(/<a href="([^"]+\.md)">([^\n]*?)<\/a>/g, (html, href, label) => {
+  // Article links are relative to docs/user-manual. The compiled help is
+  // served beside index.html, including in the local runtime archive.
+  return renderMarkdown(source)
+    .replace(/href="#(rc\d+-[\w-]+\.html)"/g, 'href="https://m-ill.github.io/s-structures/docs/user-manual/$1"')
+    .replace(/href="\.\.\/\.\.\/(src\/ui\/rc\d+\/index\.html)"/g, 'href="./$1"').replace(/<a href="([^"]+\.md)">([^\n]*?)<\/a>/g, (html, href, label) => {
     const dest = href.startsWith(archiveUrl)
       ? href.slice(archiveUrl.length)
       : posix.join(posix.dirname(file), href.replace(/^#/, ''));

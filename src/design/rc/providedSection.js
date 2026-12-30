@@ -76,12 +76,17 @@ function responseAt(section,bars,material,law,theta,c,mask) {
  if(totalSteel>=B*H)throw new Error('SECTION_STEEL_AREA_INVALID');
  return {N,My,Mz,theta,c,compressionArea:concrete?.compressionArea??area,steel,units:{N:'kN',My:'kN.m',Mz:'kN.m'},law:{...law},qualification:'explicit-law-mechanics'};
 }
-function axialPoint(section,bars,material,law,N,theta,transform) {
+function axialPoint(section,bars,material,law,N,theta,transform,reuse=false) {
  const response=(angle,depth)=>transform(sectionStressBlockResponse(section,bars,material,law,angle,depth));
  let low=1e-10,high=Math.max(section.B,section.H)*1e9;
  let a=response(theta,low),b=response(theta,high);
  if(N>a.N+1e-6||N<b.N-1e-6)return null;
- for(let i=0;i<90;i++) {
+ let i=0;
+ // The opt-in transform has constant factored N in full compression.
+ // Preserve bisector arithmetic, tolerances and the iteration budget.
+ if(reuse&&N-b.N>1e-7*Math.max(1,Math.abs(N)))
+  for(;i<25;i++)high=(low+high)/2;
+ for(;i<90;i++) {
   const c=(low+high)/2,r=response(theta,c);
   if(Math.abs(r.N-N)<=1e-7*Math.max(1,Math.abs(N)))return r;
   if(r.N>N)low=c;else high=c;
@@ -101,12 +106,19 @@ export function sectionCapacityAtAxial(section,bars,material,law,N,direction,tra
 // A member may have hundreds of directions at the very same axial force.
 // Reuse exact angle evaluations and the same normalized ray at that point.
 // Never interpolate between directions or share between axial forces.
-export function createAxialCapacityCurve(section,bars,material,law,N,transform) {
+export function createAxialCapacityCurve(section,bars,material,law,N,transform,{reuseSaturatedCompression=false}={}) {
  const points=new Map();
  const snapshot={section:{...section},bars:bars.map(b=>({...b})),material:{...material},law:{...law}};
+ // For D=max(B,H) the first 25 successive upper midpoints have
+ // c >= 1e9 D / 2^25 > 29 D. The projected width is <= sqrt(2) D.
+ // Thus the whole rectangle is in the block and all steel is yielded
+ // (660*(1-sqrt(2)/29) > 600 MPa). KDS phi is a constant 0.65.
+ // Custom transforms that depend on c or strain must not opt in.
+ const reuse=reuseSaturatedCompression===true&&!law.kind&&law.beta===.8&&law.epscu===.0033&&
+  material.Es===200000&&material.fy<=600&&section.B>=.01&&section.H>=.01;
  const point=theta=>{
   if(points.has(theta))return points.get(theta);
-  const row=axialPoint(snapshot.section,snapshot.bars,snapshot.material,snapshot.law,N,theta,transform);
+  const row=axialPoint(snapshot.section,snapshot.bars,snapshot.material,snapshot.law,N,theta,transform,reuse);
   if(points.size<1024)points.set(theta,row);
   return row;
  };

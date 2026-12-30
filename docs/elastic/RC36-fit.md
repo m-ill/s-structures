@@ -1,6 +1,6 @@
 # 3층 RC 배근 재검산과 보 단면 비교
 
-[단비 계산서 별책 4쪽](../../verification/evidence/rc36/fit-danb.pdf) · [692건 위치 대조 CSV](../../verification/evidence/rc36/trace-692.csv) · [검토 결과 JSON](../../verification/evidence/rc36/fit-review.json) · [기본 검산 화면과 본책](RC36.md)
+[단비 계산서 별책 4쪽](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc36/fit-danb.pdf) · [692건 위치 대조 CSV](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc36/trace-692.csv) · [검토 결과 JSON](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc36/fit-review.json) · [기본 검산 화면과 본책](RC36.md)
 
 **원안 R35의 직접해 초과는 692건이다.** 배근 보완안 FIT36은 ALT3의 골조를 유지해 기본 688건이다. 보 단면을 달리한 ALT4에서는 686건까지 낮아졌다. ALT4는 기둥 단부 증가, 확대법 초과, 접합부와 기초 검토 결과를 종합해 기각했다. 어느 안도 설계에 반영하지 않았다.
 
@@ -8,7 +8,7 @@
 
 ## 초과 위치 추적
 
-[직접해 대조기](../../tools/elastic/rc36-trace.mjs)는 OpenSees와 SciPy의 구간 원장을 독립적으로 읽는다. 같은 부재·조합·국부축에서 i단 거리 구간이 양의 길이로 겹쳐야 같은 위치로 집계한다. 양끝이 닿기만 하거나 축이 다르면 별도다. 부재와 조합의 쌍을 한 건으로 세고, 같은 쌍의 여러 축과 구간을 분리해서 남긴다. `i`와 `j`는 단부 패널, `span`은 순경간이다.
+[직접해 대조기](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc36-trace.mjs)는 OpenSees와 SciPy의 구간 원장을 독립적으로 읽는다. 같은 부재·조합·국부축에서 i단 거리 구간이 양의 길이로 겹쳐야 같은 위치로 집계한다. 양끝이 닿기만 하거나 축이 다르면 별도다. 부재와 조합의 쌍을 한 건으로 세고, 같은 쌍의 여러 축과 구간을 분리해서 남긴다. `i`와 `j`는 단부 패널, `span`은 순경간이다.
 
 | 기본 18조합 직접해 | R35 | ALT3와 FIT36 | ALT4 |
 |---|---:|---:|---:|
@@ -27,7 +27,7 @@
 
 ## 횡구속과 장주효과
 
-[방향별 길이 대조](../../tools/elastic/rc36-fit-limits.mjs)에서 모델마다 600개 층·방향·조건과 기둥 3,600축·조건을 확인했다. 264건에서 Q를 계산했고 층전단력이 0인 336건은 미정이다. Q 미정 중 120건에서 수평하중 해의 층간변위가 남았다. 5%는 경로별 기둥 단부 7,200개의 개별 축 증가량과 비교했다.
+[방향별 길이 대조](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc36-fit-limits.mjs)에서 모델마다 600개 층·방향·조건과 기둥 3,600축·조건을 확인했다. 264건에서 Q를 계산했고 층전단력이 0인 336건은 미정이다. Q 미정 중 120건에서 수평하중 해의 층간변위가 남았다. 5%는 경로별 기둥 단부 7,200개의 개별 축 증가량과 비교했다.
 
 | 모델 | Q 최댓값 | Q 미정이고 단부 5% 초과인 층·방향·조건 | 단부 5% 초과 직접 / 확대 | 구속 가정 세장비 | 비구속 추정 세장비 |
 |---|---:|---:|---:|---:|---:|
@@ -51,7 +51,7 @@
 
 [전단과 비틀림](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2022) 및 [내진 상세](https://www.kcsc.re.kr/standardCode/viewer/KDS%2014%2020%2080)를 분리했다. 작용력은 고정하고 간격 +5 mm와 유효깊이 −5 mm를 함께 적용한 내력 민감도에서 2층 보강 전후로 7,200건 중 80 → 0건, 최대 1.010494 → 0.963781이다. 기둥 구속량은 간격 +5 mm에서 외곽 두 가닥만으로 18개 모두 부족하다. [별도 R36 39단안에 후프만 추가하는 검토](RC36-extra-hoops.md)도 배치 한계를 확인했다.
 
-[단면과 접합부 검산](../../tools/elastic/rc36-fit-strength.mjs)은 각 경로의 동시 축력과 양축 모멘트를 사용한다. 보 휨 검토비 최대 0.878639, 기둥 단부 0.269245, 1.4배 초과 구간별 최대 초과점의 단면 0.225190이다. 각 경로 3,600건의 강기둥·약보 보수 비교는 최대 0.660024, 접합부 전단 상한은 최대 0.896887이다. 축력 적용 문턱 미만에서도 강도비를 확인했고, 패널 검토에서 슬래브 기여와 4면 구속 감량을 인정하지 않았다. 이 검사는 구조안전, 착공 또는 제작 승인을 내리지 않는다.
+[단면과 접합부 검산](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc36-fit-strength.mjs)은 각 경로의 동시 축력과 양축 모멘트를 사용한다. 보 휨 검토비 최대 0.878639, 기둥 단부 0.269245, 1.4배 초과 구간별 최대 초과점의 단면 0.225190이다. 각 경로 3,600건의 강기둥·약보 보수 비교는 최대 0.660024, 접합부 전단 상한은 최대 0.896887이다. 축력 적용 문턱 미만에서도 강도비를 확인했고, 패널 검토에서 슬래브 기여와 4면 구속 감량을 인정하지 않았다. 이 검사는 구조안전, 착공 또는 제작 승인을 내리지 않는다.
 
 ## 검산 재현과 AI 연동
 
@@ -69,4 +69,4 @@ node tools/elastic/rc36-fit-report.mjs --check
 
 `node tools/elastic/rc36-paper.mjs PLAYWRIGHT_ENTRY BROWSER NEW_DIRECTORY --fit`은 설치된 Playwright 모듈과 브라우저로 [단비 양식](../../src/report/danb/reportKit.js)의 HTML과 PDF를 출력한다. 네트워크 요청, 글꼴 오류, 잘림, 페이지 수와 본문·꼬리말 간격을 확인한다.
 
-[JSON](../../verification/evidence/rc36/fit-review.json)의 `analysisModel`은 주근과 해석 입력에 대응하고, `transverseSchedule`은 보강 후 기둥·패널 단 위치, CT 오프셋, 위상과 폐쇄 단차를 묶는다. `beams.members`에 보별 순경간 오프셋과 피치를 남겼다. Book만 열어 명시 배치까지 재현됐다고 가정하지 않는다. `status=REVIEW_REQUIRED`이고 설계 이전, 지반 확인, 제작 승인과 원안 재분류는 모두 보류 상태다. `rejected`는 같은 형식으로 병합해 적용할 수 없는 별도의 ALT4 기각 기록이다.
+[JSON](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc36/fit-review.json)의 `analysisModel`은 주근과 해석 입력에 대응하고, `transverseSchedule`은 보강 후 기둥·패널 단 위치, CT 오프셋, 위상과 폐쇄 단차를 묶는다. `beams.members`에 보별 순경간 오프셋과 피치를 남겼다. Book만 열어 명시 배치까지 재현됐다고 가정하지 않는다. `status=REVIEW_REQUIRED`이고 설계 이전, 지반 확인, 제작 승인과 원안 재분류는 모두 보류 상태다. `rejected`는 같은 형식으로 병합해 적용할 수 없는 별도의 ALT4 기각 기록이다.

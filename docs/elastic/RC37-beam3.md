@@ -1,6 +1,6 @@
 # RC37 보 후프의 3db 중간 굽힘과 주근 간섭 반례
 
-`node tools/elastic/rc37-beam3.mjs --check`는 [기존 공용 검산](../../tools/elastic/rc36-beam-stagger.mjs)의 `checkTrialBeams37`로 J37의 실제 배치와 전단 결과를 확인하고 21개 보의 모서리별 간섭 반례를 대조한다. 모든 길이는 mm다. 제작 승인과 연결철근(CT)의 전단 기여는 보류한다.
+`node tools/elastic/rc37-beam3.mjs --check`는 [기존 공용 검산](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc36-beam-stagger.mjs)의 `checkTrialBeams37`로 J37의 실제 배치와 전단 결과를 확인하고 21개 보의 모서리별 간섭 반례를 대조한다. 모든 길이는 mm다. 제작 승인과 연결철근(CT)의 전단 기여는 보류한다.
 
 ## 굽힘 반지름만 바꿀 수 없는 이유
 

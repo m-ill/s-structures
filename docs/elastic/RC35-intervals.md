@@ -41,7 +41,7 @@
 
 직접해의 72건은 기둥 22건과 보 50건으로, 중복을 뺀 부재는 기둥 10개와 보 15개다. 확대법의 48건은 모두 보에서 나왔다. 두 해석법의 수를 합산하지 않는다. 순경간에 초과가 있는 부재·조합은 변경 전후에 직접 690건, 확대 456건이다. 전체 구간 수가 2개씩 줄어든 BX31의 두 사례는 모두 **접합부 범위**의 변화다. `MIN-EX-N`은 끝 절점 쪽, `MIN-EX-P`는 시작 절점 쪽에서 구간 하나가 줄었다.
 
-[구간 대조 도구](../../tools/elastic/rc35-overlap.mjs)는 편심 0인 동일 조합에서 부재 양단의 절점과 좌표, 부재 길이, 국부축과 하중계수를 먼저 대조한다. 시작 절점 중심을 0 m로 삼아 같은 축의 모든 구간 쌍을 검사한다. 두 시작점의 큰 값이 두 끝점의 작은 값보다 작아야 겹친다. 점으로만 닿으면 제외한다. 겹친 경우에도 두 최대초과점은 모두 10⁻⁹ m 넘게 달랐다. 다른 축의 교차나 동일한 지배 단면을 뜻하지 않는다.
+[구간 대조 도구](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-overlap.mjs)는 편심 0인 동일 조합에서 부재 양단의 절점과 좌표, 부재 길이, 국부축과 하중계수를 먼저 대조한다. 시작 절점 중심을 0 m로 삼아 같은 축의 모든 구간 쌍을 검사한다. 두 시작점의 큰 값이 두 끝점의 작은 값보다 작아야 겹친다. 점으로만 닿으면 제외한다. 겹친 경우에도 두 최대초과점은 모두 10⁻⁹ m 넘게 달랐다. 다른 축의 교차나 동일한 지배 단면을 뜻하지 않는다.
 
 - **순경간**은 [상세 배치의 경계](../../src/design/rc31/rc34DetailReview.js)를 적용한다. 보는 각 기둥 중심에서 기둥 폭의 절반, 기둥은 접합부 중심에서 패널 높이의 절반을 제외한다. 고정 기초에서는 0 m부터 센다. 이 구분은 위치를 표시하기 위한 것이다. 방향별 장주 검토의 유효길이 및 기준 적용 범위와 구분한다. 이번에 경계를 걸친 초과 구간은 없었다. 도구는 경계를 걸치는 구간이 생기면 중단한다.
 - **검토 예시**로 `MAX-WY-N`, BY301, Mz에서 두 번째 구간이 3.317643~3.321405 m에 걸쳐 겹친다. R35의 순경간 끝은 3.0625 m다. 이 겹침은 끝 접합부 안에 있다. `MAX-EX-P`, C100, My에서는 1.224357~1.229246 m가 겹치며 두 모델의 순경간 안에 있다.
@@ -50,9 +50,9 @@
 
 ## 검사 위치와 한계
 
-1. [검산 코드](../../tools/elastic/rc35-interval-audit.mjs)는 각 구간에서 최대 초과 위치, 양쪽 경계, 8등분 내부점 7개, 구간 내부의 요소 분할점, 합성 휨모멘트 크기가 최대인 위치를 합친다. 같은 좌표는 구간 안에서 한 번만 검사한다. 경계는 반올림으로 초과 상태가 바뀔 수 있으므로 포함한다.
+1. [검산 코드](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-interval-audit.mjs)는 각 구간에서 최대 초과 위치, 양쪽 경계, 8등분 내부점 7개, 구간 내부의 요소 분할점, 합성 휨모멘트 크기가 최대인 위치를 합친다. 같은 좌표는 구간 안에서 한 번만 검사한다. 경계는 반올림으로 초과 상태가 바뀔 수 있으므로 포함한다.
 2. 직접해 기둥은 8분할 선형 보간, 확대법 기둥은 확대 양단을 잇는 선형 보간, 보는 등분포하중을 받는 2차식이다. 각 구간을 분할점에서 다시 나눈다. 각 조각에서 `(My² + Mz²) / 2`의 도함수는 최대 3차식이다. 그 도함수의 단조 구간별로 이분법을 적용하고 중근을 놓치지 않도록 정지점과 양 끝도 후보에 넣는다. 120개 함수에 대해 각각 1,025점과 대조했다.
-3. 각 위치에서 같은 조합의 부호 있는 N, My, Mz, Vy, Vz, T를 [동시 단면검사](../../tools/elastic/rc34-concurrent.mjs)에 넘겼다. 기둥의 탄성 전단은 외곽 두 다리와 Vc = 0을 가정했다. 보에는 순경간을 적용했다. 내진 소성기구의 전단 요구와 연결철근, 별도 확대 검토는 [본 검토](RC35-basis.md)에서 따로 다룬다.
+3. 각 위치에서 같은 조합의 부호 있는 N, My, Mz, Vy, Vz, T를 [동시 단면검사](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc34-concurrent.mjs)에 넘겼다. 기둥의 탄성 전단은 외곽 두 다리와 Vc = 0을 가정했다. 보에는 순경간을 적용했다. 내진 소성기구의 전단 요구와 연결철근, 별도 확대 검토는 [본 검토](RC35-basis.md)에서 따로 다룬다.
 4. 합성 휨모멘트의 극값으로 축력과 이축휨의 상호작용비 극값을 보장할 수 없다. 이 계산은 **해당 구간의 추가 단면 검사**다. 연속 최대비, 횡구속 조건, 기준 적합성, 상세의 채택은 미확정이다. `pmmMaximumEstablished`와 `designTransferAllowed`는 모두 false다. 원래 판정을 변경한 건수는 0이다.
 
 ## 재현
@@ -72,13 +72,13 @@ node --no-maglev tools/elastic/rc35-overlap.mjs --check
 node --no-maglev tools/elastic/rc35-overlap.mjs --csv rc35-overlap.csv
 ```
 
-OpenSees와 연속해의 [원자료 생성 절차](RC35-sway.md)를 실행한 경우 다음 대조를 추가할 수 있다. `STATIONS_DIR`은 `detail-stations.json`, `R35-stations.json`이 있는 폴더다. `CONTINUUM_DIR`에는 `detail-all.csv`, `R35-all.csv`가 필요하다. 한 폴더에 모두 있을 때는 같은 경로를 두 번 지정한다. 이 명령은 [기준안](../../verification/evidence/rc35/continuum-detail.json)과 [R35](../../verification/evidence/rc35/continuum-R35.json)에 기록된 바이트 해시가 일치하는 원자료만 받는다. 다른 실행 환경의 반올림 차이로 해시가 다르면 이 대조를 중단한다. 기본 검사는 해당 파일을 받지 않는다.
+OpenSees와 연속해의 [원자료 생성 절차](RC35-sway.md)를 실행한 경우 다음 대조를 추가할 수 있다. `STATIONS_DIR`은 `detail-stations.json`, `R35-stations.json`이 있는 폴더다. `CONTINUUM_DIR`에는 `detail-all.csv`, `R35-all.csv`가 필요하다. 한 폴더에 모두 있을 때는 같은 경로를 두 번 지정한다. 이 명령은 [기준안](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/continuum-detail.json)과 [R35](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/continuum-R35.json)에 기록된 바이트 해시가 일치하는 원자료만 받는다. 다른 실행 환경의 반올림 차이로 해시가 다르면 이 대조를 중단한다. 기본 검사는 해당 파일을 받지 않는다.
 
 ```sh
 node --no-maglev tools/elastic/rc35-overlap.mjs --external STATIONS_DIR CONTINUUM_DIR
 ```
 
-`rc35-interval-audit.mjs`의 `check`는 전 구간을 재계산하고 [기준 상세안](../../verification/evidence/rc35/sample-detail.json) 또는 [R35](../../verification/evidence/rc35/sample-R35.json)의 요약과 대조한다. `run`은 새 JSON을 만든다. `rows`는 전 구간 검산 후에만 새 CSV를 만든다. `capture`는 같은 위치의 복수해를 별도 CSV로 내보낸다. `trace`는 전수 대조용 기둥과 보 CSV도 추가한다. 완전 일치 검사는 수치 동률인 지배 사례가 바뀌어도 중단할 수 있다. 출력에는 새 파일명을 지정한다.
+`rc35-interval-audit.mjs`의 `check`는 전 구간을 재계산하고 [기준 상세안](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/sample-detail.json) 또는 [R35](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/sample-R35.json)의 요약과 대조한다. `run`은 새 JSON을 만든다. `rows`는 전 구간 검산 후에만 새 CSV를 만든다. `capture`는 같은 위치의 복수해를 별도 CSV로 내보낸다. `trace`는 전수 대조용 기둥과 보 CSV도 추가한다. 완전 일치 검사는 수치 동률인 지배 사례가 바뀌어도 중단할 수 있다. 출력에는 새 파일명을 지정한다.
 
 ```sh
 node --no-maglev tools/elastic/rc35-interval-audit.mjs check detail verification/evidence/rc35/sample-detail.json

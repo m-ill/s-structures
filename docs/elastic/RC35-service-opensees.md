@@ -1,6 +1,6 @@
 # RC35 중력 사용하중의 지점 반력 검산
 
-R35에 선언된 중력 사용하중 3개 조합을 [OpenSees 3.8.0](../../tools/elastic/rc35-service-opensees.py)으로 다시 풀었다. [검산 결과](../../verification/evidence/rc35/service-opensees-R35.json)의 1차와 직접 2차 반력 각 108성분이 앱 계산과 일치했다. 이 검산은 고정 지점의 상부 골조 반력까지만 다룬다. 실제 지반의 지내력·침하·기초 안전성과 설계 전용은 승인하지 않는다.
+R35에 선언된 중력 사용하중 3개 조합을 [OpenSees 3.8.0](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-service-opensees.py)으로 다시 풀었다. [검산 결과](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/service-opensees-R35.json)의 1차와 직접 2차 반력 각 108성분이 앱 계산과 일치했다. 이 검산은 고정 지점의 상부 골조 반력까지만 다룬다. 실제 지반의 지내력·침하·기초 안전성과 설계 전용은 승인하지 않는다.
 
 |조합|하중계수|6지점 Rz 합계, 두 해석 공통 (kN)|직접 2차 N000 Rz (kN)|직접 2차 N001 Rz (kN)|
 |---|---|---:|---:|---:|
@@ -14,7 +14,7 @@ D·L·S는 각각 고정·활·적설하중이다. 위 표의 계수는 모두 1
 
 ## 계산과 허용차
 
-기존 [R35 원본 검증](../../tools/elastic/rc35-sway.py)과 [8분할 해석](../../tools/elastic/rc34-opensees.py)을 이용했다. 원본 모델만 읽어 6회 해석을 마친 뒤 앱 결과를 열었다. Newton 변위증분 허용치 10⁻¹³, 최대 30회 조건에서 매 조합 1차 2회, 직접 2차 3회에 수렴했다. 직접해 모멘트 평형에는 기둥별 P × (−Δy, Δx, 0)을 포함했다.
+기존 [R35 원본 검증](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-sway.py)과 [8분할 해석](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc34-opensees.py)을 이용했다. 원본 모델만 읽어 6회 해석을 마친 뒤 앱 결과를 열었다. Newton 변위증분 허용치 10⁻¹³, 최대 30회 조건에서 매 조합 1차 2회, 직접 2차 3회에 수렴했다. 직접해 모멘트 평형에는 기둥별 P × (−Δy, Δx, 0)을 포함했다.
 
 |해석|힘 최대 절대차 (kN)|모멘트 최대 절대차 (kN·m)|
 |---|---:|---:|

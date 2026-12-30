@@ -1,8 +1,8 @@
 # FIT36 외부 해석 재검증
 
-[배근 검산 별책과 전체 판정](RC36-fit.md) · [R36 기준 검산](RC36.md) · [해석기별 일치 기록](../../verification/evidence/rc36/fit-external.json)
+[배근 검산 별책과 전체 판정](RC36-fit.md) · [R36 기준 검산](RC36.md) · [해석기별 일치 기록](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc36/fit-external.json)
 
-보 주근의 높이를 조정한 FIT36 입력을 기존 OpenSees와 SciPy 어댑터에 각각 새로 전달해 100조건을 풀었다. 해석기별로 이전 ALT3 원시 파일의 SHA-256을 [공개 요약](../../verification/evidence/rc36/ALT3-summary.json)과 먼저 맞췄다. 조합별 양단 모멘트와 지점반력, 잔차, 직접 10,130구간 및 확대 6,206구간의 정규화 해시가 각각 일치했다. 기둥 단부 5% 초과는 직접 16건·확대 24건, 전체 물리 단부 1.4배 초과는 각각 0건이다. 배근·정착·전단 내력 및 설계 적합성은 별도로 검토한다.
+보 주근의 높이를 조정한 FIT36 입력을 기존 OpenSees와 SciPy 어댑터에 각각 새로 전달해 100조건을 풀었다. 해석기별로 이전 ALT3 원시 파일의 SHA-256을 [공개 요약](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc36/ALT3-summary.json)과 먼저 맞췄다. 조합별 양단 모멘트와 지점반력, 잔차, 직접 10,130구간 및 확대 6,206구간의 정규화 해시가 각각 일치했다. 기둥 단부 5% 초과는 직접 16건·확대 24건, 전체 물리 단부 1.4배 초과는 각각 0건이다. 배근·정착·전단 내력 및 설계 적합성은 별도로 검토한다.
 
 ## 재현
 

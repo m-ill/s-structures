@@ -1,0 +1,59 @@
+import {designReport} from '../../report/danb/designReport.js';
+import {standaloneReport} from '../../report/danb/reportKit.js';
+
+export function download(target,data,type,name) {
+  const a=target.document.createElement('a');
+  const url=target.URL.createObjectURL(new Blob([data],{type}));
+  a.download=name;
+  a.href=url;
+  a.click();
+  target.setTimeout(()=>target.URL.revokeObjectURL(url),30000);
+}
+export function printView(target,get){
+  const box=get('paper'),frame=box.querySelector('iframe');
+  function resize(){
+    const {clientWidth:w,clientHeight:h}=box;
+    if(!w||!h)return;
+    const scale=Math.min(1,w/845);
+    frame.style.cssText='width:'+Math.floor(w/scale)+'px;height:'+Math.floor(h/scale)+'px;transform:scale('+scale+')';
+  }
+  const observer=new target.ResizeObserver(resize);
+  observer.observe(box);
+  let loaded,token=0,ready;
+  function clear(){
+    token++;
+    loaded=ready=null;
+    frame.onload=null;
+    frame.removeAttribute('srcdoc');
+    box.hidden=true;
+  }
+  async function open(result) {
+    box.hidden=false;
+    resize();
+    if(loaded===result)return ready;
+    loaded=result;
+    const stamp=++token;
+    ready=(async()=>{
+      const report=designReport(result);
+      const html=await standaloneReport(report);
+      if(stamp!==token)return null;
+      await new Promise(resolve=>{
+        frame.onload=resolve;
+        frame.srcdoc=html;
+      });
+      if(stamp!==token)return null;
+      const doc=frame.contentDocument;
+      await doc.fonts.ready;
+      if(stamp!==token)return null;
+      const pages=[...doc.querySelectorAll('.page')];
+      if(pages.length!==report.pages.length||pages.some(p=>{
+        const bottom=p.querySelector('.pfoot').getBoundingClientRect().top;
+        return p.getBoundingClientRect().height>1122.6||[...p.children].some(child=>
+          !child.classList.contains('pfoot')&&child.getBoundingClientRect().bottom>bottom+1);
+      }))throw Error('계산서 용지 범위를 넘었습니다. 부재명과 조합명 길이를 확인하세요.');
+      return {html,count:pages.length,print:()=>frame.contentWindow.print()};
+    })();
+    return ready;
+  }
+  return {clear,open,dispose(){clear();observer.disconnect();}};
+}

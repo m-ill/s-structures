@@ -1,6 +1,6 @@
 # R35 기초의 중력 사용하중 검산
 
-R35 모델에 실제로 선언된 세 사용조합에서 원래 기초판과 [3,890 mm 시험안](RC35-band.md)을 비교했다. 6개 고정점의 1차해와 직접 2차해를 다시 풀고 각 지점의 6성분을 함께 사용했다. [요약](../../verification/evidence/rc35/service-R35.json)에서 1,224건 모두 전면 접촉으로 계산됐다.
+R35 모델에 실제로 선언된 세 사용조합에서 원래 기초판과 [3,890 mm 시험안](RC35-band.md)을 비교했다. 6개 고정점의 1차해와 직접 2차해를 다시 풀고 각 지점의 6성분을 함께 사용했다. [요약](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/service-R35.json)에서 1,224건 모두 전면 접촉으로 계산됐다.
 
 **시험안의 32개 공차 모서리에서 최대 총접촉압은 50.8198 kPa다.** 사용하중에 대한 요구 압력이며 현장 지내력 검토는 보류했다. 지반·침하·부등침하·활동·전도 안전율, 시험안 채택과 시공 승인도 보류한다. 현장 조사 자료를 사용하지 않았다.
 
@@ -71,7 +71,7 @@ c05에서 B·L·h는 3,885 × 3,165 × 590 mm이고 x·y가 모두 −10 mm다. 
 
 ## 재현
 
-Node.js 24.16.0, 저장소 루트 기준이다. [검산 도구](../../tools/elastic/rc35-service.mjs)는 원본을 보존하고 시험 치수를 복제본에만 적용한다.
+Node.js 24.16.0, 저장소 루트 기준이다. [검산 도구](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-service.mjs)는 원본을 보존하고 시험 치수를 복제본에만 적용한다.
 
 ```powershell
 $t = 'tools/elastic/rc35-service.mjs'

@@ -63,7 +63,7 @@ R36S에서도 초과 구간마다 1차 모멘트의 영점이 포함된다. 1차
 
 ## 재현
 
-저장소 루트에서 [검산 명령](../../tools/elastic/rc36-symmetric.mjs)을 실행한다. `--book`은 외부 검산에 필요한 경우만 사용한다. 지정한 새 폴더에 `test-book.json` 한 개를 생성하며 기존 폴더에는 덮어쓰지 않는다.
+저장소 루트에서 [검산 명령](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc36-symmetric.mjs)을 실행한다. `--book`은 외부 검산에 필요한 경우만 사용한다. 지정한 새 폴더에 `test-book.json` 한 개를 생성하며 기존 폴더에는 덮어쓰지 않는다.
 
 ```sh
 node --no-maglev --single-threaded-gc tools/elastic/rc36-symmetric.mjs --check

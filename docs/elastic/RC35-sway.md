@@ -1,6 +1,6 @@
 # RC35 횡변위와 단부력의 OpenSees 대조
 
-공개 3층 예제에서 층전단력과 횡변위, 기둥의 양단 모멘트를 추적한다. 입력은 [상세 후보·S40·C675](RC34.md)와 [R35](../../src/design/rc31/rc35Models.js)까지 4개 모델이다. 모델마다 기존 18개 강도조합, 지진 작용점 편심 16개, [추가 66개](../../verification/evidence/rc35/additional.json)를 각각 독립 해석했다. 추가분은 중심 재하 42개와 편심 재하 24개다. 이 예제에서 사용하지 않은 작용과 현장 경계조건은 별도 검토 대상이다.
+공개 3층 예제에서 층전단력과 횡변위, 기둥의 양단 모멘트를 추적한다. 입력은 [상세 후보·S40·C675](RC34.md)와 [R35](../../src/design/rc31/rc35Models.js)까지 4개 모델이다. 모델마다 기존 18개 강도조합, 지진 작용점 편심 16개, [추가 66개](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/additional.json)를 각각 독립 해석했다. 추가분은 중심 재하 42개와 편심 재하 24개다. 이 예제에서 사용하지 않은 작용과 현장 경계조건은 별도 검토 대상이다.
 
 **모델마다 600개 층·방향·조합 중 264개에서 층 안정성 지수 Q를 계산했다.** 나머지 336개의 방향별 층전단력은 0이다. 그중 120개에서는 편심하중이 바닥을 회전시켜 해당 방향의 모서리가 움직였다. Q를 구할 수 없을 때는 횡구속 가정을 자동 채택하지 않는다.
 
@@ -38,7 +38,7 @@
 
 ## 전체 부재의 위치별 1.4배 검사
 
-[직접 2차 대조](../../tools/elastic/rc35-sway-stations.py)는 각 부재를 8개 요소로 나눈 상태에서 두 해석의 같은 위치·축에 대해 4.4.2의 1.4배 한계를 검사한다. [RC34의 위치별 검사](../../tools/elastic/rc34-opensees.py)와 같은 수치 허용량을 썼다. 허용량은 10⁻⁹ kN·m와 두 모멘트 중 더 큰 절댓값의 10⁻⁹배를 합한 값이다. 각 구간의 단부력과 등분포 하중으로 얻은 모멘트 다항식의 근, 도함수의 근, 구간 경계를 사용했다.
+[직접 2차 대조](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-sway-stations.py)는 각 부재를 8개 요소로 나눈 상태에서 두 해석의 같은 위치·축에 대해 4.4.2의 1.4배 한계를 검사한다. [RC34의 위치별 검사](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc34-opensees.py)와 같은 수치 허용량을 썼다. 허용량은 10⁻⁹ kN·m와 두 모멘트 중 더 큰 절댓값의 10⁻⁹배를 합한 값이다. 각 구간의 단부력과 등분포 하중으로 얻은 모멘트 다항식의 근, 도함수의 근, 구간 경계를 사용했다.
 
 | 모델 | 위치별 NG 부재·조합 / 3,900 | 초과 구간 | 1차 영점 포함 | 기둥 단부 초과 | 보 단부 초과 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -56,13 +56,13 @@
 
 ### 연속해와의 차이
 
-[OpenSees 8분할과 연속해의 교차검사](../../tools/elastic/rc35-sway-continuum.py)는 [독립 연속해](RC35-length.md)의 각 단부와 초과 구간을 조합·편심·부재·축·위치 순서로 대조한다. 네 모델의 단부 62,400개와 초과 구간 26,290개에서 1.4배 판정 및 영점·단부 포함 분류가 모두 일치했다. 1차와 2차 단부 차이는 각각 5.12 × 10⁻¹² kN·m, 2.24 × 10⁻⁷ kN·m 이하였다. 초과 구간의 경계 위치 차이는 0.00545 mm 이하, 최대 초과량의 차이는 0.000102 kN·m 이하였다.
+[OpenSees 8분할과 연속해의 교차검사](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-sway-continuum.py)는 [독립 연속해](RC35-length.md)의 각 단부와 초과 구간을 조합·편심·부재·축·위치 순서로 대조한다. 네 모델의 단부 62,400개와 초과 구간 26,290개에서 1.4배 판정 및 영점·단부 포함 분류가 모두 일치했다. 1차와 2차 단부 차이는 각각 5.12 × 10⁻¹² kN·m, 2.24 × 10⁻⁷ kN·m 이하였다. 초과 구간의 경계 위치 차이는 0.00545 mm 이하, 최대 초과량의 차이는 0.000102 kN·m 이하였다.
 
 서로 다른 보간법의 대조에 사용한 경계 위치 허용량은 0.05 mm, 초과량 허용량은 0.001 kN·m다. 이 두 값은 해석 수치의 대조에만 쓰며 1.4배 판정에 쓰는 허용량은 유지했다.
 
 ## 기둥 확대모멘트가 보와 기둥 축력에 미치는 영향
 
-[4.4.7(5)의 계산 가정](RC35-basis.md)에 따라 구속 보가 받는 추가 작용을 추적했다. [앱](../../src/design/rc31/rc35Transfer.js)과 [독립 OpenSees 검산](../../tools/elastic/rc35-sway-transfer.py)에서 아래 절차를 사용했다.
+[4.4.7(5)의 계산 가정](RC35-basis.md)에 따라 구속 보가 받는 추가 작용을 추적했다. [앱](../../src/design/rc31/rc35Transfer.js)과 [독립 OpenSees 검산](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-sway-transfer.py)에서 아래 절차를 사용했다.
 
 1. 8분할 1차해에서 횡이동 성분 Ms를 분리했다. [유효길이 검산](RC35-length.md)에서 계산한 k와 순길이 lu를 받아 식 (4.4-8)의 0.4 Ec Ig, βds = 0을 가정해 각 층·방향의 ΣPc를 다시 구했다. 이 예제는 별도 지속 수평하중이 없다는 전제다. 층 기둥의 축력은 OpenSees에서 구했다. `δs = 1/(1 − ΣPu/(0.75 ΣPc))`를 앱과 유효길이 검산 양쪽에 대조했다. 이 검산에서는 Q에 따른 확대계수를 혼용하지 않는다.
 2. 기둥의 양 단부에 부호가 있는 증분 `(δs − 1) Ms`와 평형 전단력을 정했다. 절점에 이 작용의 반대를 가했다. 상·하부 기둥이 만나는 절점에서는 각 층의 증분을 합했다.
@@ -118,17 +118,17 @@ python -B "$tool/rc35-sway-tests.py" --folder $work --additional $extra --engine
 
 추가 조합 입력 JSON은 `comboId, offset, factors`를 갖는 배열이다. 양의 D 계수와 단일 횡하중 패턴까지 허용하며 편심은 예제 지진력에 대해 ±0.05를 허용한다. `--additional`은 원 34개를 변경하지 않고 별도로 계산한다. 임의의 조합에 대한 일반 설계 검증 기능은 제공하지 않는다. 기존 네 모델 외의 물리적 시험안은 다른 이름과 `--variant-sha256`으로 원본 해시를 명시하고, 같은 고정 골조의 `rc34-column-study-v1` Book을 별도 검산한다. 위 네 모델 요약에 합산하지 않는다.
 
-[공개 요약](../../verification/evidence/rc35/)에서 `transfer-모델명.json`은 위 명령의 `*-full-transfer.json`, `continuum-모델명.json`은 `*-continuum.json`에 해당한다. 예를 들어 R35의 [접합부 증분](../../verification/evidence/rc35/transfer-R35.json)과 [연속해 대조](../../verification/evidence/rc35/continuum-R35.json)를 확인할 수 있다.
+[공개 요약](https://github.com/m-ill/s-structures/tree/main/verification/evidence/rc35)에서 `transfer-모델명.json`은 위 명령의 `*-full-transfer.json`, `continuum-모델명.json`은 `*-continuum.json`에 해당한다. 예를 들어 R35의 [접합부 증분](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/transfer-R35.json)과 [연속해 대조](https://github.com/m-ill/s-structures/blob/main/verification/evidence/rc35/continuum-R35.json)를 확인할 수 있다.
 
 ### 앱과 OpenSees의 100조합 대조
 
-[앱 재계산 도구](../../tools/elastic/rc35-opensees-compare.mjs)는 8분할 해석 결과를 `-8.json`, `-additional.json`, `-stations.json`과 대조한다. 조합·편심과 입력 모델 해시를 먼저 확인하므로 각 파일의 행 순서는 달라도 된다. 바닥 구속을 해제할 때 앱의 첫 절점 기준 모멘트를 6개 기둥의 기하 중심으로 옮긴다. 첫 절점에서 중심까지 거리를 Δx, Δy라 하면 중심 기준 모멘트는 Mz − Δx·Fy + Δy·Fx다.
+[앱 재계산 도구](https://github.com/m-ill/s-structures/blob/main/tools/elastic/rc35-opensees-compare.mjs)는 8분할 해석 결과를 `-8.json`, `-additional.json`, `-stations.json`과 대조한다. 조합·편심과 입력 모델 해시를 먼저 확인하므로 각 파일의 행 순서는 달라도 된다. 바닥 구속을 해제할 때 앱의 첫 절점 기준 모멘트를 6개 기둥의 기하 중심으로 옮긴다. 첫 절점에서 중심까지 거리를 Δx, Δy라 하면 중심 기준 모멘트는 Mz − Δx·Fy + Δy·Fx다.
 
 네 모델에서 기둥 단부 28,800개에 대해 `first`, `directBase`, `direct`, `locked`, `sway`, `gravity`, `lateral`의 축력과 모멘트를 확인했다. 보를 합친 단부 62,400쌍과 초과 구간 26,290개의 분류가 일치했다. 단부 모멘트 차이는 8.36 × 10⁻¹¹ kN·m, 구간 경계 차이는 4.48 × 10⁻¹¹ m 이하였다. Q와 식 (4.4-13)의 δs 차이는 2.23 × 10⁻¹⁶ 이하였다. 식 (4.4-14)는 `-full-transfer.json`의 54자유도 검산 경로를 사용해 재생성한 입력 해시, 조합 수, 축력과 확대계수 대조 수, 기둥·보 증분과 최종값의 대조 수 및 최대 증분의 부호까지 확인했다.
 
 같은 8분할 해의 계산 오차만 허용한다. 힘·모멘트·구간 위치의 절대 허용차는 각각 10⁻⁷ kN, 10⁻⁷ kN·m, 10⁻⁷ m다. 층간 변위와 회전은 10⁻¹⁰ m, 10⁻¹⁰ rad, Q와 δs(Q)는 10⁻¹¹이다. 기준은 앞선 RC34 대조와 바닥 구속 평형의 수치 오차 범위 안에서 정했다. Q 계산 가능 여부와 5%·1.4배 판정, 구간별 영점·단부 포함 여부는 모두 일치해야 한다.
 
-위에서 만든 `$work` 폴더를 사용해 아래 명령을 실행한다. `compare`는 새 요약을 기록한다. `check`는 [공개 요약](../../verification/evidence/rc35/)의 조합별 집계와 식별 해시, 전송 입력의 바이트 해시를 확인한다. `test`는 모델·축 중복, 하중계수, 부호, Q 미정, 구간 경계, 증분 변조 등을 포함한 17개 부정시험을 수행한다.
+위에서 만든 `$work` 폴더를 사용해 아래 명령을 실행한다. `compare`는 새 요약을 기록한다. `check`는 [공개 요약](https://github.com/m-ill/s-structures/tree/main/verification/evidence/rc35)의 조합별 집계와 식별 해시, 전송 입력의 바이트 해시를 확인한다. `test`는 모델·축 중복, 하중계수, 부호, Q 미정, 구간 경계, 증분 변조 등을 포함한 17개 부정시험을 수행한다.
 
 ```powershell
 $compare = "$tool/rc35-opensees-compare.mjs"

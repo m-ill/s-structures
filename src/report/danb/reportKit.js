@@ -47,7 +47,7 @@ export function table(head, rows, wide = true) {
 
 // Keep row groups on the same sheet, repeat column headings and never
 // discard rows to meet a page budget. Extra-long labels cost additional lines.
-export function appendTable(pages, no, title, ref, columns, rows, description, group = 1) {
+export function appendTable(pages, no, title, ref, columns, rows, description, group = 1, lineBudget = 39) {
   const width = Math.floor(112/columns.length);
   const cost = row => Math.max(1,...row.map(v => Math.ceil([...String(typeof v==='number'?number(v):v??'')]
     .reduce((a,c)=>a + (c.charCodeAt(0)>255?2:1),0) / width)));
@@ -61,7 +61,7 @@ export function appendTable(pages, no, title, ref, columns, rows, description, g
   for (let i=0;i<rows.length;i+=group) {
     const next = rows.slice(i,i+group), n = next.reduce((a,r)=>a+cost(r),0);
     if (n>39) throw new Error('REPORT_LABEL_TOO_LONG');
-    if (chunk.length && lines+n>39) flush();
+    if (chunk.length && lines+n>Math.min(39,lineBudget)) flush();
     chunk.push(...next);
     lines += n;
   }
