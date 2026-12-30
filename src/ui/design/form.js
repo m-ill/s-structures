@@ -3,6 +3,7 @@ import {inspectFrame} from '../../design/engine/frame.js';
 import {label} from '../../report/danb/designLabels.js';
 
 const seed={fy:400,fyt:400,cover:45,aggregate:20,tolerance:5,spacing:150};
+const settingDefaults=fixed=>fixed?{...DEFAULTS,mode:'reinforcement',deflectionLimit:null}:DEFAULTS;
 const optionalSeed=['diameter','tie','top','bottom','side'];
 const rates={concrete:'priceConcrete',steel:'priceSteel',rebar:'priceRebar'};
 const numbers=['target','maxIterations','maxTrials','step','span','maxMovementMm','deflectionLimit'];
@@ -39,7 +40,7 @@ export function fill(get,source) {
   const fixed=!!source.schedule;
   const inventory=fixed?{members:source.schedule,steelMembers:[],excluded:[],weight:{choices:[],deadCases:[]}}:inspectFrame(source.model);
   const {members,steelMembers,excluded,weight}=inventory;
-  const config={...DEFAULTS,...(fixed?{mode:'reinforcement',deflectionLimit:null}:{}),...source.settings};
+  const config={...settingDefaults(fixed),...source.settings};
   const rows=[...members,...steelMembers];
   const rules=structuredClone(source.members??[]);
   get('project').textContent=source.name||source.model?.projectName||'현재 구조 모델';
@@ -98,6 +99,17 @@ function number(get,k,optional=false) {
   }
   return value;
 }
+// An unchanged imported JSON request must keep its original hash. Do not
+// materialize implicit engine defaults just because a control displays them.
+// Keep explicit values, including zero, false, null, and explicit empty lists.
+function preserveDefaults(req,source,key,defaults) {
+  const fields=req[key],input=source[key]??{};
+  for(const [name,value] of Object.entries(defaults)) {
+    if(!Object.hasOwn(input,name)&&fields[name]===value)delete fields[name];
+  }
+  if(!Object.hasOwn(source,key)&&!Object.keys(fields).length)delete req[key];
+}
+
 export function requestFrom(get,form){
   const {source,rules,fixed,inventory}=form;
   const settings={...source.settings};
@@ -107,19 +119,23 @@ export function requestFrom(get,form){
   else delete settings.fixedColumnTrials;
   settings.crackEnvironment=get('crackEnvironment').value||null;
   for(const k of flags)settings[k]=get(k).checked;
-  if(!fixed&&settings.mode!=='evaluate'&&get('compareGoals').checked)settings.compareGoals=true;
-  else delete settings.compareGoals;
-  if(!fixed&&settings.mode!=='evaluate'&&get('refineNearby').checked)settings.refineNearby=true;
-  else delete settings.refineNearby;
+  for(const key of ['compareGoals','refineNearby']){
+    if(!fixed&&settings.mode!=='evaluate'&&get(key).checked)settings[key]=true;
+    else if(settings[key]!==false)delete settings[key];
+  }
   for(const k of numbers)settings[k]=number(get,k,['maxMovementMm','deflectionLimit'].includes(k));
   if(settings.goal==='cost'){
     settings.prices={};
     for(const [k,id] of Object.entries(rates))settings.prices[k]=number(get,id);
-  }else delete settings.prices;
+  }else if(source.settings?.goal==='cost')delete settings.prices;
   let catalog;
   try{catalog=JSON.parse(get('catalog').value||'{}');}
   catch{throw Error('후보 규격의 JSON 문법을 확인하세요.');}
   const req={...source,settings,catalog,members:rules};
+  preserveDefaults(req,source,'settings',settingDefaults(fixed));
+  if(!Object.hasOwn(source,'members')&&!rules.length)delete req.members;
+  if(!Object.hasOwn(source,'catalog')&&catalog&&typeof catalog==='object'&&
+    !Array.isArray(catalog)&&!Object.keys(catalog).length)delete req.catalog;
   if(!fixed) {
     const selfWeight=get('weight').value;
     if(!selfWeight)throw Error('자중 포함 여부를 확인한 뒤 자중 처리를 선택하세요.');
@@ -143,7 +159,15 @@ export function requestFrom(get,form){
       }
       req.analysis.columnWeight=get('columnWeight').value;
     }
-    else for(const k of ['deadCaseId','unitWeightKNm3','beamSlabMm','columnWeight'])delete req.analysis[k];
+    else {
+      for(const k of ['unitWeightKNm3','beamSlabMm','columnWeight'])delete req.analysis[k];
+      if(req.analysis.deadCaseId!==inventory.weight.caseId)delete req.analysis.deadCaseId;
+    }
+    const {enabled,deadCases,caseId}=inventory.weight;
+    preserveDefaults(req,source,'analysis',{
+      ...(enabled?{selfWeight:'native'}:{}),
+      ...(deadCases.length===1?{deadCaseId:caseId}:{}),columnWeight:'udl'
+    });
     if(inventory.members.length) {
       req.seed={...source.seed};
       for(const k of Object.keys(seed))req.seed[k]=number(get,k);
@@ -152,6 +176,7 @@ export function requestFrom(get,form){
         if(value===null)delete req.seed[k];
         else req.seed[k]=value;
       }
+      preserveDefaults(req,source,'seed',seed);
     }
   }
   return structuredClone(req);

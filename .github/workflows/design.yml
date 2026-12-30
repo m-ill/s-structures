@@ -53,7 +53,7 @@ jobs:
           run_node tools/elastic/design41-tests.mjs "$out/project"
       - name: Compare column catalogs, strain limits, deep beam paths and torsion
         run: |
-          for suite in columns column-oracle frames axial-recovery compatible-shape floor-loads strain42 lateral42 deep42 steeltorsion42 examples; do
+          for suite in columns column-oracle frames axial-recovery compatible-shape floor-loads strain42 lateral42 deep42 steeltorsion42 examples form; do
             node --no-maglev --single-threaded-gc "tools/elastic/design42-$suite.mjs"
           done
           python -I -B -S tools/elastic/design42-steeltorsion42-reference.py

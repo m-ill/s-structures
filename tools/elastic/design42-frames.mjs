@@ -88,4 +88,31 @@ function check(q){
  assert(!copy.settings.refineNearby&&!copy.settings.compareGoals);
  assert.equal(runDesign(copy).status,'OK');
 }
+// A locked member keeps its section, not its old forces, when its two
+// supporting columns change together. Check the redistributed load path.
+{
+ const q=frame({P:160,F:12}),m=q.model;
+ q.settings.columnStrain='conservative';
+ m.nodes.push({id:'u',x:4,y:0,z:0,support:'fixed'},{id:'v',x:4,y:0,z:3});
+ m.members.push({...m.members[0],id:'C2',n1:'u',n2:'v'},
+   {id:'G',n1:'j',n2:'v',type:'frame',matId:'concrete',secId:'rc3050'});
+ m.loads.push({id:'C',node:'v',type:'nodal',dir:'-z',case:'D',P:100},
+   {id:'W',member:'G',type:'udl',dir:'-z',case:'D',w:8});
+ q.members=[{id:'C1',group:'pair'},{id:'C2',group:'pair'},{id:'G',locked:true}];
+ const r=runDesign(q);
+ verifyDesign(r,q);
+ assert.equal(r.status,'OK');
+ assert.deepEqual(r.changed,['C1','C2']);
+ const [a,b,g]=r.after.rows,old=r.before.rows.find(x=>x.id==='G');
+ for(const col of [a,b])assert.deepEqual([col.spec.b,col.spec.h,col.spec.top,col.spec.side],[300,300,2,0]);
+ assert.deepEqual(g.spec,old.spec);
+ assert.notEqual(g.actionHash,old.actionHash);
+ assert(Math.abs(g.forceRatio-old.forceRatio)>.001);
+ assert(r.after.analysis.maxServiceDisplacementMm>r.before.analysis.maxServiceDisplacementMm);
+ close(r.before.summary.concreteM3-r.after.summary.concreteM3,2*3*(.4**2-.3**2));
+ const {book}=alternativeBook(q,r);assert(book);
+ const copy=importRequest(JSON.parse(JSON.stringify(book)));
+ verifyProposal(copy.model,q,r);
+ assert.deepEqual(runDesign(copy).after.rows.map(x=>x.actionHash),r.after.rows.map(x=>x.actionHash));
+}
 console.log('Native column reanalysis, independent cantilever actions, policy guard, catalog replay passed.');
