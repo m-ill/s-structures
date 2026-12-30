@@ -1,6 +1,6 @@
 import {DANB_TEMPLATE,cover,header,note,keyValues,table,appendTable,framePages} from './reportKit.js';
 import {verifyDesign} from '../../design/engine/index.js';
-import {dim,bars,ties,label,fmt,ratio,scopeLine,serviceReference} from './designLabels.js';
+import {dim,bars,ties,label,fmt,ratio,scopeLine,serviceReference,catalogTable} from './designLabels.js';
 import {appendSections} from './designShapes.js';
 
 function firstPage(r) {
@@ -20,7 +20,7 @@ function firstPage(r) {
     header(1,'검토 조건과 결과','예비 검토용')+keyValues([
       ['해석 방법',label(act.method),fixed?'고정 설계력 기준':'전체 계산 '+r.solves+'회 · 최종 독립 재계산 일치'],
       ['검토 방식',label(s.mode)+' · '+label(s.goal),'입력 출처 '+r.sourceSections.map(label).join(' / ')],
-      ['탐색 종료',label(r.stop),r.truncated?'일부 후보 정밀검토 · 전역 최적성 미확정':'선언된 후보 범위 내 비교'],
+      ['탐색 종료',label(r.stop),r.catalogReview?'지정 '+r.catalogReview.total+'개 · 계산 '+r.catalogReview.checked+'개 · 충족 '+r.catalogReview.feasible+'개':r.truncated?'일부 후보 정밀검토 · 전역 최적성 미확정':'선언된 후보 범위 내 비교'],
       ['부재 단위',final.okMembers+'개 충족 · '+final.ngMembers+'개 불충족','미검토 포함 '+final.incompleteMembers+'개 · 중복 가능']
     ])+note(scopeLine(r),true)+
     header(2,'물량 비교','대상 부재에 한함')+table(['구분','입력안','검토안','증감','단위'],qty)+
@@ -142,6 +142,8 @@ export function designReport(input) {
     r.history.flatMap(h=>h.attempts.flatMap(a=>a.groups.map(g=>[h.iteration,g+(a.phase==='weight'?' · 자중':''),a.accept?'채택':'보류',label(a.reason),
       a.problem?.memberId,label(a.problem?.id),fmt(a.objective,5)]))),
     '새로운 불충족, 미검토 또는 기존 문제의 악화가 있으면 해당 변경 묶음을 되돌립니다.');
+  const review=catalogTable(r);
+  if(review)add(null,'지정 후보 전체 골조 대조',label(r.stop),review.head,[review.values],review.caption);
   return {ok:true,template:DANB_TEMPLATE,title:'단면·배근 검토 계산서',sourceId:r.proof,
     designTransferAllowed:false,pages:framePages(pages,r.proof)};
 }

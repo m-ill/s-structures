@@ -49,6 +49,17 @@ for(const n of [21,81]){
  assert.equal(r.status,'OK');
  assert.equal(r.after.rows[0].spec.sectionId,'h400');
  assert.ok(r.replayed);
+ assert.equal(r.catalogReview.total,3);
+ assert.equal(r.catalogReview.checked,3);
+ assert.equal(r.catalogReview.scope,'all');
+ const q=request(n,{mode:'section'});
+ q.settings.maxTrials=2;
+ q.settings.refineNearby=true;
+ const x=runDesign(q);
+ assert.equal(x.catalogReview.scope,'nearby');
+ assert.equal(x.catalogReview.checked,2);
+ assert.equal(x.truncated,true);
+ assert.equal(x.after.rows[0].spec.sectionId,'h400');
 }
 
 // Both moment extrema coincide for uniform loads. A duplicate service

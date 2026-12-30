@@ -15,6 +15,8 @@ export const label=(id)=>({
   NG:'불충족',NOT_CHECKED:'확인 필요',OK:'충족',N_A:'해당 없음',
   EVALUATED:'현황 검토',LOCKED:'잠금 유지',NO_LOCAL_GAIN:'현재 수요에서 추가 개선 없음',
   NO_GLOBAL_GAIN:'재검토 후 변경 보류',REPEATED_LAYOUT:'동일안 재방문',ITERATION_LIMIT:'반복 한도',
+  CATALOG_NEARBY:'주변 후보 비교',CATALOG_COMPLETE:'지정 후보 전수 비교',CATALOG_UNRESOLVED:'지정 후보 중 충족안 없음',
+  CATALOG_INCONCLUSIVE:'미검토 후보 있음',CATALOG_PARTIAL:'후보 계산 일부 보류',CATALOG_BUDGET:'추가 전수 비교 한도',
   SEARCH_LIMIT:'정밀검토 한도',PROPOSED:'후보 선정',NO_CANDIDATES:'후보 없음',
   BETTER_ALTERNATIVE:'다른 대안 우선',WEIGHT_NOT_REDUCED:'자중 감소 없음',
   DESIGN_COMPARISON_SCOPE:'골조의 단면 또는 배근 변경을 선택하세요.',
@@ -52,7 +54,8 @@ export const ties=s=>s.material==='steel'?'—':(s.legs??2)+'-D'+s.tie+' @'+s.sp
 export const fmt=(x,n=3)=>Number.isFinite(x)?String(+x.toFixed(n)):'—';
 export const ratio=x=>Number.isFinite(x)&&x>1&&x<1.00005?'>1.0000':fmt(x,4);
 export const scopeLine=r=>r.mode==='fixed'?'제공한 강도 설계력과 위치만 비교했습니다. 변경 후 자중·강성·변위는 원 모델에서 다시 계산해야 합니다.':
-  '선택한 정적 조합의 전단면 탄성해석입니다. 변경안에서 강성·자중을 갱신하고 최종 배치를 원 모델에서 다시 계산했습니다.';
+  '선택한 정적 조합의 전단면 탄성해석입니다. 변경안에서 강성·자중을 갱신하고 최종 배치를 원 모델에서 다시 계산했습니다.'+
+  (r.settings.refineNearby&&!r.catalogReview?' 주변 비교는 사용성 설정, 제외 부재와 가변 그룹 수를 확인해야 하므로 생략했습니다.':'');
 
 export const serviceReference=basis=>({
   'gravity-chord':'수직 · 양단 현','gravity-support':'수직 · 연결단',
@@ -60,3 +63,19 @@ export const serviceReference=basis=>({
   'horizontal-mixed':'수평 · 축별 구속','gravity-envelope':'수직 · 보수 포락',
   'horizontal-envelope':'수평 · 보수 포락'
 }[basis]??'별도 확인');
+
+export function catalogTable(r) {
+  const v=r.catalogReview;
+  if(!v)return null;
+  const domain=v.scope==='nearby'?'허용 규격 중 일부만 비교했습니다. ':'';
+  const outcome=r.stop==='CATALOG_BUDGET'?'추가 전수 비교의 해석량 한도를 넘어 반복 탐색 결과를 유지했습니다.':
+    (v.replaced?'반복 탐색안을 변경했습니다. 변경 전 불충족 '+v.previousNg+'건, 미검토 '+v.previousUnchecked+'건.':
+      '반복 탐색 결과를 유지했습니다.')+
+    ' 같은 단면의 배근안은 부재력을 공유합니다. 후보 수는 불충족을 미검토보다 먼저 집계합니다.'+
+    (v.unchecked?' 미검토 후보를 포함한 최저값은 미확정입니다.':'')+
+    (v.failedAnalyses?' 해석 실패 '+v.failedAnalyses+'회.':'')+
+    (v.errors?' 계산 보류 첫 사유 '+v.firstError+'.':'');
+  return {head:['전체 조합','단면 조합','계산','충족','불충족','미검토','계산 보류','추가 해석'],
+    values:[v.total,v.geometries,v.checked,v.feasible,v.ng,v.unchecked,v.total-v.checked,v.solves],
+    caption:'반복 종료 · '+label(v.previousStop)+'. '+domain+outcome};
+}

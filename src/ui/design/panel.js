@@ -86,7 +86,9 @@ header h1{font-size:14px}nav{order:3;width:100%}#metrics small{font-size:10px}#s
 <div id="prices" hidden><label>콘크리트 (원/m³)<input type="number" id="priceConcrete" min=".01" step="any"></label>
 <div class="pair"><label>철근 (원/kg)<input type="number" id="priceRebar" min=".01" step="any"></label><label>강재 (원/kg)<input type="number" id="priceSteel" min=".01" step="any"></label></div></div>
 <div id="crossField"><label><input type="checkbox" id="compareGoals">목표별 대안 교차검토</label>
-<small>목표마다 같은 한도로 3회 탐색합니다. 재료비를 선택하면 단가를 포함해 4회 탐색합니다.</small></div>
+<small>목표마다 같은 한도로 3회 탐색합니다. 재료비를 선택하면 단가를 포함해 4회 탐색합니다.</small>
+<label><input type="checkbox" id="refineNearby">검토안 주변 후보 추가 비교</label>
+<small>허용 규격 안에서 가까운 치수와 배근을 골라 조합별로 재검토합니다. 정밀 후보 한도를 높이면 계산이 길어질 수 있습니다.</small></div>
 <label>부재 묶기<select id="grouping"><option value="section">같은 규격과 재료</option><option value="member">부재별 검토</option></select></label>
 <small>오른쪽 표에서 같은 그룹명을 입력하면 하나의 규격으로 탐색합니다.</small>
 <div id="rcFields">
@@ -111,12 +113,13 @@ header h1{font-size:14px}nav{order:3;width:100%}#metrics small{font-size:10px}#s
 <div class="pair"><label>목표 강도비<input id="target" type="number" step="any" min=".1" max="1"></label>
 <label>반복 한도<input id="maxIterations" type="number" min="1" max="20"></label>
 <label>증분 (mm)<input id="step" type="number" min="5" max="500"></label><label>증감 단계 (±)<input id="span" type="number" min="0" max="4"></label></div>
-<label>RC 그룹별 정밀 후보 한도<input id="maxTrials" type="number" min="1" max="2000"></label>
+<label>정밀 후보 한도<input id="maxTrials" type="number" min="1" max="2000"></label>
 <div id="serviceFields" class="pair"><label>상대변위 L /<input id="deflectionLimit" type="number" step="any" min="1" placeholder="제약 없음"></label><label>변위 한계 mm<input id="maxMovementMm" type="number" min=".01" step="any" placeholder="제약 없음"></label></div>
 <label id="linked"><input type="checkbox" id="independentLayout">연결된 부재의 별도 대안 검토</label>
 </details>
 <details><summary>후보 규격 · JSON</summary>
 <small>예를 들어 보 폭을 두 값으로 제한하려면 {"beam":{"b":[300,350]}}을 입력합니다.</small>
+<small>정밀 후보 한도는 각 RC 그룹의 반복 탐색과 반복 후 골조 전체의 추가 비교에 각각 적용합니다. 잠그지 않은 규격을 모두 지정하고 전체 조합 수가 정밀 후보 한도 이내면 작은 골조에서 단면별 재해석 결과로 대조합니다. 검토 기록에 적용 여부와 계산 건수가 표시됩니다.</small>
 <textarea id="catalog" rows="5" aria-label="후보 규격 JSON" spellcheck="false"></textarea></details>
 </div>
 <div id="runbar"><button id="run" class="main">검토 실행</button><button id="stop" hidden>계산 중단</button></div>

@@ -139,6 +139,7 @@ export function designWorkspace(target) {
     const prefix=p.path?p.path+'/'+p.paths+' · '+label(p.goal)+' · ':'';
     status(prefix+(p.phase==='path'?'같은 입력에서 탐색을 시작합니다.':p.phase==='initial'?'입력안과 하중조합을 계산하고 있습니다.':
       p.phase==='group'?p.iteration+'회차 · '+p.group+' · 단면과 배근 검토 '+p.index+' / '+p.total:
+      p.geometries?'지정 후보 전체 골조 대조 · 단면 조합 '+p.geometry+' / '+p.geometries:
       p.phase==='recheck'?'선정한 대안의 자중과 전체 부재를 다시 확인하고 있습니다.':'최종 배치와 기록을 다시 계산하고 있습니다.'));
   }
   function run(){
@@ -162,6 +163,7 @@ export function designWorkspace(target) {
           record={request:req,result:r,copy:data.copy};
           get('metrics').innerHTML=metrics(form,r);available();view();
           status(label(r.status)+' · '+label(r.stop)+(r.truncated&&r.stop!=='SEARCH_LIMIT'?' · 정밀 후보 일부 검토':'')+
+            (r.catalogReview?' · '+r.catalogReview.checked+'개 계산, '+r.catalogReview.feasible+'개 충족':r.settings.refineNearby?' · 주변 비교 미적용':'')+
             (r.comparison?' · '+r.comparison.trials.length+'개 목표 교차검토':'')+
             (r.mode==='fixed'?' · 전체 모델 재해석 필요':' · 최종 배치 재계산 일치')+' · 부재명을 눌러 상세 확인',r.status==='OK'?'ok':'wait');
         }catch(e){problem(e);}

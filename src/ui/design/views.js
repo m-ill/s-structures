@@ -1,5 +1,5 @@
 import {esc} from '../../report/danb/reportKit.js';
-import {dim,bars,ties,label,fmt,ratio,scopeLine,serviceReference} from '../../report/danb/designLabels.js';
+import {dim,bars,ties,label,fmt,ratio,scopeLine,serviceReference,catalogTable} from '../../report/danb/designLabels.js';
 import {drawSection} from '../../report/danb/designShapes.js';
 const table=(titles,rows)=>'<table><thead><tr>'+titles.map(x=>'<th>'+esc(x)+'</th>').join('')+
   '</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
@@ -81,11 +81,13 @@ export function detail(r,i) {
 export function audit(r) {
   const a=r.after.analysis,w=a.selfWeight,comp=r.comparison;
   const unit={balanced:'지수',concrete:'m³',steel:'kg',cost:'원'}[r.settings.goal];
+  const review=catalogTable(r);
   const weights=r.history.flatMap(h=>h.attempts.filter(x=>x.phase==='weight').map(x=>
     line([h.iteration,x.groups[0],x.change.b+'×'+x.change.h,fmt(x.localPeak,5),fmt(x.actualPeak,5),
       fmt(x.deltaKN,4),x.accept?'채택':label(x.reason)])));
   return '<article><div class="bar">'+back+'<h2>검토 기록</h2></div>'+
     note(scopeLine(r)+' '+label(r.stop)+(r.truncated?' · 정밀검토 범위를 제한했습니다.':' · 선언한 범위에서 비교했습니다.'))+
+    (review?'<h3>지정 후보 전체 골조 대조</h3>'+table(review.head,[line(review.values)])+note(review.caption):'')+
     (w?'<p>'+esc(label(w.mode)+' · '+w.caseId+' · '+fmt(w.beforeKN)+' → '+fmt(w.afterKN)+' kN · 전체 계산 '+r.solves+'회')+'</p>':'')+
     '<div class="chips">'+[...a.warnings,...r.missing].map(x=>'<span>'+esc(label(x))+'</span>').join('')+'</div>'+
     (r.after.problems.length?'<h3>불충족과 확인 필요</h3>'+table(['부재','검토','조합','상태','사유'],r.after.problems.map(p=>

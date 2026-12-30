@@ -64,6 +64,7 @@ export function fill(get,source) {
   for(const key of ['mode','goal','grouping',...numbers])get(key).value=config[key]??'';
   get('crackEnvironment').value=config.crackEnvironment??'';
   get('compareGoals').checked=config.compareGoals===true;
+  get('refineNearby').checked=config.refineNearby===true;
   for(const key of flags)get(key).checked=config[key]===true;
   for(const [k,id] of Object.entries(rates))get(id).value=config.prices?.[k]??'';
   for(const [k,v] of Object.entries(seed))get(k).value=source.seed?.[k]??v;
@@ -94,6 +95,8 @@ export function requestFrom(get,form){
   for(const k of flags)settings[k]=get(k).checked;
   if(!fixed&&settings.mode!=='evaluate'&&get('compareGoals').checked)settings.compareGoals=true;
   else delete settings.compareGoals;
+  if(!fixed&&settings.mode!=='evaluate'&&get('refineNearby').checked)settings.refineNearby=true;
+  else delete settings.refineNearby;
   for(const k of numbers)settings[k]=number(get,k,['maxMovementMm','deflectionLimit'].includes(k));
   if(settings.goal==='cost'){
     settings.prices={};

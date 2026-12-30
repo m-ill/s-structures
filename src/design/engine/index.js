@@ -122,7 +122,7 @@ export function runDesign(request,{onProgress=()=>{}}={}) {
   const sourceHash=stableHash(request);
   onProgress({phase:'initial'});
   const {env,initial}=prepare(request);
-  const {current,history,stop,comparison}=goalPaths(env,initial,iterate,onProgress);
+  const {current,history,stop,comparison,catalogReview}=goalPaths(env,initial,iterate,onProgress);
   onProgress({phase:'replay'});
   env.context={};
   const replay=solve(env,current.specs);
@@ -140,7 +140,7 @@ export function runDesign(request,{onProgress=()=>{}}={}) {
   if(!env.settings.crackEnvironment&&after.rows.some(r=>r.spec.material==='rc'&&r.spec.kind==='beam'))missing.push('BEAM_CRACK_SPACING_NOT_SELECTED');
   if(!env.settings.beamEndSpacing&&after.rows.some(r=>r.spec.material==='rc'&&r.spec.kind==='beam'))missing.push('BEAM_END_PITCH_NOT_SELECTED');
   if(after.rows.some(r=>r.links.length))missing.push('LINKED_DETAIL_REVIEW');
-  const truncated=comparison?comparison.trials.some(t=>t.truncated):limited(history);
+  const truncated=comparison?comparison.trials.some(t=>t.truncated):limited(history,catalogReview);
   const status=ng?'NG':!env.native||unchecked||after.excluded.length||env.settings.deflectionLimit===null?'NOT_CHECKED':'OK';
   const conflicts=env.groups.flatMap(g=>{
     if(g.members.some(i=>initial.specs[i].centroidDepth!==undefined))return [];
@@ -152,7 +152,7 @@ export function runDesign(request,{onProgress=()=>{}}={}) {
     scope:env.native?'elastic-frame-member-comparison':'fixed-action-section-comparison',
     sourceSections:[...new Set(initial.specs.map(s=>s.basis))],
     analysisOptions:env.analysis,solves:env.solves,replayed:true,changed,stop,history,
-    ...(comparison?{comparison}:{}),
+    ...(comparison?{comparison}:{}),...(catalogReview?{catalogReview}:{}),
     groups:env.groups.map(g=>({name:g.name,locks:g.locks,catalog:g.catalog,
       ids:g.members.map(i=>initial.specs[i].id)})),before,after};
   return {...result,proof:proofHash(result)};

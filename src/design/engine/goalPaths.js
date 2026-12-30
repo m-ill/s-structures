@@ -2,15 +2,17 @@ import {stableHash} from '../../core/stableHash.js';
 import {requireInput} from './input.js';
 import {compareDesign,objective} from './score.js';
 import {solve} from './state.js';
+import {scanCatalog} from './catalogReview.js';
 
-export const limited=history=>history.some(h=>h.search.some(x=>(!x.complete&&x.reason!=='LOCKED')||x.weightEligible>x.weightTried));
+export const limited=(history,review)=>review?review.scope==='nearby'||!review.enumerated:history.some(h=>h.search.some(x=>(!x.complete&&x.reason!=='LOCKED')||x.weightEligible>x.weightTried));
 
 // Only the order/price of the search changes. Keep member grouping, baseline
 // weights, input actions, service limits, locks and catalogs identical. Do not
 // splice a row from one solution into another redistributed structure.
 export function goalPaths(env,initial,iterate,notify) {
   const {settings}=env;
-  if(!settings.compareGoals)return iterate(env,initial,notify);
+  const search=(path,start,progress)=>scanCatalog(path,start,iterate(path,start,progress),progress);
+  if(!settings.compareGoals)return search(env,initial,notify);
   const objectives=new Set([settings.goal,'balanced','concrete','steel']);
   const trials=[];
   let winner=null,selected=null;
@@ -20,7 +22,7 @@ export function goalPaths(env,initial,iterate,notify) {
     const progress=p=>notify({...p,goal,path:trials.length+1,paths:objectives.size});
     progress({phase:'path'});
     const start=solve(path,initial.specs,env.base);
-    const attempt=iterate(path,start,progress);
+    const attempt=search(path,start,progress);
     // Rebuild from the untouched model, with the requested objective. The
     // search score is the only output that may differ under repricing.
     env.solves+=path.solves;
@@ -32,7 +34,8 @@ export function goalPaths(env,initial,iterate,notify) {
     const eligible=env.native&&!fresh.evaluation.failures.size&&!b.excluded.length&&settings.deflectionLimit!==null;
     const better=!winner||eligible&&compareDesign(winner.current.evaluation,fresh.evaluation).accept;
     const item={goal,eligible,selected:false,summary:b.summary,stop:attempt.stop,
-      truncated:limited(attempt.history),solves:path.solves+1,searchScore:a.summary.objective,
+      truncated:limited(attempt.history,attempt.catalogReview),solves:path.solves+1,
+      ...(attempt.catalogReview?{catalogReview:attempt.catalogReview}:{}),searchScore:a.summary.objective,
       layoutHash:stableHash(fresh.specs),problems:b.problems.slice(0,8),problemCount:b.problems.length};
     trials.push(item);
     if(better) {
