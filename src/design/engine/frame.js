@@ -4,7 +4,8 @@ import {DEFAULT_RESOURCE_BUDGETS,retainedBytes} from '../../core/resourceBudget.
 import {directMemoryAdmission} from '../../solver/pdelta/constraintContext.js';
 import {checkFrameInput,ensure,frameInventory,resizeFrame} from './frameInput.js';
 import {applyFrameWeight,gravityOptions,validateFrameLoads} from './frameLoads.js';
-import {frameDemands,freeEnds,serviceSample} from './frameActions.js';
+import {frameDemands} from './frameActions.js';
+import {servicePaths,serviceSample} from './frameService.js';
 
 export function inspectFrame(model) {
  const warnings=checkFrameInput(model);
@@ -50,14 +51,14 @@ function comboSummary(result,comboId,comboType,run) {
   maxServiceDeflectionMm:null,deflectionMemberId:null,stationCount:0};
 }
 
-function appendMember(row,result,combo,free,warnings) {
+function appendMember(row,result,combo,paths,warnings,model) {
  const m=result.memberResults[row.id],{comboId,comboType}=combo;
- const demands=frameDemands(row,m,comboId,comboType);
+ const demands=frameDemands(row,m,comboId,comboType,model);
  for(const d of demands)row.demands.push(d);
  combo.stationCount+=demands.length;
  if(comboType==='service'){
-  const {mm,x,basis,samples}=serviceSample(row,m,free);
-  row.serviceByCombo.push({comboId,x,maxServiceDeflectionMm:mm,basis});
+  const {mm,x,basis,samples,span,review}=serviceSample(row,result.memberResults,paths);
+  row.serviceByCombo.push({comboId,x,maxServiceDeflectionMm:mm,basis,...(span?{span}:{}),...(review?{review}:{} )});
   if(row.maxServiceDeflectionMm===null||row.maxServiceDeflectionMm<mm)
    Object.assign(row,{maxServiceDeflectionMm:mm,serviceComboId:comboId,serviceX:x,serviceBasis:basis,serviceSamples:samples});
   if(combo.maxServiceDeflectionMm===null||combo.maxServiceDeflectionMm<mm){
@@ -107,14 +108,14 @@ export function analyzeFrame(input,specs=[],options={}) {
  const {next,changed}=resizeFrame(model,base,specs);
  const selfWeight=applyFrameWeight(model,base,next,loads,options,warnings);
  const prepared=prepareRun(model,types);
- const runs=directRuns(prepared,warnings),free=freeEnds(model),combinations=[];
- const rows=[...next.members,...next.steelMembers];
+ const runs=directRuns(prepared,warnings),combinations=[];
+ const rows=[...next.members,...next.steelMembers],paths=servicePaths(model,rows);
  for(const row of rows)Object.assign(row,{demands:[],serviceByCombo:[],maxServiceDeflectionMm:null,
   serviceComboId:null,serviceX:null,serviceBasis:null});
  for(const c of prepared.combos){
   const result=combinationResult(prepared,c,runs,warnings);
   const combo=comboSummary(result,c.id,types.get(c.id),runs?.[c.id]);
-  for(const row of rows)appendMember(row,result,combo,free,warnings);
+  for(const row of rows)appendMember(row,result,combo,paths,warnings,prepared.model);
   combinations.push(combo);
  }
  const active=d=>[d.N,d.Vy,d.Vz,d.T,d.My,d.Mz].some(v=>v!==0);

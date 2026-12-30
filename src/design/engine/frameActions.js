@@ -1,25 +1,56 @@
 import {memberForceFromRecovery} from '../../solver/memberForceField.js';
 import {normalizedQuadraticRoots} from '../../core/normalizedQuadraticRoots.js';
+import {materialOf,sectionOf} from '../../core/catalogs.js';
+import {steelAllowables} from '../steel.js';
 import {ensure} from './frameInput.js';
 
 const channels=['N','Vy','Vz','Tq','My','Mz'];
 const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
 
+// With positive member allowables this interaction is the maximum of
+// eight signed cubics. Opposite sign triples have the same stationary
+// points. Check four derivative quadratics, including axial gradients.
+// Only one peak per cell is needed; its six forces are recovered together.
+function addInteractionPeak(at,a,b,f,cuts,d,{Pa,May,Maz}) {
+ if([d.N,d.My,d.Mz].filter(v=>v.some(c=>c!==0)).length<2)return;
+ const ratio=r=>Math.abs(r.N)/Pa+Math.abs(r.My)/May+Math.abs(r.Mz)/Maz;
+ let peak=Math.max(ratio(f[0]),ratio(f[3])),x=null;
+ for(const y of [-1,1])for(const z of [-1,1]){
+  const df=d.N.map((v,i)=>v/Pa+y*d.My[i]/May+z*d.Mz[i]/Maz);
+  for(const t of normalizedQuadraticRoots(...df))if(t>0&&t<1){
+   const p=a+(b-a)*t,value=ratio(at(p));
+   if(value>peak){peak=value;x=p;}
+  }
+ }
+ if(x===null)return;
+ // Preserve an existing station near the same peak, without coalescing
+ // jumps, changing component extrema or discarding a newly crossed limit.
+ const tol=128*Number.EPSILON*Math.max(1,Math.abs(a),Math.abs(b));
+ for(const p of cuts)if(p>=a&&p<=b&&Math.abs(x-p)<=tol){
+  const old=ratio(at(p));
+  if((peak<=1||old>1)&&peak-old<=128*Number.EPSILON*Math.max(1,peak))return;
+ }
+ cuts.add(x);
+}
+
 // Uniform, triangular and trapezoidal loads give at most cubic resultants
 // between breaks. Differentiate the cubic in a *normalized* cell. Each root
 // selects one cut at which all six components are then recovered together.
-function addExtrema(input,a,b,cuts) {
+function addExtrema(input,a,b,cuts,allow) {
  const at=x=>memberForceFromRecovery(input,x,x===b?'left':'right');
  const f=[at(a),at(a+(b-a)/3),at(b-(b-a)/3),at(b)];
+ const derivatives={};
  for(const k of channels){
   const [p,q,r,s]=f.map(row=>row[k]);
   const d1=q-p,d2=(r-q)-d1,d3=((s-r)-(r-q))-d2;
-  for(const t of normalizedQuadraticRoots(13.5*d3,9*(d2-d3),3*d1-1.5*d2+d3))
+  derivatives[k]=[13.5*d3,9*(d2-d3),3*d1-1.5*d2+d3];
+  for(const t of normalizedQuadraticRoots(...derivatives[k]))
    if(t>0&&t<1)cuts.add(a+(b-a)*t);
  }
+ if(allow)addInteractionPeak(at,a,b,f,cuts,derivatives,allow);
 }
 
-export function frameDemands(row,result,comboId,comboType) {
+export function frameDemands(row,result,comboId,comboType,model) {
  const {forceRecoveryInput:input,L,xs,stationSides}=result;
  ensure(near(L,row.length)&&near(input?.L,L)&&Array.isArray(xs)&&xs.length>1&&
   ['member-force-recovery-v1','member-force-recovery-v2-geometric'].includes(input.version),
@@ -38,8 +69,15 @@ export function frameDemands(row,result,comboId,comboType) {
   ensure(channels.every(k=>near(f[k],result[k]?.[i])),'FRAME_FORCE_MISMATCH',{memberId:row.id,comboId,x});
   cuts.add(x);
  }
+ let allow=null;
+ if(!row.fc&&comboType==='service'){
+  ensure(model&&row.materialId&&row.sectionId,'FRAME_FORCE_SOURCE',row.id);
+  const values=steelAllowables(materialOf(model,row.materialId),sectionOf(model,row.sectionId));
+  // Missing or invalid allowables are reported by evaluateSteel.
+  if([values.Pa,values.May,values.Maz].every(v=>Number.isFinite(v)&&v>0))allow=values;
+ }
  const points=[...boundaries].sort((a,b)=>a-b);
- for(let i=1;i<points.length;i++)addExtrema(input,points[i-1],points[i],cuts);
+ for(let i=1;i<points.length;i++)addExtrema(input,points[i-1],points[i],cuts,allow);
  return [...cuts].sort((a,b)=>a-b).flatMap(x=>
   (jumps.has(x)?['left','right']:['point']).map(side=>{
    const f=memberForceFromRecovery(input,x,side);
@@ -47,30 +85,4 @@ export function frameDemands(row,result,comboId,comboType) {
    const {N,Vy,Vz,Tq:T,My,Mz}=f;
    return {comboId,comboType,x,side,N,Vy,Vz,T,My,Mz,signConvention:'solver-native',axes:'member-local'};
   }));
-}
-
-export function freeEnds(model) {
- const counts=new Map(model.nodes.map(n=>[n.id,n.support?2:0]));
- for(const item of [...model.members,...(model.links||[])])
-  for(const id of [item.n1,item.n2])counts.set(id,counts.get(id)+1);
- return new Set([...counts].filter(([,n])=>n===1).map(([id])=>id));
-}
-
-// Elastic service samples relative to the moving chord. A single free end
-// would be hidden by chord subtraction, so retain its displacement relative
-// to the connected end's translation. No long-term or cracked-section claim.
-export function serviceSample(row,{shape,L},free) {
- ensure(shape?.length>=3&&shape.every(v=>v?.length===3&&v.every(Number.isFinite)),
-  'FRAME_SERVICE_SHAPE',row.id);
- const beam=row.kind==='beam',cantilever=free.has(row.n1)!==free.has(row.n2);
- const basis=(beam?'gravity':'horizontal')+(cantilever?'-support':'-chord');
- let mm=-1,x=null;
- for(let i=0;i<shape.length;i++){
-  const t=i/(shape.length-1),s=cantilever?Number(free.has(row.n1)):t;
-  const u=shape[i].map((v,k)=>v-(1-s)*shape[0][k]-s*shape.at(-1)[k]);
-  const d=1000*(beam?Math.abs(u[2]):Math.hypot(u[0],u[1]));
-  if(d>mm){mm=d;x=L*t;}
- }
- ensure(Number.isFinite(mm),'FRAME_SERVICE_SHAPE',row.id);
- return {mm,x,basis,samples:shape.length};
 }

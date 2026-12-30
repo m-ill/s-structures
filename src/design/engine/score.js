@@ -71,9 +71,10 @@ export function finishRow(spec,result,extra=[]) {
 }
 
 export function rating(rows,price,extra=[]) {
-  const failures=new Map();
+  const failures=new Map(),limits=new Map();
   for (const row of [...rows,...extra]) {
     collect(row,failures);
+    if(row.limits)for(const [key,value] of row.limits)limits.set(key,value);
     const missing=row.incomplete||row.status==='NOT_CHECKED';
     // A failed or incomplete kernel must supply at least one named reason.
     if(missing&&!row.checks.some(c=>c.status==='NOT_CHECKED')&&!row.problems?.some(p=>p.status==='NOT_CHECKED'))
@@ -87,16 +88,26 @@ export function rating(rows,price,extra=[]) {
   for(const {status,ratio} of failures.values())if(status==='NG'&&Number.isFinite(ratio)) {
     rank[2]=Math.max(rank[2],ratio);rank[3]+=Math.max(0,ratio-1);
   }
-  return {failures,rank,cost,summary:{...q,objective:cost[0],ng:failed,unchecked:missing,
+  return {failures,limits,rank,cost,summary:{...q,objective:cost[0],ng:failed,unchecked:missing,
     members:rows.length,okMembers:rows.filter(r=>r.status==='OK').length,
     ngMembers:rows.filter(r=>r.status==='NG').length,
     incompleteMembers:rows.filter(r=>r.incomplete).length}};
 }
 
 export function compareDesign(before,after) {
-  let improved=before.failures.size>after.failures.size;
+  let improved=before.failures.size>after.failures.size||
+    (before.limits?.size??0)>(after.limits?.size??0);
   for(const [k,p] of after.failures) {
     const old=before.failures.get(k);
+    if(!old)return {accept:false,reason:'NEW_PROBLEM',problem:p};
+    if(old.ratio!==null&&(p.ratio===null||p.ratio>old.ratio+1e-9))
+      return {accept:false,reason:'WORSE_PROBLEM',problem:p};
+    if(p.ratio!==null&&old.ratio!==null&&p.ratio<old.ratio-1e-9)improved=true;
+  }
+  // Do not let a lower governing ratio hide an overload or a newly
+  // failed detail under the same member/check/combination identifier.
+  for(const [k,p] of after.limits??[]) {
+    const old=before.limits?.get(k);
     if(!old)return {accept:false,reason:'NEW_PROBLEM',problem:p};
     if(old.ratio!==null&&(p.ratio===null||p.ratio>old.ratio+1e-9))
       return {accept:false,reason:'WORSE_PROBLEM',problem:p};

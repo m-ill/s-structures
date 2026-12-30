@@ -129,7 +129,7 @@ export function buildLoadAudit(model = {}, options = {}) {
       orphanLoads.push(issue);
     }
     const expectedUnits = expectedLoadUnits(load.type);
-    if (load.unit && expectedUnits.length && !expectedUnits.includes(normalizeUnit(load.unit))) {
+    if (load.unit && expectedUnits.length && !canonicalLoadUnit(load.type, load.unit)) {
       const issue = auditIssue(
         LOAD_AUDIT_CODES.UNIT_MISMATCH,
         'warning',
@@ -399,6 +399,18 @@ function expectedLoadUnits(type) {
   if (['nmoment', 'mmoment'].includes(type)) return ['kn*m', 'kn-m'];
   if (['temperature', 'tgradient'].includes(type)) return ['c', 'degc', '°c'];
   return [];
+}
+
+// Resolve accepted spellings to native units. No magnitude conversion is
+// implied. The canonical kN.m and the printed kN·m are equivalent to kN*m.
+export function canonicalLoadUnit(type, value) {
+  if (typeof value !== 'string') return null;
+  const key = normalizeUnit(value).replace(/^kn[.·]m$/, 'kn*m');
+  if (!expectedLoadUnits(type).includes(key)) return null;
+  if (key === 'kn') return 'kN';
+  if (key === 'kn/m') return 'kN/m';
+  if (key === 'kn*m' || key === 'kn-m') return 'kN.m';
+  return 'degC';
 }
 
 function normalizeUnit(value) {

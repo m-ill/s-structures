@@ -1,6 +1,6 @@
 import {DANB_TEMPLATE,cover,header,note,keyValues,table,appendTable,framePages} from './reportKit.js';
 import {verifyDesign} from '../../design/engine/index.js';
-import {dim,bars,ties,label,fmt,ratio,scopeLine} from './designLabels.js';
+import {dim,bars,ties,label,fmt,ratio,scopeLine,serviceReference} from './designLabels.js';
 import {appendSections} from './designShapes.js';
 
 function firstPage(r) {
@@ -99,6 +99,11 @@ export function designReport(input) {
   add(6,'부재별 지배 검토','검토안',['부재','검토 항목','조합','위치 m','소요','한계','단위','비율','상태'],
     rows.flatMap(r=>r.checks.map(c=>[r.id,label(c.id),c.at?.comboId??'—',fmt(c.at?.x),fmt(c.demand,5),fmt(c.capacity,5),c.unit,ratio(c.ratio),label(c.status)])),
     '항목별로 불충족 또는 미검토 행을 우선합니다. 변형률·간격이 지배할 때는 해당 소요와 한계를 표시합니다. 검토할 강도·상세 입력이 없으면 빈값으로 둡니다.');
+  add(null,'연속 측정 구간','직선 분할 부재의 사용성',['부재','조합','양단 절점','구간 m','측정 기준','부재 위치 m','상대변위 mm','한계 mm'],
+    rows.flatMap(r=>r.checks.filter(c=>c.id==='service-chord'&&c.at?.span).map(c=>{
+      const {comboId,span,basis,x}=c.at;
+      return [r.id,comboId,span.n1+' – '+span.n2,fmt(span.length),serviceReference(basis),fmt(x),fmt(c.demand,5),fmt(c.capacity,5)];
+    })),'한 직선의 분할 부재는 지점 사이 전체 길이로 한계를 계산합니다. 위치는 각 부재의 시작점 기준이며 절점이 공유되면 양쪽 부재에 같은 값이 표시될 수 있습니다.');
   add(7,'지배 단면의 동시 설계력','kN · kN·m',['부재','항목','조합','위치 m','N','Vy','Vz','T','My','Mz'],
     rows.flatMap(r=>r.checks.filter(c=>Number.isFinite(c.at?.N)).map(c=>[r.id,label(c.id),c.at.comboId,
       fmt(c.at.x),...['N','Vy','Vz','T','My','Mz'].map(k=>fmt(c.at[k]))])),

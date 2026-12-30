@@ -1,3 +1,4 @@
+import { canonicalLoadUnit } from '../loads/loadAudit.js';
 import { normalizeStories } from '../core/storyModel.js';
 import { normalizeGeneralConstraints } from '../core/constraintDefinitions.js';
 import { createWinklerLineFoundationProperty } from '../core/foundationSchema.js';
@@ -558,50 +559,39 @@ function addLoad(model, state, payload) {
   const load = {
     id: uniqueId(model.loads, payload.id, 'L'),
     type,
+    ...loadOrientation(type, payload, true),
+    ...declaredLoadUnits(type, payload),
     case: payload.case || model.loadCases[0]?.id || 'D',
   };
   if (type === 'nodal') {
     load.node = requiredString(payload.node || payload.nodeId, 'node');
     getById(model.nodes, load.node, 'node');
     load.P = finite(payload.P, payload.value, 0);
-    load.dir = payload.dir || '-z';
-    if (payload.direction) load.direction = normalizeDirection(payload.direction);
   } else if (type === 'nmoment') {
     load.node = requiredString(payload.node || payload.nodeId, 'node');
     getById(model.nodes, load.node, 'node');
     load.M = finite(payload.M, payload.value, 0);
-    load.axis = payload.axis || payload.dir || 'z';
   } else if (type === 'udl' || type === 'udl-partial') {
     load.member = requiredString(payload.member || payload.memberId, 'member');
     getById(model.members, load.member, 'member');
     load.w = finite(payload.w, payload.value, 0);
-    load.dir = payload.dir || '-z';
-    load.coordinate = payload.coordinate || 'global';
-    if (payload.direction) load.direction = normalizeDirection(payload.direction);
     if (type === 'udl-partial') Object.assign(load, normalizeLoadRange(payload));
   } else if (type === 'trapezoid') {
     load.member = requiredString(payload.member || payload.memberId, 'member');
     getById(model.members, load.member, 'member');
     load.w1 = finite(payload.w1, payload.start, payload.value, 0);
     load.w2 = finite(payload.w2, payload.end, payload.value, load.w1);
-    load.dir = payload.dir || '-z';
-    load.coordinate = payload.coordinate || 'global';
     Object.assign(load, normalizeLoadRange(payload));
-    if (payload.direction) load.direction = normalizeDirection(payload.direction);
   } else if (type === 'point') {
     load.member = requiredString(payload.member || payload.memberId, 'member');
     getById(model.members, load.member, 'member');
     load.P = finite(payload.P, payload.value, 0);
-    load.t = clamp(finite(payload.t, 0.5), 0, 1);
-    load.dir = payload.dir || '-z';
-    load.coordinate = payload.coordinate || 'global';
-    if (payload.direction) load.direction = normalizeDirection(payload.direction);
+    load.t = clamp(finite(payload.t, payload.at, 0.5), 0, 1);
   } else if (type === 'mmoment') {
     load.member = requiredString(payload.member || payload.memberId, 'member');
     getById(model.members, load.member, 'member');
     load.M = finite(payload.M, payload.value, 0);
     load.at = clamp(finite(payload.at, payload.t, 0.5), 0, 1);
-    load.axis = payload.axis || payload.dir || 'z';
   } else if (type === 'temperature') {
     load.member = requiredString(payload.member || payload.memberId, 'member');
     getById(model.members, load.member, 'member');
@@ -633,7 +623,10 @@ function addTemperatureLoad(model, state, payload) {
 }
 
 function updateLoad(model, state, payload) {
-  const load = getById(model.loads, requiredString(payload.id || payload.loadId, 'id'), 'load');
+  const previous = getById(model.loads, requiredString(payload.id || payload.loadId, 'id'), 'load');
+  const load = { ...previous };
+  const orientation = loadOrientation(load.type, payload);
+  const units = declaredLoadUnits(load.type, payload, load);
   if (payload.case != null) load.case = payload.case;
   if (payload.node != null || payload.nodeId != null) {
     load.node = payload.node || payload.nodeId;
@@ -646,28 +639,38 @@ function updateLoad(model, state, payload) {
   if (payload.P != null || (payload.value != null && (load.type === 'nodal' || load.type === 'point'))) {
     load.P = finite(payload.P, payload.value, load.P || 0);
   }
-  if (payload.M != null || (payload.value != null && load.type === 'nmoment')) {
+  if (payload.M != null || (payload.value != null && ['nmoment', 'mmoment'].includes(load.type))) {
     load.M = finite(payload.M, payload.value, load.M || 0);
   }
-  if (payload.w != null || (payload.value != null && load.type === 'udl')) {
+  if (payload.w != null || (payload.value != null && ['udl', 'udl-partial'].includes(load.type))) {
     load.w = finite(payload.w, payload.value, load.w || 0);
   }
   if (payload.w1 != null || (payload.value != null && load.type === 'trapezoid')) load.w1 = finite(payload.w1, payload.value, load.w1 || 0);
   if (payload.w2 != null || (payload.value != null && load.type === 'trapezoid')) load.w2 = finite(payload.w2, payload.value, load.w2 || 0);
   if (payload.from != null || payload.to != null) Object.assign(load, normalizeLoadRange({ from: payload.from ?? load.from, to: payload.to ?? load.to }));
-  if (payload.t != null) load.t = clamp(finite(payload.t, load.t || 0.5), 0, 1);
-  if (payload.at != null) load.at = clamp(finite(payload.at, load.at || 0.5), 0, 1);
-  if (payload.dT != null) load.dT = finite(payload.dT, load.dT || 0);
+  if (load.type === 'point' && (payload.t ?? payload.at) != null) load.t = Number(payload.t ?? payload.at);
+  if (load.type === 'mmoment' && (payload.at ?? payload.t) != null) load.at = Number(payload.at ?? payload.t);
+  if (payload.dT != null || (payload.value != null && load.type === 'temperature')) load.dT = finite(payload.dT, payload.value);
   if (payload.dTtop != null) load.dTtop = finite(payload.dTtop, load.dTtop || 0);
   if (payload.dTbot != null) load.dTbot = finite(payload.dTbot, load.dTbot || 0);
   if (payload.h != null) load.h = Math.max(1e-9, finite(payload.h, load.h || 1));
   if (payload.alpha != null) load.alpha = finite(payload.alpha, load.alpha || 0);
-  if (payload.dir != null) load.dir = payload.dir;
-  if (payload.axis != null) load.axis = payload.axis;
-  if (payload.coordinate != null) load.coordinate = payload.coordinate;
-  if (payload.direction != null) load.direction = normalizeDirection(payload.direction);
-  state.selection = { type: 'load', id: load.id };
-  return { changed: true, load, selection: summarizeSelection(model, state.selection) };
+  if (orientation.dir || orientation.direction || orientation.axis) {
+    delete load.dir;
+    delete load.direction;
+    delete load.axis;
+  }
+  if (orientation.coordinate) {
+    delete load.coord;
+    delete load.coordinateSystem;
+  }
+  // Do not leave a partial mutation behind on a failed range or reference.
+  for (const key of ['dir', 'direction', 'axis', 'coord', 'coordinateSystem']) {
+    if (!Object.hasOwn(load, key)) delete previous[key];
+  }
+  Object.assign(previous, load, orientation, units);
+  state.selection = { type: 'load', id: previous.id };
+  return { changed: true, load: previous, selection: summarizeSelection(model, state.selection) };
 }
 
 function deleteLoad(model, state, payload) {
@@ -901,13 +904,19 @@ function autoAssignMemberRoles(model, state) {
 
 function applyLoadTemplate(model, state, payload) {
   const template = payload.template || 'gravityUdl';
-  const caseId = payload.case || (template.startsWith('wind') ? 'W' : 'D');
+  if (!['windX', 'windY', 'gravityUdl'].includes(template)) throw new Error(`Unsupported load template: ${template}`);
+  const lateral = template !== 'gravityUdl';
+  const kind = lateral ? 'nodal' : 'udl';
+  const fields = declaredLoadUnits(kind, payload);
+  const direction = loadOrientation(kind, lateral && payload.dir == null && payload.direction == null
+    ? { ...payload, dir: template === 'windX' ? '+x' : '+y' } : payload, true);
+  const caseId = payload.case || (lateral ? 'W' : 'D');
   ensureLoadCase(model, caseId, payload.caseType || inferLoadCaseType(caseId, template));
   const comboIdsAdded = ensureActiveLoadCombination(model, caseId, template);
-  const nextPayload = { ...payload, case: caseId };
-  if (template === 'gravityUdl') return { ...applyGravityUdl(model, state, nextPayload), comboIdsAdded };
-  if (template === 'windX' || template === 'windY') return { ...applyLateralNodalLoads(model, state, nextPayload, template), comboIdsAdded };
-  throw new Error(`Unsupported load template: ${template}`);
+  const nextPayload = { ...payload, case: caseId, loadFields: { ...fields, ...direction } };
+  const result = lateral ? applyLateralNodalLoads(model, state, nextPayload, template)
+    : applyGravityUdl(model, state, nextPayload);
+  return { ...result, comboIdsAdded };
 }
 
 function generateFloorMass(model, state, payload) {
@@ -1220,9 +1229,81 @@ function normalizeHingeType(value) {
   return type;
 }
 
-function normalizeDirection(value) {
-  if (!Array.isArray(value) || value.length < 3) throw new Error('direction must contain three numbers.');
-  return value.slice(0, 3).map((item) => finite(item, 0));
+// Reject incompatible declarations before mutating the existing load.
+// An omitted unit retains the legacy native-unit convention.
+function declaredLoadUnits(type, payload, previous = null) {
+  const fields = {};
+  const reject = key => {
+    throw Object.assign(new Error(`Invalid ${key} for ${type}. Use native units and an explicit numeric magnitude.`),
+      { code: 'LOAD_UNIT_MISMATCH', detail: key });
+  };
+  if (Object.hasOwn(payload, 'units')) reject('units');
+  for (const key of ['P', 'M', 'w', 'w1', 'w2', 'value', 'start', 'end', 'dT', 'dTtop', 'dTbot',
+    'top', 'bottom', 'alpha', 'h', 'depth', 'total', 't', 'at', 'from', 'to']) {
+    if (!Object.hasOwn(payload, key)) continue;
+    const v = payload[key];
+    const n = typeof v === 'string' && v.trim() ? Number(v) : v;
+    if (!Number.isFinite(n)) reject(key);
+    if (['t', 'at', 'from', 'to'].includes(key) && (n < 0 || n > 1)) {
+      throw new Error('Load position must be a fraction of the member length in [0, 1].');
+    }
+    if ((key === 'depth' || key === 'h') && n <= 0) throw new Error('Load depth must be positive.');
+  }
+  if (payload.shape != null) {
+    if (type !== 'udl' || !['uniform', 'asc', 'desc'].includes(payload.shape)) throw new Error('Invalid load shape.');
+    fields.shape = payload.shape;
+  }
+  if (Object.hasOwn(payload, 'unit')) {
+    const unit = canonicalLoadUnit(type, payload.unit);
+    if (!unit || (previous?.unit != null && canonicalLoadUnit(type, previous.unit) !== unit)) reject('unit');
+    fields.unit = unit;
+  }
+  if (Object.hasOwn(payload, 'hUnit')) {
+    if (type !== 'tgradient' || payload.hUnit !== 'm') reject('hUnit');
+    fields.hUnit = 'm';
+  }
+  if (Object.hasOwn(payload, 'alphaUnit')) {
+    if (!['temperature', 'tgradient'].includes(type) || payload.alphaUnit !== '1/degC') reject('alphaUnit');
+    fields.alphaUnit = '1/degC';
+  }
+  return fields;
+}
+
+// Match the solver's selector precedence, storing only the active selector.
+// Legacy member moment axes are local. Explicit directions default to global.
+function loadOrientation(type, payload, creating = false) {
+  const nodal = type === 'nodal' || type === 'nmoment';
+  const moment = type === 'nmoment' || type === 'mmoment';
+  if (!nodal && !moment && !['udl', 'udl-partial', 'trapezoid', 'point'].includes(type)) return {};
+  const { direction, dir, axis } = payload;
+  const fields = {};
+  if (direction != null) {
+    if (!Array.isArray(direction) || direction.length !== 3) throw new Error('direction must contain three numbers.');
+    const vector = Array.from(direction, v => typeof v === 'string' && v.trim() ? Number(v) : v);
+    const norm = vector.every(Number.isFinite) ? Math.hypot(...vector) : NaN;
+    if (!Number.isFinite(norm) || !norm) {
+      throw new Error('direction must be a finite nonzero vector.');
+    }
+    fields.direction = vector;
+  } else if (dir != null) {
+    if (moment && ['x', 'y', 'z'].includes(dir)) fields.axis = dir; // historical shorthand
+    else if (['+x', '-x', '+y', '-y', '+z', '-z'].includes(dir)) fields.dir = dir;
+    else throw new Error('dir must be a signed direction.');
+  } else if (axis != null) {
+    if (!moment || !['x', 'y', 'z'].includes(axis)) throw new Error('axis requires a moment and x, y or z.');
+    fields.axis = axis;
+  } else if (creating) {
+    if (moment) fields.axis = 'z';
+    else fields.dir = '-z';
+  }
+  const coord = payload.coordinate ?? payload.coordinateSystem ?? payload.coord;
+  if (coord != null) {
+    const key = String(coord).trim().toLowerCase().replaceAll('_', '-');
+    if (['global', 'world'].includes(key)) fields.coordinate = 'global';
+    else if (!nodal && ['local', 'member', 'member-local', 'local-member'].includes(key)) fields.coordinate = 'local';
+    else throw new Error('Invalid load coordinate system.');
+  } else if (creating && !nodal && !moment) fields.coordinate = 'global';
+  return fields;
 }
 
 function normalizeLoadRange(payload = {}) {
@@ -1245,7 +1326,12 @@ function normalizeFactors(factors, model) {
 }
 
 function inferLoadType(payload) {
-  if (payload.member || payload.memberId) return payload.w != null ? 'udl' : 'point';
+  if (payload.member || payload.memberId) {
+    if (payload.M != null) return 'mmoment';
+    if (payload.w1 != null || payload.w2 != null) return 'trapezoid';
+    if (payload.w != null) return payload.from != null || payload.to != null ? 'udl-partial' : 'udl';
+    return 'point';
+  }
   if (payload.M != null) return 'nmoment';
   return 'nodal';
 }
@@ -1267,8 +1353,7 @@ function applyGravityUdl(model, state, payload) {
       type: 'udl',
       member: member.id,
       w,
-      dir: payload.dir || '-z',
-      coordinate: payload.coordinate || 'global',
+      ...payload.loadFields,
       case: caseId,
       source,
     };
@@ -1281,7 +1366,6 @@ function applyGravityUdl(model, state, payload) {
 
 function applyLateralNodalLoads(model, state, payload, template) {
   const caseId = payload.case || 'W';
-  const direction = payload.dir || (template === 'windX' ? '+x' : '+y');
   const total = finite(payload.total, payload.P, payload.value, 10);
   const includeBase = !!payload.includeBase;
   const source = payload.source || `template:${template}`;
@@ -1297,7 +1381,7 @@ function applyLateralNodalLoads(model, state, payload, template) {
       type: 'nodal',
       node: node.id,
       P: perNode,
-      dir: direction,
+      ...payload.loadFields,
       case: caseId,
       source,
     };

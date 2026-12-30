@@ -29,13 +29,14 @@ export function steelChoices(model,spec,explicit) {
 
 export const steelQuantity=spec=>({steelKg:spec.area*spec.length*spec.density*1000,concreteM3:0});
 
-export function evaluateSteel(model,spec,rows) {
+export function evaluateSteel(model,spec,rows,onForce) {
   const {id,sectionId,materialId,length:L}=spec;
   const member=model.members.find(m=>m.id===id);
   const section=sectionOf(model,sectionId), material=materialOf(model,materialId);
   const results=new Map(), problems=new Map();
   const record=(key,status,ratio,demand,capacity,unit,at,reason=null)=>{
     const check={id:key,status,ratio,demand,capacity,unit,at,reason};
+    if(Number.isFinite(ratio))onForce?.(ratio,at,key);
     const prev=results.get(key);
     const severity={NG:3,NOT_CHECKED:2,OK:1};
     if(!prev||severity[status]>severity[prev.status]||

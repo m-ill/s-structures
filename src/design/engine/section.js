@@ -13,14 +13,22 @@ const ids=['rc-cover','rc-spacing','rc-ties','rc-bend',minimum,...forceIds];
 const priority={NG:3,NOT_CHECKED:2,OK:1};
 const worse=(a,b)=>!b||priority[a.status]>priority[b.status]||
  a.status===b.status&&(a.ratio??-1)>(b.ratio??-1);
-function ledger(){
+function ledger(onForce){
  const checks=new Map(),problems=new Map();
  let ng=false,incomplete=false,ratio=null,forceRatio=null;
  function put(row,at=null){
   const {id,status,reason}=row;
-  if(worse(row,checks.get(id)))checks.set(id,{...row,at});
+  if(worse(row,checks.get(id))){
+   // The member table retains one governing check at its actual cut.
+   const {failedLimits,...check}=row;
+   checks.set(id,{...check,at});
+  }
   if(Number.isFinite(row.ratio))ratio=Math.max(ratio??0,row.ratio);
-  if(Number.isFinite(row.forceRatio))forceRatio=Math.max(forceRatio??0,row.forceRatio,row.upperPitchRatio??0);
+  if(Number.isFinite(row.forceRatio)){
+   const value=Math.max(row.forceRatio,row.upperPitchRatio??0);
+   forceRatio=Math.max(forceRatio??0,value);
+   onForce?.(value,at,id,row.failedLimits);
+  }
   if(status==='OK')return;
   ng||=status==='NG';incomplete||=status==='NOT_CHECKED';
   const comboId=at?.comboId??null,key=JSON.stringify([id,comboId,status]);
@@ -47,7 +55,7 @@ function location(t,state){
 // nominal and symmetric inward positions plus adverse cover, pair gaps
 // and tie pitch. These scenarios are not a proof for arbitrary offsets.
 export function evaluateSection(s,demands,options={}){
- const g=dimensions(s),book=ledger(),{put}=book;
+ const g=dimensions(s),book=ledger(options.onForce),{put}=book;
  const out={designTransferAllowed:false,qualification:'rectangular-section-checks-only',
   steelKg:null,concreteM3:null,...g.quantity,bars:[],demandCount:Array.isArray(demands)?demands.length:0,
   checkedDemands:0,states:[],omissions:['anchorage','splices','cross-tie-restraint','seismic-detail',

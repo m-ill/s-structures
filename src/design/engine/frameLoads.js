@@ -55,9 +55,7 @@ export function validateFrameLoads(model,base,options,warnings) {
   }
   if(effect(l))cases.add(l.case);
  }
- // The model's canonical spelling for a moment includes a period.
- const audit=buildLoadAudit({...model,loads:model.loads.map(l=>['mmoment','nmoment'].includes(l.type)&&
-  ['kN.m','kN·m'].includes(l.unit)?{...l,unit:'kN*m'}:l)});
+ const audit=buildLoadAudit(model);
  ensure(!audit.summary.errorCount&&!audit.unitMismatches.length,'FRAME_LOAD_AUDIT',
   audit.issues.filter(i=>i.severity==='error'||i.code==='load-unit-mismatch').map(i=>i.code));
  for(const i of audit.issues)if(i.severity==='warning')warnings.add(i.code);

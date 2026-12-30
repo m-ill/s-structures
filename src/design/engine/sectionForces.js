@@ -16,6 +16,9 @@ function utilization(row,limits){
   if(demand<=capacity)continue;
   const value=capacity>0?demand/capacity:null;
   const ratio=Number.isFinite(value)?value:null;
+  // The governing row alone cannot represent concurrent strength,
+  // strain, minimum area and pitch failures during optimisation.
+  (out.failedLimits??=[]).push({reason,ratio});
   if(ratio===null||out.ratio!==null&&ratio>out.ratio)
    Object.assign(out,{ratio,demand,capacity,unit,reason,status:'NG'});
  }

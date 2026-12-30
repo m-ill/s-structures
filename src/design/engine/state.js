@@ -11,12 +11,34 @@ export function actions(m,spec) {
 }
 export function localRow(env,g,spec,m,context,extra=[]) {
   const cuts=actions(m,spec);
-  const r=spec.material==='rc'?evaluateSection(spec,cuts,{context,crackEnvironment:env.settings.crackEnvironment}):evaluateSteel(env.model,spec,cuts);
+  // The user target is a limit on the peak in *each* design combination.
+  // Keep its simultaneous forces and location even when a different
+  // combination governs the member, including during local screening.
+  const peaks=env.settings.target<1?new Map():null;
+  const limits=new Map();
+  const violation=(id,comboId,component,ratio)=>{
+    const key=JSON.stringify([spec.id,id,comboId,component]),old=limits.get(key);
+    if(!old||old.ratio!==null&&(ratio===null||old.ratio<ratio))
+      limits.set(key,{memberId:spec.id,id,comboId,component,ratio,status:'NG'});
+  };
+  const onForce=(value,at,check,failedLimits)=>{
+    if(peaks) {
+      requireInput(at?.comboId&&Number.isFinite(value),'DESIGN_RESERVE_INVALID',spec.id);
+      const old=peaks.get(at.comboId);
+      if(!old||old.value<value)peaks.set(at.comboId,{value,at:{...at,sourceCheck:check}});
+    }
+    if(spec.material==='rc'){
+      if(value>1)violation(check,at.comboId,'capacity',value);
+      if(failedLimits)for(const part of failedLimits)violation(check,at.comboId,part.reason,part.ratio);
+    }
+  };
+  const r=spec.material==='rc'?evaluateSection(spec,cuts,{context,crackEnvironment:env.settings.crackEnvironment,onForce}):
+    evaluateSteel(env.model,spec,cuts,onForce);
   if(spec.material==='rc'&&spec.kind==='beam'&&env.settings.beamEndSpacing)extra.push(beamEndSpacing(spec));
   if(outsideCatalog(g,spec))extra.push({id:'catalog',status:'NG',ratio:null,reason:'OUTSIDE_CATALOG'});
-  if(env.settings.target<1&&Number.isFinite(r.forceRatio))
-    addCheck(extra,'reserve',r.forceRatio,env.settings.target,'–');
-  return finishRow(spec,r,extra);
+  if(peaks)for(const {value,at} of peaks.values())
+    addCheck(extra,'reserve',value,env.settings.target,'–',at);
+  return {...finishRow(spec,r,extra),limits};
 }
 
 function serviceChecks(m,spec,settings) {
@@ -24,9 +46,11 @@ function serviceChecks(m,spec,settings) {
   if(settings.deflectionLimit!==null) {
     const limit=spec.length*1000/settings.deflectionLimit;
     if(!m.serviceByCombo?.length)addCheck(out,'service-chord',null,limit,'mm',null,'SERVICE_COMBINATION_REQUIRED');
-    for(const {comboId,x,basis,maxServiceDeflectionMm:value} of m.serviceByCombo??[]) {
+    for(const {comboId,x,basis,span,review,maxServiceDeflectionMm:value} of m.serviceByCombo??[]) {
       requireInput(comboId&&Number.isFinite(value)&&value>=0,'DESIGN_SERVICE_INVALID',m.id);
-      addCheck(out,'service-chord',value,limit,'mm',{comboId,x,basis});
+      const at={comboId,x,basis,...(span?{span}:{})};
+      addCheck(out,'service-chord',value,span?span.length*1000/settings.deflectionLimit:limit,'mm',at);
+      if(review)addCheck(out,'service-support',null,null,'mm',at,'INTERMEDIATE_RESTRAINT_REVIEW');
     }
   }
   return out;
@@ -67,7 +91,9 @@ export function solve(env,specs,frame=null) {
     project.push({id:'@frame',checks});
   }
   const evaluation=rating(rows,env.price,project);
-  const snapshot={rows,summary:evaluation.summary,analysis:frame.summary,excluded:frame.excluded,
+  // Comparison maps are per-solve state. Keep the grouped verdicts in
+  // the report, and the exact rejected component in the search history.
+  const snapshot={rows:rows.map(({limits,...r})=>r),summary:evaluation.summary,analysis:frame.summary,excluded:frame.excluded,
     projectChecks:project.flatMap(p=>p.checks),problems:[...evaluation.failures.values()]};
   return {snapshot,frame,data,evaluation,specs};
 }

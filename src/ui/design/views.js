@@ -1,5 +1,5 @@
 import {esc} from '../../report/danb/reportKit.js';
-import {dim,bars,ties,label,fmt,ratio,scopeLine} from '../../report/danb/designLabels.js';
+import {dim,bars,ties,label,fmt,ratio,scopeLine,serviceReference} from '../../report/danb/designLabels.js';
 import {drawSection} from '../../report/danb/designShapes.js';
 const table=(titles,rows)=>'<table><thead><tr>'+titles.map(x=>'<th>'+esc(x)+'</th>').join('')+
   '</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
@@ -61,6 +61,7 @@ export function memberTable(form,r,query='',filter='') {
 
 export function detail(r,i) {
   const row=r.after.rows[i],prev=r.before.rows[i];
+  const service=row.checks.find(c=>c.id==='service-chord'&&c.at?.basis)?.at;
   const shape=(title,x)=>'<div><b>'+title+'</b>'+drawSection(x)+'<div>'+esc(bars(x.spec))+' · '+esc(ties(x.spec))+
     '</div><small>'+esc(x.spec.material==='rc'?'피복 '+fmt(x.spec.cover,2)+' mm · 여유 '+x.spec.tolerance+' mm':'항복강도 '+x.spec.fy+' MPa')+
     '</small></div>';
@@ -69,6 +70,8 @@ export function detail(r,i) {
     table(['항목','상태','조합','위치 m','소요','한계','비율','사유'],row.checks.map(c=>
       '<tr>'+cells([label(c.id)])+'<td>'+tag(c)+'</td>'+
         cells([c.at?.comboId,fmt(c.at?.x),fmt(c.demand,5),fmt(c.capacity,5)+' '+(c.unit??''),ratio(c.ratio),label(c.reason)])+'</tr>'))+
+    (service?note('상대변위 기준 · '+serviceReference(service.basis)+(service.span?
+      ' · 연속 측정 구간 '+service.span.n1+' – '+service.span.n2+' · '+fmt(service.span.length)+' m · 표의 위치는 부재 시작점 기준':'')):'')+
     '<h3>지배 위치의 동시력 · kN, kN·m</h3>'+
     table(['검토','조합','위치 m','N','Vy','Vz','T','My','Mz'],row.checks.filter(c=>Number.isFinite(c.at?.N)).map(c=>
       line([label(c.id),c.at.comboId,fmt(c.at.x),...['N','Vy','Vz','T','My','Mz'].map(k=>fmt(c.at[k]))])))+

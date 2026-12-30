@@ -42,5 +42,8 @@ jobs:
           for suite in section41-tests section41-crack frame41 frame41-rollback design41-weight design41-paths; do
             run_node "tools/elastic/$suite.mjs"
           done
+          for suite in supports tips span reserve shear direction interaction; do
+            run_node "tools/elastic/design41-$suite.mjs"
+          done
           run_node tools/elastic/design-project.mjs --example "$out/project"
           run_node tools/elastic/design41-tests.mjs "$out/project"

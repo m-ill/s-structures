@@ -11,7 +11,7 @@ export const label=(id)=>({
   'steel-axial':'축력','steel-flexure-z':'강축 휨','steel-flexure-y':'약축 휨','steel-shear-y':'전단 Y',
   'steel-shear-z':'전단 Z','steel-ltb-mcr':'탄성 횡좌굴','steel-interaction':'축력·휨 조합',
   'steel-slenderness':'세장비','steel-torsion':'강재 비틀림','steel-service':'사용 조합',
-  'service-chord':'상대변위',movement:'최대변위',reserve:'목표 강도비',catalog:'후보 규격',group:'그룹 통일',
+  'service-chord':'상대변위','service-support':'구간 지점 확인',movement:'최대변위',reserve:'목표 강도비',catalog:'후보 규격',group:'그룹 통일',
   NG:'불충족',NOT_CHECKED:'확인 필요',OK:'충족',N_A:'해당 없음',
   EVALUATED:'현황 검토',LOCKED:'잠금 유지',NO_LOCAL_GAIN:'현재 수요에서 추가 개선 없음',
   NO_GLOBAL_GAIN:'재검토 후 변경 보류',REPEATED_LAYOUT:'동일안 재방문',ITERATION_LIMIT:'반복 한도',
@@ -39,6 +39,7 @@ export const label=(id)=>({
   MINIMUM_SHEAR_REINFORCEMENT_NOT_SATISFIED:'최소 전단근 부족',SHEAR_CAPACITY_EXCEEDED:'전단내력 미달',
   SECTION_CAPACITY_EXCEEDED:'단면 강도 미달',GROUP_NOT_UNIFORM:'묶음 내 규격 차이',OUTSIDE_CATALOG:'지정 규격 밖',
   SUPPLIED_CUTS_ONLY:'제공 절단면 기준',FRAME_REANALYSIS_REQUIRED:'전체 재해석 필요',
+  INTERMEDIATE_RESTRAINT_REVIEW:'중간 부분구속·탄성지점 검토 필요',
   DEFLECTION_LIMIT_NOT_SET:'상대변위 제약 미설정',MOVEMENT_LIMIT_NOT_SET:'전체 변위 제약 미설정',
   RC_STABILITY_AND_LONG_TERM:'장주·장기 검토 별도',ANCHORAGE_JOINTS_AND_FOUNDATIONS:'정착·접합부·기초 별도',
   STEEL_ALLOWABLE_PRELIMINARY:'강재 허용응력 예비 비교',BEAM_END_PITCH_NOT_SELECTED:'단부 간격 제약 미선택',
@@ -52,3 +53,10 @@ export const fmt=(x,n=3)=>Number.isFinite(x)?String(+x.toFixed(n)):'—';
 export const ratio=x=>Number.isFinite(x)&&x>1&&x<1.00005?'>1.0000':fmt(x,4);
 export const scopeLine=r=>r.mode==='fixed'?'제공한 강도 설계력과 위치만 비교했습니다. 변경 후 자중·강성·변위는 원 모델에서 다시 계산해야 합니다.':
   '선택한 정적 조합의 전단면 탄성해석입니다. 변경안에서 강성·자중을 갱신하고 최종 배치를 원 모델에서 다시 계산했습니다.';
+
+export const serviceReference=basis=>({
+  'gravity-chord':'수직 · 양단 현','gravity-support':'수직 · 연결단',
+  'horizontal-support':'수평 · 연결단','horizontal-chord':'수평 · 양단 현',
+  'horizontal-mixed':'수평 · 축별 구속','gravity-envelope':'수직 · 보수 포락',
+  'horizontal-envelope':'수평 · 보수 포락'
+}[basis]??'별도 확인');
