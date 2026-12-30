@@ -3,6 +3,7 @@ import {designExample} from '../../src/ui/design/examples.js';
 import {detail,memberTable} from '../../src/ui/design/views.js';
 import {alternativeBook,importRequest} from '../../src/ui/design/project.js';
 import {runDesign,verifyDesign} from '../../src/design/engine/index.js';
+import {appendTable,table} from '../../src/report/danb/reportKit.js';
 import {designReport} from '../../src/report/danb/designReport.js';
 import {designInput} from '../../src/design/engine/input.js';
 import {analyzeFrame} from '../../src/design/engine/frame.js';
@@ -11,6 +12,25 @@ import {sweepColumns} from '../../src/design/engine/columnSweep.js';
 import {solve,frameBinding} from '../../src/design/engine/state.js';
 import {objective} from '../../src/design/engine/score.js';
 
+// Preserve the sign and printed precision for dense DANB columns, also on continuation sheets.
+{
+ const pages=[],head=['부재','εt 최소','한계'];
+ const row=['C-01','-0.00037746','143352.15348'];
+ appendTable(pages,1,'강도','',head,[row,row],'',1,1,[20,40,40]);
+ assert.equal(pages.length,2);
+ for(const page of pages){
+  assert(page.includes('<colgroup><col style="width:20%"><col style="width:40%"><col style="width:40%"></colgroup>'));
+  for(const v of row)assert(page.includes('>'+v+'</td>'));
+ }
+ const narrow=[];
+ const long=['column-123456789','1','2'];
+ appendTable(narrow,1,'강도','',head,[long,long],'',1,2,[10,45,45]);
+ assert.equal(narrow.length,2);
+ assert(!table(head,[row]).includes('<colgroup>'));
+ for(const invalid of [[10,90],[1,1,1],[0,50,50],[20,40,'40'],[20,40,40.5],[20,,80],'css']){
+  assert.throws(()=>table(head,[row],true,invalid),/REPORT_COLUMN_WIDTHS_INVALID/);
+ }
+}
 const examples={
  column:['기둥 주근 수와 철근량','최소 인장변형률 적용 범위','주근 횡지지 추가 확인'],
  deep:['깊은 보 전단과 집중하중 구역','스트럿·타이와 절점','타이 정착과 재하 조건'],
@@ -22,6 +42,9 @@ for(const [key,titles] of Object.entries(examples)){
  const report=designReport(r),html=report.pages.join('');
  const ui=r.after.rows.map((_,i)=>detail(r,i)).join('');
  assert(report.pages.length>=5);assert.equal(report.designTransferAllowed,false);
+ const sheets=[...html.matchAll(/<table[^>]*><colgroup>(.*?)<\/colgroup><thead><tr>(.*?)<\/tr>/g)];
+ assert(sheets.some(([,cols,head])=>head.includes('<th>한계</th>')&&cols.split('width:13%').length>=3));
+ if(key==='column')assert(sheets.some(([,cols,head])=>head.includes('<th>εt 최소</th>')&&cols.includes('width:13%')));
  for(const t of titles){assert(html.includes(t),t);assert(ui.includes(t),t);}
  assert(!/undefined|\bNaN\b|\bInfinity\b/.test(html+ui));
  if(key==='torsion'){

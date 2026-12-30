@@ -71,12 +71,12 @@ export function designReport(input) {
   // Keep dense numeric rows clear of the fixed DANB footer. Adjacent short
   // notes/ledgers share a sheet, but member pairs are always kept together.
   let spare=0;
-  const add=(n,t,ref,head,rows,desc,group=1)=>{
+  const add=(n,t,ref,head,rows,desc,group=1,widths=null)=>{
     if(!rows.length)return;
     const parts=[];
-    appendTable(parts,n,t,ref,head,rows,desc,group,head.length>=9?28:32);
-    const lines=rows.reduce((s,row)=>s+Math.max(1,...row.map(v=>Math.ceil(
-      (String(v??'').replace(/[^ -~]/g,'xx').length*head.length)/85))),0);
+    appendTable(parts,n,t,ref,head,rows,desc,group,head.length>=9?28:32,widths);
+    const lines=rows.reduce((s,row)=>s+Math.max(1,...row.map((v,i)=>Math.ceil(
+      (String(v??'').replace(/[^ -~]/g,'xx').length*(widths?Math.max(head.length,100/widths[i]):head.length))/85))),0);
     const required=lines+6;
     if(parts.length===1&&required<=spare){
       pages[pages.length-1]+=parts[0];spare-=required;
@@ -100,7 +100,8 @@ export function designReport(input) {
     '철근은 공칭 단위중량, 강재는 등록 단면적·재료 밀도와 부재 길이를 사용했습니다.');
   add(6,'부재별 지배 검토','검토안',['부재','검토 항목','조합','위치 m','소요','한계','단위','비율','상태'],
     rows.flatMap(r=>r.checks.map(c=>[r.id,label(c.id),c.at?.comboId??'—',fmt(c.at?.x),fmt(c.demand,5),fmt(c.capacity,5),c.unit,ratio(c.ratio),label(c.status)])),
-    '항목별로 불충족 또는 미검토 행을 우선합니다. 변형률·간격이 지배할 때는 해당 소요와 한계를 표시합니다. 검토할 강도·상세 입력이 없으면 빈값으로 둡니다.');
+    '항목별로 불충족 또는 미검토 행을 우선합니다. 변형률·간격이 지배할 때는 해당 소요와 한계를 표시합니다. 검토할 강도·상세 입력이 없으면 빈값으로 둡니다.',
+    1,[11,16,12,9,13,13,7,9,10]);
   add(null,'연속 측정 구간','직선 분할 부재의 사용성',['부재','조합','양단 절점','구간 m','측정 기준','부재 위치 m','상대변위 mm','한계 mm'],
     rows.flatMap(r=>r.checks.filter(c=>c.id==='service-chord'&&c.at?.span).map(c=>{
       const {comboId,span,basis,x}=c.at;

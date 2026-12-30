@@ -37,24 +37,37 @@ export function cover({ title, badge, project, key, value, big, sub }) {
     ).join('')+'</tr></table></div><div><div class="kcards two">'+big.map(c=>card(c,true)).join('')+
     '</div><div class="kcards sub'+(sub.length===5?' n5':'')+'">'+sub.map(c=>card(c,false)).join('')+'</div></div>';
 }
-export function table(head, rows, wide = true) {
+function validateWidths(head, widths) {
+  // Only accept complete numeric percentages. Never interpolate report input as CSS.
+  if (widths !== null && (!Array.isArray(widths) || widths.length !== head.length ||
+      !Array.from(widths).every(n=>Number.isInteger(n) && n>0) || widths.reduce((a,b)=>a+b,0)!==100)) {
+    throw new Error('REPORT_COLUMN_WIDTHS_INVALID');
+  }
+}
+
+export function table(head, rows, wide = true, widths = null) {
+  validateWidths(head,widths);
+  const cols = widths ? '<colgroup>'+widths.map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>' : '';
   const cells = values => values.map(v=>'<td'+(typeof v==='number'?' class="num"':'')+'>'+
     esc(typeof v==='number'?number(v):v)+'</td>').join('');
-  return '<table class="t rep2'+(wide?' wide':'')+'"><thead><tr>'+
+  return '<table class="t rep2'+(wide?' wide':'')+'">'+cols+'<thead><tr>'+
     head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
     rows.map(row=>'<tr>'+cells(row)+'</tr>').join('')+'</tbody></table>';
 }
 
 // Keep row groups on the same sheet, repeat column headings and never
 // discard rows to meet a page budget. Extra-long labels cost additional lines.
-export function appendTable(pages, no, title, ref, columns, rows, description, group = 1, lineBudget = 39) {
+export function appendTable(pages, no, title, ref, columns, rows, description, group = 1, lineBudget = 39, widths = null) {
+  validateWidths(columns,widths);
   const width = Math.floor(112/columns.length);
-  const cost = row => Math.max(1,...row.map(v => Math.ceil([...String(typeof v==='number'?number(v):v??'')]
-    .reduce((a,c)=>a + (c.charCodeAt(0)>255?2:1),0) / width)));
+  // Reserve extra lines for narrower columns without relaxing the existing page budget.
+  const sizes = widths?.map(w=>Math.min(width, Math.floor(112*w/100)));
+  const cost = row => Math.max(1,...row.map((v,i) => Math.ceil([...String(typeof v==='number'?number(v):v??'')]
+    .reduce((a,c)=>a + (c.charCodeAt(0)>255?2:1),0) / (sizes?.[i] ?? width))));
   let chunk = [], lines = 0, start = 0;
   const flush = () => {
     const heading = start ? header(null, title+' (계속)',ref) : header(no,title,ref);
-    pages.push(heading + note(description) + table(columns,chunk) +
+    pages.push(heading + note(description) + table(columns,chunk,true,widths) +
       note((start+1)+'–'+(start+chunk.length)+' / '+rows.length+'행'));
     start += chunk.length; chunk = []; lines = 0;
   };
