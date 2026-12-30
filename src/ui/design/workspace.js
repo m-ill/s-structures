@@ -190,7 +190,12 @@ export function designWorkspace(target) {
       fresh();
       status('단비 계산서 · '+ready.count+'쪽 · 예비 검토용');
       if(action==='print')ready.print();
-      if(action==='html')download(target,ready.html,'text/html;charset=utf-8','S-Structures-design.html');
+      if(action==='html'){
+        const html=await ready.asHtml();
+        if(entry!==record)return;
+        fresh();
+        download(target,html,'text/html;charset=utf-8','S-Structures-design.html');
+      }
     }catch(e){problem(e);}
   }
   get('run').onclick=run;

@@ -8,6 +8,7 @@ import {analyzeFrame} from '../../src/design/engine/frame.js';
 import {alternativeBook,importRequest} from '../../src/ui/design/project.js';
 import {verifyProposal} from '../../src/design/engine/proposedModel.js';
 import {designReport} from '../../src/report/danb/designReport.js';
+import {printView} from '../../src/ui/design/print.js';
 import {scheduleCsv} from './design-project.mjs';
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<Math.max(1,Math.abs(b))*1e-9,[a,b].join(' vs '));
@@ -153,7 +154,38 @@ function manualWeight(){
  extra.loadCombinations[0].factors['D-SW']=1;
  assert.throws(()=>analyzeFrame(extra,[],analysis),{code:'FRAME_WEIGHT_CASE_MISMATCH'});
 }
-function cli(dir){
+// The server's CSP permits only same-origin fonts in srcdoc. A saved file
+// must keep working offline with its own font bytes and licence.
+async function previewContract(result,standalone){
+ let fail=true,srcdoc='',called=0;
+ const pages=designReport(result).pages.map(()=>({
+  children:[],getBoundingClientRect:()=>({height:1122}),
+  querySelector:()=>({getBoundingClientRect:()=>({top:1050})})
+ }));
+ const frame={style:{},removeAttribute(){srcdoc='';},
+  set srcdoc(value){srcdoc=value;queueMicrotask(()=>this.onload?.());},
+  contentDocument:{querySelectorAll:()=>pages,fonts:{ready:Promise.resolve(),
+   load:async face=>{called++;assert.match(face,/^(400|700|800) 12px "Nanum Gothic"$/);return fail?[]:[{status:'loaded'}];}}}};
+ const paper=printView({ResizeObserver:class{observe(){}disconnect(){}}},
+  ()=>({querySelector:()=>frame,clientWidth:780,clientHeight:900}));
+ await assert.rejects(paper.open(result),/글꼴/);
+ fail=false;
+ const ready=await paper.open(result);
+ assert.equal(ready.count,pages.length);
+ assert.ok(srcdoc.includes("font-src 'self'")&&!srcdoc.includes("data:font/"));
+ for(const file of ['regular','bold','extra-bold'])assert.ok(srcdoc.includes('/assets/fonts/danb/'+file+'.woff2'));
+ assert.equal(await ready.asHtml(),standalone);
+ assert.ok(standalone.includes('SIL OPEN FONT LICENSE')&&standalone.includes('font-src data:'));
+ assert.equal(await paper.open(result),ready);
+ assert.equal(called,6);
+ paper.clear();
+ const stale=paper.open(result);
+ paper.clear();
+ assert.equal(await stale,null);
+ assert.equal(srcdoc,'');
+ paper.dispose();
+}
+async function cli(dir){
  const json=f=>JSON.parse(readFileSync(join(dir,f+'.json'),'utf8'));
  const {request,result}=json('review');
  verifyDesign(result,json('input'));
@@ -163,6 +195,7 @@ function cli(dir){
  assert.equal(summary.designTransferAllowed,false);
  const html=readFileSync(join(dir,'danb.html'),'utf8');
  assert.ok(html.includes('data:font/')&&html.includes('단면·배근 검토 계산서'));
+ await previewContract(result,html);
  assert.equal(summary.reportPages,designReport(result).pages.length);
  assert.equal(readFileSync(join(dir,'members.csv'),'utf8'),scheduleCsv(result));
  const proposal=importRequest(json('review.book'));
@@ -180,5 +213,5 @@ function cli(dir){
 const feasible=exhaustive();
 inputTests();
 manualWeight();
-if(process.argv[2])cli(process.argv[2]);
+if(process.argv[2])await cli(process.argv[2]);
 console.log(JSON.stringify({ok:true,feasible,catalog:32,objectives:4,fileRoundTrip:!!process.argv[2]}));

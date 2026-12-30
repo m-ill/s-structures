@@ -19,11 +19,12 @@ export function printView(target,get){
   }
   const observer=new target.ResizeObserver(resize);
   observer.observe(box);
-  let loaded,token=0,ready;
+  let loaded,token=0,ready,finishLoad;
   function clear(){
     token++;
     loaded=ready=null;
-    frame.onload=null;
+    finishLoad?.();
+    finishLoad=frame.onload=null;
     frame.removeAttribute('srcdoc');
     box.hidden=true;
   }
@@ -31,19 +32,30 @@ export function printView(target,get){
     box.hidden=false;
     resize();
     if(loaded===result)return ready;
+    finishLoad?.();
     loaded=result;
     const stamp=++token;
     ready=(async()=>{
       const report=designReport(result);
-      const html=await standaloneReport(report);
+      // A srcdoc frame inherits the local app's same-origin font policy.
+      // Only the separately downloaded document should embed the font data.
+      const html=await standaloneReport(report,{preview:true});
       if(stamp!==token)return null;
       await new Promise(resolve=>{
-        frame.onload=resolve;
+        finishLoad=frame.onload=resolve;
         frame.srcdoc=html;
       });
       if(stamp!==token)return null;
+      finishLoad=frame.onload=null;
       const doc=frame.contentDocument;
-      await doc.fonts.ready;
+      try{
+        const faces=await Promise.all([400,700,800].map(w=>doc.fonts.load(w+' 12px "Nanum Gothic"','단비')));
+        if(!faces.every(set=>set.some(face=>face.status==='loaded')))throw Error();
+        await doc.fonts.ready;
+      }catch{
+        if(stamp!==token)return null;
+        throw Error('단비 계산서 글꼴을 읽지 못했습니다. 연결을 확인하고 다시 시도하세요.');
+      }
       if(stamp!==token)return null;
       const pages=[...doc.querySelectorAll('.page')];
       if(pages.length!==report.pages.length||pages.some(p=>{
@@ -51,8 +63,12 @@ export function printView(target,get){
         return p.getBoundingClientRect().height>1122.6||[...p.children].some(child=>
           !child.classList.contains('pfoot')&&child.getBoundingClientRect().bottom>bottom+1);
       }))throw Error('계산서 용지 범위를 넘었습니다. 부재명과 조합명 길이를 확인하세요.');
-      return {html,count:pages.length,print:()=>frame.contentWindow.print()};
-    })();
+      return {asHtml:()=>standaloneReport(report),count:pages.length,print:()=>frame.contentWindow.print()};
+    })().catch(error=>{
+      if(stamp!==token)return null;
+      loaded=ready=null;
+      throw error;
+    });
     return ready;
   }
   return {clear,open,dispose(){clear();observer.disconnect();}};
