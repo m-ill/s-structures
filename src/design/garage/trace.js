@@ -90,7 +90,9 @@ export function garageReadout(result,selection,{revision,memberId,comboId,end,su
       });
     }
     const reactions=p?.piles??[],scope=v.scope.factors[t.comboId];
-    const index=t.rows.at(-1),arm=p?.lineRestraint;
+    const index=t.rows.at(-1),arm=p?.lineRestraint,layers=index?.layerStudy;
+    const order=v=>({firstLayer:v.firstLayer,depthXmm:v.dx,depthYmm:v.dy,status:v.status,
+      failures:v.failures.length,incomplete:v.incomplete.length,peaks:v.peaks});
     info.trace={memberId:t.memberId,comboId:t.comboId,path:t.path,controls:t.controls.slice(offset,offset+limit),
       rowCount:t.controls.length,contributors:t.sources.slice(offset,offset+limit),
       start:key(s),factors:scope,pourLevel:v.scope.stageLevels?.[t.comboId],detail:s.detail,referencePage:s.page,
@@ -101,6 +103,9 @@ export function garageReadout(result,selection,{revision,memberId,comboId,end,su
       foundation:p&&{id:index.id,N:p.N,Mx:p.Mx,My:p.My,max:p.max,min:p.min,status:p.status,
         inputN:p.input?.N,factoredWeight:p.factoredWeight,unit:'kN, kN·m, mm',
         method:p.method,count:index.count,calculated:reactions.length,
+        layers:layers&&{scope:'strength-envelope',cases:layers.cases,assumed:layers.assumed,
+          base:order(layers.base),alternative:order(layers.alternative),additional:layers.additional.length,
+          adopted:false,designTransferAllowed:false},
         requiresRestraint:arm&&{requiredMx:arm.requiredMx,requiredMy:arm.requiredMy},
         coordinateSystem:index.kind==='cap'?'cap-local':'project',
         reactions:reactions.slice(offset,offset+limit).map(({x,y,reaction},i)=>({number:offset+i+1,x,y,reaction}))}};

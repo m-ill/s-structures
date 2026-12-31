@@ -36,7 +36,7 @@ export function garageSection(o,kind) {
       c.width*scale,c.length*scale,'#d0e0e8',blue);
     lines=['PHC '+n(o.diameter)+' mm × '+o.piles.length+'본 · 두께 '+n(o.depth),
       'X '+bar(o.bars?.x)+' · Y '+bar(o.bars?.y)+' · 피복 '+n(o.cover),
-      '압축 '+n(o.allowCompression)+' kN/본 · 지반 확인 필요'];
+      '최하단 '+(!c?'미검토':o.firstLayer?o.firstLayer.toUpperCase():'X 가정')+' · 압축 '+n(o.allowCompression)+' kN/본'];
   }else if(kind==='column'){
     const u=o.centerMm,s=o.bars??{},rows=s.rows,cols=(s.count-2*(rows-2))/2;
     g+=rect(x,y,width,height);
@@ -91,7 +91,7 @@ const desc={
   beam:'청록은 제작부, 황색은 현장타설부입니다. 주황 점선은 하부 강연선 도심입니다. 유효 플랜지 폭은 경간별 해석 입력을 따릅니다.',
   slab:'중공판은 제품 외곽과 복부 기준선, 도심 G를 표시합니다. 중공 모양과 실제 강연선 배열은 제작도로 확인합니다.',
   column:'철근은 해석에 사용한 주근 중심과 행별 배치를 표시합니다. 띠철근, 이음과 코벨 주근의 간섭은 제작도로 확인합니다.',
-  cap:'색 원은 말뚝 외경, 회색 사각형은 기둥입니다. 기초 중심 기준 좌표이며, 반력·지반 및 머리 정착은 위치별 표에서 확인합니다.'
+  cap:'색 원은 말뚝 외경, 회색 사각형은 기둥입니다. 기초 중심 기준 좌표이며, 최하단은 바닥 쪽 철근입니다. 적층 대안·지반·두부 정착은 별도 확인하세요.'
 };
 export function sectionCard(o,kind,title) {
   const {svg,lines}=garageSection(o,kind);
@@ -105,7 +105,7 @@ export function garageSectionPages(g,v) {
     const o=f.spec;
     if(!o)continue;
     const key=JSON.stringify([f.mark,o.width,o.length,o.depth,o.cover,o.diameter,o.allowCompression,
-      o.bars,o.column,o.piles.map(p=>[p.x,p.y]).sort()]);
+      o.bars,o.column,o.firstLayer??null,o.piles.map(p=>[p.x,p.y]).sort()]);
     const row=groups.get(key)??{o,id:f.id,mark:f.mark,n:0};
     groups.set(key,row);
     row.n++;

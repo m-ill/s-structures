@@ -1,3 +1,4 @@
+import {capLayerStudy} from './capLayer.js';
 import {foundationColumns} from './restraint.js';
 import {studySupportPlan} from './matStudy.js';
 import { loadFootprints } from './contact.js';
@@ -67,7 +68,12 @@ export function foundationResults(g,mesh,F) {
   const changes=new Map(revisions?.capChanges?.map(r=>[r.id,r]));
   const groups=[...caps,...mats,...walls].map(raw=>{
     const f=asGroup(raw);
-    return {f,poly:outline(f),sources:[],holds:[]};
+    const holds=[];
+    if(raw.spec&&!raw.spec.column){
+      holds.push('기둥 치수·위치 미확인 · 군말뚝 반력만 검토, 파일캡 적층·위험단면 미검토');
+      if(raw.spec.layerNote)holds.push('최초 입력 기록 · '+raw.spec.layerNote);
+    }
+    return {f,poly:outline(f),sources:[],holds};
   });
   const byCol=new Map(),bound=new Map();
   for (const group of groups) {
@@ -164,13 +170,18 @@ export function foundationResults(g,mesh,F) {
     const study=plate?studySupportPlan(f,g.piles.supportPlans?.find(x=>x.id===f.id),
       byCombo,plate,g.matAnalysis,groupResult,g.piles.ground?.matFields):undefined;
     const fields=plate?comparePileFields(f,plate,g.piles.ground?.matFields):undefined;
+    const layerStudy=capLayerStudy(f.spec,cases,(firstLayer,id)=>
+      groupResult({...f,spec:{...f.spec,firstLayer}},id,byCombo[id]));
+    if(layerStudy?.assumed)holds.push('최하단 철근 방향 미지정 · X 가정, Y 대조와 배근 상세 확인');
+    if(layerStudy?.additional.length)holds.push('최하단 철근 방향 교체 시 추가 부족 · 반대 적층은 미채택');
+    if(f.spec?.layerNote)holds.push('최초 입력 근거 · 적층 별도 확인 · '+f.spec.layerNote);
     const anchorage=reviewPileAnchorage(f);
     const upper=f.barBasis?.faces?.includes('top')?reviewPileAnchorage(f,{face:'top'}):undefined;
     const strips=!f.spec?reviewPileMatBars(f):undefined;
     const reduced=direct.some(d=>d.reducedL<d.q.L)?groupResult(f,'service',byCombo.service.map(a=>
       a.reducedL==null?a:{...a,N:a.N+a.reducedL-a.q.L})):undefined;
     const variants=alternateCases(f,changes.get(f.id),byCombo);
-    return {id:f.id,mark:f.mark,level:f.level,kind:f.spec?'cap':'group',count,cases,status,sourceActions,direct,reduced,variants,plate,spread,fields,study,anchorage,upper,strips,
+    return {id:f.id,mark:f.mark,level:f.level,kind:f.spec?'cap':'group',count,cases,status,sourceActions,direct,reduced,variants,plate,spread,fields,study,layerStudy,anchorage,upper,strips,
       holds:[...new Set([...holds,...Object.values(cases).flatMap(c=>c.holds)])],comparisons};
   });
   totals.tower=tower.reduce((s,r)=>s+r.N,0);

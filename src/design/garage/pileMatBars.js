@@ -207,7 +207,11 @@ export function reviewPileAnchorage(group,options={}){
       const r={supportId:v.id,axis:v.axis,face,side:i?'+':'-',point:v.point,direction:v.direction,
         origin:across?'opposite-face':'near-face',availableGross:across?span+v.thickness/2:gross,
         branch:'review',holds:[],status:'NOT_CHECKED'};
-      anchorRow(r,s,basis,options??{});
+      // Isolated cap bars in spec are already in the X/Y plan coordinates
+      // used by reviewCap. A layer order must not rotate these bars again.
+      // Explicit face schedules and mat/strip rows retain their local axes.
+      const common=group.spec&&!basis.layers?.[face]&&basis.firstAxis==='y';
+      anchorRow(r,s,common?{...basis,firstAxis:'x'}:basis,options??{});
       out.rows.push(r);
     }
   }

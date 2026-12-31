@@ -51,6 +51,27 @@ export function foundationPages(ctx) {
       return [r.id,s.width+'×'+s.length,s.depth,steel(s.bars?.x)+' / '+steel(s.bars?.y),
        ...['momentX','momentY','oneWayX','oneWayY','columnPunching','pilePunching'].map(ratio)];
     }),'X·Y 휨 및 일방향 전단, 기둥과 각 말뚝의 뚫림전단 비를 표시합니다. —는 해당 값이 없거나 검토 범위 밖입니다.');
+  const trials=rows.filter(r=>r.layerStudy);
+  if(trials.length){
+    const value=v=>v?.unbounded?'NG':n(v?.ratio,3);
+    contents(ctx,10,'파일캡 하부근 적층 방향별 검산','mm · 조합별 최대 소요 / 한계 비',
+      ['위치','조건','바닥측','dX / dY','Mx','My','Vx','Vy','기둥','말뚝','NG','미검토'],
+      [12,8,8,15,7,7,7,7,8,7,6,8],trials.flatMap(({id,layerStudy:s})=>
+        [s.base,s.alternative].map((v,i)=>[id,i?'대조':s.assumed?'가정':'입력',v.firstLayer.toUpperCase(),pair(v.dx,v.dy),
+          ...['momentX','momentY','oneWayX','oneWayY','columnPunching','pilePunching'].map(k=>value(v.peaks[k])),
+          v.failures.length,v.incomplete.length])),
+      '바닥면에 가까운 철근이 최하단입니다. 미지정은 X로 가정합니다. 대조는 재하별 동시 작용력과 방향별 철근을 고정하고 순서만 바꾼 미채택 결과입니다. NG와 미검토는 두께·간격·변형률·휨·전단의 강도 조합별 항목 수입니다. 지반·정착 등 별도 확인 항목은 제외합니다.');
+    const details=rows.flatMap(({id,layerStudy:s})=>{
+      if(!s)return groups.get(id).spec?[[id,'미검토','—','대응 기둥 확인 전 · 군말뚝 분배만 검토']]:[];
+      const note=groups.get(id).spec.layerNote;
+      return [...(note?[[id,'최초 기록','—',note]]:[]),
+        ...s.additional.map(({id:k,combo})=>[id,s.alternative.firstLayer.toUpperCase(),combo,
+          '반대 적층 추가 부족 · '+k+'　비 '+value(s.alternative.peaks[k])+' (조합 전체 최대)'])];
+    });
+    if(details.length)contents(ctx,10,'적층 근거와 반대 방향의 추가 부족','제작 전 확인',
+      ['위치','구분','조합','원도 근거 · 대조 사유'],[14,10,18,58],details,
+      '최초 기록은 원입력의 메모입니다. 방향을 바꾼 경우 현재 방향의 별도 근거가 필요합니다. 다른 적층의 부족은 해당 조합·항목이 적용안에서 NG가 아닌 경우만 표시합니다. 도면 우선순위·절단선 방향과 실제 철근 중심을 확인하세요.');
+  }
   const piles=[];
   for (const r of rows) {
     const o=groups.get(r.id),s=o.spec??o;

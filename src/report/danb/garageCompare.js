@@ -1,6 +1,6 @@
 import {header,note,esc} from './reportKit.js';
 import {alertLine,rule,short} from './projectLayout.js';
-import {contents,grid,caption,n,state,pc,family,type,pg,placed} from './garageLayout.js';
+import {contents,grid,caption,n,state,pc,family,type,pg,pair,placed} from './garageLayout.js';
 import {category,controls,governing} from '../../design/garage/summary.js';
 import {capStudy,spatialStudy} from '../../design/garage/capStudy.js';
 import {garageTrace} from '../../design/garage/trace.js';
@@ -44,6 +44,26 @@ export function comparisonPages(ctx) {
       pg(x.page??r.page),r.mark,short(x.label??x.id,25),n(x.printed,x.digits),n(x.computed,4),
       n(x.inputBand[0],4),n(x.inputBand[1],4),short(x.inputResolution?.map(a=>a.id+' '+n(a.value,a.digits)).join(' · ')??'원표',55)]),
     '입력 자릿수에 따른 출력 범위와 원표가 겹친 항목입니다. 해당 표 전체의 동시 재현은 확인 전입니다. 직접 일치에서 제외하며 입력을 역산해 바꾸지 않습니다.');
+  const transfers=all.filter(([,x])=>x.transferStudy);
+  if(transfers.length){
+    const yes=x=>x==null?'—':x?'양립':'차이';
+    contents(ctx,14,'중공판 거치 전단 · 전달 구간 가설','원표 전용 · 설계 미반영',
+      ['원표','형식','d / Lt','Δ 인쇄','Δ 대표','Δ 직경별','증분 폭','합 인쇄','합 가설','합 대조'],
+      [8,12,14,9,9,10,9,9,10,10],transfers.map(([r,x])=>{
+        const l=x.transferStudy;
+        return [pg(x.page),r.mark,pair(l.depthMm,l.transferMm),n(l.printedIncrementKN,3),
+          n(l.addedKN,4),n(l.separateAddedKN,4),yes(l.intervalCompatible),n(x.printed,x.digits),
+          n(l.valueKN,4),yes(l.nominalMatch)];
+      }),
+      'd와 Lt는 PC 유효깊이와 전달길이(mm)입니다. 받침에서 d만큼 전달된 긴장력 Pe·d/Lt와 웹 면적 Σbw·h 가정으로 전단 증분(kN)을 계산했습니다. Δ 대표는 하부 첫 지름, Δ 직경별은 강선별 전달길이를 적용합니다. 증분 폭은 두 인쇄값의 차이 범위와 대조하고 합은 대표식에 공칭 폭 전단을 더한 값입니다. 양립도 미확정으로 남깁니다.');
+    contents(ctx,14,'전달 구간 대조의 적용 조건','발행 보류',
+      ['원표','형식','Nu (kN)','Ag (mm²)','순단면식 대비','해석 조건 및 보류 사유'],
+      [8,12,10,12,21,37],transfers.map(([r,x])=>{
+        const l=x.transferStudy;
+        return [pg(x.page),r.mark,n(l.nuKN,2),n(l.webAreaMm2),l.reason??'보류',l.hold];
+      }),
+      '지름별 부착 시작점과 원표의 축력·단면 정의가 필요합니다. 기재된 가설을 시공 전단 내력이나 직접 일치 건수에 더하지 않습니다.');
+  }
   const sorted=ref.rows.filter(r=>r.limits?.checks.length);
   const bar=q=>q?'D'+q.diameter+'@'+q.spacing:'—';
   contents(ctx,14,'벽체 정렬표의 최소량과 배치 비교','원표 전용 · mm²/m',

@@ -29,6 +29,8 @@ done
 | [하중 가정](../../tools/elastic/garage45-span.mjs)과 [단부 해제](../../tools/elastic/garage45-release.mjs) | 비교 구간·부호·배분폭, 비대칭 및 불균일 재하 배제, 전체 재해석과 원안 보존 |
 | [바닥판](../../tools/elastic/garage45-plate.mjs)과 [접합부](../../tools/elastic/garage45-cast-depth.mjs) | 개구, 구간별 배근, 시공 조건, 기둥과 보의 높이 중첩 및 정착 가능 영역 |
 | [말뚝](../../tools/elastic/garage45-pile.mjs), [경계](../../tools/elastic/garage45-boundary.mjs)와 [매트](../../tools/elastic/garage45-supports.mjs) | 축력과 모멘트 동시 평형, 일렬 지지, 미확인 구속, 탄성판 및 연결 경계 대조 |
+| [철근 적층 순서](../../tools/elastic/garage45-cap-layers.mjs) | 비대칭 철근의 유효깊이·방향별 강도, 재하별 반력 불변, 이력·복원과 대안 분리 |
+| [중공판 전달 구간](../../tools/elastic/garage45-transfer.mjs) | 서로 다른 지름, 인쇄 구간의 열린 경계, 접착 시작점과 누락값, 대조 가설의 비채택 |
 | [경로](../../tools/elastic/garage45-path.mjs)와 [통합 시험](../../tools/elastic/garage45.mjs) | 입력 이력, 단계별 반력, 표시값 분해, 재해석·도면·계산서 및 저장 후 재현 |
 
 [NumPy·SciPy 비교 프로그램](../../tools/elastic/garage45-independent.py)은 선택적 오프라인 검산용입니다. 절점·구속·단면·하중을 받아 강성과 하중을 다시 조립하고 희소 LU로 구한 변위·반력·부재력을 비교합니다. 같은 이상화 모델의 수치해를 확인하는 절차입니다. 원 해석 프로그램의 입력 동등성, 지반 정수 및 구조 안전성 검증은 별도로 필요합니다.

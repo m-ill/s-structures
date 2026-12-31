@@ -1,3 +1,4 @@
+import {hollowTransferStudy} from './hollowTransfer.js';
 import {hollowShear} from './precastHollow.js';
 import {rebar,positive,natural,count,requireInput} from './precastCommon.js';
 
@@ -167,6 +168,8 @@ export function stageStrength(r,p,t,f){
  const bw=slab?o.webCount*o.webThicknessMm:o.widthMm;
  requireInput(positive(bw)&&bw<=o.widthMm&&(!slab||count(o.webCount)&&positive(o.flangeMm)),'유효 복부 수 및 폭 확인');
  erectionShear(r,t,bw);
+ const transfer=hollowTransferStudy(r);
+ if(transfer)r.result.comparisons.find(v=>v.id==='vcConstructP').transferStudy=transfer;
  const sections=[0,1].map(i=>vertical(r,p,t,f,{...dims,bw},i));
  capacity.shearKN=sections[0].capacityKN;capacity.shear=sections;
  if(slab)hollowShear(r,p,t,f,bw);

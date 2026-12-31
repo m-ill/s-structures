@@ -209,6 +209,15 @@ assert.equal(reviewPileMatBars({...raft,fy:1000}).status,'NOT_CHECKED');
 assert.equal(reviewPileMatBars({...raft,depth:2200}).rows[0].requiredArea,1800);
 
 const anchorTest={...raft,width:1700,length:1300,column:{x:-100,y:100,width:500,length:500}};
+const directional={...barBasis,firstAxis:'y',anchor:{...barBasis.anchor,
+  bars:{...barBasis.anchor.bars,19:{...barBasis.anchor.bars[16],bottom:650}}}};
+const asymmetric={...anchorTest,firstLayer:'y',bars:{x:{diameter:19,spacing:160},y:raft.bars.y}};
+const isolated=reviewPileAnchorage({id:'test',spec:asymmetric,barBasis:directional});
+assert.deepEqual(isolated.rows.map(r=>r.bar),[19,19,16,16]);
+assert.deepEqual(isolated.rows.map(r=>r.straightRequired),[650,650,500,500]);
+const local=reviewPileAnchorage({id:'test',spec:asymmetric,barBasis:{
+  ...directional,layers:{bottom:{x:asymmetric.bars.y,y:asymmetric.bars.x}}}});
+assert.deepEqual(local.rows.map(r=>r.bar),[19,19,16,16]);
 const anchored=reviewPileAnchorage(anchorTest);
 assert.deepEqual(anchored.rows.map(r=>r.availableStraight),[455,655,455,255]);
 assert.deepEqual(anchored.rows.map(r=>r.branch),['hook','straight','hook','short']);

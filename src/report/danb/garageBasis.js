@@ -57,7 +57,10 @@ export function basisPages(ctx) {
   }
   contents(ctx,2,'직접 변경한 프로젝트 상세','최초 입력과 대조',
     ['구분','위치','변경 항목','최초','변경','단위'],[16,15,23,17,17,12],
-    edits(g).map(x=>[x.title,x.id,x.label,x.before??'미확정',x.value??'미확정',x.unit]),
+    edits(g).map(x=>{
+      const value=a=>x.code==='firstLayer'?(a?a.toUpperCase():'미지정'):a??'미확정';
+      return [x.title,x.id,x.label,value(x.before),value(x.value),x.unit];
+    }),
     '이 값은 검토 시작 전의 입력 변경입니다. 원표 대조용 PC 일람은 최초 수치를 유지합니다. 제작 조건과 지반의 현장 확인이 필요합니다.');
   interfacePages(ctx);
 }

@@ -24,12 +24,12 @@ const families={
   columns:['PC 기둥',{unitWeight:density,centerMm:['주근 중심','mm',positive]}],
   slabs:['중공판',{unitWeight:density,pcArea:['제품 순단면적','mm²',positive],pcI:['제품 단면2차모멘트','mm⁴',positive],
     pcY:['단면 도심','mm',positive],...tension}],
-  caps:['PHC 독립기초',footing],
+  caps:['PHC 독립기초',{...footing,firstLayer:['최하단 배근 방향','축',a=>a==='x'||a==='y']}],
   mats:['매트',{...footing,axialStiffnessKNm:['본당 축강성','kN/m',positive]}],
   walls:['벽 하부 기초',footing]
 };
 const pcKeys=['beams','columns','slabs'];
-const optional='axialStiffnessKNm';
+const optional=k=>k==='axialStiffnessKNm'||k==='firstLayer';
 function list(g,key){
   return (pcKeys.includes(key)?g.precast:g.piles)[key];
 }
@@ -39,7 +39,7 @@ export function details(g) {
   })));
 }
 export function detailFields({item,key}) {
-  return Object.entries(families[key][1]).filter(([k])=>Number.isFinite(item[k])||k===optional)
+  return Object.entries(families[key][1]).filter(([k])=>Number.isFinite(item[k])||optional(k))
     .map(([code,[label,unit,check]])=>({code,label,unit,check,value:item[code]??null}));
 }
 export function edits(g) {
@@ -55,7 +55,7 @@ const record=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const historyError=()=>{throw Error('최초 입력 이력을 직접 변경할 수 없습니다.');};
 function checkSection(key,q) {
   for(const [k,[name,,valid]] of Object.entries(families[key][1]))
-    if(Object.hasOwn(q,k)&&!(k===optional&&q[k]===null)&&!valid(q[k]))throw Error(name+' 범위 확인');
+    if(Object.hasOwn(q,k)&&!valid(q[k])&&!(k==='axialStiffnessKNm'&&q[k]===null))throw Error(name+' 범위 확인');
   const height=q.depthMm??q.depth;
   if(2*(q.centerMm??q.cover??0)>=Math.min(q.widthMm??q.width??height,height)||
      (q.strandCoverMm??0)>=(q.pcDepthMm??height)||(q.topCenterMm??0)>=height||
@@ -70,7 +70,7 @@ function checkSection(key,q) {
   }
 }
 function setValue(q,k,v) {
-  if(k===optional&&v===null)delete q[k];
+  if(optional(k)&&v===null)delete q[k];
   else q[k]=v;
 }
 // A newly opened file supplies its own baseline. Check that the recorded
@@ -93,6 +93,10 @@ function original(key,item) {
 export function validateDetailHistory(g){
   for(const {key,item,index} of details(g)){
     const row=list(g,key)[index];
+    if(key==='caps'&&Object.hasOwn(item,'firstLayer')&&!['x','y'].includes(item.firstLayer))
+      throw Error('파일캡 최하단 배근 방향은 X 또는 Y를 지정하세요.');
+    if(key==='caps'&&item.layerNote!==undefined&&(typeof item.layerNote!=='string'||item.layerNote.length>100))
+      throw Error('파일캡 적층 근거는 100자 이내로 입력하세요.');
     if(row!==item&&(pcKeys.includes(key)||Object.hasOwn(row,'originalInputs')))historyError();
     original(key,item);
   }
@@ -142,9 +146,10 @@ export function reconcileDetails(before,next) {
     const a=rows.get(id(d)),q=d.item;
     if(!a||a.item.id!==q.id||
       !!list(before,d.key)[a.index].spec!==!!list(next,d.key)[d.index].spec)replacement();
+    if(d.key==='caps'&&a.item.layerNote!==q.layerNote)replacement();
     rows.delete(id(d));
     const values=Object.fromEntries(detailFields(a).map(f=>[f.code,
-      f.code===optional&&!Object.hasOwn(q,f.code)?null:q[f.code]]));
+      optional(f.code)&&!Object.hasOwn(q,f.code)?null:q[f.code]]));
     if(detailFields(d).some(f=>!Object.hasOwn(values,f.code)))replacement();
     const updated=changed(a,values);
     // A stale copy may have lost all or part of its history. Derive it
@@ -154,7 +159,7 @@ export function reconcileDetails(before,next) {
       a.item.originalInputs?.[k]!==v&&updated.originalInputs?.[k]!==v)))historyError();
     if(updated.originalInputs)q.originalInputs=updated.originalInputs;
     else delete q.originalInputs;
-    if(values[optional]===null)delete q[optional];
+    for(const [k,v] of Object.entries(values))if(optional(k)&&v===null)delete q[k];
     if(pcKeys.includes(d.key)){
       const {candidate,...left}=q,{candidate:unused,...right}=updated;
       if(stableHash(left)!==stableHash(right))replacement();
