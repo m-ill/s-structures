@@ -26,10 +26,13 @@ textarea{resize:vertical;line-height:1.55}
 details{margin:10px 0;padding:8px 0;border-block-start:1px solid var(--edge)}summary{font-weight:700}
 .actions{padding:13px 16px;border-top:1px solid var(--edge)}.actions button{width:100%;font-size:15px}
 #progress{width:100%;accent-color:var(--teal)}
+.pg-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:0 10px}
+.pg-inputs input,#pgSpec{min-width:0;max-width:100%}
+#pgEdit{padding:0 12px 12px;border:1px solid var(--edge);border-radius:6px;margin:14px 0}
 #work{min-height:0;min-width:0;display:flex;flex-direction:column}
 #tabs{padding:10px 16px;border-bottom:1px solid var(--edge)}
 #tabs button{border-color:transparent}#tabs button[aria-pressed=true]{box-shadow:inset 0 -2px var(--teal)}
-#choice{margin-left:auto;max-width:210px}
+#choice{margin-left:auto;max-width:min(320px,100%)}
 #display,#paper{min-height:0;flex:1}
 #display{overflow:auto;padding:18px 22px 35px}
 #paper{background:#e7eef0;overflow:hidden}iframe{border:0;transform-origin:top left}
@@ -90,10 +93,15 @@ footer small{flex:1;min-width:165px}footer button{font-size:13px}
  .actions button{padding:4px}
  .plan{min-height:160px}
 }
+.pg-plan svg{max-height:60vh}.pg-tile,.pg-hit{cursor:pointer}
+.pg-tile:hover rect:first-child,.pg-tile:focus rect:first-child{fill:#09978f26}
+.pg-hit:hover :is(path,circle),.pg-hit:focus :is(path,circle){stroke:#b4360c}
+.pg-NG{color:#a5360b}.pg-REVIEW{color:#865308}.pg-OK,.pg-link{color:#086661}
+#display .pg-link{padding:2px 6px;font-size:12px;margin:1px;border-color:#afd1c9}
 </style>
 <div id="shell">
 <header><small>S-STRUCTURES</small><b>프로젝트 설계</b>
-<button id="live">현재 모델</button><button id="bay">단층 예제</button><button id="three">3층 예제</button>
+<button id="live">현재 모델</button><button id="bay">단층 예제</button><button id="three">3층 예제</button><button id="garage">PC 주차장</button>
 <button id="load">파일 열기</button><input type="file" id="file" hidden accept=".json,application/json">
 <button id="rebase" hidden>사본에서 다시 시작</button><button id="next" hidden>선택 개정에서 새 검토</button><button id="toggle" aria-expanded="true">설정 접기</button><button id="stop" hidden>실행 중단</button><button id="close" aria-label="프로젝트 설계 닫기">닫기</button></header>
 <div id="status" role="status" aria-live="polite"></div>
@@ -105,7 +113,13 @@ footer small{flex:1;min-width:165px}footer button{font-size:13px}
 <option value="economy">단면·배근 물량 최적화</option><option value="manual">단면·배근 직접 지정</option>
 <option value="seed">미배근 골조 초기 설계</option></select></label>
 <p id="help"></p>
-<label>해석법<select id="method"><option value="off">1차 탄성</option><option value="direct">직접 2차</option><option value="kds">직접 2차 · 강성·분할 반복</option></select></label>
+<div id="parking" hidden>
+<label>설치 순서<select id="erection"><option value="floor">층별 거치와 합성</option><option value="combined">전 층 동시 거치</option></select></label>
+<label>도면 및 산정 근거<textarea id="garageSource" maxlength="600" rows="3"></textarea></label>
+<label>검토 범위<textarea id="garageScope" maxlength="600" rows="3"></textarea></label>
+<small>판·보·기둥·벽체·접합 상세와 기초를 한 개정으로 검토합니다. 횡력 및 현장 조건은 따로 확인하세요.</small>
+</div>
+<div id="standardSettings"><label>해석법<select id="method"><option value="off">1차 탄성</option><option value="direct">직접 2차</option><option value="kds">직접 2차 · 강성·분할 반복</option></select></label>
 <small id="methodNote"></small>
 <label>하중 처리<select id="loadMode"><option value="external">모델 입력 하중 유지</option><option value="derive">층하중·자중 재산정</option></select></label>
 <label>하중 산정 출처<textarea id="reference" rows="2" maxlength="550"></textarea></label>
@@ -123,6 +137,7 @@ footer small{flex:1;min-width:165px}footer button{font-size:13px}
 <label>불리해진 경우 추가 재해석<select id="retry"><option value="1">단면을 유지한 대안 1회</option><option value="0">첫 변경안에서 중지</option></select></label>
 <small>특정 부재만 지정하면 독립기초는 자동 변경하지 않습니다. 연결된 상세와 하부 구조는 함께 재검토합니다.</small>
 </details>
+</div>
 <p>원본 도면과 모델은 유지합니다. 변경은 이 창에서 사본으로 검토하고 저장합니다.</p>
 </div>
 <div class="actions"><progress id="progress" hidden max="100"></progress><button id="run" class="hot">설계 검토 실행</button></div>

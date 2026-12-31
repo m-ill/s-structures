@@ -1,3 +1,5 @@
+import {renderDetails,saveDetail,saveGarage} from './garageDetails.js';
+import {garageOverview,garageEdits,garageLoads,updateZone} from './garageUI.js';
 import {stableHash} from '../../core/stableHash.js';
 import {checkRequest,modelHash,requireProject as ensure} from '../../design/project/contract.js';
 import {defaultSelection} from '../../design/project/workflow.js';
@@ -43,7 +45,7 @@ export function projectWorkspace(target){
  function available(){
   const busy=!!job||reading,replay=!!draft?.replay;
   get('shell').classList.toggle('ready',!!run);
-  for(const key of ['live','bay','three','load'])get(key).disabled=busy;
+  for(const key of ['live','bay','three','garage','load'])get(key).disabled=busy;
   for(const key of ['copy','ledger','html','print'])get(key).disabled=!run||busy;
   get('settings').inert=!!run||replay||busy||!draft;
   get('settings').setAttribute('aria-disabled',String(get('settings').inert));
@@ -73,6 +75,9 @@ export function projectWorkspace(target){
   if(run){
    if(key==='paper')result.output(paperAction);
    else result.show(key,drawing);
+  }else if(draft.req.garage){
+   display.innerHTML=key==='loads'?garageLoads(draft.req):key==='edits'?garageEdits(draft.req):
+    garageOverview({...draft.req,context:{name:get('name').value}},null,drawing);
   }else if(key==='overview'){
    display.innerHTML=overview({...draft.req,basis:{mode:get('loadMode').value},context:{name:get('name').value}},null,null,drawing);
    if(draft.replay)display.querySelector('.inline')?.remove();
@@ -102,7 +107,7 @@ export function projectWorkspace(target){
   reset();
   compact(false);
   get('settings').scrollTop=0;
-  for(const k of ['live','bay','three','load'])get(k).setAttribute('aria-pressed',String(kind===k));
+  for(const k of ['live','bay','three','garage','load'])get(k).setAttribute('aria-pressed',String(kind===k));
   try{
    let input;
    if(kind==='live'){
@@ -112,7 +117,7 @@ export function projectWorkspace(target){
    }else if(kind==='load')input=readProject(source);
    else if(kind==='draft')input=source;
    else input={request:example(kind)};
-   if(seed&&!input.replay){
+   if(seed&&!input.replay&&!input.request.garage){
     const legacy=readProject(seed).request;
     ensure(modelHash(legacy.model)===modelHash(input.request.model),'PROJECT_SOURCE_CHANGED');
     input.request.seedRequest=legacy.seedRequest;
@@ -197,7 +202,7 @@ export function projectWorkspace(target){
   select('draft',source);
   status('사본에서 선택했던 모델을 새 원안으로 불러왔습니다. 이전 판정은 사용하지 않습니다.');
  });
- for(const k of ['live','bay','three'])get(k).onclick=()=>select(k);
+ for(const k of ['live','bay','three','garage'])get(k).onclick=()=>select(k);
  get('load').onclick=()=>get('file').click();
  get('file').onchange=async()=>{
   const file=get('file').files[0];
@@ -242,11 +247,28 @@ export function projectWorkspace(target){
    if(['query','filter','category'].includes(t.id))return result.rows();
    if(['impact','step'].includes(t.id))return result.impacts();
    if(t.id==='comment')return result.memo(t.value);
+   if(t.id==='member'&&run.request.garage&&!Array.from(t.list.options).some(o=>o.value===t.value))return;
    if(['member','end','combo','support'].includes(t.id)){
     result.trace({id:t.id,value:t.value});
     paint('path');
     get(t.id)?.focus({preventScroll:true});
    }
+  }else if(t.id==='pgSpec'){
+   checkApplied();
+   get('pgEdit').innerHTML=renderDetails(draft.req.garage,Number(t.value));
+   get('pgSpec').focus({preventScroll:true});return;
+  }else if(t.dataset.parameter){
+   rawPending=true;
+   get('pgSpec').disabled=true;
+   get('garageRaw').disabled=true;
+   status('변경 중인 상세를 반영하거나 편집 취소를 선택하세요.');
+  }else if(t.id==='garageRaw'){
+   rawPending=true;
+   get('pgEdit').inert=true;
+   status('입력 적용 시 상세 이력은 자동으로 유지됩니다. 원표 교체는 파일 열기를 이용하세요.');
+  }else if(t.dataset.zone!==undefined)updateZone(draft,t);
+  else if(t.dataset.lock){
+   (draft.req.garage.design??={})[t.dataset.lock]=t.checked;
   }else if(t.id==='json'){
    rawPending=true;
    status('상세 입력을 적용해야 다른 단계로 이동할 수 있습니다.');
@@ -259,6 +281,8 @@ export function projectWorkspace(target){
   }
  });
  function traceDrawing(t){
+  const zone=t.closest('[data-tile]')?.dataset.tile;
+  if(zone!==undefined){drawing=Number(zone);paint('overview');return true;}
   const row=t.closest('[data-trace-row]')?.dataset.traceRow;
   if(!run||row===undefined)return false;
   result.trace({row});paint('path');get('member')?.focus({preventScroll:true});return true;
@@ -276,6 +300,31 @@ export function projectWorkspace(target){
   if(action==='diffNext'||action==='diffPrev')return result.impacts(action==='diffNext'?25:-25);
   if(action==='more'||action==='prev')return result.rows(action==='more'?40:-40);
   if(action==='next')return next();
+  if(['setSpec','resetSpec','originalSpec'].includes(action)){
+   const index=Number(get('pgSpec').value);
+   if(action!=='resetSpec')saveDetail(draft,display,action==='originalSpec');
+   get('pgEdit').innerHTML=renderDetails(draft.req.garage,index);
+   rawPending=false;
+   get('garageRaw').hidden=true;get('garageRaw').disabled=false;get('garageRaw').value='';
+   status(action==='resetSpec'?'편집을 취소했습니다.':'입력을 반영했습니다. 설계 검토를 실행하면 하중과 구조 응답을 다시 계산합니다.');
+   return;
+  }
+  if(action==='expandModel'){
+   checkApplied();
+   const box=get('garageRaw');
+   box.value=JSON.stringify(draft.req.garage,null,2);
+   box.hidden=false;box.focus();return;
+  }
+  if(action==='applyGarage'||action==='undoGarage'){
+   if(action==='applyGarage'){
+    if(get('garageRaw').hidden||get('garageRaw').disabled)throw Error('전체 입력을 먼저 불러오세요.');
+    const garage=saveGarage(draft,get('garageRaw').value);
+    get('erection').value=garage.sequence??'combined';
+    get('erection').disabled=!!garage.continuous;
+    drawing=0;
+   }
+   rawPending=false;paint('edits');status(action==='applyGarage'?'상세 입력을 적용했습니다.':'입력 편집을 취소했습니다.');return;
+  }
   if(action==='resetEdits'){
    draft.edits.edited.fill(null);
    if(get('strategy').value==='manual'){get('strategy').value='review';help(get);}

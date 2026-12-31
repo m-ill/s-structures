@@ -6,6 +6,7 @@ import {defaultSelection,runProject,verifyProject} from '../../src/design/projec
 import {focusMember,projectReadout} from '../../src/design/project/inspect.js';
 import {projectReport} from '../../src/report/danb/projectReport.js';
 import {standaloneReport} from '../../src/report/danb/reportKit.js';
+import {garageExample} from '../../src/design/garage/example.js';
 import {example} from '../../src/ui/project/form.js';
 import {acceptReplay,projectBook,readProject} from '../../src/ui/project/files.js';
 
@@ -41,10 +42,10 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const [file,folder,...options]=process.argv.slice(2);
  if(!file||!folder||options.some(k=>!['base','trial','--records'].includes(k))||
    options.filter(v=>v!=='--records').length>1)
-  throw Error('node tools/elastic/project44-cli.mjs <input.json|--example|--three> <new-output-directory> [base|trial] [--records]');
- const sample=file==='--example'||file==='--three';
+  throw Error('node tools/elastic/project44-cli.mjs <input.json|--example|--three|--garage> <new-output-directory> [base|trial] [--records]');
+ const sample=['--example','--three','--garage'].includes(file);
  if(!sample&&statSync(file).size>32*1024**2)throw Error('Project input exceeds 32 MiB');
- const input=sample?example(file==='--three'?'three':'bay'):readFileSync(file,'utf8');
+ const input=file==='--garage'?garageExample():sample?example(file==='--three'?'three':'bay'):readFileSync(file,'utf8');
  const info=await writeProject(input,folder,{selection:options.find(v=>v!=='--records'),records:options.includes('--records'),
   progress:p=>{if(['loads','planning','analysis','bind'].includes(p.stage))
    console.error([p.pass,p.stage,p.item].filter(Boolean).join(' · '));}});

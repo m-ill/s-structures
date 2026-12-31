@@ -117,6 +117,15 @@ def archive(label, content):
             info = zipfile.ZipInfo(name, (2000, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
+            # Preview is delivered inside a second ZIP (Actions level 6).
+            # Let neighboring small modules share that outer DEFLATE window.
+            # Keep standalone archives compressed and every inner byte verifiable.
+            if (preview and label == 'runtime' and len(data) <= 12288
+                    and name.startswith(('src/', 'docs/elastic/'))
+                    and name.endswith(('.js', '.mjs', '.md', '.css'))):
+                info.compress_type = zipfile.ZIP_STORED
+                z.writestr(info, data)
+                continue
             # Passing a ZipInfo bypasses the archive's default compression level.
             write_member(z, info, data, runtime, shared_streams)
     with zipfile.ZipFile(target) as z:

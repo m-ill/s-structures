@@ -47,7 +47,8 @@ function responseAt(section,bars,material,law,theta,c,mask) {
  const invalid=layoutError(section,bars);
  if(invalid)throw new Error(invalid);
  if(law.kind==='parabolic-linear'&&(![law.epsco,law.exponent].every(x=>Number.isFinite(x)&&x>0)||law.epsco>epscu))throw new Error('SECTION_LAW_INPUT_INVALID');
- const ny=Math.cos(theta),nz=Math.sin(theta),edge=Math.abs(ny)*H/2+Math.abs(nz)*B/2,cut=edge-beta*c;
+ const [ny,nz]=section.rotation?section.rotation(theta):[Math.cos(theta),Math.sin(theta)];
+ const edge=Math.abs(ny)*H/2+Math.abs(nz)*B/2,cut=edge-beta*c;
  const rect=[[-H/2,-B/2],[H/2,-B/2],[H/2,B/2],[-H/2,B/2]];
  const polygon=[];
  for(let i=0;i<4;i++) {
@@ -58,7 +59,7 @@ function responseAt(section,bars,material,law,theta,c,mask) {
  let twiceArea=0,cy6=0,cz6=0;
  for(let i=0;i<polygon.length;i++){const a=polygon[i],b=polygon[(i+1)%polygon.length],cross=a[0]*b[1]-b[0]*a[1];twiceArea+=cross;cy6+=(a[0]+b[0])*cross;cz6+=(a[1]+b[1])*cross;}
  const area=Math.abs(twiceArea)/2,cy=area>0?cy6/(3*twiceArea):0,cz=area>0?cz6/(3*twiceArea):0;
- const concrete=law.kind==='parabolic-linear'?parabolicConcreteResponse(section,fc,law,theta,c):null;
+ const concrete=law.kind==='parabolic-linear'?parabolicConcreteResponse(section,fc,law,theta,c,ny,nz):null;
  let N=concrete?.N??-alpha*fc*area*1000,My=concrete?.My??-N*cz,Mz=concrete?.Mz??N*cy;
  let totalSteel=0;const steel=[];
  for(const bar of bars) {

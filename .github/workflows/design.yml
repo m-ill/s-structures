@@ -32,6 +32,7 @@ jobs:
             /tools/elastic/section41*.mjs
             /tools/elastic/design*.mjs
             /tools/elastic/project44-*.mjs
+            /tools/elastic/garage45*.mjs
             /tools/elastic/design42-steeltorsion42-reference.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -67,3 +68,13 @@ jobs:
           done
           run_node tools/elastic/project44-cli.mjs --example "$out/example" --records
           run_node tools/elastic/project44-review.mjs "$out/example"
+      - name: Verify precast garage, hollow-core panels, foundations and DANB replay
+        run: |
+          out="$(mktemp -d)"
+          run_node() { node --no-maglev --single-threaded-gc "$@"; }
+          for test in tools/elastic/garage45*.mjs; do
+            run_node "$test"
+          done
+          run_node tools/elastic/project44-cli.mjs --garage "$out/garage"
+          run_node tools/elastic/project44-cli.mjs "$out/garage/project-book.json" "$out/replay"
+          cmp "$out/garage/project-summary.json" "$out/replay/project-summary.json"

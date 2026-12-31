@@ -53,7 +53,7 @@ export function problem(e){
 }
 export function progressText({stage,pass,index,total,item}){
  const prefix={base:'원안',loads:'하중 수정안',trial:'변경안',retry:'단면 유지 대안'}[pass];
- const phase={loads:'하중 산정',analysis:'해석',geometry:'상세 형상 대조',checks:'부재·접합부·기초 검토',
+ const phase={references:'원표와 독립 계산 대조',panels:'바닥판·벽체 검토',members:'보·기둥 설계',joints:'거치·접합부 검토',foundations:'기초·말뚝 반력 검토',loads:'하중 산정',analysis:'해석',geometry:'상세 형상 대조',checks:'부재·접합부·기초 검토',
   planning:'단면·배근 탐색',seed:'초기 배근 선정',bind:'원안·개정 대조와 검증'}[stage];
  return [prefix,phase,total?Math.min(index+1,total)+' / '+total:'',item].filter(Boolean).join(' · ');
 }

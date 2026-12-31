@@ -17,8 +17,8 @@ export function parabolicStress(strain,fc,law){
  if(strain<=0)return 0;
  return .85*fc*(strain>=law.epsco?1:1-(1-strain/law.epsco)**law.exponent);
 }
-export function parabolicConcreteResponse({B,H},fc,law,theta,c){
- const ny=Math.cos(theta),nz=Math.sin(theta),edge=Math.abs(ny)*H/2+Math.abs(nz)*B/2;
+export function parabolicConcreteResponse({B,H},fc,law,theta,c,ny=Math.cos(theta),nz=Math.sin(theta)){
+ const edge=Math.abs(ny)*H/2+Math.abs(nz)*B/2;
  const corners=[[-H/2,-B/2],[H/2,-B/2],[H/2,B/2],[-H/2,B/2]],q=corners.map(([y,z])=>ny*y+nz*z);
  const lo=Math.max(Math.min(...q),edge-c),hi=Math.max(...q);
  const breaks=[lo,hi,...q,edge-c+c*law.epsco/law.epscu].filter(x=>x>=lo&&x<=hi).sort((a,b)=>a-b).filter((x,i,a)=>!i||x-a[i-1]>1e-12);

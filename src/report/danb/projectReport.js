@@ -1,3 +1,4 @@
+import {garageBook} from './garageBook.js';
 import {DANB_TEMPLATE,framePages} from './reportKit.js';
 import {projectPlanPages} from './projectPlans.js';
 import {verifyProject,selectedRevision,defaultSelection} from '../../design/project/workflow.js';
@@ -78,6 +79,7 @@ function closeReview(ctx){
 export function projectReport(result,{selection=defaultSelection(result),focus,comment=''}={}){
  verifyProject(result);
  const v=selectedRevision(result,selection),input=result.context||{};
+ if(v.kind==='garage')return garageBook(result,v,selection,focus,comment);
  const name=input.name||v.model.projectName||'구조설계 검토';
  const edition=(input.revision||'R01')+' · '+(selection==='trial'?'변경안':'원안');
  const changedIds=selection==='trial'?changedMarks(result.journal):[];

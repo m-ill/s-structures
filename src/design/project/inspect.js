@@ -1,3 +1,4 @@
+import {garageFocus,garageTrace,garageReadout} from '../garage/trace.js';
 import {buildFixedDofs} from '../../solver/domain/supportConstraints.js';
 import {governing,rollup} from './scope.js';
 import {support,requireProject as ensure,select} from './contract.js';
@@ -71,6 +72,7 @@ export const changedMarks=journal=>[...new Set(journal.flatMap(c=>
  c.kind==='member'?[c.memberId]:c.kind==='anchorage'?[c.memberId,c.detailId]:[c.detailId]).filter(Boolean))];
 
 export function focusMember(revision,journal=[]){
+ if(revision.kind==='garage')return garageFocus(revision);
  const {model,rows}=revision;
  const z=new Map(model.nodes.map(n=>[n.id,n.z]));
  const beams=model.members.filter(m=>Math.abs(z.get(m.n1)-z.get(m.n2))<1e-8);
@@ -83,6 +85,7 @@ export function focusMember(revision,journal=[]){
  return {memberId:m.id,comboId,end};
 }
 export function projectTrace(revision,{memberId,comboId,end='i',supportId}){
+ if(revision.kind==='garage')return garageTrace(revision,{memberId,comboId,end,supportId});
  const combo=revision.traces.find(c=>c.id===comboId);
  ensure(combo,'PROJECT_COMBO_LINK',comboId);
  const path=projectPath(revision.model,memberId,end,supportId);
@@ -107,6 +110,7 @@ export function projectReadout(result,selection,{revision,comboId,memberId,end,s
  const current=selectedRevision(result,selection);
  if(revision)ensure(revision===current.id,'PROJECT_REVIEW_STALE');
  ensure(Number.isInteger(offset)&&offset>=0&&Number.isInteger(limit)&&limit>=1&&limit<=30,'PROJECT_PAGE_RANGE');
+ if(current.kind==='garage')return garageReadout(result,selection,{revision,comboId,memberId,end,supportId,offset,limit});
  const {comparison:c}=result;
  const impacts=projectImpacts(result),sections=stiffnessChanges(result);
  const info={ok:true,digest:result.digest,projectStatus:result.projectStatus,designTransferAllowed:false,

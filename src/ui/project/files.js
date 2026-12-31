@@ -33,6 +33,7 @@ export function readProject(input){
 export function acceptReplay(record,result){
  if(!record)return;
  const r=selectedRevision(result,record.selection);
+ if(record.design)ensure(stableHash(record.design)===stableHash(r.design),'PROJECT_REPLAY_CHANGED');
  if(record.focus)projectTrace(r,record.focus);
  ensure(record.digest===result.digest&&record.inputHash===result.inputHash&&record.revision===r.id&&
   record.modelHash===r.modelHash&&record.summaryHash===stableHash(r.summary),'PROJECT_REPLAY_CHANGED');
@@ -57,12 +58,13 @@ export function projectBook(request,result,selection,{book,comment='',focus}={})
   const original=extractProductModel(book);
   // Allow only the two fields explicitly controlled by the analysis picker.
   const alternate=structuredClone(original);
-  for(const k of ['pDeltaMethod','includeGeometricStiffness']){
+  if(!request.garage)for(const k of ['pDeltaMethod','includeGeometricStiffness']){
    if(Object.hasOwn(request.model.analysisSettings,k))alternate.analysisSettings[k]=request.model.analysisSettings[k];
    else delete alternate.analysisSettings[k];
   }
   const replay=book.projectReview&&readProject(book).replay;
-  ensure(modelHash(alternate)===result.sourceHash||replay?.inputHash===result.inputHash,'PROJECT_BOOK_SOURCE');
+  ensure(request.garage?replay?.request?.garage&&(replay.inputHash===result.inputHash||
+   request.context?.parent===replay.revision):modelHash(alternate)===result.sourceHash||replay?.inputHash===result.inputHash,'PROJECT_BOOK_SOURCE');
   generated.version=Math.max(generated.version,book.version||1);
   generated.activePageId=title;
   const copy=structuredClone(book.pages);
@@ -74,7 +76,7 @@ export function projectBook(request,result,selection,{book,comment='',focus}={})
  if(parent&&parent.inputHash!==result.inputHash)
   history.push(select(parent,'revision digest selection modelHash summaryHash comment'));
  const record={version:PROJECT_VERSION,page:generated.activePageId,request:structuredClone(request),
-  engine:projectEngine,history,...(focus?{focus:structuredClone(focus)}:{}),
+  engine:projectEngine,history,...(request.garage&&selection==='trial'?{design:revision.design}:{}),...(focus?{focus:structuredClone(focus)}:{}),
   comment:String(comment).slice(0,600),selection,revision:revision.id,summaryHash:stableHash(revision.summary),
   modelHash:revision.modelHash,digest:result.digest,inputHash:result.inputHash,
   projectStatus:'PENDING_REVIEW',designTransferAllowed:false};

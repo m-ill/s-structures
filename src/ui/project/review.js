@@ -1,3 +1,5 @@
+import {garageRows} from '../../design/garage/summary.js';
+import {garageOverview,garageLoads,garageEdits,garageList,garagePath,garageResults} from './garageUI.js';
 import {download,printView} from '../design/print.js';
 import {projectReport} from '../../report/danb/projectReport.js';
 import {focusMember,focusFromRow} from '../../design/project/inspect.js';
@@ -48,7 +50,7 @@ export function review(target,get,{fresh,status,problem}){
  }
  function rows(delta=0){
   const {v}=context();
-  const r=results(v,get('filter').value,get('category').value,get('query').value,delta?offset+delta:0);
+  const r=(v.kind==='garage'?garageList:results)(v,get('filter').value,get('category').value,get('query').value,delta?offset+delta:0);
   offset=r.start;
   get('resultRows').innerHTML=r.html;
   display.querySelector('[data-action=prev]').disabled=!offset;
@@ -71,7 +73,9 @@ export function review(target,get,{fresh,status,problem}){
  function show(key,index=0){
   const {request,result,selection,v,focus}=context();
   if(key==='paper')return output(key);
-  display.innerHTML=key==='loads'?loadResults(v):key==='edits'?journal(result):
+  if(v.kind==='garage')display.innerHTML=key==='loads'?garageLoads(request,v):key==='edits'?garageEdits(request,result,v):
+   key==='results'?garageResults(result,v):key==='path'?garagePath(v,focus,request.garage,result.studies):garageOverview(request,v,index);
+  else display.innerHTML=key==='loads'?loadResults(v):key==='edits'?journal(result):
    key==='results'?resultView(v):key==='path'?traceView(v,focus):overview(request,result,selection,index);
   if(key==='results')rows();
   if(key==='edits'){
@@ -82,7 +86,11 @@ export function review(target,get,{fresh,status,problem}){
  function trace({row,go,id,value,impact}){
   const old=context(),{focus,v}=old;
   const next={...focus};
-  if(row!==undefined||impact!==undefined){
+  if(v.kind==='garage'&&row!==undefined){
+   const r=garageRows(v)[Number(row)];
+   ensure(r,'PROJECT_CHECK_IN_REVISION');
+   next.memberId=r.id;next.end='i';delete next.supportId;
+  }else if(row!==undefined||impact!==undefined){
    const changed=impact!==undefined?old.result.trial.rows[Number(impact)]:null;
    const r=changed?(v===old.result.trial?changed:v.rows.find(a=>keyOf(a)===keyOf(changed))):v.rows[Number(row)];
    ensure(r,'PROJECT_CHECK_IN_REVISION');

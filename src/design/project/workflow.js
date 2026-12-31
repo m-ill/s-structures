@@ -1,3 +1,4 @@
+import {runGarage,verifyGarage} from '../garage/workflow.js';
 import {stableHash} from '../../core/stableHash.js';
 import {feedbackReach} from '../../compute/product/designFeedbackPaths.js';
 import {PROJECT_VERSION,projectEngine,checkRequest,modelHash,keyOf,requireProject as ensure,select} from './contract.js';
@@ -84,6 +85,7 @@ function safer(a,b){
  return false;
 }
 export async function runProject(request,{signal,onProgress=()=>{}}={}){
+ if(request?.analysis==='garage')return runGarage(request,{signal,onProgress});
  const inputHash=checkRequest(request),source=structuredClone(request);
  const {basis,sourceBasis,strategy,analysis}=source;
  const sourceHash=modelHash(source.model);
@@ -172,6 +174,7 @@ export async function runProject(request,{signal,onProgress=()=>{}}={}){
 }
 
 export function verifyProject(result,request){
+ if(result?.kind==='garage'||request?.analysis==='garage')return verifyGarage(result,request);
  const {digest,...record}=result;
  ensure(record.version===PROJECT_VERSION&&stableHash(record.engine)===stableHash(projectEngine)&&
   record.projectStatus==='PENDING_REVIEW'&&record.designTransferAllowed===false,'PROJECT_RESULT_VERSION');

@@ -5,6 +5,8 @@ import {PRACTICAL_EVALUATION_VERSION} from '../evaluation/practicalEvaluation.js
 import {PRACTICAL_RULE_PACK_HASH} from '../../metadata/practicalRuleImplementations.js';
 import {comboSnapshot,createSelfWeightLoads} from '../../solver/linear3dPost.js';
 
+import {validateGarage} from '../garage/contract.js';
+
 export const PROJECT_VERSION='sstructures-project-review-1';
 export const projectEngine=Object.freeze({version:PROJECT_VERSION,
  evaluator:PRACTICAL_EVALUATION_VERSION,rules:PRACTICAL_RULE_PACK_HASH});
@@ -46,6 +48,15 @@ export function checkProjectInput(m){
  return c;
 }
 export function checkRequest(input){
+ if(input?.garage!=null||input?.analysis==='garage'){
+  requireProject(input.version===PROJECT_VERSION&&input.garage&&input.analysis==='garage'&&!input.model,'PROJECT_INPUT_VERSION');
+  requireProject(['review','repair'].includes(input.strategy)&&input.basis?.mode==='garage'&&!input.changes?.length&&
+    !input.seedRequest&&!input.sourceBasis&&!Object.keys(input.options??{}).length,'PROJECT_STRATEGY');
+  for(const text of Object.values(input.context??{}))requireProject(typeof text==='string'&&text.length<=600,'PROJECT_CONTEXT');
+  workflowModelInput(input);
+  validateGarage(input.garage);
+  return stableHash(input);
+ }
  requireProject(input?.version===PROJECT_VERSION&&input?.model,'PROJECT_INPUT_VERSION');
  requireProject(['review','manual','repair','economy','seed'].includes(input.strategy),'PROJECT_STRATEGY');
  requireProject(['model','kds'].includes(input.analysis),'PROJECT_ANALYSIS_METHOD');
