@@ -1,3 +1,4 @@
+import {stripFigure,reactionFigure} from './garageEvidencePlots.js';
 import {contents,n,pc,state,pg,pair} from './garageLayout.js';
 
 const notes=r=>(r?.holds??[]).join(' · ')||'—';
@@ -125,14 +126,45 @@ function boundaryPages(ctx,s){
     }),'개별 위치별 범위입니다. 여러 대안의 극값을 합쳐 하나의 동시 반력으로 사용할 수 없습니다. 지점의 도면 개정과 강성·주변 구조 연속조건을 확인해야 합니다.');
 }
 
+function stripPages(ctx,list){
+  const pairAt=(a,k,fn)=>a.after[k].map((p,i)=>fn(a.before[k][i],p,a.id));
+  contents(ctx,14,'벽체 하부 지지 변경과 재해석','골조 전체 · 미채택',
+    ['가정','지지선','연결판','근거','절점 추가','요소','상대 잔차'],[8,13,13,33,10,10,13],
+    list.map(t=>[t.id,t.strip,t.connected,t.source,t.added.length,t.elements,value(t.residual)]),
+    '기존 벽체 하부 절점에 직접지지를 추가해 시공·완성 골조와 기초를 다시 계산했습니다. 하중과 말뚝 수는 유지했습니다. 연결띠의 실제 구속, 단면 및 정착은 미확정입니다.');
+  contents(ctx,14,'추가 지점의 위치와 하중','사용 조합 · mm, kN',
+    ['가정','벽체','절점','X','Y','상부 전달력'],[10,18,18,18,18,18],
+    list.flatMap(t=>t.added.map(p=>[t.id,p.sourceId,p.id,n(p.x,2),n(p.y,2),n(p.N,2)])),
+    '같은 가정 안에서 동시에 작용하는 수직력입니다. 다른 대안과 중복 합산하지 않습니다.');
+  stripFigure(ctx,list);
+  contents(ctx,14,'독립 기초로 본 하중 이동','사용 조합 · kN',
+    ['가정','독립군','산정 / 본','원안 N','대안 N','원안 최대','대안 최대','대안 최소'],[9,14,12,13,13,13,13,13],
+    list.flatMap(t=>pairAt(t,'groups',(b,v,id)=>[id,v.id,v.calculated+' / '+v.count,n(b.N,2),n(v.N,2),
+      n(b.max,2),n(v.max,2),n(v.min,2)])),
+    'N은 각 독립군에 전달된 축력과 산정 가능한 자중입니다. 일렬 배치 등으로 모멘트 평형을 검증하지 못한 말뚝 반력은 공란입니다. 연결판 결과는 독립군의 누락값을 대체하지 않습니다.');
+  contents(ctx,14,'연결판 최소 반력과 인발','사용 조합 · mm, kN',
+    ['가정','두께','축강성 배율','원안 강체','대안 강체','원안 탄성','대안 탄성'],
+    [10,10,13,16,16,17,18],
+    list.flatMap(t=>pairAt(t,'plates',(b,v,id)=>[id,v.depth,n(v.ratio,2),n(b.rigidMin,2),n(v.rigidMin,2),
+      n(b.low,2),n(v.low,2)])),
+    '세분 탄성판은 표시한 축강성 한 조합의 결과입니다. 음수는 인발을 의미합니다. 인발 저항과 압축 전용 접촉 조건을 확인해야 합니다. 판정이 없는 값은 별도 검토 대상입니다.');
+  contents(ctx,14,'연결판 두께와 지지 구간의 영향','사용 조합 · mm, kN',
+    ['가정','두께','판 자중','원안 강체','대안 강체','원안 탄성','대안 탄성','압축 기준','잔여량'],
+    [9,8,11,11,11,12,13,12,13],
+    list.flatMap(t=>pairAt(t,'plates',(b,v,id)=>[id,v.depth,n(v.weight,2),n(b.rigid,2),n(v.rigid,2),
+      n(b.fine,2),n(v.fine,2),n(v.limit,2),Number.isFinite(v.limit)&&Number.isFinite(v.fine)?n(v.limit-v.fine,3):'—'])),
+    '해당 두께의 연결판 전체에서 가장 큰 말뚝 압축력입니다. 자중은 한 번만 반영합니다. 잔여량은 압축 기준에서 대안의 세분 탄성판 최댓값을 뺀 값입니다. 양수라도 전단·휨·정착·침하 등은 별도 검토가 필요합니다.');
+}
+
 export function diagnosticPages(ctx){
   const s=ctx.result.studies;
-  if(!s||!(s.spans.length||s.pins||s.strands.length||s.boundary.length))return;
+  if(!s||!(s.spans.length||s.pins||s.strands.length||s.boundary.length||s.strips?.length))return;
   ctx.start('원안 추가 대조 · 미채택');
   ctx.stack={};
   spanPages(ctx,s);
   ctx.stack={};
   strandPages(ctx,s);
   for(const t of s.boundary){ctx.stack={};boundaryPages(ctx,t);}
+  if(s.strips?.length){ctx.stack={};stripPages(ctx,s.strips);reactionFigure(ctx,s.strips);}
   delete ctx.stack;
 }

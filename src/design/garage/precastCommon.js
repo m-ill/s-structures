@@ -20,7 +20,8 @@ export function auditFor(item,actual){
   const row=item.printed?.[key];
   if(!Array.isArray(row))return;
   const [printed,digits,p,basis]=row;
-  if(!Number.isFinite(printed)||!Number.isInteger(digits)||digits<0||digits>10){hold('원표 숫자·표시 자릿수 확인');return;}
+  if(!Number.isFinite(printed)||!Number.isInteger(digits)||digits<0||digits>10||
+     Number(printed.toFixed(digits))!==printed){hold('원표 숫자·표시 자릿수 확인');return;}
   const valid=Number.isFinite(computed),delta=valid?computed-printed:null;
   const match=valid&&Math.abs(delta)<=.5*10**-digits+1e-9;
   comparisons.push({id:key,label,computed:valid?computed:null,printed,unit,delta,match,page:p,digits,basis:basis||result.source.scope});

@@ -17,6 +17,7 @@ import { garageSummary,compareGarage,combineFoundationChecks } from './summary.j
 import { connectGarage } from './trace.js';
 import {beamSpanStudy,checkPinnedSpan} from './beamSpanStudy.js';
 import {drawingStudy} from './drawingStudy.js';
+import {stripStudies,extendStrip} from './wallStrips.js';
 import {boundaryStudy} from './boundaryStudy.js';
 import {pinnedStudy} from './pinStudy.js';
 import { planGarage } from './repair.js';
@@ -73,6 +74,7 @@ export async function runGarage(request,{signal,onProgress=()=>{}}={}) {
     onProgress({stage,pass,index,total,item});
   };
   progress('references');
+  for(const q of g.wallStripStudies??[])extendStrip(g,q);
   const reference=garageReferences(g,cache);
   const {revision:base,mesh}=evaluate(g,pass,reference,cache,progress);
   let trial=null,changes=[],journal=[],issues=[],comparison=null;
@@ -103,6 +105,7 @@ export async function runGarage(request,{signal,onProgress=()=>{}}={}) {
   if(g.boundaryStudies?.length)progress('foundations');
   const boundary=boundaryStudy(g,base);
   const studies={revision:base.id,adopted:false,spans,strands,pins,distribution,boundary};
+  if(g.wallStripStudies?.length)studies.strips=stripStudies(g,base,progress);
   progress('bind');
   ensure(stableHash(request)===inputHash,'PROJECT_SOURCE_CHANGED');
   const record={kind:'garage',version:PROJECT_VERSION,engine:projectEngine,inputHash,sourceHash:base.sourceHash,

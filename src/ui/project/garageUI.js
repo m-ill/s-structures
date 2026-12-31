@@ -125,10 +125,26 @@ export function garageEdits(req,result,v) {
     (d?.regressions.length?notice('악화·누락 발생. 선택 개정을 보류하고 원안을 확인하세요.')+lines(['대상','검토'],d.regressions.map(r=>[r.id,r.check])):'');
 }
 
+function stripPanel(s){
+  return tail('벽체 하부 지지 대조 '+s.id,s.connected+' · 사용 조합 · 미채택',
+    notice(s.source)+
+    lines(['벽체','지점','X mm','Y mm','상부 N kN'],s.added.map(x=>[
+      x.sourceId,x.id,n(x.x),n(x.y),n(x.N)]))+
+    lines(['독립군','산정 / 본','원안 N','대안 N','원안 최대','대안 최대'],s.after.groups.map((x,i)=>{
+      const b=s.before.groups[i];
+      return [x.id,x.calculated+' / '+x.count,n(b.N),n(x.N),n(b.max),n(x.max)];
+    }))+
+    lines(['연결판 두께 mm','원안 탄성 최대','대안 탄성 최대','대안 최소','기준 kN'],s.after.plates.map((x,i)=>[
+      x.depth,n(s.before.plates[i].fine,3),n(x.fine,3),n(x.low,3),n(x.limit)]))+
+    lines(['두께 mm','원안 강체 최소','대안 강체 최소','원안 탄성 최소','대안 탄성 최소','축강성 배율'],s.after.plates.map((x,i)=>[
+      x.depth,n(s.before.plates[i].rigidMin),n(x.rigidMin),n(s.before.plates[i].low),n(x.low),n(x.ratio)]))+
+    notice('세분 탄성판은 기준 축강성의 한 조합입니다. 음수는 인발이며 두부 정착과 접촉을 점검해야 합니다. 사용 반력과 축력 단위는 kN입니다. 연결판과 독립군은 별도 가정입니다. 전달 경로, 판의 두께·휨·전단·정착과 지반 조건은 미확정입니다.'));
+}
+
 function diagnostics(s,v){
   if(!s)return '';
   const {spans,strands,pins,boundary}=s;
-  if(!(spans.length||strands.length||pins||boundary.length))return '';
+  if(!(spans.length||strands.length||pins||boundary.length||s.strips?.length))return '';
   const {index}=viewIndex(v),jump=id=>link(index.get(id),id);
   const marks=rows=>[...new Set(rows)].map(jump).join(' ');
   const count=spans.reduce((sum,r)=>sum+r.matched,0);
@@ -140,6 +156,7 @@ function diagnostics(s,v){
     (spans.length?tbl(['경간','원표','적용 위치'],spans.map(x=>[e(x.detail||x.id),e(x.page),marks(x.memberIds)])):'')+
     (strands.length?tail('강연선 배치',strands.length+'곳',marks(strands.map(r=>r.id))):'')+
     (boundary.length?'<p>매트 경계 대조　'+marks(boundary.map(r=>r.id))+'</p>':'')+
+    (s.strips??[]).map(stripPanel).join('')+
     (pins&&!pins.rows.length?notice(pins.holds.join(' · ')):'');
 }
 const stressRange=x=>x?n(x[0],3)+' ~ '+n(x[1],3):'—';
@@ -149,7 +166,8 @@ function diagnosticPath(s,id){
   const pin=s.pins?.rows.find(r=>r.id===id);
   const matches=s.spans.filter(r=>r.memberIds.includes(id));
   const boundary=s.boundary.find(r=>r.id===id);
-  if(!q&&!pin&&!matches.length&&!boundary)return '';
+  const strips=(s.strips??[]).filter(t=>t.after.groups.some(g=>g.id===id)||t.added.some(x=>x.sourceId===id));
+  if(!q&&!pin&&!matches.length&&!boundary&&!strips.length)return '';
   let body='<h3>원안 추가 대조 · 미채택</h3><p>설계력 대체와 자동 보완에 사용하지 않은 가정입니다.</p>';
   if(pin){
     body+='<h3>양단 회전 해제 전후</h3>'+lines(['완성 단계','M+ kN·m','M− kN·m','V kN'],[['원안',pin.before],['회전 자유',pin.after]]
@@ -171,6 +189,7 @@ function diagnosticPath(s,id){
         values.map(([label,d])=>[label,d?.count,n(d?.bottomY),n(d?.pe),n(d?.positiveKNm),stressRange(d?.serviceMPa),state[d?.status??'NOT_CHECKED']]))+
       notice([q.source,...q.holds].join(' · '));
   }
+  body+=strips.map(stripPanel).join('');
   if(boundary)body+='<h3>매트 경계와 직접하중 대조</h3>'+notice(boundary.source)+
     lines(['가정','지점 수','경계점','원표점 합','경계 반력','평균 절대차','차이율 중앙값'],boundary.variants.map(q=>[
       q.label,q.points,q.edgePoints,n(q.pileN),n(q.edgeN),n(q.meanAbs),
@@ -181,12 +200,21 @@ function diagnosticPath(s,id){
 
 export function garageResults(result,v) {
   const s=result.reference.summary;
+  const common=result.reference.rows.flatMap(r=>{
+    const a=r.comparisons.filter(c=>c.commonCentroid);
+    if(!a.length)return [];
+    const c=a[0],x=c.commonCentroid,t=c.inputResolution[0];
+    return [[t.page,r.mark,t.value.toFixed(t.digits),x.count,n(x.mm,9),x.verified,x.moved,a.length,x.hits]];
+  });
   const resistance=result.reference.rows.filter(r=>r.overturning?.some(x=>x.factor!==x.reactionFactor));
   return '<h2>부재별 검토와 원표 대조</h2>'+cards([['검토 대상',n(v.summary.counts.total)],['NG',n(v.summary.counts.NG)],
     ['미검토',n(v.summary.counts.NOT_CHECKED)],['말뚝 반력',n(v.summary.calculated)+' / '+n(v.summary.linked)]])+
     (s.some(a=>a.printed)?tail('원표 검산','동일 입력 대조',lines(['분류','출력값','일치','추정 방식','반올림 범위','차이','제외'],
       s.map(a=>[families[a.family],a.printed,a.matched,a.method,a.resolution,a.different+a.missing,a.duplicate+a.fitted]))+
       notice('중복·계수 역산은 제외합니다. 표의 출력 정밀도와 입력 반올림 범위, 추정 계산법의 재현은 구분합니다.')):'')+
+    (common.length?tail('PC 보 강선 도심의 표시 정밀도','원표 재계산만',
+      lines(['원표','형식','표시 mm','가닥','예시 mm','전체','변동','입력폭','예시 수'],common)+
+      notice('변동은 예시 도심으로 바뀐 수치, 예시 수는 표 전체에 맞는 표본 수입니다. 실제 강선 배치는 제작도 확인이 필요합니다. 설계 입력과 직접 일치 건수는 그대로입니다.')):'')+
     (resistance.length?tail('원표의 자중계수가 다른 기초',resistance.length+'개 형식',
       lines(['원표','형식','조합','반력계수','전도계수','자중 kN','저항 X / Y · kN·m'],resistance.flatMap(r=>r.overturning.map(c=>
         [r.page,r.mark,cases[c.purpose],n(c.reactionFactor),n(c.factor),n(c.weight),n(c.Rx)+' / '+n(c.Ry)])))+

@@ -31,6 +31,8 @@ done
 | [말뚝](../../tools/elastic/garage45-pile.mjs), [경계](../../tools/elastic/garage45-boundary.mjs)와 [매트](../../tools/elastic/garage45-supports.mjs) | 축력과 모멘트 동시 평형, 일렬 지지, 미확인 구속, 탄성판 및 연결 경계 대조 |
 | [철근 적층 순서](../../tools/elastic/garage45-cap-layers.mjs) | 비대칭 철근의 유효깊이·방향별 강도, 재하별 반력 불변, 이력·복원과 대안 분리 |
 | [중공판 전달 구간](../../tools/elastic/garage45-transfer.mjs) | 서로 다른 지름, 인쇄 구간의 열린 경계, 접착 시작점과 누락값, 대조 가설의 비채택 |
+| [강선 도심 표시 정밀도](../../tools/elastic/garage45-centroid.mjs) | 단일 입력으로 기존 일치와 차이 항목 동시 재현, 서로 양립하지 않는 입력·명시 높이·자릿수 오류 배제 및 원안 보존 |
+| [벽체 하부 지지](../../tools/elastic/garage45-strip.mjs) | 축선·벽 폭·오목한 경계와 중복, 시공·완성 재해석, 말뚝 반력의 평형·인발, 세분 탄성판과 독립군 분리 및 개정 무결성 |
 | [경로](../../tools/elastic/garage45-path.mjs)와 [통합 시험](../../tools/elastic/garage45.mjs) | 입력 이력, 단계별 반력, 표시값 분해, 재해석·도면·계산서 및 저장 후 재현 |
 
 [NumPy·SciPy 비교 프로그램](../../tools/elastic/garage45-independent.py)은 선택적 오프라인 검산용입니다. 절점·구속·단면·하중을 받아 강성과 하중을 다시 조립하고 희소 LU로 구한 변위·반력·부재력을 비교합니다. 같은 이상화 모델의 수치해를 확인하는 절차입니다. 원 해석 프로그램의 입력 동등성, 지반 정수 및 구조 안전성 검증은 별도로 필요합니다.

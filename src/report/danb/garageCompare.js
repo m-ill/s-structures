@@ -1,3 +1,4 @@
+import {centroidFigure} from './garageEvidencePlots.js';
 import {header,note,esc} from './reportKit.js';
 import {alertLine,rule,short} from './projectLayout.js';
 import {contents,grid,caption,n,state,pc,family,type,pg,pair,placed} from './garageLayout.js';
@@ -44,6 +45,24 @@ export function comparisonPages(ctx) {
       pg(x.page??r.page),r.mark,short(x.label??x.id,25),n(x.printed,x.digits),n(x.computed,4),
       n(x.inputBand[0],4),n(x.inputBand[1],4),short(x.inputResolution?.map(a=>a.id+' '+n(a.value,a.digits)).join(' · ')??'원표',55)]),
     '입력 자릿수에 따른 출력 범위와 원표가 겹친 항목입니다. 해당 표 전체의 동시 재현은 확인 전입니다. 직접 일치에서 제외하며 입력을 역산해 바꾸지 않습니다.');
+  const common=all.filter(([,x])=>x.commonCentroid);
+  contents(ctx,14,'PC 보 강선 도심의 표시 정밀도','원표만 대조 · mm',
+    ['형식','도심 출처','표시값','가닥','검산 예시','전체 / 변동','입력폭','예시 수','처리'],
+    [13,10,8,7,15,13,8,9,17],
+    ref.rows.flatMap(r=>{
+      const a=r.comparisons.filter(c=>c.commonCentroid);
+      if(!a.length)return [];
+      const c=a[0],p=c.inputResolution[0],t=c.commonCentroid;
+      return [[r.mark,pg(p.page),p.value.toFixed(p.digits),t.count,n(t.mm,9),t.verified+' / '+t.moved,a.length,t.hits,'설계 미반영']];
+    }),
+    '표시 단위를 가닥 수로 나눈 간격으로 인쇄 범위 안을 검사했습니다. 예시 수는 전체 대조값이 동시에 맞는 표본 수입니다. 변동은 예시 도심에 따라 변한 값 수입니다. 연속 구간의 해나 제작 배치를 확정하지 않으며 원입력과 내력을 유지합니다.');
+  centroidFigure(ctx,common);
+  contents(ctx,14,'공통 도심에서 재계산한 원표 항목','입력폭 · 직접 일치 제외',
+    ['원표','형식','항목','인쇄','기준 계산','예시 계산','단위'],
+    [10,14,28,12,14,14,8],
+    common.map(([r,x])=>[pg(x.page),r.mark,short(x.label,48),n(x.printed,x.digits),
+      n(x.computed,Math.min(8,x.digits+3)),n(x.commonCentroid.computed,Math.min(8,x.digits+3)),x.unit]),
+    '기준 계산에는 표에 기재된 도심을 사용했습니다. 입력 정밀도의 영향은 원래 차이를 지우지 않고 별도로 기록합니다. 개별 가닥 위치·피복·도입 응력과 시공 단계의 검토에는 이 예시를 사용하지 않습니다.');
   const transfers=all.filter(([,x])=>x.transferStudy);
   if(transfers.length){
     const yes=x=>x==null?'—':x?'양립':'차이';

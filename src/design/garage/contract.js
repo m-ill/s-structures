@@ -93,6 +93,12 @@ export function validateGarage(g) {
     ensure(levels.has(f.level)&&within(spec.piles,1000)&&spec.piles.length&&spec.piles.every(p=>point([p.x,p.y])),'기초 층·파일 배치 확인',f.id);
     if (f.surface) ensure(cases.has(f.surface)&&!f.spec,'매트 상부 하중 구역 확인',f.id);
   }
+  for(const q of index(g.wallStripStudies??[],4,'벽체 하부 지지 대조').values()){
+    ensure(g.wallBase==='mapped'&&text(q.source)&&text(q.connected)&&
+      piles.walls.some(f=>f.id===q.strip&&f.level===l.levels[0].id)&&
+      within(q.segments,8)&&q.segments.length&&q.segments.every(v=>text(v?.wall)&&point(v.a)&&point(v.b)),
+      '벽체 하부 지지 대조의 출처·형상 확인',q.id);
+  }
   for (const q of index(l.wallStudies??[],4,'벽체 접합 민감도').values()) {
     const isWall=id=>l.levels.some(s=>s.walls.some(w=>w.id===id));
     ensure(isWall(q.wall)&&members.some(t=>t.id===q.member)&&groups.some(a=>a.id===q.foundation)&&

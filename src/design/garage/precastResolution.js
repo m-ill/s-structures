@@ -23,7 +23,8 @@ export function resolution(r,key,inputs,values){
  if(lo>c.computed+1e-9||hi<c.computed-1e-9||hi<=lo)return;
  c.inputResolution=inputs;
  c.inputBand=[lo,hi];
- c.withinResolution=c.printed+h>=lo&&c.printed-h<=hi;
+ c.rowIntervalOverlap=c.printed+h>lo&&c.printed-h<hi;
+ c.withinResolution=c.rowIntervalOverlap;
 }
 
 export function serviceBands(r,md,ml,delta,mcr,ig,ic,share,lambda){
@@ -50,4 +51,60 @@ export function serviceBands(r,md,ml,delta,mcr,ig,ic,share,lambda){
  }
  resolution(r,'deflection.live',[D,L],live);
  resolution(r,'deflection.long',[D,L],long);
+}
+
+// A table may print one rounded centroid shared by a group of identical
+// bottom strands. Sample strictly inside its input bin, on the mean of N
+// printed increments. The grid depends on input precision and count only.
+// A witness proves compatibility, not uniqueness or a physical arrangement.
+// Absence of a witness on this lattice does not rule out another centroid.
+export function commonStrandResolution(item,result,review) {
+ const {strands,printed}=item;
+ const {comparisons:rows,source}=result;
+ if(item.method!=='staged'||item.kind!=='beam'||source?.scope!=='worksheet'||source.duplicateOf||
+    !item.inputDigits?.strandCoverMm||!Array.isArray(strands)||strands.length!==1||
+    !printed||rows.filter(c=>!c.match).length<2||rows.length!==Object.keys(printed).length||
+    new Set(rows.map(c=>c.id)).size!==rows.length||
+    rows.some(c=>c.basis!=='worksheet'||!Number.isFinite(c.computed)||!Object.hasOwn(printed,c.id)))return;
+ const s=strands[0],m=s.count;
+ if(s.face!=='bottom'||s.yMm!=null||!Number.isInteger(m)||m<3||m>200)return;
+ const input=roundedInput({item,model:false},'strandCoverMm',item.strandCoverMm,'mm');
+ if(!input||input.band[1]>=item.pcDepthMm||input.digits>6)return;
+ // Require discrepancies across at least two output groups. This
+ // screens isolated rows, not statistical independence of the groups.
+ const family=c=>/^v[0-9]+\./.test(c.id)?'shear':
+  /^(delta|total)\./.test(c.id)?'deflection':c.unit;
+ if(new Set(rows.filter(c=>!c.match).map(family)).size<2)return;
+ const step=10**-input.digits/m;
+ const matches=[];
+ let sample;
+ for(let i=1;i*2<m;i++)for(const sign of [-1,1]){
+  const trial=input.value+sign*i*step;
+  if(!(trial>input.band[0]&&trial<input.band[1]))continue;
+  const probe=review({...item,strandCoverMm:trial,inputDigits:undefined});
+  // Reject missing or changed rows. Match every printed value at once,
+  // including those previously reproduced by the nominal input. Keep
+  // the sheet's existing match convention for unchanged values only.
+  // A value that moves must land strictly inside its printed interval.
+  if(!Number.isFinite(probe.capacity.positiveKNm)||probe.comparisons.length!==rows.length)continue;
+  const verified=probe.comparisons.every((v,j)=>{
+   const c=rows[j];
+   return v.id===c.id&&v.page===c.page&&v.unit===c.unit&&v.basis===c.basis&&
+    v.digits===c.digits&&v.printed===c.printed&&Number.isFinite(v.computed)&&
+    v.match&&((c.match&&v.computed===c.computed)||
+     Math.abs(v.computed-c.printed)<.5*10**-c.digits-1e-12*Math.max(1,Math.abs(c.printed)));
+  });
+  if(!verified)continue;
+  matches.push(trial);
+  sample??=probe.comparisons;
+ }
+ if(!matches.length)return;
+ const moved=sample.filter((c,j)=>c.computed!==rows[j].computed).length;
+ for(const [j,c] of rows.entries())if(!c.match){
+  c.inputResolution=[input];
+  c.withinResolution=true;
+  c.commonCentroid={mm:matches[0],count:m,verified:rows.length,moved,
+   hits:matches.length,low:Math.min(...matches),high:Math.max(...matches),
+   computed:sample[j].computed,adopted:false};
+ }
 }

@@ -1,4 +1,5 @@
 import {connectionLoads,reviewConnection} from './precastConnections.js';
+import {commonStrandResolution} from './precastResolution.js';
 import {reviewConcrete} from './precastConcrete.js';
 import {auditFor,positive,natural,requireInput} from './precastCommon.js';
 import {sectionLoads} from './precastLoads.js';
@@ -100,5 +101,9 @@ export function strandSensitivity(detail,actual,augment){
 }
 
 export function precastCatalog(catalog){
- return ['slabs','beams','columns','connections'].flatMap(k=>Array.isArray(catalog?.[k])?catalog[k].map(x=>precastReview(x)):[]);
+ return ['slabs','beams','columns','connections'].flatMap(k=>Array.isArray(catalog?.[k])?catalog[k].map(x=>{
+  const result=precastReview(x);
+  if(x?.inputDigits?.strandCoverMm)commonStrandResolution(x,result,precastReview);
+  return result;
+ }):[]);
 }
