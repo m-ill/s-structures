@@ -104,7 +104,9 @@ export function planProjectWithLocks(model,evidence,options,seedRequest){
  const locks=rulesFor(model,seedRequest);
  if(!locks.size)return planProjectChanges(model,evidence,options);
  const d=model.designDetails;
- const reinforcement=(d?.reinforcement??[]).map(r=>locks.has(r.memberId)?{...r,locked:true}:r);
+ // Do not rewrite superseded records with an archived section binding.
+ const current=new Set(latestDetails(model,'reinforcement'));
+ const reinforcement=(d?.reinforcement??[]).map(r=>current.has(r)&&locks.has(r.memberId)?{...r,locked:true}:r);
  const view={...model,designDetails:{...d,reinforcement}};
  const plan=planProjectChanges(view,evidence,options);
  for(const c of plan.changes)protect(!locks.has(c.memberId),c.memberId,'locked');

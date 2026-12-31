@@ -1,6 +1,7 @@
 import {stableHash} from '../../core/stableHash.js';
 import {validateModel} from '../../core/validation.js';
 import {resolveSectionRecord} from '../../materials/registry.js';
+import {retainReinforcementSections} from '../../modeling/reinforcementSections.js';
 import {practicalCommandFromRecord} from '../../modeling/practicalInputContract.js';
 import {stageDesignInputCommand} from '../../modeling/designInputCommands.js';
 import {latestDetails} from '../evaluation/practicalEvaluation.js';
@@ -204,7 +205,14 @@ export function applyProjectChanges(model,changes) {
   linkJoints(model,prior,new Map([...prior,...changed]),changed,commands,issues);
   linkFootings(model,prior,changed,feet,commands,issues);
   const linked=rebindDifferentialPeerCommands(model,commands,{maxCommands:10000});
+  const resized=new Set(linked.commands.filter(c=>c.type==='member-assignment').flatMap(c=>c.memberIds));
+  if(resized.size){
+    const source=validateModel(model);
+    if(!source.ok)throw Object.assign(new Error('PROJECT_INVALID_MODEL'),
+      {code:'PROJECT_INVALID_MODEL',details:source.errors.slice(0,5)});
+  }
   const copy=stageTrial(model,linked.commands);
+  if(resized.size)retainReinforcementSections(model,copy,resized);
   const validation=validateModel(copy);
   if(!validation.ok)throw Object.assign(new Error('PROJECT_CHANGED_MODEL_INVALID'),
     {code:'PROJECT_CHANGED_MODEL_INVALID',details:validation.errors.slice(0,5)});

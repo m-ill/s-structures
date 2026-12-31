@@ -11,6 +11,10 @@ import {coordinates,faceLayout,requireChange} from './changesInput.js';
 const keys=['bottom','top','left','right'];
 const sameProduct=(a,b)=>['designation','diameter','nominalAreaMm2'].every(k=>a[k]===b[k]);
 const equal=(a,b)=>Math.abs(a-b)<1e-9;
+// Conversion between the stored m² and catalogue mm² can change the last
+// floating point digit. A resize keeps the original product data verbatim.
+const equivalentProduct=(a,b)=>a.designation===b.designation&&equal(a.diameter,b.diameter)&&
+  equal(a.nominalAreaMm2,b.nominalAreaMm2);
 const toInput=bars=>bars.map(b=>({...b,diameter:b.diameter*1000}));
 
 // Different math libraries can move a fitted tangency by a few femtometres.
@@ -82,7 +86,7 @@ function generatedCage(d,input,prior,next) {
     const section=coordinates(t);
     // An explicitly paired edit may start from a beam with a different
     // side product. Reconstruct that exact source before changing its main bars.
-    const split=t===prior&&prior.separateMainEditable;
+    const split=prior.separateMainEditable&&t.barSize==null;
     const product=split||t.barSize!==prior.barSize?rebarCatalogProduct({diameter:split?prior.mainBarSize:t.barSize}):null;
     const template=product?[{designation:product.designation,nominalAreaMm2:product.areaMm2,
       diameter:product.diameterMm}]:input.bars;
@@ -92,14 +96,13 @@ function generatedCage(d,input,prior,next) {
     const bars=layout.bars.map(b=>({...b,diameter:b.diameter/1000}));
     const fitted=fittedPositions({...d,bars,...(d.barLayerGroups?{barLayerGroups:layout.barLayerGroups}:{})},section);
     const built={...layout,bars:toInput(fitted)};
-    if(split)sideProduct(d,built,{...prior,sideBarSize:null},prior);
+    if(split)sideProduct(d,built,{...t,sideBarSize:null},t);
     return built;
   };
   const from=generate(prior),to=generate(next);
   requireChange(from.bars.length===input.bars.length&&from.bars.every((b,i)=>
     equal(b.y,input.bars[i].y)&&equal(b.z,input.bars[i].z)&&
-    (!prior.separateMainEditable||b.designation===input.bars[i].designation&&equal(b.diameter,input.bars[i].diameter)&&
-      equal(b.nominalAreaMm2,input.bars[i].nominalAreaMm2))),'PROJECT_COLUMN_CAGE_MAPPING_REQUIRED',d.memberId,d.id);
+    (!prior.separateMainEditable||equivalentProduct(b,input.bars[i]))),'PROJECT_COLUMN_CAGE_MAPPING_REQUIRED',d.memberId,d.id);
   if(from.yCount!==to.yCount||from.zCount!==to.zCount)mapTiePattern(from,to,input,input);
   input.bars=to.bars;
   if(input.barLayerGroups)input.barLayerGroups=to.barLayerGroups;
@@ -222,8 +225,23 @@ export function cageCommands(model,details,prior,next) {
       // A later revision can then change its count or product again. A
       // noncanonical layout follows the original spatial resize mapping.
       let rebuilt=false;
-      if(!countChange&&prior.barSizeEditable&&(prior.B!==next.B||prior.H!==next.H)) {
-        try {generatedCage(d,input,prior,next);rebuilt=true;}
+      const resize=prior.B!==next.B||prior.H!==next.H;
+      const identityOnly=(prior.barSize||prior.separateMainEditable)&&d.stirrups&&d.tieBendInsideRadius&&
+        d.tieClosure==='standard-135'&&next.sideBarSize===prior.sideBarSize;
+      if(!countChange&&resize&&identityOnly) {
+        try {
+          const fit=structuredClone(input);
+          generatedCage(d,fit,prior,next);
+          // A lap or a batch may prevent changing products. A pure resize
+          // retains every original index and attribute, including lap hosts.
+          requireChange(fit.bars.length===input.bars.length&&fit.bars.every((b,i)=>equivalentProduct(b,input.bars[i])),
+            'PROJECT_BAR_PRODUCT_MAPPING_REQUIRED',d.memberId,d.id);
+          const bars=input.bars.map((b,i)=>({...b,y:fit.bars[i].y,z:fit.bars[i].z}));
+          requireChange(verifiesSpatialHoopSupport({...d,bars:bars.map(b=>({...b,diameter:b.diameter/1000}))},coordinates(next)),
+            'PROJECT_HOOP_REFIT_REVIEW',d.memberId,d.id);
+          input.bars=bars;
+          rebuilt=true;
+        }
         catch(error) {
           if(!error.code)throw error;
         }

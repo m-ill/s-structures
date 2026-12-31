@@ -452,7 +452,7 @@
       "role": "design-v1-lock-adapter",
       "owner": "project-design",
       "reason": "Keep whole-member, dimension and reinforcement locks on manual, seeded and automated project revisions.",
-      "sourceHash": "4b1562c6fe3f00d1084e051c57fd347189552a86bfe5f2686399e66404664802",
+      "sourceHash": "1e144e22c2e79c15027b3771b6ea39274f17cea7ac010c2fe874fc2ce50ea99f",
       "allowedCallers": [
         "src/design/project/seed.js",
         "src/design/project/workflow.js",

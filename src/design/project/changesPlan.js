@@ -73,6 +73,19 @@ function candidateEdits(model,t,source,repair) {
       edits.push(size);
       for(const extra of [...choices.slice(0,3),...products])edits.push({...size,...extra});
     }
+  }else {
+    // Quantity search explores nearby rectangular sections as well as bars.
+    // The existing section is always eligible. Check dimensions against the
+    // same geometry, spacing, joint and anchorage constraints before solving.
+    const {B,H}=t;
+    const products=edits.filter(e=>e.barSize||e.sideBarSize);
+    const paired=[{},...choices.slice(0,3),...products];
+    for(const step of [25,50]){
+      for(const size of [{B:B-step,H},{B,H:H-step},{B:B-step,H:H-step}]){
+        if(size.B<50||size.H<50)continue;
+        for(const extra of paired)edits.push({...size,...extra});
+      }
+    }
   }
   return edits;
 }
@@ -114,7 +127,7 @@ function searchGroup(model,targets,links,records,ids,prices,lockSections) {
   trials.sort((a,b)=>compareCost(a.cost,b.cost));
   const reference=inputs.map(i=>i.reference);
   const reason=repair?'원안의 지배 단면 초과에 대해 연결 배근을 유지하는 보완안':
-    '원안 지배 단면 검토 후 주근 물량을 줄이는 비교안';
+    '원안 지배 단면 검토 후 단면·주근의 합산 물량 지표를 줄이는 비교안';
   let best=null,tried=0;
   // Visit candidates by quantity. Only if no complete screen exists,
   // revisit partial repairs that failed a cheap control before P–M.

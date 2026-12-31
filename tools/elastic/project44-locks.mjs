@@ -40,6 +40,9 @@ edit('G1',{topCount:3},policy('G1','bottom','diameter'));
 assert.throws(()=>edit('P1',{B:650,H:650},policy('G1')),locked('G1','locked'));
 edit('P1',{B:650,H:650},policy('G1','diameter'));
 
+const history=edit('P1',{B:600,H:600},policy('P2'));
+const historyHash=stableHash(history);
+assert.throws(()=>apply(history,[{memberId:'P1',B:625}],policy('P1','b')),locked('P1','b'));
 const steel=designExample('torsion').model;
 const changed=structuredClone(steel);changed.members[0].secId=steel.members[1].secId;
 assert.throws(()=>verifyLegacyLocks(steel,changed,policy('BOX','sectionId')),locked('BOX','sectionId'));
@@ -54,6 +57,11 @@ const rows=['G1','G2'].flatMap(id=>{
  return Object.entries(controls).map(([checkId,r])=>({entityId:id,checkId,comboId,...r}));
 });
 const search=(rule,options={})=>plan(model,{rows},options,rule);
+// A planning-only lock must not mutate an archived P1 cage in a later study.
+const independent=edit('P3',{B:600,H:600},policy('P4'));
+const afterHistory=plan(independent,{rows:rows.filter(r=>r.entityId==='G1')},{memberIds:['G1']},policy('P3'));
+assert.deepEqual(afterHistory.changes.map(c=>c.memberId),['G1']);
+assert.equal(stableHash(history),historyHash);
 assert.deepEqual(search().changes.map(c=>c.memberId),['G1','G2']);
 for(const rule of [policy('G1'),policy('G1','diameter')]){
  const result=search(rule,{memberIds:['G1','G2'],lockSections:true,maxChanges:1});

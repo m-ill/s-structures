@@ -10,6 +10,7 @@ import {evaluateProvidedMember} from '../../src/design/rc/providedMember.js';
 import {evaluateProvidedKdsDetailing} from '../../src/design/rc/kdsDetailing.js';
 import {footingMinimumSteel} from '../../src/design/foundation/footingMinimumSteel.js';
 import {footingBarLayout} from '../../src/design/foundation/footingBarLayout.js';
+import {spliceGeometry} from '../../src/design/rc/spliceGeometry.js';
 import {verifiesSpatialHoopSupport} from '../../src/design/rc/fitSpatialHoopBars.js';
 import {applyProjectChanges as apply,planProjectChanges as plan,projectChangeTargets as targets,
   projectFoundationTargets} from '../../src/design/project/changes.js';
@@ -137,6 +138,67 @@ assert.equal(lap.offsetY,.03);
 assert.ok(moved.journal.some(j=>j.kind==='splice'));
 reject(()=>apply(lapped,[changes[0]]),'SPLICE_BAR_MAPPING_STRATEGY_REQUIRED');
 reject(()=>apply(lapped,[{memberId:'G1',barSize:13}]),'PROJECT_BAR_PRODUCT_MAPPING_REQUIRED');
+// A bar shifted along the long face needs its host's section when the file
+// reopens. Keep every original index, splice offset and previous cage intact.
+{
+  let current=copy(lapped);
+  const l=checks(current,'splices','L1');
+  l.offsetY=0;l.offsetZ=.03;
+  const oldHost=copy(bars(current,'G1')),oldLap=copy(l);
+  let step=0;
+  for(const H of [815,790,840,815]){
+    const source=current,previous=copy(source.meta.reinforcementSectionHistory??[]);
+    const pin=stableHash(source);
+    const changed=apply(source,[{memberId:'G1',H}]);
+    assert.equal(stableHash(source),pin);
+    current=changed.model;
+    preserved(source,current);
+    const entries=current.meta.reinforcementSectionHistory;
+    assert.deepEqual(entries.slice(0,-1),previous);
+    assert.equal(entries.length,++step);
+    assert.deepEqual(current.designDetails.reinforcement.find(r=>r.id===oldHost.id),oldHost);
+    assert.deepEqual(current.designDetails.splices[0],oldLap);
+    const active=bars(current,'G1'),splice=checks(current,'splices','L1');
+    assert.equal(splice.reinforcementId,oldHost.id+'@'+(step+1));
+    assert.equal(splice.offsetZ,.03);
+    assert.deepEqual(splice.barIndices,['1']);
+    assert.deepEqual(active.crossTieBarPairs,oldHost.crossTieBarPairs);
+    assert.ok(verifiesSpatialHoopSupport(active,{B:.26,H:H/1000}));
+    const geometry=spliceGeometry(current,splice);
+    assert.equal(geometry.status,'OK');assert.equal(geometry.H,H/1000);
+    current=extractProductModel(JSON.stringify(createProductBook(current)));
+  }
+  const missing=copy(current);
+  delete missing.meta.reinforcementSectionHistory;
+  const errors=validateModel(missing).errors.map(e=>e.message);
+  assert.ok(errors.includes('BAR_OUTSIDE_SECTION')&&errors.includes('SPLICE_BAR_OUTSIDE_SECTION'));
+  for(const edit of [
+    (m,e)=>e.push(copy(e[0])),(m,e)=>e[0].memberId='G2',
+    (m,e)=>e[0].secId='RC31-C@1',(m,e)=>e[0].secId='RC31-X',
+    (m,e)=>e[0].reinforcementId=oldHost.id+'@5',(m,e)=>e[0].checksum='stale',
+    m=>m.sections.find(s=>s.id==='RC31-X').params.H+=30,
+    m=>m.designDetails.reinforcement.find(r=>r.id===oldHost.id).bars[0].y+=.001
+  ]){
+    const bad=copy(current);
+    edit(bad,bad.meta.reinforcementSectionHistory);
+    assert.ok(validateModel(bad).errors.some(e=>e.message==='REINFORCEMENT_SECTION_HISTORY_INVALID'));
+    reject(()=>apply(bad,[{memberId:'G1',H:790}]),'PROJECT_INVALID_MODEL');
+  }
+  const out=copy(current);bars(out,'G1').bars=copy(oldHost.bars);
+  assert.ok(validateModel(out).errors.some(e=>e.message==='BAR_OUTSIDE_SECTION'));
+  const stale=copy(current);checks(stale,'splices','L1').reinforcementId=oldHost.id+'@1';
+  assert.ok(validateModel(stale).errors.some(e=>e.message==='SPLICE_REINFORCEMENT_VERSION_STALE'));
+}
+// Keep the main and side products of a heterogeneous cage independent.
+const narrower=apply(bay,[{memberId:'G3',H:675}]).model;
+preserved(bay,narrower);
+const catalog=m=>bars(m,'G3').bars.map(b=>[b.designation,b.area,b.diameter]);
+assert.deepEqual(catalog(narrower),catalog(bay));
+assert.ok(verifiesSpatialHoopSupport(bars(narrower,'G3'),{B:.26,H:.675}));
+const smaller=apply(bay,[{memberId:'P1',B:600,H:600}]);
+preserved(bay,smaller.model);
+assert.equal(bars(smaller.model,'P1').version,2);
+assert.ok(smaller.issues.some(e=>e.code==='PROJECT_JOINT_ANCHORAGE_REVIEW'));
 const zones=copy(bay),first=bars(zones,'G1');
 first.end=.5;
 zones.designDetails.reinforcement.push({...copy(first),id:'RG1-B',start:.5,end:1});
@@ -218,6 +280,10 @@ const economy=plan(proposed.model,{rows:cheaperRows},
 assert.ok(economy.changes.length);
 assert.ok(economy.comparisons[0].quantity.rebarKg<economy.comparisons[0].basis.rebarKg);
 assert.equal(economy.basis,'specified-unit-prices');
+assert.ok(economy.comparisons[0].quantity.concreteM3<economy.comparisons[0].basis.concreteM3);
+preserved(proposed.model,apply(proposed.model,economy.changes).model);
+const fixed=plan(proposed.model,{rows:cheaperRows},{memberIds:['P1'],objective:'economy',lockSections:true});
+assert.ok(fixed.changes.length&&fixed.changes.every(c=>c.B===undefined&&c.H===undefined));
 reject(()=>plan(bay,{rows},{prices:{concrete:20,rebar:NaN}}),'PROJECT_PRICE_INPUT_REQUIRED');
 reject(()=>plan(bay,{rows},{memberIds:['not-a-member']}),'PROJECT_MEMBER_SET_INVALID');
 reject(()=>plan(bay,{rows:[...rows,rows[0]]}),'PROJECT_CHANGE_DUPLICATE_EVIDENCE');

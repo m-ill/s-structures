@@ -59,6 +59,30 @@ const source=applyProjectChanges(model,[{memberId:'G1',barSize:13,sideBarSize:10
 const back=applyProjectChanges(source,[{memberId:'G1',barSize:10,sideBarSize:10}]).model;
 const bars=m=>m.designDetails.reinforcement.filter(r=>r.memberId==='G1').at(-1).bars;
 assert.deepEqual(bars(back),bars(model));
+// Economical beam sections can still violate confinement after solving.
+// Check the linked combination reactions, not just member costs, and never
+// substitute that revision for the original. A feasible fixed-section retry
+// remains a separate fully solved alternative.
+{
+ const request=m=>projectRequest(m,{strategy:'economy',basis,options:{memberIds:['G1']}});
+ const small=request(model),held=verifyProject(await runProject(small),small);
+ assert.deepEqual(held.comparison.sections,['G1']);
+ assert.equal(held.comparison.loadsChanged,true);
+ assert.deepEqual(held.comparison.reactionsChanged,model.loadCombinations.map(c=>c.id));
+ assert.ok(held.comparison.regressions.some(id=>id.includes('rc-confinement')));
+ assert.equal(held.decision,'HOLD_REGRESSION');
+ assert.equal(defaultSelection(held),'base');
+ const reduced=readProject(projectBook(small,held,'trial'));
+ assert.equal(reduced.replay.digest,held.digest);
+ assert.equal(verifyProject(await runProject(reduced.request),reduced.request).digest,held.digest);
+ const over=applyProjectChanges(model,[{memberId:'G1',barSize:13}]).model;
+ const large=request(over),alternative=verifyProject(await runProject(large),large);
+ const [first,second]=alternative.search.attempts;
+ assert.ok(!first.selected&&first.regressions>0&&second.selected&&second.regressions===0);
+ assert.equal(alternative.comparison.sections.length,0);
+ assert.equal(alternative.comparison.loadsChanged,false);
+ assert.equal(alternative.designTransferAllowed,false);
+}
 const changes=[{foundationId:'F-A1',bottomSpacingB:100}];
 const manual=projectRequest(model,{strategy:'manual',basis,changes});
 const trial=await runProject(manual);
