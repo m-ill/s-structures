@@ -60,8 +60,10 @@ export function printView(target,get,build=designReport){
         destination.focus({preventScroll:true});
         destination.scrollIntoView({block:'start'});
       };
-      doc.addEventListener('click',follow);
-      doc.addEventListener('auxclick',follow);
+      if(html.includes('href="#pj-')){
+        doc.addEventListener('click',follow);
+        doc.addEventListener('auxclick',follow);
+      }
       try{
         const faces=await Promise.all([400,700,800].map(w=>doc.fonts.load(w+' 12px "Nanum Gothic"','단비')));
         if(!faces.every(set=>set.some(face=>face.status==='loaded')))throw Error();

@@ -446,6 +446,42 @@
       "removalGate": "Replace the last UI caller and preserve cancel, undo, load family and approval invalidation coverage.",
       "historicalPolicyPreserved": false,
       "qualification": "unchanged"
+    },
+    {
+      "file": "src/design/project/legacyLocks.js",
+      "role": "design-v1-lock-adapter",
+      "owner": "project-design",
+      "reason": "Keep whole-member, dimension and reinforcement locks on manual, seeded and automated project revisions.",
+      "sourceHash": "4b1562c6fe3f00d1084e051c57fd347189552a86bfe5f2686399e66404664802",
+      "allowedCallers": [
+        "src/design/project/seed.js",
+        "src/design/project/workflow.js",
+        "tools/elastic/project44-locks.mjs"
+      ],
+      "replacement": "Use a shared versioned lock schema once both design entry points preserve all member restrictions.",
+      "reviewAt": "2026-12-31",
+      "nextReview": "Next lock, candidate or revision schema change",
+      "removalGate": "Prove equivalent locked and unlocked behavior on imported models and edited or reopened books.",
+      "historicalPolicyPreserved": false,
+      "qualification": "unchanged"
+    },
+    {
+      "file": "src/design/project/legacyWeight.js",
+      "role": "design-v1-self-weight-adapter",
+      "owner": "project-design",
+      "reason": "Preserve native, added and incremental gravity conventions and combination roles when opening or revising a member design.",
+      "sourceHash": "e5a0e64b0310eedc39b56526337a0e067b041c91b156fa1371fa5ab622e64893",
+      "allowedCallers": [
+        "src/design/project/workflow.js",
+        "src/ui/project/form.js",
+        "tools/elastic/project44-weight.mjs"
+      ],
+      "replacement": "Use the project load record when all native books and design imports retain the original self-weight convention.",
+      "reviewAt": "2026-12-31",
+      "nextReview": "Next gravity, model import or combination schema change",
+      "removalGate": "Retain pre- and post-change reaction parity and duplicate, stale and manual-weight guards through save and replay.",
+      "historicalPolicyPreserved": false,
+      "qualification": "unchanged"
     }
   ]
 }
