@@ -2,6 +2,7 @@ import {resolveMaterialRecord} from '../../materials/registry.js';
 import {latestDetails,REQUIRED_RC_CHECKS,REQUIRED_JOINT_CHECKS,REQUIRED_FOUNDATION_CHECKS} from '../evaluation/practicalEvaluation.js';
 import {deepCriteria} from './deepChecks.js';
 import {steelCriteria} from './steelChecks.js';
+import {hasFootprintLimits} from '../../metadata/footprintLimits.js';
 import {checkIncomplete} from '../../metadata/checkCompleteness.js';
 import {checkApplicability} from '../evaluation/checkApplicability.js';
 import {combinations,keyOf,requireProject as ensure,support} from './contract.js';
@@ -43,6 +44,7 @@ export function projectScope(model,deep=new Set()){
   if(!support(n))continue;
   const records=feet.filter(f=>f.nodeId===n.id),f=records.length===1?records[0]:null;
   const checks=[...REQUIRED_FOUNDATION_CHECKS];
+  if(hasFootprintLimits(f))checks.push('foundation-footprint-fit');
   if(f?.differentialSettlementBasis!==undefined)checks.push('foundation-differential-settlement');
   if(f?.footprintClearance!==undefined||f?.footprintClearanceReference!==undefined)checks.push('foundation-plan-clearance');
   items.push({category:'foundation',entityId:'foundation:'+n.id,checks});

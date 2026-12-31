@@ -52,6 +52,11 @@ try{
  await tab('overview').click();
  assert.equal(await get('drawingSheet').inputValue(),'1');
  await get('drawingSheet').selectOption('0');
+ for(let i=1;i<=4;i++){
+  await symbol('J-T'+i).click();
+  assert.equal(await get('support').inputValue(),'A'+i);
+  await tab('overview').click();
+ }
  await symbol('G1').click();
  assert.equal(await get('member').inputValue(),'G1');
  await get('combo').selectOption('ULS-G');

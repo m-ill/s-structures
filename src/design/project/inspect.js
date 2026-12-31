@@ -1,3 +1,4 @@
+import {buildFixedDofs} from '../../solver/domain/supportConstraints.js';
 import {governing,rollup} from './scope.js';
 import {support,requireProject as ensure,select} from './contract.js';
 import {projectImpacts,stiffnessChanges} from './impacts.js';
@@ -11,25 +12,60 @@ export function projectPath(model,memberId,end,preferred){
  ensure(member&&['i','j'].includes(end),'PROJECT_MEMBER',memberId);
  const start=end==='i'?member.n1:member.n2;
  for(const m of model.members){
-  if(m===member)continue;
   for(const [a,b] of [[m.n1,m.n2],[m.n2,m.n1]]){
    const drop=nodes.get(a).z-nodes.get(b).z;
+   // An incoming horizontal member does not carry this path back to its
+   // opposite end. An upper column end can still lead down that column.
+   if(m===member&&drop<=1e-9)continue;
    if(drop>=-1e-9)links.get(a).push({memberId:m.id,from:a,to:b,drop});
   }
  }
- const queue=[start],parents=new Map([[start,null]]),supports=[];
+ const fixed=buildFixedDofs(model.nodes);
+ const vertical=new Set(model.nodes.filter((n,i)=>fixed.has(i*6+2)||
+  n.support==='spring'&&n.spring?.kz>0).map(n=>n.id));
+ const queue=[start],parents=new Map([[start,null]]),supports=[],partial=[];
  for(let i=0;i<queue.length;i++){
   const node=queue[i];
-  if(support(nodes.get(node))){supports.push(node);continue;}
+  if(support(nodes.get(node))){
+   if(vertical.has(node)){supports.push(node);continue;}
+   // A lateral restraint can give a reaction and still transfer gravity
+   // through the members below. Keep its reaction available for inspection.
+   partial.push(node);
+  }
   for(const step of links.get(node).sort((a,b)=>b.drop-a.drop))if(!parents.has(step.to)){
    parents.set(step.to,step);
    queue.push(step.to);
   }
  }
+ supports.push(...partial);
  const base=preferred||supports[0]||null,steps=[];
  ensure(!preferred||supports.includes(preferred),'PROJECT_UNREACHABLE_SUPPORT',preferred);
  for(let id=base;id&&parents.get(id);id=parents.get(id).from)steps.unshift(parents.get(id));
  return {start,end,base,supports,steps};
+}
+// Row navigation is a fresh choice. Do not inherit the previous end or
+// footing. For joints prefer an incoming column, then an incident beam.
+export function focusFromRow(model,row){
+ const {category,entityId,comboId}=row;
+ const nodes=new Map(model.nodes.map(n=>[n.id,n]));
+ if(category==='foundation'||category==='connection'){
+  const id=entityId.slice(entityId.indexOf(':')+1);
+  const level=nodes.get(id)?.z;
+  const rank=m=>{
+   const dz=nodes.get(m.n1===id?m.n2:m.n1).z-level;
+   return dz>1e-9?0:dz< -1e-9?2:1;
+  };
+  const m=model.members.filter(a=>a.n1===id||a.n2===id).sort((a,b)=>rank(a)-rank(b))[0];
+  ensure(m,'PROJECT_NODE_REQUIRED',id);
+  return {memberId:m.id,comboId,end:m.n1===id?'i':'j',...(category==='foundation'?{supportId:id}:{})};
+ }
+ const m=model.members.find(a=>a.id===entityId);
+ ensure(m,'PROJECT_MEMBER',entityId);
+ const a=nodes.get(m.n1),b=nodes.get(m.n2);
+ const length=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+ const station=Number.isFinite(row.x)?row.x:row.concurrentDemand?.x;
+ const end=Number.isFinite(station)?station>length/2?'j':'i':b.z<a.z?'j':'i';
+ return {memberId:entityId,comboId,end};
 }
 export const changedMarks=journal=>[...new Set(journal.flatMap(c=>
  c.kind==='member'?[c.memberId]:c.kind==='anchorage'?[c.memberId,c.detailId]:[c.detailId]).filter(Boolean))];
@@ -78,6 +114,7 @@ export function projectReadout(result,selection,{revision,comboId,memberId,end,s
   trial:result.trial?indicators(result.trial):null,loadRevision:result.loadRevision?indicators(result.loadRevision):null,
   attempts:result.search?.attempts?.map(a=>select(a,'stage id counts pending regressions improved selected concerns'))??[],
   excludedLocks:excludedLocks(result,offset,limit),
+  momentReviewCount:impacts.filter(r=>r.axes?.length).length,
   impactCount:impacts.length,impacts:impacts.slice(offset,offset+limit),stiffnessCount:sections.length,
   uncrackedKNm2:sections.slice(offset,offset+limit),comparison:c?{regressions:c.regressions.length,
    improved:c.improved.length,deferred:c.deferred.length,worse:c.worse.length,loadsChanged:c.loadsChanged}:null,

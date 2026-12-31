@@ -1,4 +1,5 @@
 const messages={
+ PROJECT_CHECK_IN_REVISION:'현재 개정에는 해당 검토가 없습니다. 변경안을 선택해 확인하세요.',
  PROJECT_MEMBER_LOCKED:'기존 설계에서 잠긴 부재나 항목입니다. 해당 잠금을 유지해야 합니다.',
  DESIGN_LOCK_INVALID:'기존 설계의 부재별 잠금 조건을 확인하세요.',
  PROJECT_FRAME_REQUIRED:'현재 모델에 골조 부재가 없습니다. 모델을 입력하거나 예제나 파일을 선택하세요.',

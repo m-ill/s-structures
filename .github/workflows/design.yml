@@ -62,7 +62,7 @@ jobs:
         run: |
           out="$(mktemp -d)"
           run_node() { node --no-maglev --single-threaded-gc "$@"; }
-          for suite in loads loads-edit weight locks plans balance stability portal changes steel deep chain feedback; do
+          for suite in loads loads-edit weight locks plans balance stability portal changes steel deep chain feedback navigation; do
             run_node "tools/elastic/project44-$suite.mjs"
           done
           run_node tools/elastic/project44-cli.mjs --example "$out/example" --records

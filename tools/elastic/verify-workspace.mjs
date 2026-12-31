@@ -61,7 +61,7 @@ async function workspace(p,width,height) {
   await p.waitForFunction(()=>document.body.classList.contains('ss-workspace'));
   const before=await p.evaluate(()=>SStructuresAgent.getElasticContext().modelInputHash);
   await mode('modeling');
-  assert.equal(await p.evaluate(()=>SStructuresWebMcp.availableToolCount),100);
+  assert.equal(await p.evaluate(()=>SStructuresWebMcp.availableToolCount),101);
   await image('modeling');
   if (width<=1024) {
     await click('#navZoomIn');await click('#navZoomOut');await click('#navFit');
@@ -97,7 +97,7 @@ async function workspace(p,width,height) {
   await click('[data-ss-mode=elastic]'); await settle(p);await image('elastic');
   await click('.ss-results-more>summary');await settle(p);
   await rect(q('.ss-results-more .ss-ux-more-body'),'results');
-  assert.match(await q('#ssWebMcpStatus').textContent(),/100/);
+  assert.match(await q('#ssWebMcpStatus').textContent(),/\b101\b/);
   await key('Escape');
   assert.equal(await q('.ss-results-more').evaluate(e=>e.open),false);
   if(await q('.ss-setup-more>summary').isVisible()) await click('.ss-setup-more>summary');

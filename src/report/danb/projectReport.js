@@ -22,7 +22,7 @@ function overview(ctx){
   '</span><b>'+String(n).padStart(2,'0')+'</b></a>').join('')+'</div>';
  const sub=r.sectionComparison;
  return '<div class="pj-kicker">DANB　/　구조계산서　·　'+esc(ctx.edition)+'</div><div class="pj-name">'+esc(short(ctx.name,80))+'</div>'+
-  alertLine('프로젝트 발행 보류　·　'+label(decisions,r.decision)+'　·　개별 검토 결과를 승인 또는 시공 근거로 사용할 수 없습니다.')+
+  alertLine('프로젝트 발행 보류　·　'+(r.trial?'대안 비교 결과　':'')+label(decisions,r.decision)+'　·　개별 검토 결과를 승인 또는 시공 근거로 사용할 수 없습니다.')+
   stats([['조합별 검토',v.summary.total+'행',entities.length+'개 대상 · '+v.scope.combos+'개 조합'],
    ['불충족',counts.NG+'행','대상 '+entities.filter(e=>e.ng).length+'개',counts.NG],
    ['미검토',counts.NOT_CHECKED+'행','방법 확인 '+review+'행',pending]])+

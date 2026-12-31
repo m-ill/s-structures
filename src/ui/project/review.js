@@ -1,9 +1,9 @@
 import {download,printView} from '../design/print.js';
 import {projectReport} from '../../report/danb/projectReport.js';
-import {focusMember} from '../../design/project/inspect.js';
+import {focusMember,focusFromRow} from '../../design/project/inspect.js';
 import {selectedRevision} from '../../design/project/workflow.js';
 import {projectReadout} from '../../design/project/inspect.js';
-import {requireProject as ensure} from '../../design/project/contract.js';
+import {keyOf,requireProject as ensure} from '../../design/project/contract.js';
 import {label,decisions} from '../../report/danb/projectLabels.js';
 import {projectBook} from './files.js';
 import {overview,loadResults,differences,journal,resultView,results,traceView} from './views.js';
@@ -83,16 +83,11 @@ export function review(target,get,{fresh,status,problem}){
   const old=context(),{focus,v}=old;
   const next={...focus};
   if(row!==undefined||impact!==undefined){
-   const r=impact!==undefined?old.result.trial.rows[Number(impact)]:v.rows[Number(row)];
-   next.comboId=r.comboId;
+   const changed=impact!==undefined?old.result.trial.rows[Number(impact)]:null;
+   const r=changed?(v===old.result.trial?changed:v.rows.find(a=>keyOf(a)===keyOf(changed))):v.rows[Number(row)];
+   ensure(r,'PROJECT_CHECK_IN_REVISION');
    delete next.supportId;
-   if(['foundation','connection'].includes(r.category)){
-    const node=r.entityId.slice(r.entityId.indexOf(':')+1);
-    const a=v.model.members.find(m=>m.n1===node||m.n2===node);
-    ensure(a,'PROJECT_NODE_REQUIRED',node);
-    next.memberId=a.id;next.end=a.n1===node?'i':'j';
-    if(r.category==='foundation')next.supportId=node;
-   }else next.memberId=r.entityId;
+   Object.assign(next,focusFromRow(v.model,r));
   }else if(go)next.comboId=go;
   else if(id==='combo')next.comboId=value;
   else if(id==='support')next.supportId=value;

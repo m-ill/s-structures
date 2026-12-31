@@ -12,8 +12,8 @@ export function loadPages(ctx){
   model.loads.filter(v=>v.case===c.id).length,ctx.current.traces.filter(t=>t.factors[c.id]).length]);
  const widths=[16,26,16,18,12,12];
  const setup=header(2,'하중 조건과 산정 근거','kN · m · kN/㎡')+
-  stats([['고정하중 합계',fmt(l.dead),'기초 자중 별도'],['지상 유효중량',fmt(l.above),'지점 배분 '+fmt(l.fixed)+' kN 제외'],
-   ['유효질량',fmt(l.mass,3)+' t','지상층 합계']])+
+  stats([['고정하중 합계',fmt(l.dead),'기초 자중 별도'],['유효중량',fmt(l.above),'지점 배분 '+fmt(l.fixed)+' kN 제외'],
+   ['유효질량',fmt(l.mass,3)+' t','모델 층 합계']])+
   note(short(l.reference||'입력 하중 출처 확인 필요',260),true)+
   (rows.length?table(['단위중량 (kN/㎥)','슬래브 중복 제외','기둥 상단 연장','고정하중 케이스'],
    [[fmt(b.unitWeight),mm(b.slab)+' mm',mm(b.roofHead??0)+' mm',b.deadCase]],true,[27,26,24,23])+
@@ -39,7 +39,7 @@ export function loadPages(ctx){
    fmt(r.dead),r.variableCase||'—',fmt(r.variable),fmt(r.effectiveWeight)]);
   const strips=rows.flatMap(r=>r.strips.map(s=>[r.story,s.memberId,fmt(s.length),fmt(s.area),fmt(s.variable),
    fmt(s.stemLine,3),fmt(s.deadLine,3),fmt(s.variableLine,3)]));
-  const summary=header(3,'층별 하중과 보의 부담면적','지상부 · kN')+
+  const summary=header(3,'층별 하중과 보의 부담면적','모델 층 · kN')+
    note('층 고정하중은 슬래브 포함 면하중과 보·기둥 자중의 합입니다. 변동하중은 보별 면압을 반영한 합계입니다. W는 질량 산정용 중량입니다.')+
    table(['층','Z (m)','㎡','D/㎡','보 자중','기둥','층 D','변동','합계','W'],floor,true,[6,8,10,9,11,11,12,9,11,13]);
   const h=['층','부재','길이 m','부담 ㎡','변동/㎡','보 자중','고정 합계','변동 합계'],w=[6,18,10,12,12,13,15,14];

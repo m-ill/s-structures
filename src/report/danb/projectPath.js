@@ -44,7 +44,7 @@ export function pathPages(ctx){
  const actions=checks.filter(r=>r.concurrentDemand&&['rc-section-strength','rc-shear-y','rc-shear-z','rc-torsion'].includes(r.checkId));
  const location=actions.map(r=>[label(terms,r.checkId),...cutRow(r.concurrentDemand)]);
  const title=header(7,'부재력과 지배 단면 · '+name,ref)+pathLine(ids.length<=9?ids:[...ids.slice(0,3),'…',ids.at(-1)])+
-  note('한 조합의 연결 경로입니다. 기초 반력에는 전체 구조의 응답이 포함됩니다.')+
+  note('선택한 끝과 지배 단면 위치는 다를 수 있습니다. 반력은 전체 구조의 응답입니다.')+
   memberDiagram(member)+note('국부축 측점과 극값을 직선으로 연결한 도식입니다. 축별 눈금은 독립적이고 오른쪽은 절댓값 최대 측점의 부호 있는 값입니다. kN · kN·m');
  const sample=location.length?header(null,'선택 조합의 동시 단면력','부재 국부축')+
   table(['검토',...cutHead],location,true,[15,13,12,12,12,12,12,12]):header(null,'부재 양단의 단면력','국부축')+

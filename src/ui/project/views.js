@@ -3,7 +3,7 @@ import {memberDiagram} from '../../report/danb/projectPath.js';
 import {keyOf} from '../../design/project/contract.js';
 import {projectDrawing} from '../../report/danb/projectPlans.js';
 import {esc} from '../../report/danb/reportKit.js';
-import {projectImpacts,stiffnessChanges} from '../../design/project/impacts.js';
+import {projectImpacts,stiffnessChanges,momentChanges} from '../../design/project/impacts.js';
 import {projectTrace,changedMarks} from '../../design/project/inspect.js';
 import {fmt,label,terms,mark,detailText,expression,explain,decisions,kinds,methods,groups,fmtRatio} from '../../report/danb/projectLabels.js';
 import {options,grid} from './inputs.js';
@@ -19,11 +19,12 @@ const primary=revision=>metrics([['활성 조합',revision.scope.combos+'개',me
 function compare(r){
  if(!r.comparison)return '';
  const stages=[['원안',r.base],...(r.loadRevision?[['하중 수정',r.loadRevision]]:[]),['변경안',r.trial]];
- const c=r.comparison;
+ const c=r.comparison,stability=momentChanges(r.base,r.trial);
  return '<h3>원안과 재해석 대조</h3>'+grid(['단계','고정 kN','질량 t','EX kN','최대변위 mm','NG','미검토'],
   stages.map(([k,v])=>[k,fmt(v.ledger.dead),fmt(v.ledger.mass,3),fmt(v.ledger.ex),
    fmt(Math.max(...v.traces.map(t=>t.maxMm)),4),v.summary.counts.NG,v.summary.counts.NOT_CHECKED]))+
-  message('NG 해소 '+c.improved.length+'행 · 수치 개선 후 방법 확인 '+c.deferred.length+'행 · 추가 확인 '+c.regressions.length+'행 · 검토비 증가 '+c.worse.length+'행 · 검토 누락 '+c.lost.length+'행',!!c.regressions.length);
+  message('NG 해소 '+c.improved.length+'행 · 수치 개선 후 방법 확인 '+c.deferred.length+'행 · 추가 확인 '+c.regressions.length+'행 · 검토비 증가 '+c.worse.length+'행 · 검토 누락 '+c.lost.length+'행',!!c.regressions.length)+
+  (stability.length?message('기존 2차 모멘트 NG 중 '+stability.length+'행에 초과점 증가·0 부근 신규 초과·유한 초과비 증가가 있습니다. 단면·배근에서 축별 변화를 확인하세요.',true):'');
 }
 function issues(r,v){
  const rows=[...r.issues,...v.issues];
@@ -79,22 +80,26 @@ export function loadResults(v){
   '<p>유지한 외부 하중　'+esc(l.externalCases?.join(', ')||'없음')+'</p>';
 }
 export function differences(r,filter,offset=0,step='overall'){
- const types={review:'추가 확인',resolved:'NG 해소',method:'수치 개선 · 방법 확인',higher:'검토비 증가'};
+ const types={stability:'2차 초과 변화',review:'추가 확인',resolved:'NG 해소',method:'수치 개선 · 방법 확인',higher:'검토비 증가'};
  const relation={direct:'직접 변경',linked:'연동',other:'그 외'};
- const rows=projectImpacts(r,step).filter(v=>filter==='all'||v.change===filter||v.action===filter);
+ const rows=projectImpacts(r,step).filter(v=>filter==='all'||v.change===filter||v.action===filter||filter==='stability'&&v.axes?.length);
  const start=Math.min(Math.max(0,offset),Math.max(0,Math.floor((rows.length-1)/25)*25));
- const value=t=>t?mark(t)+' '+fmtRatio(t.ratio):'신규';
+ const value=(row,k)=>{
+  const t=row[k];
+  if(row.axes)return row.axes.map(m=>m.axis+' '+m[k].count+'점'+(m[k].zero?' (0 부근)':'')+' · 유한비 '+fmtRatio(m[k].finite)).join(' / ');
+  return t?mark(t)+' '+fmtRatio(t.ratio):'신규';
+ };
  return {start,total:rows.length,html:'<p>'+rows.length+'행 중 '+(rows.length?start+1:0)+'–'+Math.min(rows.length,start+25)+
   '행 · 부재명을 누르면 표시 중인 개정에서 같은 조합의 전달 경로를 확인합니다.</p>'+
   grid(['변화','구분','대상','항목','조합',step==='optimization'?'하중 변경 후':'원안','재해석'],rows.slice(start,start+25).map(t=>[
    types[t.change],relation[t.action],'<button data-impact="'+t.index+'">'+esc(t.entityId)+'</button>',
-   esc(label(terms,t.checkId)),esc(t.comboId),esc(value(t.before)),esc(value(t.after))]),true)};
+   esc(label(terms,t.checkId)),esc(t.comboId),esc(value(t,'before')),esc(value(t,'after'))]),true)};
 }
 export function journal(r){
  const rigidity=stiffnessChanges(r);
  const impact=r.comparison?'<h3>변경 부재와 주변 영향</h3><div class="bar">'+
   '<select id="step" aria-label="대조할 단계">'+options([['overall','원안과 재해석'],...(r.loadRevision?[['optimization','같은 하중 조건에서 비교']]:[])],'overall')+'</select>'+
-  '<select id="impact" aria-label="변경 영향">'+options([['all','모든 영향'],['review','추가 확인'],['resolved','NG 해소'],['method','수치 개선 · 방법 확인'],['higher','검토비 증가'],['direct','직접 변경'],['linked','연동 상세'],['other','직접 변경 밖']],'all')+
+  '<select id="impact" aria-label="변경 영향">'+options([['all','모든 영향'],['review','추가 확인'],['resolved','NG 해소'],['method','수치 개선 · 방법 확인'],['stability','2차 초과 변화'],['higher','검토비 증가'],['direct','직접 변경'],['linked','연동 상세'],['other','직접 변경 밖']],'all')+
   '</select>'+button('diffPrev','이전')+button('diffNext','다음')+'</div><div id="differences"></div>':'';
 
  return '<h2>단면·배근과 연결 상세</h2>'+compare(r)+
@@ -155,7 +160,7 @@ export function traceView(v,focus){
   picker('end','연결부',[['i','i · 시단'],['j','j · 종단']],t.path.end)+picker('combo','하중조합',pairs(v.traces.map(x=>x.id)),t.comboId)+
   (t.path.supports.length?picker('support','지점',pairs(t.path.supports),t.path.base):'')+'</div>'+
   message([t.memberId,n.nodeId,...t.path.steps.map(s=>s.memberId),f?.detail??t.path.base??'지점 경로 확인'].join(' → '))+
-  '<p>이 경로는 선택한 부재와 연결된 한 경로입니다. 기초 반력에는 전체 모델의 응답이 포함됩니다. 해석 '+esc(t.runId.slice(0,16))+'</p>'+
+  '<p>전달 경로는 선택한 부재 끝에서 시작합니다. 지배 단면 위치는 다를 수 있습니다. 반력은 전체 모델의 응답입니다. 해석 '+esc(t.runId.slice(0,16))+'</p>'+
   '<div style="max-width:850px;margin:12px auto">'+memberDiagram(t.members.find(m=>m.id===t.memberId))+'</div>'+
   '<p>국부축 측점과 극값을 연결한 도식입니다. 성분별 축척은 다르며 힘은 kN, 모멘트는 kN·m입니다.</p>'+
   (chosen.length?'<h3>선택 조합의 동시 단면력 · kN, kN·m</h3>'+grid(['항목','x (m)','단면','N','Vy','Vz','T','My','Mz'],chosen):'')+

@@ -1,7 +1,7 @@
 import {latestDetails} from '../../design/evaluation/practicalEvaluation.js';
 import {forcePages} from './projectForces.js';
 import {sectionRigidity} from './projectConditions.js';
-import {governing} from '../../design/project/scope.js';
+import {governing,rollup} from '../../design/project/scope.js';
 import {keyOf} from '../../design/project/contract.js';
 import {header,note,table,short,grids,stats,rule,alertLine} from './projectLayout.js';
 import {fmt,fmtRatio,groups,label,decisions,mark,terms,kinds,detailText,mm,explain} from './projectLabels.js';
@@ -127,7 +127,9 @@ export function recordPages(ctx){
   grouped.get(k).push(x);
  }
  const indexes=new Map(),controls=[];
- for(const a of grouped.values()){
+ const ordered=[...grouped.values()].sort(([a],[b])=>ctx.targets.get(a.entityId)-ctx.targets.get(b.entityId)||
+  Number(rollup(a))-Number(rollup(b)));
+ for(const a of ordered){
   const r=governing(a);
   controls.push(r);
   if(!indexes.has(r.category))indexes.set(r.category,[]);

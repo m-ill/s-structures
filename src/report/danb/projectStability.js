@@ -1,4 +1,5 @@
 import {header,grids,stats,rule,note,alertLine,table,scientific} from './projectLayout.js';
+import {momentChanges} from '../../design/project/impacts.js';
 import {fmt,fmtRatio} from './projectLabels.js';
 
 const place=d=>fmt(d.x,4)+(d.side==='left'?'좌':d.side==='right'?'우':'');
@@ -55,4 +56,15 @@ export function stabilityPages(ctx){
   ['부재','조합',...comparisonHead,'조합 수'],
   s.groups.map(q=>[q.id,q.combo,...comparisonRow(q.control),q.n]),[10,14,5,10,11,11,8,7,8,9,7],
   '부재·축별로 각 조합의 지배점 중 초과량이 가장 큰 지점을 대표로 표시합니다. 초과점 수, 0 부근 포함 여부, 최대 유한비는 표시한 조합의 해당 축 전체에 대한 값입니다. 조합 수는 해당 부재·축에 초과가 있는 조합의 수입니다.',29);
+ if(r.trial){
+  for(const [name,prior] of [['원안',r.base],...(r.loadRevision?[['하중 수정',r.loadRevision]]:[])]){
+   const changes=momentChanges(prior,r.trial);
+   const values=d=>[d.count,d.zero?'포함':'—',fmtRatio(d.finite)];
+   const rows=changes.flatMap(item=>item.axes.map(m=>[item.entityId,item.comboId,m.axis,
+    ...values(m.before),...values(m.after)]));
+   grids(ctx,4,'계속 NG인 항목의 축별 변화',name+' → 변경안 · '+changes.length+'행 / '+rows.length+'축',
+    ['부재','조합','축',name+' 점','0 부근','유한비','변경 점','0 부근','유한비'],rows,[13,16,7,12,10,11,10,10,11],
+    '초과점 수가 늘거나 0 부근 초과가 새로 생기거나 최대 유한비가 1을 넘으면서 커진 축입니다. 점은 초과 측점 수입니다. 측점 분포와 1차 모멘트가 달라질 수 있어 같은 위치의 증가나 별도 NG로 간주하지 않습니다.',27);
+  }
+ }
 }
