@@ -1,0 +1,270 @@
+{
+  "schema": "p21-windows-diagnostic-history-v1",
+  "scope": "Historical Windows M-series on the previous source candidate. Not used in the acceptance evidence.",
+  "candidate": "83990609f243ee8c5c5fa2fcff32e586a6c52b60",
+  "platform": "win32",
+  "arch": "x64",
+  "cause": "NOT_ESTABLISHED",
+  "maskScope": "The mask affects the test process and its children only. Null means no restriction was requested.",
+  "node": "v24.16.0",
+  "v8": "13.6.233.17-node.49",
+  "runtimeSha256": "b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3",
+  "controllerSha256": "716e0938171c07c76b6271487bca25071850bd825a9134a123edcc50959e54df",
+  "toolSha256": "cb00bc6a110125c130b5d52737e9206151420fed084ccb35fd67afe206eebcc1",
+  "runs": [
+    {
+      "processorAffinity": null,
+      "series": [
+        {
+          "flags": [
+            "--no-maglev"
+          ],
+          "status": "FAIL",
+          "attempts": [
+            {
+              "index": 1,
+              "startedAt": "2026-12-31T10:13:15.229Z",
+              "finishedAt": "2026-12-31T10:14:20.571Z",
+              "status": "PASS",
+              "exitHex": "0x00000000",
+              "completedCycles": 8,
+              "completedCancellations": 3,
+              "logSha256": "1422e233e30a6cf4a710ea0864e3f948d3c61215d56a6b782b75579b4fdfe296",
+              "reportSha256": "1a4f60fdd5d787bff181487cc7304e2c63b89965de6bc7c7806df15d58934490",
+              "failedChecks": [],
+              "progressLimitMs": 1000,
+              "maxProgressGapMs": 351.2806999999957
+            },
+            {
+              "index": 2,
+              "startedAt": "2026-12-31T10:14:20.572Z",
+              "finishedAt": "2026-12-31T10:14:53.431Z",
+              "status": "FAIL",
+              "exitHex": "0xC0000409",
+              "completedCycles": 4,
+              "completedCancellations": 0,
+              "logSha256": "b16cc5b39047f90f125971227b77ffe11e09685e3cb245e366d8d28b961e63a8",
+              "reportSha256": null
+            }
+          ]
+        }
+      ],
+      "passed": false
+    },
+    {
+      "processorAffinity": "0xff0000",
+      "series": [
+        {
+          "flags": [
+            "--no-maglev"
+          ],
+          "status": "PASS",
+          "attempts": [
+            {
+              "index": 1,
+              "startedAt": "2026-12-31T10:19:33.232Z",
+              "finishedAt": "2026-12-31T10:21:18.387Z",
+              "status": "PASS",
+              "exitHex": "0x00000000",
+              "completedCycles": 8,
+              "completedCancellations": 3,
+              "logSha256": "498f28f446f14275a31079e615c3a897feefb513ed48b1954379d2e5011c87a3",
+              "reportSha256": "c970c97cd34b902205e2481aceb2f8c24a7a5c88a56286fa38bbab2d34b53d6a",
+              "failedChecks": [],
+              "progressLimitMs": 1000,
+              "maxProgressGapMs": 572.4340000000011
+            },
+            {
+              "index": 2,
+              "startedAt": "2026-12-31T10:21:18.390Z",
+              "finishedAt": "2026-12-31T10:23:06.562Z",
+              "status": "PASS",
+              "exitHex": "0x00000000",
+              "completedCycles": 8,
+              "completedCancellations": 3,
+              "logSha256": "c514a51836acc159e8d39b71cb0cc1c7f9483071920d98d5e2b74306a6d20d92",
+              "reportSha256": "cf20f0fcdfbea1785ec4228717a281bcf5fb6ba7453727d2d46df3c5a87fc672",
+              "failedChecks": [],
+              "progressLimitMs": 1000,
+              "maxProgressGapMs": 572.5532000000021
+            },
+            {
+              "index": 3,
+              "startedAt": "2026-12-31T10:23:06.562Z",
+              "finishedAt": "2026-12-31T10:24:55.480Z",
+              "status": "PASS",
+              "exitHex": "0x00000000",
+              "completedCycles": 8,
+              "completedCancellations": 3,
+              "logSha256": "7ca80207d0ee408b808818d2cfd6d13f448e38a9122cac84d3ddc68a01de2bac",
+              "reportSha256": "5c230540b52207a30cf697a34b841c27672280d3396226b6db96359b2b8185c5",
+              "failedChecks": [],
+              "progressLimitMs": 1000,
+              "maxProgressGapMs": 571.1882000000005
+            }
+          ]
+        },
+        {
+          "flags": [],
+          "status": "FAIL",
+          "attempts": [
+            {
+              "index": 1,
+              "startedAt": "2026-12-31T10:24:57.964Z",
+              "finishedAt": "2026-12-31T10:26:45.024Z",
+              "status": "PASS",
+              "exitHex": "0x00000000",
+              "completedCycles": 8,
+              "completedCancellations": 3,
+              "logSha256": "ad99ab98c4371b9c879f68d9c33eaa783082b363b5a56afafc444df425055d46",
+              "reportSha256": "d839f853bff96f81d33cfa444a8537fa7dcd9057029760f5c2496872a66d9aeb",
+              "failedChecks": [],
+              "progressLimitMs": 1000,
+              "maxProgressGapMs": 561.6463999999978
+            },
+            {
+              "index": 2,
+              "startedAt": "2026-12-31T10:26:45.027Z",
+              "finishedAt": "2026-12-31T10:28:35.236Z",
+              "status": "PASS",
+              "exitHex": "0x00000000",
+              "completedCycles": 8,
+              "completedCancellations": 3,
+              "logSha256": "7e4fcf034c583876d02ce5ae0bcf36d0c18352b5942302975600133158c31247",
+              "reportSha256": "1e3b569bc9018bff35eb89a2900ef3b4f6f15931d38963c2b890e16a40f1feff",
+              "failedChecks": [],
+              "progressLimitMs": 1000,
+              "maxProgressGapMs": 553.0251000000026
+            },
+            {
+              "index": 3,
+              "startedAt": "2026-12-31T10:28:35.236Z",
+              "finishedAt": "2026-12-31T10:30:18.617Z",
+              "status": "FAIL",
+              "exitHex": "0x00000001",
+              "completedCycles": 8,
+              "completedCancellations": 3,
+              "logSha256": "ab6092df35e7e8613f0b356dd1f641fd2ab5b8e11b9a58155a87d11eb71060c7",
+              "reportSha256": "dfce07fecb852c2c605961d8b8f66dc0c8b013d89d75b33c254a97ecab923cea",
+              "failedChecks": [
+                "progressGap"
+              ],
+              "progressLimitMs": 1000,
+              "maxProgressGapMs": 1315.842099999998,
+              "slowest": {
+                "cycleIndex": 1,
+                "gapMs": 1315.842099999998,
+                "from": "elastic-input-received",
+                "to": "contract-ready",
+                "caseId": "M-DIRECT"
+              }
+            }
+          ]
+        }
+      ],
+      "passed": false
+    },
+    {
+      "processorAffinity": null,
+      "series": [
+        {
+          "flags": [
+            "--no-maglev"
+          ],
+          "status": "FAIL",
+          "attempts": [
+            {
+              "index": 1,
+              "startedAt": "2026-12-31T10:31:17.372Z",
+              "finishedAt": "2026-12-31T10:32:25.498Z",
+              "status": "PASS",
+              "exitHex": "0x00000000",
+              "completedCycles": 8,
+              "completedCancellations": 3,
+              "logSha256": "d4eb80b5ef49a2201413baba71b9c2675005039f3ad1721e50403ecbf18e4802",
+              "reportSha256": "40497b554757d1b030f836658fcfbaf8c742529e7a9df96483e9c8a6f9ee1d44",
+              "failedChecks": [],
+              "progressLimitMs": 1000,
+              "maxProgressGapMs": 441.4513999999999
+            },
+            {
+              "index": 2,
+              "startedAt": "2026-12-31T10:32:25.505Z",
+              "finishedAt": "2026-12-31T10:33:32.951Z",
+              "status": "FAIL",
+              "exitHex": "0x00000001",
+              "completedCycles": 8,
+              "completedCancellations": 3,
+              "logSha256": "da0b418f8126cfe406f9e70714aa00b4ab458b0d6d14c452c7f75c32494e0cef",
+              "reportSha256": "a3a2c841b826d43be592a8a67ecdd8b732c7884cd9a46d6d919d4dce73e3c3a8",
+              "failedChecks": [
+                "progressGap"
+              ],
+              "progressLimitMs": 1000,
+              "maxProgressGapMs": 1572.2374999999993,
+              "slowest": {
+                "cycleIndex": 0,
+                "gapMs": 1572.2374999999993,
+                "from": "complete",
+                "to": "analysis-integrity",
+                "caseId": "M-DIRECT"
+              }
+            }
+          ]
+        }
+      ],
+      "passed": false
+    },
+    {
+      "processorAffinity": "0xfcfc",
+      "series": [
+        {
+          "flags": [
+            "--no-maglev"
+          ],
+          "status": "FAIL",
+          "attempts": [
+            {
+              "index": 1,
+              "startedAt": "2026-12-31T10:34:37.947Z",
+              "finishedAt": "2026-12-31T10:35:50.548Z",
+              "status": "PASS",
+              "exitHex": "0x00000000",
+              "completedCycles": 8,
+              "completedCancellations": 3,
+              "logSha256": "b4d29e38f91496cf058c82919049f25b9bee68748f6be55171fa3efe02e32a57",
+              "reportSha256": "31db27478ebadd7b58c8e85a8fc3f19a6f41dc14677d4d23af6b441c84b9d27e",
+              "failedChecks": [],
+              "progressLimitMs": 1000,
+              "maxProgressGapMs": 336.5855999999985
+            },
+            {
+              "index": 2,
+              "startedAt": "2026-12-31T10:35:50.549Z",
+              "finishedAt": "2026-12-31T10:37:03.867Z",
+              "status": "FAIL",
+              "exitHex": "0x00000001",
+              "completedCycles": 8,
+              "completedCancellations": 3,
+              "logSha256": "4343b6d78d2d0b84f44da016d0619a924fe8e9835280461284a19a7eed8a57ed",
+              "reportSha256": "7f952d9f1701907b4cf8c1135d4afeb62dee57656213dd53a1992d7ce3786a18",
+              "failedChecks": [
+                "progressGap"
+              ],
+              "progressLimitMs": 1000,
+              "maxProgressGapMs": 1516.2209000000003,
+              "slowest": {
+                "cycleIndex": 0,
+                "gapMs": 1516.2209000000003,
+                "from": "elastic-plan-dispatched",
+                "to": "elastic-input-received",
+                "caseId": "M-FIRST"
+              }
+            }
+          ]
+        }
+      ],
+      "passed": false
+    }
+  ]
+}
