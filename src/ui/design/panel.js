@@ -89,7 +89,7 @@ header h1{font-size:14px}nav{order:3;width:100%}#metrics small{font-size:10px}#s
 <header><h1>단면·배근 최적화</h1>
 <nav><button id="live">현재 모델</button><button id="demo">RC 예제</button>
 <select id="examples" aria-label="기능별 예제"><option value="">기능별 예제</option><option value="column">기둥 최적화</option>
-<option value="deep">깊은 보</option><option value="torsion">강재 비틀림</option></select><button id="import">파일 열기</button></nav>
+<option value="deep">깊은 보</option><option value="torsion">강재 비틀림</option></select><button id="import">파일 열기</button><button id="connect">프로젝트 설계</button></nav>
 <input type="file" id="file" accept=".json" hidden><span>원본 유지 · 검토용 사본</span><button id="close" aria-label="단면·배근 검토 닫기">닫기</button>
 </header>
 <main><aside>

@@ -40,7 +40,7 @@ export function installWorkspaceUx(target,bridge){
   for(const label of ['닫기']){const b=existingButton(reviewShell.body,label);if(b)reviewShell.footer.appendChild(b);}
   const help=el('span');help.textContent='닫기는 창만 닫습니다. 실행 취소는 해당 작업의 취소 버튼을 사용하세요.';help.className='ss-work-hint';reviewShell.footer.appendChild(help);
   const openSection=label=>{target.SStructuresNativeUI?.setMode('elastic');bridge.designInputPanel?.close();bridge.designReviewPanel.open();const node=navEntries.find(x=>x[0]===label)?.[1];target.requestAnimationFrame(()=>{const b=[...nav.querySelectorAll('button')].find(n=>n.textContent===label);reveal(node,b);});};
-  shortcuts.append(button('사용성·장기변형',()=>openSection('사용성')),button('보완안',()=>openSection('보완안')),button('도면·출력',()=>openSection('도면·출력')));
+  shortcuts.append(button('프로젝트 설계',()=>doc.getElementById('mProjectWorkflow')?.click()),button('사용성·장기변형',()=>openSection('사용성')),button('보완안',()=>openSection('보완안')),button('도면·출력',()=>openSection('도면·출력')));
   for(const name of ['연결 접합부·기초 후보 조건 JSON','구간별 후보 허용 조건 JSON']){
    const field=review.querySelector(`[aria-label="${name}"]`);if(!field)continue;
    const box=el('details');box.className='ss-ux-advanced';box.appendChild(el('summary',name.replace(' JSON',' — 고급 입력')));
@@ -54,6 +54,8 @@ export function installWorkspaceUx(target,bridge){
   more.addEventListener('toggle',()=>{if(more.open)target.SStructuresWebMcp?.render?.();});
   const calculation=content.querySelector('[data-ss-action-proxy="mElasticReport"]');
   if(calculation)elastic.appendChild(calculation);
+  const workflow=content.querySelector('[data-ss-action-proxy="mProjectWorkflow"]');
+  if(workflow)elastic.appendChild(workflow);
   const design=content.querySelector('[data-ss-action-proxy="mProjectDesign"]');
   if(design)elastic.appendChild(design);
   elastic.appendChild(more);

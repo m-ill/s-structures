@@ -30,7 +30,7 @@ const messages={
   FRAME_MODEL_INVALID:'해석 모델의 오류를 먼저 확인하세요.',
   FRAME_METHOD_UNSUPPORTED:'1차 탄성 또는 직접 2차 해석 설정이 필요합니다.',
   FRAME_SOLVE_FAILED:'안정성, 지지 조건과 절점 연결 상태를 확인하세요.',
-  DESIGN_EXISTING_DETAIL_REVIEW:'여러 구간 또는 복합 상세가 있습니다. 별도 배근을 가정하려면 제약에서 별도 대안 검토를 선택하세요.',
+  DESIGN_EXISTING_DETAIL_REVIEW:'기존 복합 상세가 있습니다. 프로젝트 설계에서 기존 상세와 연결을 유지해 검토하세요.',
   DESIGN_COLUMN_TRIALS:'고정 설계력 기둥 후보 한도는 대칭 탐색에서 1~25,000개로 설정합니다.',
   DESIGN_COLUMN_POLICY:'기둥 탐색과 인장변형률 설정을 확인하세요.',
   DESIGN_COLUMN_FACE_CONFLICT:'대칭 기둥의 상하 주근 수 목록과 잠금에 공통값이 없습니다.',
@@ -63,7 +63,7 @@ export function designWorkspace(target) {
   const paper=printView(target,get);
   const model=()=>target.SStructuresEngine?.getCurrentModel?.();
   const session=()=>target.SStructuresSelection?.session?.()?.sessionId;
-  let form,job,record,kind,liveSession,serial=0;
+  let form,job,record,kind,liveSession,serial=0,imported;
   const status=(msg,type='')=>{get('status').textContent=msg;get('status').className=type;};
   function problem(e) {
     const code=e.code??e.message, detail=e.detail??e.details;
@@ -74,6 +74,7 @@ export function designWorkspace(target) {
     get('stop').hidden=!active;
     get('setup').inert=get('content').inert=active;
     for(const key of ['live','demo','examples','import','request'])get(key).disabled=active;
+    get('connect').disabled=active||!!form?.fixed;
   }
   function stop(){
     serial++;
@@ -126,7 +127,8 @@ export function designWorkspace(target) {
     get('toggleSetup').setAttribute('aria-expanded',String(!hide));
   }
   get('toggleSetup').onclick=()=>collapseSettings(!get('app').classList.contains('collapse-setup'));
-  function select(type,source,readError){
+  function select(type,source,readError,raw){
+    imported=raw;
     collapseSettings(false);
     stop();
     kind=type;liveSession=session();
@@ -141,7 +143,10 @@ export function designWorkspace(target) {
       form=fill(get,request);
       get('setup').inert=false;
       reset();
+      get('connect').disabled=!!form.fixed;
     }catch(e){
+      get('connect').disabled=type!=='live'&&!imported&&!source?.model;
+      imported??=source;
       form=null;available();
       get('query').hidden=get('filter').hidden=true;
       get('content').hidden=false;
@@ -181,7 +186,7 @@ export function designWorkspace(target) {
           const r=verifyDesign(data.result,req);
           record={request:req,result:r,copy:data.copy};
           get('metrics').innerHTML=metrics(form,r);available();view();
-          status(label(r.status)+' · '+label(r.stop)+(r.truncated&&r.stop!=='SEARCH_LIMIT'?' · 정밀 후보 일부 검토':'')+
+          status('부재 단면 비교 '+label(r.status)+' · 프로젝트 발행 보류 · '+label(r.stop)+(r.truncated&&r.stop!=='SEARCH_LIMIT'?' · 정밀 후보 일부 검토':'')+
             (r.catalogReview?' · '+r.catalogReview.checked+'개 계산, '+r.catalogReview.feasible+'개 충족':r.settings.refineNearby?' · 주변 비교 미적용':'')+
             (r.comparison?' · '+r.comparison.trials.length+'개 목표 교차검토':'')+
             (r.after.summary.lateralReview?' · 횡지지 확인 '+r.after.summary.lateralReview+'개':'')+
@@ -230,6 +235,27 @@ export function designWorkspace(target) {
     if(!type)return;
     try{select('examples',designExample(type));}catch(error){select('examples',null,error);}
   };
+  get('connect').onclick=()=>{
+    try{
+      if(kind==='live'&&form)fresh();
+      if(kind==='live'&&(!form||target.SStructuresNativePersistence?.projectSource?.()?.projectReview)){
+        target.SStructuresProjectDesign?.open();
+        return;
+      }
+      if(kind==='live'){
+        target.SStructuresProjectDesign?.openCurrent(requestFrom(get,form));
+        return;
+      }
+      if(form?.fixed)throw Error('FIXED_ACTIONS');
+      const native=imported?.pages?imported:imported?.book;
+      const input=native||!form?imported:requestFrom(get,form);
+      if(!input)throw Error('FIXED_ACTIONS');
+      // Keep every drawing page while carrying current load and member
+      // assumptions. A saved project receipt must first replay unchanged.
+      const seed=native&&!native.projectReview&&form?requestFrom(get,form):undefined;
+      target.SStructuresProjectDesign?.open(input,seed);
+    }catch(e){problem(e);}
+  };
   get('import').onclick=()=>get('file').click();
   get('file').onchange=async()=>{
     const file=get('file').files[0],stamp=++serial;
@@ -238,7 +264,9 @@ export function designWorkspace(target) {
     try{
       if(file.size>32*1024**2)throw Error('32 MiB 이하의 설계 입력 JSON을 선택하세요.');
       const data=JSON.parse(await file.text());
-      if(stamp===serial&&dialog.open)select('import',importRequest(data));
+      if(stamp!==serial||!dialog.open)return;
+      try{select('import',importRequest(data),null,data);}
+      catch(e){select('import',null,e,data);}
     }catch(e){
       if(stamp!==serial||!dialog.open)return;
       select('import',null,e);
@@ -265,7 +293,7 @@ export function designWorkspace(target) {
   for(const k of ['members','audit'])get(k).onclick=()=>view(k);
   get('query').oninput=get('filter').onchange=()=>view();
   for(const k of ['request','ledger','book','report','html','print'])get(k).onclick=()=>output(k);
-  function release(){get('rulePanel').close();stop();paper.clear();form=record=null;}
+  function release(){get('rulePanel').close();stop();paper.clear();imported=form=record=null;}
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   dialog.addEventListener('close',release);
   return {open(){if(!dialog.open){dialog.showModal();select('live');}},

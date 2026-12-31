@@ -24,7 +24,10 @@ export function refineDirectFrameModel(source,{divisions=2,preserveUniform=false
   for(let i=0;i<divisions;i++){
    const id=divisions===1?member.id:allocate(`p25-refine-member:${member.id}:${i}/${divisions}`);
    members.push({...member,id,n1:ids[i],n2:ids[i+1]});
-   parts.push({id,start:i/divisions,end:(i+1)/divisions,startX:axes.L*i/divisions,endX:axes.L*(i+1)/divisions});
+   // Preserve the physical end exactly. (L * n) / n can land one ulp past
+   // the source length, e.g. L = 5.4 m, n = 3. Interior cuts still coincide.
+   const endX=i+1===divisions?axes.L:axes.L*(i+1)/divisions;
+   parts.push({id,start:i/divisions,end:(i+1)/divisions,startX:axes.L*i/divisions,endX});
   }
   mapping.push({memberId:member.id,axes,length:axes.L,parts});
  }

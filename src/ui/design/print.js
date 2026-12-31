@@ -9,7 +9,7 @@ export function download(target,data,type,name) {
   a.click();
   target.setTimeout(()=>target.URL.revokeObjectURL(url),30000);
 }
-export function printView(target,get){
+export function printView(target,get,build=designReport){
   const box=get('paper'),frame=box.querySelector('iframe');
   function resize(){
     const {clientWidth:w,clientHeight:h}=box;
@@ -36,7 +36,7 @@ export function printView(target,get){
     loaded=result;
     const stamp=++token;
     ready=(async()=>{
-      const report=designReport(result);
+      const report=build(result);
       // A srcdoc frame inherits the local app's same-origin font policy.
       // Only the separately downloaded document should embed the font data.
       const html=await standaloneReport(report,{preview:true});
@@ -48,6 +48,20 @@ export function printView(target,get){
       if(stamp!==token)return null;
       finishLoad=frame.onload=null;
       const doc=frame.contentDocument;
+      // Fragment links in srcdoc otherwise resolve against the application
+      // URL and replace the report with the entire app in a sandbox.
+      const follow=event=>{
+        const href=event.target.closest?.('a[href^="#pj-"]')?.getAttribute('href');
+        if(!href)return;
+        event.preventDefault();
+        const destination=doc.getElementById(href.slice(1));
+        if(!destination)return;
+        destination.setAttribute('tabindex','-1');
+        destination.focus({preventScroll:true});
+        destination.scrollIntoView({block:'start'});
+      };
+      doc.addEventListener('click',follow);
+      doc.addEventListener('auxclick',follow);
       try{
         const faces=await Promise.all([400,700,800].map(w=>doc.fonts.load(w+' 12px "Nanum Gothic"','단비')));
         if(!faces.every(set=>set.some(face=>face.status==='loaded')))throw Error();

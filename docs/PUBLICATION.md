@@ -11,6 +11,10 @@
 | `phase21-development-preview` | 로컬 실행본, Windows·Ubuntu 검증 자료, `SHA256SUMS.txt`, `publication.json` | 8 MiB |
 | `phase21-preview-source` | 소스 ZIP 한 개. 소스 검토가 필요한 경우에만 받는다. | 24 MiB |
 
+표의 상한은 GitHub Actions에서 실제로 받는 묶음별 ZIP 크기에 적용한다. 실행본·검증 자료·소스의 내부 ZIP 세 개와 개별 체크섬은 유지한다. 두 바깥 ZIP에는 각각 DEFLATE 레벨 6을 적용한다. 다운로드 뒤 바깥 압축을 풀면 내부 ZIP들의 크기 합은 표의 상한보다 클 수 있다.
+
+배포 전에 같은 파일 목록을 압축해 두 묶음의 크기를 각각 계산한다. 재압축으로 커지는 경우도 계산에 포함한다. 업로드 뒤에는 파일을 다시 받지 않고 [GitHub Actions의 아티팩트 정보](https://docs.github.com/en/rest/actions/artifacts#get-an-artifact)에서 업로드 ID, 이름, 실행 ID, 커밋, 만료 여부, SHA-256과 실제 바이트 수를 확인한다. 두 검사 모두 상한에서 8 KiB를 남겨야 한다. 확인에 실패하면 Pages 배포가 중단된다.
+
 앱을 실행하려면 첫 번째 묶음의 `s-structures-runtime.zip`만 새 폴더에 풀고 그 폴더에서 `node server/main.mjs 5173`으로 실행한다. Git이나 npm 패키지 설치, 과거 보고서 다운로드가 필요 없다. 브라우저에서 [로컬 서버](http://127.0.0.1:5173/index.html)를 연다.
 
 내려받은 파일까지 직접 검증하려면 배포 커밋과 같은 깨끗한 Git 체크아웃이 필요하다. [README의 로컬 서버 절차](../README.md)로 부분 복제했다면 다음 명령으로 검사 도구와 시험 명세만 추가한다. 과거 근거 파일은 내려받지 않고 Git 트리에 있는 식별자와 대조한다.

@@ -31,6 +31,7 @@ jobs:
             /tools/elastic/frame41*.mjs
             /tools/elastic/section41*.mjs
             /tools/elastic/design*.mjs
+            /tools/elastic/project44-*.mjs
             /tools/elastic/design42-steeltorsion42-reference.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -57,3 +58,12 @@ jobs:
             node --no-maglev --single-threaded-gc "tools/elastic/design42-$suite.mjs"
           done
           python -I -B -S tools/elastic/design42-steeltorsion42-reference.py
+      - name: Check the project from load generation to book replay
+        run: |
+          out="$(mktemp -d)"
+          run_node() { node --no-maglev --single-threaded-gc "$@"; }
+          for suite in loads loads-edit weight locks plans balance stability portal changes steel deep chain feedback; do
+            run_node "tools/elastic/project44-$suite.mjs"
+          done
+          run_node tools/elastic/project44-cli.mjs --example "$out/example" --records
+          run_node tools/elastic/project44-review.mjs "$out/example"

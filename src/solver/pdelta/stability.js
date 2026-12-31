@@ -17,23 +17,21 @@ export function evaluateConstrainedTangentStability(K = [], freeDofs = [], optio
     };
   }
 
-  const raw = constrainedSymmetricMatrix(K, free);
   const isTranslation = dof => options.dofKinds ? options.dofKinds[dof] === 'translation' : dof % 6 < 3;
-  const reference = constrainedSymmetricMatrix(options.referenceMatrix || K, free);
-  const translationDiagonal = reference
-    .map((row, index) => ({ dof: free[index], value: Math.abs(row[index] || 0) }))
-    .filter((item) => isTranslation(item.dof))
-    .map((item) => item.value);
-  const rotationDiagonal = reference
-    .map((row, index) => ({ dof: free[index], value: Math.abs(row[index] || 0) }))
-    .filter((item) => !isTranslation(item.dof))
-    .map((item) => item.value);
-  const translationScale = Math.max(1e-30, ...translationDiagonal);
-  const rotationScale = Math.max(1e-30, ...rotationDiagonal);
+  // This reference enters only through its diagonal. Keep the symmetric
+  // average (including its overflow behaviour) for the scaling factors.
+  const reference = options.referenceMatrix || K;
+  let translationScale = 1e-30, rotationScale = 1e-30;
+  for (const dof of free) {
+    const v = Math.abs(symmetricEntry(reference, dof, dof));
+    if (isTranslation(dof)) translationScale = Math.max(translationScale, v);
+    else rotationScale = Math.max(rotationScale, v);
+  }
   const scales = free.map((dof) => Math.sqrt(isTranslation(dof) ? translationScale : rotationScale));
-  const A = raw.map((row, i) => row.map((value, j) => value / (scales[i] * scales[j])));
-  const L = Array.from({ length: A.length }, () => new Array(A.length).fill(0));
-  const pivots = new Array(A.length).fill(0);
+  // LDLᵀ reads each entry of the lower triangle once. Fetch it directly
+  // to avoid retaining three dense copies of each refined tangent matrix.
+  const L = Array.from({ length: free.length }, (_row, i) => new Float64Array(i + 1));
+  const pivots = new Array(free.length).fill(0);
   let minimumScaledPivot = Infinity;
   let maximumScaledPivot = 0;
   let criticalIndex = null;
@@ -43,8 +41,8 @@ export function evaluateConstrainedTangentStability(K = [], freeDofs = [], optio
   const active = [];
   let finiteFactors = true;
 
-  for (let i = 0; i < A.length; i += 1) {
-    let pivot = A[i][i];
+  for (let i = 0; i < free.length; i += 1) {
+    let pivot = symmetricEntry(K, free[i], free[i]) / (scales[i] * scales[i]);
     for (let k = 0; k < i; k += 1) pivot -= L[i][k] ** 2 * pivots[k];
     pivots[i] = pivot;
     if (pivot < minimumScaledPivot) {
@@ -67,8 +65,8 @@ export function evaluateConstrainedTangentStability(K = [], freeDofs = [], optio
     L[i][i] = 1;
     active.length = 0;
     for (let k = 0; k < i; k++) if (L[i][k] !== 0 || !finiteFactors) active.push(k);
-    for (let j = i + 1; j < A.length; j += 1) {
-      let value = A[j][i];
+    for (let j = i + 1; j < free.length; j += 1) {
+      let value = symmetricEntry(K, free[j], free[i]) / (scales[j] * scales[i]);
       for (let h = 0; h < active.length; h++) {
         const k = active[h];
         value -= L[j][k] * L[i][k] * pivots[k];
@@ -260,10 +258,8 @@ function stabilityResult(stable, details) {
   };
 }
 
-function constrainedSymmetricMatrix(K, free) {
-  return free.map((i) => free.map((j) => (
-    0.5 * ((Number(K[i]?.[j]) || 0) + (Number(K[j]?.[i]) || 0))
-  )));
+function symmetricEntry(K, i, j) {
+  return 0.5 * ((Number(K[i]?.[j]) || 0) + (Number(K[j]?.[i]) || 0));
 }
 
 function positive(...values) {

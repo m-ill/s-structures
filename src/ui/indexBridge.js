@@ -1058,6 +1058,7 @@ export function installIndexEngineBridge(target = globalThis) {
   bridge.openGlobalDesignIteration=practicalWorkflow.openGlobalIteration;
   bridge.submitGlobalDesignIteration=practicalWorkflow.submitGlobalIteration;
   bridge.getGlobalDesignIteration=practicalWorkflow.getGlobalIteration;
+  bridge.getProjectDesignReview=args=>target.SStructuresProjectDesign?.inspect(args)??{ok:false,code:'PROJECT_REVIEW_REQUIRED'};
   bridge.getPracticalDesignSnapshot=practicalWorkflow.readSnapshot;
   bridge.getPracticalDesignContext=()=>({...practicalWorkflow.getContext(),rcServiceIterations:rcServiceWorkflow.context(),rcSpliceInterval:rcSpliceExecution.context(),sharedResultCache:sharedPracticalCache.snapshot(),sources:bridge.listDesignAnalysisSources().slice(-30)});
   const drawingExporter=createDrawingExportService({bridge,workflow:practicalWorkflow,budget:resourceBudget,loadFont:target.SStructuresLoadDrawingFont||loadBundledDrawingFont});

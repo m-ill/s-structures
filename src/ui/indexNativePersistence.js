@@ -3,6 +3,7 @@ import {installNativeBookFileInput} from './nativeBookFileInput.js';
 import { fitOpenedModel, shouldFitOpenedModel } from './indexModelCamera.js';
 import { validateModel } from '../core/validation.js';
 import { stableHash } from '../core/stableHash.js';
+import { workflowModelInput } from '../core/workflowIdentity.js';
 import { createIndexStartupSampleModel, INDEX_STARTUP_SAMPLE_VERSION } from '../examples/indexStartupSample.js';
 
 export const INDEX_NATIVE_PERSISTENCE_VERSION = 'p25-native-persistence-v7-book-file-input';
@@ -14,6 +15,16 @@ export function installIndexNativePersistence(target = globalThis, options = {})
   if (!target) return null;
   if (target.SStructuresNativePersistence) return target.SStructuresNativePersistence;
 
+  // Keep the local page and its replay inputs only for the exact model that
+  // was opened. A subsequent model edit cannot inherit a stored assessment.
+  let imported;
+  const remember = source => {
+    const book = source?.book || source;
+    imported = book?.format === PRODUCT_BOOK_FORMAT ? {
+      book: cloneJson(book), hash: stableHash(workflowModelInput(getCurrentModel(target, options.bridge))),
+      session: target.SStructuresSelection?.session?.()?.sessionId,
+    } : null;
+  };
   const api = {
     version: INDEX_NATIVE_PERSISTENCE_VERSION,
     autosaveKey: INDEX_AUTOSAVE_KEY,
@@ -27,6 +38,7 @@ export function installIndexNativePersistence(target = globalThis, options = {})
     loadExample() {
       const model = createIndexStartupSampleModel();
       replaceLiveModel(target, options.bridge, model);
+      imported = null;
       return api.getState();
     },
     exportBook(exportOptions = {}) {
@@ -36,7 +48,13 @@ export function installIndexNativePersistence(target = globalThis, options = {})
       const source = typeof input === 'string' ? JSON.parse(input) : input;
       const model = extractProductModel(source);
       replaceLiveModel(target, options.bridge, model, source);
+      remember(source);
       return api.getState();
+    },
+    projectSource() {
+      if (!imported || imported.session !== target.SStructuresSelection?.session?.()?.sessionId) return null;
+      const model = getCurrentModel(target, options.bridge);
+      return model && imported.hash === stableHash(workflowModelInput(model)) ? cloneJson(imported.book) : null;
     },
     saveAutosave(saveOptions = {}) {
       const payload = createAutosavePayload(getCurrentModel(target, options.bridge), saveOptions);
@@ -48,6 +66,7 @@ export function installIndexNativePersistence(target = globalThis, options = {})
       if (!payload) throw new Error('Native autosave is not available.');
       const model = extractProductModel(payload);
       replaceLiveModel(target, options.bridge, model, payload);
+      remember(payload);
       return { ...api.getState(), restored: true, autosave: summarizeAutosave(payload) };
     },
     readAutosave() {

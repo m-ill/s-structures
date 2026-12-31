@@ -87,6 +87,7 @@ def validate_literal_dependencies(files):
 
 # Publish only the public guides, never an entire directory of review files.
 DESIGN_GUIDES = frozenset({
+    'docs/elastic/PROJECT_WORKFLOW.md',
     'docs/elastic/PROJECT_DESIGN.md', 'docs/checks/PROJECT_DESIGN.md', 'docs/checks/DESIGN42.md',
     'docs/elastic/COLUMN_SEARCH.md', 'docs/elastic/COLUMN_LATERAL.md', 'docs/elastic/MINIMUM_STRAIN.md',
     'docs/elastic/DEEP_BEAM.md', 'docs/elastic/STEEL_TORSION.md',
@@ -128,6 +129,8 @@ PHASE25_REQUIRED = frozenset({
     'src/ui/workspaceLayout.js',
     'src/ui/workspaceCommands.js',
     'src/report/danb/elasticReport.js',
+    'src/ui/project/workspace.js', 'src/ui/project/worker.js',
+    'src/design/project/workflow.js', 'src/report/danb/projectReport.js',
     'assets/fonts/danb/regular.woff2', 'assets/fonts/danb/bold.woff2',
     'assets/fonts/danb/extra-bold.woff2', 'assets/fonts/danb/OFL.txt',
 })

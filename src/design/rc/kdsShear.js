@@ -83,7 +83,7 @@ export function evaluateProvidedKdsShear(model,member,details,tuples,layoutResol
   const detail=layout.detail,st=detail.stirrups,steel=resolveMaterialRecord(model,detail.stirrupMaterialId||detail.barMaterialId);
   if(detail.shearStandard!=='KDS-142022-2022'||detail.shearScope!=='ordinary-prismatic-no-opening'||detail.concreteWeight!=='normal'||detail.stirrupForm!=='closed-rectangular-two-leg'||st?.legs!==2){nc('KDS_SHEAR_SCOPE_AND_STIRRUP_GEOMETRY_REQUIRED');continue;}
   if(!Number.isFinite(options.clearLength??L)||(options.clearLength??L)<=0){nc('KDS_SHEAR_CLEAR_LENGTH_REQUIRED');continue;}
-  if((options.clearLength??L)/depth<4){nc('DEEP_MEMBER_REQUIRES_SEPARATE_RULE');continue;}
+  if((options.clearLength??L)<=4*depth+1e-12){nc('DEEP_MEMBER_REQUIRES_SEPARATE_RULE');continue;}
   const torsionNeglect=Math.abs(tuple.T)>1e-9&&detail.torsionStandard==='KDS-142022-2022'?kdsTorsionThreshold({B,H,fck:concrete?.strength?.concrete?.fck,lambda:1,N:tuple.N,T:tuple.T}):null;
   const torsionReinforcement=Math.abs(tuple.T)>1e-9&&torsionNeglect?.status!=='OK'&&detail.torsionStandard==='KDS-142022-2022'?evaluateReinforcedTorsionAt(model,member,section,detail,tuple):null;
   if(Math.abs(tuple.T)>1e-9&&torsionNeglect?.status!=='OK'&&!['OK','NG'].includes(torsionReinforcement?.strengthStatus)){nc('TORSION_INTERACTION_REQUIRES_SEPARATE_RULE');continue;}

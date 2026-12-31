@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+from random import Random
 import stat
 import subprocess
 import sys
@@ -407,6 +408,136 @@ class RegressionDownloads(unittest.TestCase):
         for values in (tests[:141], tests + tests[:1], tests + ['tests/../other.mjs']):
             with self.assertRaises(ValueError):
                 installer.allowed_files({'tests': values})
+
+
+class PreviewArtifactSizes(unittest.TestCase):
+    def test_preflight_counts_streams_headers_and_expansion(self):
+        # Source is intentionally incompressible. Repeating the inner ZIP
+        # headers in the preview has the opposite effect on its download.
+        payload = make_zip(['proof.bin'], Random(44).randbytes(512 * 1024))
+        self.assertGreater(len(zlib.compress(payload, 6)) - 6, len(payload))
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            files = dict.fromkeys(packing.PREVIEW_FILES, b'{}\n')
+            files['s-structures-runtime.zip'] = make_zip([f'src/script{i}.js' for i in range(250)])
+            files['s-structures-evidence.zip'] = make_zip(['validation.json'])
+            files['s-structures-source.zip'] = payload
+            for name, content in files.items():
+                (folder / name).write_bytes(content)
+
+            def size(names):
+                # Local header, name twice, data descriptor, central record,
+                # raw DEFLATE bytes and a single end-of-directory record.
+                return 22 + sum(30 + 2 * len(k) + 16 + 46 + len(zlib.compress(files[k], 6)) - 6 for k in names)
+
+            preview, source = size(packing.PREVIEW_FILES), size(packing.SOURCE_FILES)
+            self.assertLess(preview, sum(len(files[k]) for k in packing.PREVIEW_FILES))
+            self.assertGreater(source, len(payload))
+            self.assertEqual(packing.preflight_downloads(folder), (preview, source))
+            for field, limit in [('PREVIEW_LIMIT', preview), ('SOURCE_LIMIT', source)]:
+                with patch.object(packing, field, limit - 1), self.assertRaisesRegex(ValueError, 'download size budget'):
+                    packing.preflight_downloads(folder)
+            (folder / 'unlisted').write_bytes(b'unexpected')
+            with self.assertRaisesRegex(ValueError, 'upload file'):
+                packing.preflight_downloads(folder)
+            (folder / 'unlisted').unlink()
+            (folder / 'publication.json').unlink()
+            with self.assertRaisesRegex(ValueError, 'upload file'):
+                packing.preflight_downloads(folder)
+
+    def test_upload_steps_match_preflight(self):
+        workflow = (ROOT / '.github/workflows/pages.yml').read_text(encoding='utf-8')
+        steps = workflow.split('      - name: ')
+        for key, name, paths in [('preview', 'phase21-development-preview', packing.PREVIEW_FILES),
+                                 ('source', 'phase21-preview-source', packing.SOURCE_FILES)]:
+            step, = [part for part in steps if f'          name: {name}\n' in part]
+            self.assertIn(f'id: {key}\n', step)
+            self.assertIn('archive: true', step)
+            self.assertIn('compression-level: 6', step)
+            self.assertEqual([s.split('/publication/')[1] for s in step.splitlines() if '/publication/' in s],
+                             list(paths))
+            for output in ('artifact-id', 'artifact-digest'):
+                self.assertIn(f'steps.{key}.outputs.{output}', workflow)
+        self.assertLess(workflow.index('--check-uploads'), workflow.index('\n  build:\n'))
+        self.assertIn('needs: preview-checks', workflow)
+
+    def setUp(self):
+        self.env = {'GH_TOKEN': 'dummy-preview-secret', 'GITHUB_API_URL': 'https://api.github.com',
+                    'GITHUB_REPOSITORY': REPO, 'GITHUB_RUN_ID': '123', 'GITHUB_SHA': SHA,
+                    'PREVIEW_ARTIFACT_ID': '10', 'SOURCE_ARTIFACT_ID': '11',
+                    'PREVIEW_ARTIFACT_DIGEST': 'c' * 64, 'SOURCE_ARTIFACT_DIGEST': 'sha256:' + 'd' * 64}
+        self.items = [dict(id=index, name=name, workflow_run=deepcopy(SOURCE), expired=False,
+                           size_in_bytes=limit, digest='sha256:' + letter * 64)
+                      for index, name, letter, limit in [(10, 'phase21-development-preview', 'c', packing.PREVIEW_LIMIT),
+                                                         (11, 'phase21-preview-source', 'd', packing.SOURCE_LIMIT)]]
+
+    def check(self, events=()):
+        pending = iter(events)
+        self.requests, self.delays = [], []
+        test = self
+
+        class Connection:
+            def __init__(self, host, timeout):
+                test.assertEqual(host, 'api.github.com')
+                test.assertLessEqual(timeout, 20)
+
+            def request(self, method, path, headers):
+                test.assertEqual(method, 'GET')
+                test.assertEqual(headers['Authorization'], 'Bearer ' + test.env['GH_TOKEN'])
+                self.index = [f'/repos/{REPO}/actions/artifacts/{i}' for i in (10, 11)].index(path)
+                test.requests.append(self.index)
+
+            def getresponse(self):
+                event = next(pending, 200)
+                if isinstance(event, Exception):
+                    raise event
+                if isinstance(event, bytes):
+                    raw, event = event, 200
+                else:
+                    raw = json.dumps(test.items[self.index]).encode() if event == 200 else b'private response'
+                response = io.BytesIO(raw)
+                response.status = event
+                return response
+
+            def close(self):
+                pass
+
+        with patch.object(packing, 'HTTPSConnection', Connection), patch.object(packing, 'sleep', self.delays.append):
+            return packing.uploaded_downloads(self.env)
+
+    def test_both_sizes_and_temporary_network_failures(self):
+        expected = packing.PREVIEW_LIMIT, packing.SOURCE_LIMIT
+        self.assertEqual(self.check(), expected)
+        self.assertEqual(self.requests, [0, 1])
+        self.assertEqual(self.check([TimeoutError(), 404, 503, 200, packing.HTTPException(), 429, 200]), expected)
+        self.assertEqual(self.requests, [0, 0, 0, 0, 1, 1, 1])
+        self.assertEqual(self.delays, [1, 2, 4, 1, 2])
+        with self.assertRaisesRegex(ValueError, 'after retries'):
+            self.check([OSError('private response')] * 8)
+        self.assertEqual(len(self.requests), 5)
+        for bad in [301, 401, 403, b'{', b'X' * 65537]:
+            with self.assertRaises(ValueError) as caught:
+                self.check([bad])
+            self.assertNotIn('private response', str(caught.exception))
+            self.assertNotIn(self.env['GH_TOKEN'], str(caught.exception))
+            self.assertEqual(self.requests, [0])
+
+    def test_fail_closed_for_upload_size_and_identity(self):
+        for item in self.items:
+            for field, value in [('size_in_bytes', item['size_in_bytes'] + 1), ('size_in_bytes', True),
+                                 ('size_in_bytes', '17'), ('size_in_bytes', 0), ('size_in_bytes', None),
+                                 ('expired', True), ('name', 'other'), ('id', 1), ('digest', 'sha256:' + 'e' * 64),
+                                 ('workflow_run', None), ('workflow_run', dict(SOURCE, head_sha='b' * 40)),
+                                 ('workflow_run', dict(SOURCE, id=124))]:
+                with self.subTest(name=item['name'], field=field, value=value), \
+                        patch.dict(item, {field: value}), self.assertRaises(ValueError):
+                    self.check()
+        for key, value in [('GH_TOKEN', ''), ('GITHUB_REPOSITORY', 'example/..'), ('SOURCE_ARTIFACT_ID', '10'),
+                           ('PREVIEW_ARTIFACT_ID', '10/zip'), ('SOURCE_ARTIFACT_DIGEST', 'broken'),
+                           ('GITHUB_API_URL', 'https://invalid.example')]:
+            with patch.dict(self.env, {key: value}), self.assertRaises(ValueError):
+                self.check()
+            self.assertEqual(self.requests, [])
 
 
 if __name__ == '__main__':

@@ -370,9 +370,16 @@ function matrixVector(matrix, vector) {
 
 function transposeMatrixVector(matrix, vector) {
   const out = new Array(matrix[0]?.length || 0).fill(0);
-  matrix.forEach((row, fullIndex) => row.forEach((coefficient, reducedIndex) => {
-    out[reducedIndex] += coefficient * Number(vector[fullIndex] || 0);
-  }));
+  // Preserve the row order of Tᵀ v. A dense transform has millions of
+  // zero coefficients, but each row multiplies a single finite input.
+  matrix.forEach((row, fullIndex) => {
+    const value = Number(vector[fullIndex] || 0);
+    for (let j = 0; j < row.length; j++) {
+      const coefficient = row[j];
+      if (coefficient !== 0 && (coefficient !== undefined || j in row))
+        out[j] += coefficient * value;
+    }
+  });
   return out;
 }
 

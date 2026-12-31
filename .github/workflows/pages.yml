@@ -87,23 +87,39 @@ jobs:
           python tools/p21/verify-publication.py "$RUNNER_TEMP/publication"
           python tools/p21/verify-publication.py --preview-only "$RUNNER_TEMP/publication"
       - name: Upload the verified runtime and evidence
+        id: preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: phase21-development-preview
           path: |
-            ${{ runner.temp }}/publication/*
-            !${{ runner.temp }}/publication/s-structures-source.zip
+            ${{ runner.temp }}/publication/s-structures-runtime.zip
+            ${{ runner.temp }}/publication/s-structures-evidence.zip
+            ${{ runner.temp }}/publication/publication.json
+            ${{ runner.temp }}/publication/SHA256SUMS.txt
           if-no-files-found: error
-          compression-level: 0
+          archive: true
+          compression-level: 6
           retention-days: 30
       - name: Keep the verified source in a separate optional download
+        id: source
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: phase21-preview-source
           path: ${{ runner.temp }}/publication/s-structures-source.zip
           if-no-files-found: error
-          compression-level: 0
+          archive: true
+          compression-level: 6
           retention-days: 30
+      - name: Check both uploaded download sizes and identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_ARTIFACT_ID: ${{ steps.preview.outputs.artifact-id }}
+          PREVIEW_ARTIFACT_DIGEST: ${{ steps.preview.outputs.artifact-digest }}
+          SOURCE_ARTIFACT_ID: ${{ steps.source.outputs.artifact-id }}
+          SOURCE_ARTIFACT_DIGEST: ${{ steps.source.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          python -I -B tools/p21/package-preview.py --check-uploads | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Publish validation scope
         run: |
           echo "Phase 21 software checks passed for $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
