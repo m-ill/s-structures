@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import {
   analyzeModel,
   createIndexStartupSampleModel,
@@ -47,6 +49,27 @@ assert.throws(
 const autosave = createAutosavePayload(fixture, { savedAt: '2026-06-26T00:00:01.000Z' });
 assert.deepEqual(autosave.signature, fixtureSignature);
 assert.deepEqual(productModelSignature(extractProductModel(autosave)), fixtureSignature);
+
+// Run the actual page entry point with an existing draft. Only explicit
+// recovery may replace the example or ask the user a question.
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const start = html.indexOf('function init()');
+const end = html.indexOf('</script>', start);
+assert.ok(start >= 0 && end > start);
+const startup = [];
+const element = { classList: { add() {} } };
+runInNewContext(html.slice(start, end), {
+  ST: {},
+  document: { getElementById: () => element, querySelector: () => element },
+  window: { matchMedia: () => ({ matches: false }) },
+  updatePalUI() {}, updateQuickBar() {}, syncToolUI() {}, resize() {}, updPageInfo() {},
+  autosaveLoad() { startup.push('read draft'); return autosave; },
+  confirm() { startup.push('prompt'); return true; },
+  loadBookData() { startup.push('restore'); },
+  initSample() { startup.push('sample'); },
+  reanalyze() { startup.push('analyze'); },
+});
+assert.deepEqual(startup, ['sample', 'analyze']);
 
 const { target, storage } = createTarget();
 const bridge = installIndexEngineBridge(target);

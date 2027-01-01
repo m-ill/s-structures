@@ -61,4 +61,4 @@ node --no-maglev --single-threaded-gc tools/elastic/project44-cli.mjs tmp/garage
 
 출력은 `project-input.json`, `project-book.json`, `project-summary.json`, `DANB.html`입니다. 입력 경로 뒤에 새 출력 폴더를 주고 마지막에 `base` 또는 `trial`로 개정을 지정할 수 있습니다. `--records`는 대용량 전체 검토 자료가 필요할 때만 사용합니다. 모든 입력·사본·출력에는 프로젝트 정보가 포함될 수 있습니다. 공개 저장소와 공유 폴더에 저장하기 전에 권한을 확인하세요.
 
-앱의 `SStructuresEngine.getProjectDesignReview({})`에서 개정 ID와 조합·대상 수를 조회한 뒤 같은 개정의 `revision`, `memberId`, `comboId`를 전달하면 검토 항목, 하부 지지 경로 및 반력을 확인할 수 있습니다. `offset`, `limit`으로 페이지를 나눕니다. 진단 대안에는 별도의 원안 ID가 붙습니다. [회귀시험과 대조 범위](../checks/GARAGE_WORKFLOW.md)를 참고하세요.
+앱의 `SStructuresEngine.getProjectDesignReview({})`에서 개정 ID와 조합·대상 수를 조회한 뒤 같은 개정의 `revision`, `memberId`, `comboId`를 전달하면 검토 항목, 하부 지지 경로 및 반력을 확인할 수 있습니다. `offset`, `limit`으로 페이지를 나눕니다. 진단 대안에는 별도의 원안 ID가 붙습니다. [회귀시험과 대조 범위 (GitHub 외부 링크 ↗)](https://github.com/m-ill/s-structures/blob/5564becb079bbc3aded207f7bc51d460713c2308/docs/checks/GARAGE_WORKFLOW.md)를 참고하세요.
