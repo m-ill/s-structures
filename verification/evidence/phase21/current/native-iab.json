@@ -1,6 +1,6 @@
 {
   "schema": "p21-native-checkpoint-v1",
-  "candidate": "5564becb079bbc3aded207f7bc51d460713c2308",
+  "candidate": "33c30fe2b587bc8b741ff5951f99ad36184eb888",
   "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
   "model": {
     "nodes": 24,
@@ -16,8 +16,8 @@
     "host": "Codex in-app browser",
     "os": "Windows",
     "viewport": {
-      "width": 1280,
-      "height": 720
+      "height": 720,
+      "width": 1280
     },
     "transport": "browser WebMCP",
     "backend": "CPU"
@@ -28,63 +28,63 @@
     "code": "PDF_PAGE_LIMIT",
     "automaticFinalPdf": false
   },
-  "reportSnapshotHash": "54983a45e5be53a05e1f975cbc80575074747ac32c96962083a92057036dc63f",
+  "reportSnapshotHash": "abd2d0ca7954ec96390f55b231b249feac692120c28a4cbbfe8ac12eb3473f0e",
   "files": {
     "html": {
-      "sha256": "42ca4a9c50bc3cbdf857b272c017a549f1e31e7c9dc88744e193fc568d7bf58d",
+      "sha256": "b801e4a54235ad30b4a723b67b4b67bb7ab4a43ded9d09c7cfc5e1fc1276f12a",
       "byteLength": 11921540,
       "totalCharacters": 10764301,
       "completeness": "complete",
-      "headSha256": "6e75b3f0b2dfb3532e6d640de534107bd66fcff69a246218c692bada1bce0648",
-      "tailSha256": "b472dd919970c4cacf70b5b8e05f05702593ef3c54f49f358a88927045a5431c"
+      "headSha256": "41bd5268888e658c249225cb7d468a8ec73b0b6fb3da934964419973deee1aef",
+      "tailSha256": "71b80047ca8ca6c67ab7a8e56b384d95a788ba9402f1a950d3f9bae6f054f630"
     },
     "json": {
-      "sha256": "5b777badea6b747d258fc904c963e5cee5862bb5f244eaae83c2711c103d4170",
+      "sha256": "404df671c3a287759459c1440532593c26f9a8892f31d08ce39d994a1f43513a",
       "byteLength": 68947895,
       "totalCharacters": 68051275,
       "completeness": "complete",
-      "headSha256": "c6bf3b2c845273ff5d0e4359d9dd12d0c326b55ee8b95a9d6a18e05de27edf16",
-      "tailSha256": "10e65a230f40d70651777001db375641543d4947f99a5b063537b3bad836fd9d"
+      "headSha256": "75913dc51e18cbedd8a7d31cd4ccbb91820cfb36815c1ecd4f5bf622a225ffd9",
+      "tailSha256": "0f0af11867d3f641b3e9a13dca36bf1fe3d09d0b957fcedbddae31e9c7bb2745"
     },
     "csv": {
-      "sha256": "b165726e06b80b9e0704a0ff387c7cc9f8ba870f6cc758bec56f72a7ffb623ed",
+      "sha256": "c95bcb09e58d41b9136afed0750216d77a5179f9e36c33135294e097380808c4",
       "byteLength": 44043645,
       "totalCharacters": 43238637,
       "completeness": "complete",
-      "headSha256": "26ff2a31f14ec6577f2b50f9321965f39af7db5074ff74a16dc7927b4e2229d4",
-      "tailSha256": "9a6b1b2f525229b539db9854157dc0d157eb9e30743f882a344e2b83b55bdd69"
+      "headSha256": "2741890b2cb051f08f146bea9aefe2de64ccfba62eefde7fe2deec05bf839314",
+      "tailSha256": "c26c8a014029d727aab65b93993ec10826aadda1a8756eb8f151c5224b635e78"
     }
   },
   "inputFileSha256": "d0fb7610030299965c351451a6b52be620b5b020d2d6ac427b2c8d88deedf64a",
   "checkpoint": {
     "save": {
-      "ackMs": 6258,
-      "repeatMs": 34,
+      "ackMs": 6156,
+      "repeatMs": 33,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
       "durable": true,
-      "sha256": "6bb35aaf5a6fcdb0118dbfb7571eb1451a2849df5718b0a4cffb02191340a7b9",
-      "byteLength": 337136255
+      "sha256": "5b9f2f3e3550209fd4ac9ed60678f1a19288c2048eb1c2ce924e05f98cbc0e7a",
+      "byteLength": 337136291
     },
     "inspected": {
       "afterReload": true,
       "emptyRecords": true,
       "durable": true,
-      "sha256": "6bb35aaf5a6fcdb0118dbfb7571eb1451a2849df5718b0a4cffb02191340a7b9",
-      "byteLength": 337136255
+      "sha256": "5b9f2f3e3550209fd4ac9ed60678f1a19288c2048eb1c2ce924e05f98cbc0e7a",
+      "byteLength": 337136291
     },
     "restore": {
-      "ackMs": 25,
-      "repeatMs": 15,
+      "ackMs": 37,
+      "repeatMs": 16,
       "states": [
         "running",
         "completed"
       ],
       "replayMatched": true,
-      "sha256": "6bb35aaf5a6fcdb0118dbfb7571eb1451a2849df5718b0a4cffb02191340a7b9",
+      "sha256": "5b9f2f3e3550209fd4ac9ed60678f1a19288c2048eb1c2ce924e05f98cbc0e7a",
       "inputHash": "08823f53e1c500d7647233ab0e9e7d4998b3f168068de4f0eba1ab38cdba7330",
       "interruptedJobs": [],
       "designTransferAllowed": false
@@ -156,9 +156,9 @@
   "consoleErrors": 0,
   "consoleWarnings": 0,
   "verifiedGitObjects": {
-    "src": "5a66979dda4d2e542238ea2d2e202fcc4d11bfa5",
+    "src": "e47a557ae73565448e7a217fdd374d0652b24e78",
     "server": "e1b1ecdfa1e051b465b363c0e6a2da402912a865",
-    "index.html": "8f313d53bf779d760efcf054f3a76bc6575b016e",
+    "index.html": "6754d11bf0ee5fab524c29b33bcfd3255e17ce53",
     "package.json": "2e6400bf0f2c2baafdd4c47fff98b29f6000327b"
   },
   "assets": "dfdd4dd84d1ed4d129ff29b481c965af2e805080"
